@@ -46,3 +46,66 @@ Ben's query groups the affected rounds by those payload fields.
 
 ## Not verified
 Affected member count; any database function body; whether a round post is created.
+
+---
+
+# Update, 17 Dec 2026 (after "the consent checks are unblocked")
+
+Read from code only. Nothing run against the database. Nothing built for the queue yet: the key waits on what the payload carries.
+
+## Ruling recorded
+The name-only queue entry is withdrawn. The agreed design: a round arriving with no England Golf course number gets its own
+England Golf course row, the round is stamped with it, and the ladder, queue and link action work unchanged. Three conditions:
+an explicit marker on those rows for ever; the key chosen only after seeing ClubName and ClubUID across the 19 courses;
+the one-off stamp reversible, with a holding table and a stated drop date.
+
+## What the code knows about the payload today
+- The app's own description of the Course object lists CourseId, CourseName, Name, Country and IsLinkedToMultiCourseClub.
+  ClubName and ClubUID are not read anywhere at ingest, so they have never been stored outside `raw_payload`.
+- A course row today stores name (Name, else CourseName), country code and name, the multi-course flag, and the last seen
+  course rating, slope and tee name. Nothing club-level.
+- So whether ClubName or ClubUID are populated on these rounds can only be seen in the stored payloads. Statements A to C (pasted in chat) read them.
+
+## The marker (condition one)
+Proposed: a required column on the England Golf course row saying where its identity came from, with two values:
+the number England Golf sent, or a key clbhouz built from the name. Plus a rule in the table itself that a row has
+no England Golf number if and only if it is marked as clbhouz-built, so the two can never drift apart.
+No reader may infer it from an empty number.
+
+## The key (condition two): not designed yet
+Order of preference once the fields are seen:
+1. ClubUID where it is a real value (not empty, not the all-zero value Ben saw at Tandridge), with the course name.
+2. ClubName with the course name and country.
+3. Name with country, only where neither club field is populated.
+A row built at a weaker level is never silently merged into a stronger one later.
+
+## Collisions: what happens, and who would catch it
+If two different courses share the key, their rounds land on one row, and one link sends both to the same clbhouz course.
+- The ladder would not catch it. Its first three steps compare only the name, with country used as a filter
+  (exact name, tidied name, closest spelling), and the first step attaches at full confidence with no person involved.
+  A bare "Carlisle" would attach to whichever catalogue course is called that.
+- Echo would not catch it. It is shown the England Golf name and country and a list of candidates with club and nation.
+  It never sees the rounds, tees or ratings, and it is told to match on name even when other details disagree.
+- The numbers on the rounds are the only signal: two courses rarely share course rating and slope on every tee,
+  and never share a club. Statement A lists the rating and slope pairs seen under each name so a merged key shows up.
+Proposed safeguard: a clbhouz-built row is never attached automatically. The ladder may suggest, a person confirms in the queue.
+Volume is small (19 today), so this costs little. This is a proposal, not built.
+The same weakness does not apply to rows with an England Golf number: the number separates them before the ladder runs.
+
+## The stamp (condition three)
+The one-off stamp writes a course onto rounds that have none. Reversal is: clear the course on exactly the rounds listed in a
+holding table written by the stamp itself. The holding table sits in its own unexposed schema, not in public, with a dated drop.
+Proposed drop date: 31 January 2027, to be corrected to whatever period the record-history purge used this morning.
+Statements will be pasted in pieces, counted immediately before acting, with the undo alongside. None written yet.
+
+## Statement 3: what the answer would predict
+Not known here; Ben is running it. If the nameless-number rounds are all one entry method (club-entered summary rounds,
+no hole detail), then it predicts the future as well: every round entered that way will arrive without a number, so this is
+an ongoing leak and the ingest change is required, not only a clean-up. If instead they cluster by date, or by course
+regardless of entry method, it points to a gap in England Golf's own course list, which may close by itself for some
+courses and stay open for others; the ingest change is still the safe answer. If they are neither, the cause stays unknown.
+
+## Still open, unchanged (not worked in this pass)
+Reader triage on the anon-callable SECURITY DEFINER functions; whether msg_edit, msg_delete, msg_remove_member and
+msg_set_role verify the identity they are handed; the log reconnaissance on past anon use; share-card removal on post
+deletion; the file remover's dry run; the 49 functions already closed to both roles and when.
