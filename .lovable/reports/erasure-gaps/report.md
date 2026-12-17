@@ -27,3 +27,16 @@ Suite: 15,129 checks in 1,183 files, 0 failing, against 15,108 / 1,182. +21 chec
 
 ## Not checked
 - Nothing was run against the live database; the live trigger and function were read only from saved copies.
+
+## Corrections, 17 Dec 2026 (second brief)
+- Statement 1 is NOT what removes a departing member's name from a podium. The links point at the profile row,
+  which account deletion anonymises and keeps, so SET NULL almost never fires. It is a safety net for a genuine
+  profile delete. The season link stays CASCADE.
+- My bucket list was wrong. I searched the code for bucket names and reported the four still named there; the
+  database holds ten buckets with objects, eight of which no app code names any more.
+- media.clbhouz.co.uk is a separate Cloudflare store, not a front for database storage (uploads are signed to
+  Cloudflare's storage address; a sampled file is served with no database-storage headers; review photo rows
+  point at it under {member}/{folder}/...). So there are three stores: database storage, the Cloudflare store,
+  and the video service.
+- Statements 05 and 06 (read-only) are the scale and orphan analysis and the outstanding questions.
+- The reason column is live (read through the public endpoint: the column answers).
