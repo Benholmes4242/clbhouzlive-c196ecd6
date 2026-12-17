@@ -88,14 +88,20 @@ If two different courses share the key, their rounds land on one row, and one li
   It never sees the rounds, tees or ratings, and it is told to match on name even when other details disagree.
 - The numbers on the rounds are the only signal: two courses rarely share course rating and slope on every tee,
   and never share a club. Statement A lists the rating and slope pairs seen under each name so a merged key shows up.
-Proposed safeguard: a clbhouz-built row is never attached automatically. The ladder may suggest, a person confirms in the queue.
-Volume is small (19 today), so this costs little. This is a proposal, not built.
+RULED (Ben, 17 Dec 2026): a clbhouz-built row is never attached automatically by any tier, Echo included.
+The ladder may suggest, a person confirms in the queue. The rule lives on the row itself (the marker, enforced by a table rule),
+not in the ladder's configuration, so retuning the tiers cannot lose it. Not built yet.
 The same weakness does not apply to rows with an England Golf number: the number separates them before the ladder runs.
 
 ## The stamp (condition three)
 The one-off stamp writes a course onto rounds that have none. Reversal is: clear the course on exactly the rounds listed in a
 holding table written by the stamp itself. The holding table sits in its own unexposed schema, not in public, with a dated drop.
-Proposed drop date: 31 January 2027, to be corrected to whatever period the record-history purge used this morning.
+RULED (Ben, 17 Dec 2026): drop date 31 January 2027. This is deliberately different from the seven days used for this
+morning's purge holding table, and the two must not be harmonised:
+- Purge holding table, seven days: it holds 123,619 rows of personal data already decided for deletion; data kept past its
+  purpose is the fault being fixed, so it is held as briefly as possible.
+- Stamp holding table, six weeks: it holds only the before-image of one column (which rounds had no course) and nothing being
+  minimised; the stamp's consequences (rounds appearing on course pages and in records) take weeks to surface.
 Statements will be pasted in pieces, counted immediately before acting, with the undo alongside. None written yet.
 
 ## Statement 3: what the answer would predict
@@ -109,3 +115,11 @@ courses and stay open for others; the ingest change is still the safe answer. If
 Reader triage on the anon-callable SECURITY DEFINER functions; whether msg_edit, msg_delete, msg_remove_member and
 msg_set_role verify the identity they are handed; the log reconnaissance on past anon use; share-card removal on post
 deletion; the file remover's dry run; the 49 functions already closed to both roles and when.
+
+## Rulings, 17 Dec 2026
+- Marker column: approved as specified. Required, explicit, enforced by a table rule; a row without an England Golf number can
+  exist only when marked clbhouz-built. Never inferred from an empty number.
+- No automatic attachment for a clbhouz-built row: approved, carried by the row itself (see Collisions).
+- Stamp holding table drop date: 31 January 2027 (see The stamp).
+- The key: designed only once statements A, B and C are in. The proposal must say plainly what happens to the 19 if the key
+  does not separate them; an ambiguous entry left for a person is preferred to a silent merge of two courses.

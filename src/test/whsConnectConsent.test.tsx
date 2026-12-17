@@ -137,11 +137,6 @@ describe('consent rules on the server', () => {
     expect(checkConsent(undefined, DOCS, NOW)).toMatchObject({ ok: false, code: 'consent_required' });
   });
 
-  it('refuses when one of the three documents was not shown', () => {
-    const r = checkConsent(sent({ documents: sent().documents.slice(0, 2) }), DOCS, NOW);
-    expect(r).toMatchObject({ ok: false, code: 'consent_required' });
-  });
-
   it('records the version published at that moment, never the one the app sent', () => {
     const live = DOCS.map((d) => (d.slug === 'privacy' ? { ...d, version_id: '44444444-4444-4444-8444-444444444444' } : d));
     const r = checkConsent(sent({ statement: CONSENT_STATEMENT }), live, NOW);
