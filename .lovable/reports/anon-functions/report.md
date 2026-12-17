@@ -241,5 +241,10 @@ The `test_lab_` family, `admin_set_test_user_photo`, `vault_delete_secret` and `
 correctly closed to anon and to members. Someone applied exactly the right discipline to the test harness and the
 vault and to almost nothing else. With the dated table above (vault wrappers from 17 Jul 2026, verification jobs
 in August) this is the strongest evidence that the convention existed and was never generalised. It sits beside
-the `admin_guard()` finding: the guard itself was open while the test harness was shut. The `test_lab_` functions
-have no saved copy in the repository, so when they were closed is not recorded here.
+the `admin_guard()` finding: the guard itself was open while the test harness was shut. Correction to a first
+draft of this paragraph: the `test_lab_` family does have saved copies. Eight were created on 10 Dec 2025 with no
+grant or revoke beside them, and `admin_set_test_user_photo` was created the same day and explicitly GRANTED to
+signed-in members. Both are closed today. So they were not closed at creation: a later pass closed them, and no
+statement for that pass exists in the migrations, the saved statements or the project chat. That points to a
+deliberate clean-up of the test harness done by hand at some unrecorded date, which is the nearest thing to an
+intended convention the history shows. The app no longer calls any of them.
