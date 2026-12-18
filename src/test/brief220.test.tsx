@@ -367,7 +367,7 @@ describe('Brief 220 B: the posting screen', () => {
     expect(document.querySelector('.pw-outcome-kicker')?.textContent).toBe('Live');
     expect(document.querySelector('.pw-outcome-dot')?.getAttribute('data-tone')).toBe('live');
     expect(title()).toBe('Your post is live');
-    expect(screen.getByTestId('outcome-told').textContent).toBe('Simon, Matt, Julian and Cypha have been told.');
+    expect(screen.getByTestId('outcome-told').textContent).toBe('Simon, Matt, Julian and 1 more have been told.');
     const card = screen.getByTestId('outcome-card');
     expect(card.querySelector('.pw-outcome-cardk')?.textContent).toBe('Posted');
     expect([...card.querySelectorAll('[data-outcome-fact]')].map(r => r.getAttribute('data-outcome-fact'))).toEqual(['Course', 'Hole pages', 'Notified', 'Round', 'Who can see it']);
@@ -378,6 +378,17 @@ describe('Brief 220 B: the posting screen', () => {
     expect(document.querySelector('.pw-outcome-hint')?.textContent).toBe('TAP ANYWHERE ELSE TO CLOSE');
     fireEvent.click(screen.getByText('Share'));
     expect(h.share).toHaveBeenCalledTimes(1);
+  });
+  it('the live line stops at three names, then "and N more", from the card rows\' helper', () => {
+    const told = (names: string[], mentionNames: string[] = []) => toldLine(submitted({ kind: 'published', taggedNames: names, mentionNames }));
+    const eight = ['Simon Savage', 'Matt Ward', 'Julian Roe', 'Cypha Lee', 'Ann Day', 'Bo Fox', 'Cy Gil', 'Di Hay'];
+    expect(told(eight.slice(0, 1))).toBe('Simon has been told.');
+    expect(told(eight.slice(0, 2))).toBe('Simon and Matt have been told.');
+    expect(told(eight.slice(0, 3))).toBe('Simon, Matt and Julian have been told.');
+    expect(told(eight.slice(0, 4))).toBe('Simon, Matt, Julian and 1 more have been told.');
+    expect(told(eight)).toBe('Simon, Matt, Julian and 5 more have been told.');
+    expect(told(eight)).toBe(`${cardNames(eight)} have been told.`);
+    expect(told(eight.slice(0, 3), ['Cypha Lee', 'Simon Savage'])).toBe('Simon, Matt, Julian and 1 more have been told.');
   });
   it('one person has been told; edits keep "Saved"', () => {
     expect(toldLine(submitted({ kind: 'published', taggedNames: ['Simon Savage'] }))).toBe('Simon has been told.');

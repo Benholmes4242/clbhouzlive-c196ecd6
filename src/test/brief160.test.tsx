@@ -99,33 +99,38 @@ describe('feed lead', () => {
   it('leader without a gap keeps Thru without an invented margin', () => { expect(slotLead({ tournament: event, tour: 'pga', state: 'live' }, [{ ...leader, thru: 12 }], t)?.detail).toBe('Thru 12'); });
 });
 describe('played-with focus', () => {
-  it('aligns the field through the actual scroll owner on focus and viewport resize', () => {
+  it('opening the tag sheet never scrolls or moves the field, on open or viewport resize', () => {
     const viewport = Object.assign(new EventTarget(), { height: 600 });
     vi.stubGlobal('visualViewport', viewport);
     const view = render(<div id="root"><PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId="author" /></div>);
     const root = node(view.container, '#root');
     const field = node(view.container, '.pw-field');
     vi.spyOn(field, 'getBoundingClientRect').mockImplementation(() => ({ x: 0, y: 300 - root.scrollTop, top: 300 - root.scrollTop, left: 16, right: 374, bottom: 346 - root.scrollTop, width: 358, height: 46, toJSON: () => ({}) }));
-    fireEvent.focus(node(view.container, 'input'));
-    expect(root.scrollTop).toBe(194); expect(field.style.top).toBe('106px');
+    // Brief 220: the field is a button that opens the sheet; nothing on the page is measured or moved.
+    expect(view.container.querySelector('input')).toBeNull();
+    fireEvent.click(screen.getByTestId('tagged-open'));
+    expect(screen.getByTestId('tag-people-sheet')).toBeInTheDocument();
+    expect(root.scrollTop).toBe(0); expect(field.style.top).toBe('');
     root.scrollTop = 100;
     act(() => { viewport.dispatchEvent(new Event('resize')); });
-    expect(root.scrollTop).toBe(194);
-    fireEvent.blur(node(view.container, 'input')); root.scrollTop = 100;
+    expect(root.scrollTop).toBe(100);
+    fireEvent.click(screen.getByTestId('tag-sheet-done')); root.scrollTop = 100;
     act(() => { viewport.dispatchEvent(new Event('resize')); });
     expect(root.scrollTop).toBe(100);
   });
-  it('pins the field and contains the results scroller only while focused', () => {
+  it('never pins the field; the list scrolls inside the sheet only while it is open', () => {
     const view = render(<PostTaggedSection suggestions={[{ id: 'p', name: 'Person', avatarUrl: null, username: null, sameRound: false, lastInteraction: '' }]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId="author" />);
-    const input = node(view.container, 'input'); fireEvent.focus(input);
-    expect(node(view.container, '.pw-field').style.position).toBe('sticky');
-    expect(node(view.container, '.pw-tagged-results').style.overscrollBehavior).toBe('contain');
-    fireEvent.blur(input); expect(node(view.container, '.pw-field').style.position).toBe(''); expect(view.container.querySelector('.pw-tagged-results')).toBeNull();
+    // Brief 220: no inline dropdown. The list lives in the sheet, which contains its own scrolling.
+    fireEvent.click(screen.getByTestId('tagged-open'));
+    expect(node(view.container, '.pw-field').style.position).toBe(''); expect(view.container.querySelector('.pw-tagged-results')).toBeNull();
+    expect(screen.getByTestId('tag-list')).toHaveAttribute('data-sheet-no-swipe');
+    expect(readFileSync('src/styles/post-wizard128.css', 'utf8')).toMatch(/\.pw-tag-list\{[^}]*overflow-y:auto;overscroll-behavior:contain/);
+    fireEvent.click(screen.getByTestId('tag-sheet-done')); expect(node(view.container, '.pw-field').style.position).toBe(''); expect(screen.queryByTestId('tag-list')).toBeNull();
   });
   it('removes the review SubmitBar while active and restores it on Done', () => {
     const view = wizard(); expect(view.container.querySelector('[data-submit-appearance]')).not.toBeNull();
-    fireEvent.focus(node(view.container, '[data-testid="post-tagged"] input')); expect(view.container.querySelector('[data-submit-appearance]')).toBeNull();
-    fireEvent.click(screen.getByTestId('tagged-done')); expect(view.container.querySelector('[data-submit-appearance="step1"]')).not.toBeNull();
+    fireEvent.click(node(view.container, '[data-testid="post-tagged"] [data-testid="tagged-open"]')); expect(view.container.querySelector('[data-submit-appearance]')).toBeNull();
+    fireEvent.click(screen.getByTestId('tag-sheet-done')); expect(view.container.querySelector('[data-submit-appearance="step1"]')).not.toBeNull();
   });
 });
 describe('review preview tray', () => {

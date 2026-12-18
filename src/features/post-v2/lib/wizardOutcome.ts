@@ -55,11 +55,13 @@ export function outcomeFacts(result: SubmitResult, scheduled = false, uploading 
   if (result.visibility) rows.push({ label: 'Who can see it', value: visibilityLabel(result.visibility) });
   return rows;
 }
-/** Live: "{names} have been told." when anyone was notified, else null. */
+/** Live: "{names} have been told." when anyone was notified, else null.
+ *  One, two or three people are joined with "and"; more than three use the
+ *  card rows' helper: "A, B, C and N more have been told." */
 export function toldLine(result: SubmitResult): string | null {
   if (result.isEdit || !canClaimNotified(result)) return null;
   const people = [...new Set([...firstNames(result.taggedNames), ...firstNames(result.mentionNames)])];
-  return people.length ? `${names(people)} ${people.length === 1 ? 'has' : 'have'} been told.` : null;
+  return people.length ? `${people.length > OUTCOME_NAMES ? cardNames(people) : names(people)} ${people.length === 1 ? 'has' : 'have'} been told.` : null;
 }
 type Shot = { type: 'image' | 'video' };
 const noun = (shots: readonly Shot[]) => {

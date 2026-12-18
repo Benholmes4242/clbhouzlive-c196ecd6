@@ -103,9 +103,9 @@ beforeEach(() => { style = document.createElement('style'); style.textContent = 
 afterEach(() => { style?.remove(); style = null; });
 
 describe('Brief 176 §2 the wizard tiles, read-only', () => {
-  it('1. three shots: 300 tall, 240/300/300 wide, gap 10, numbered, nothing editable', () => {
+  it('1. three shots: 232 tall, 150 wide, gap 10, numbered, nothing editable', () => {
     wrap(<PostSuccessV2 result={posted()} onDone={() => {}}/>);
-    expect(tiles().map(t => [t.style.width, t.style.height])).toEqual([['240px', '300px'], ['300px', '300px'], ['300px', '300px']]);
+    expect(tiles().map(t => [t.style.width, t.style.height])).toEqual([['150px', '232px'], ['150px', '232px'], ['150px', '232px']]);
     expect(tiles().map(t => t.dataset.mediaId)).toEqual(['a', 'b', 'c']);
     expect(tiles().map(t => t.querySelector('.pw-strip-number')?.textContent)).toEqual(['1', '2', '3']);
     const stripEl = screen.getByTestId('outcome-strip');
@@ -126,7 +126,7 @@ describe('Brief 176 §2 the wizard tiles, read-only', () => {
     expect(tile('v').querySelector('.pw-strip-duration')).toHaveTextContent('0:24');
     expect(tile('v').querySelector('.pw-strip-play svg')).toHaveAttribute('width', '22');
     expect(tile('v').querySelector('.pw-strip-number')).toBeNull();
-    expect(tile('v').style.width).toBe('180px');
+    expect(tile('v').style.width).toBe('150px');
     expect(tile('v')).toHaveAttribute('aria-label', 'Video 1');
     expect(tile('w').querySelector('.pw-strip-duration,.pw-strip-play')).toBeNull();
     expect(tile('w').querySelector('.pw-strip-number')).toHaveTextContent('2');
@@ -164,7 +164,7 @@ describe('Brief 176 §3 hole chips follow the Hole pages row', () => {
   });
   it('11. an edit sizes tiles from its dimensions and puts chips on the tagged shots', () => {
     wrap(<PostSuccessV2 result={posted({ isEdit: true, holeTags: [{ ...course, hole: 4, itemId: 'a' }, { ...course, hole: 12, itemId: 'c' }] })} onDone={() => {}}/>);
-    expect(tiles().map(t => t.style.width)).toEqual(['240px', '300px', '300px']);
+    expect(tiles().map(t => t.style.width)).toEqual(['150px', '150px', '150px']);
     expect(chip('a')).toHaveTextContent('Hole 4');
     expect(chip('b')).toBeNull();
     expect(chip('c')).toHaveTextContent('Hole 12');
@@ -204,7 +204,7 @@ describe('Brief 176 §4 upload states', () => {
     h.snapshot = snap({ phase: 'failed', completedFiles: 1, currentItemId: 'b' });
     const done = vi.fn();
     wrap(<PostSuccessV2 result={posted({ kind: 'uploading', jobId: 'job' })} onDone={done}/>);
-    expect(tiles().map(t => t.dataset.state)).toEqual(['', 'failed', '']);
+    expect(tiles().map(t => t.dataset.state)).toEqual(['done', 'failed', 'waiting']);
     expect(tile('b').querySelector('.pw-outcome-bad')).toHaveTextContent('!');
     expect(document.querySelectorAll('.pw-outcome-bad')).toHaveLength(1);
     expect(document.querySelector('.pw171-shot-chip')).toBeNull();
@@ -284,7 +284,7 @@ describe('Brief 176 §5 to §7 source rules', () => {
     expect(css).toContain('@keyframes pw-outcome-spin{to{transform:rotate(360deg)}}');
     expect(css).toMatch(/\.pw-outcome-bad\{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var\(--pw-red\);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:\d+;pointer-events:none\}/);
     expect(css).toMatch(/@media\(prefers-reduced-motion:reduce\)\{[^@]*\.pw-outcome-spin::after\{animation:none\}\}/);
-    expect(css).toContain('.pw-outcome-status{margin-top:20px}');
+    expect(css).toContain('.pw-outcome-status{margin-top:18px;padding:0 4px}');
   });
   it('the photo card is gone from the confirmation and both producers pass the tile facts', () => {
     const page = readFileSync('src/features/post-v2/components/PostSuccessV2.tsx', 'utf8');

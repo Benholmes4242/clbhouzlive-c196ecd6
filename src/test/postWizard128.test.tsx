@@ -149,13 +149,13 @@ describe('Brief 128 Tagged and Sharing', () => {
     const view=render(<Demo/>);const tile=screen.getByRole('button',{name:'Tag Firsta Lasta'});fireEvent.click(tile);expect(tile).toHaveAttribute('aria-pressed','true');expect(view.container.querySelector('.pw-tagged-tick')).not.toBeNull();fireEvent.click(tile);expect(tile).toHaveAttribute('aria-pressed','false');
     view.unmount();render(<PlayedWithSection suggestions={[]} tagged={[]} onToggle={()=>{}} search={async()=>[]} selfId="self"/>);expect(screen.getByTestId('played-with')).toBeInTheDocument();expect(screen.queryByTestId('post-tagged')).toBeNull();
   });
-  it('max eight disables untagged people and search but still permits deselection', () => {
+  it('max eight disables untagged people, keeps the sheet opener and still permits deselection', () => {
     const toggle=vi.fn();render(<PostTaggedSection suggestions={[person('extra')]} tagged={Array.from({length:8},(_,i)=>person(String(i)))} onToggle={toggle} search={async()=>[]} selfId="self"/>);
-    expect(screen.getByRole('textbox')).toBeDisabled();expect(screen.getByRole('button',{name:'Tag Firstextra Lastextra'})).toBeDisabled();fireEvent.click(screen.getByRole('button',{name:'Tag Firstextra Lastextra'}));expect(toggle).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Tag First0 Last0'}));expect(toggle).toHaveBeenCalledWith(person('0'));
+    expect(screen.queryByRole('textbox')).toBeNull();expect(screen.getByTestId('tagged-open')).not.toBeDisabled();expect(screen.getByRole('button',{name:'Tag Firstextra Lastextra'})).toBeDisabled();fireEvent.click(screen.getByRole('button',{name:'Tag Firstextra Lastextra'}));expect(toggle).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Tag First0 Last0'}));expect(toggle).toHaveBeenCalledWith(person('0'));
   });
-  it('caption offers add without rewriting caption and search hands footer focus back on Escape', async () => {
+  it('caption offers add without rewriting caption and the sheet hands footer focus back on Escape', async () => {
     const toggle=vi.fn(),active=vi.fn();render(<PostTaggedSection suggestions={[]} tagged={[]} mentioned={[person('a')]} onToggle={toggle} search={async()=>[]} selfId="self" onActiveChange={active}/>);
-    fireEvent.click(screen.getByRole('button',{name:/is in your caption/}));expect(toggle).toHaveBeenCalledWith(person('a'));await waitFor(()=>expect(active).toHaveBeenLastCalledWith(true));fireEvent.keyDown(screen.getByRole('textbox'),{key:'Escape'});await waitFor(()=>expect(active).toHaveBeenLastCalledWith(false));
+    fireEvent.click(screen.getByRole('button',{name:/is in your caption/}));expect(toggle).toHaveBeenCalledWith(person('a'));expect(active).not.toHaveBeenCalledWith(true);fireEvent.click(screen.getByTestId('tagged-open'));await waitFor(()=>expect(active).toHaveBeenLastCalledWith(true));fireEvent.keyDown(screen.getByRole('textbox'),{key:'Escape'});await waitFor(()=>expect(active).toHaveBeenLastCalledWith(false));
   });
   const sharingProps={personal:true,visibility:'anyone' as const,onVisibility:vi.fn(),actors,actor:actors[0],authorName:'Self',edit:false,onActor:vi.fn(),showSchedule:true,scheduledAt:null,onSchedule:vi.fn(),drafts:2,onDrafts:vi.fn()};
   it.each(['anyone','followers','private'] as const)('sets %s via its radio with no sheet', value => {
@@ -185,22 +185,23 @@ describe('Brief 128 draft and outcome facts', () => {
     await waitFor(()=>expect(container.querySelector('.pw-draft-thumb img')).toHaveAttribute('src','/draft.jpg'));expect(container.querySelector('.pw-draft-text b')?.textContent).not.toContain('(u:');expect(container.querySelector('.pw-draft-count')).toHaveTextContent('1');expect(h.from).toHaveBeenCalledTimes(1);
   });
   it('absent facts never create zero or dash rows', () => expect(outcomeFacts({kind:'published',postId:'post'})).toEqual([]));
-  it('posted facts retain actual round figures and only supplied hole tags', () => {const facts=outcomeFacts(result);expect(facts.find(r=>r.label==='Round')?.value).toBe('82 (+11) on the post');expect(facts.find(r=>r.label==='Hole pages')?.value).toBe('1 shot on the 12th');expect(facts.find(r=>r.label==='Notified')).toEqual({label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'});expect(facts.some(f=>f.label==='Tagged')).toBe(false);});
-  it('Only you reports tagged names without notification claims', () => {const facts=outcomeFacts({...result,visibility:'private'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas and Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
-  it('Followers reports tagged names without claiming recipient eligibility', () => {const facts=outcomeFacts({...result,visibility:'followers'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas and Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
+  it('posted facts retain actual round figures and only supplied hole tags', () => {const facts=outcomeFacts(result);expect(facts.find(r=>r.label==='Round')?.value).toBe('82 (+11) on the post');expect(facts.find(r=>r.label==='Hole pages')?.value).toBe('1 shot on the 12th');expect(facts.find(r=>r.label==='Notified')).toEqual({label:'Notified',value:'Thomas, Billy',sub:'Tagged · Danny, mentioned'});expect(facts.some(f=>f.label==='Tagged')).toBe(false);});
+  it('Only you reports tagged names without notification claims', () => {const facts=outcomeFacts({...result,visibility:'private'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas, Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
+  it('Followers reports tagged names without claiming recipient eligibility', () => {const facts=outcomeFacts({...result,visibility:'followers'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas, Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
   it.each(['anyone','followers','private'] as const)('scheduled notification facts follow the same %s visibility rule', visibility => {
     const facts=outcomeFacts({...result,kind:'scheduled',visibility},true);
-    expect(facts.find(f=>f.label==='Notified'||f.label==='Tagged')).toEqual(visibility==='anyone'?{label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'}:{label:'Tagged',value:'Thomas and Billy'});
-    expect(facts.some(f=>f.label===(visibility==='anyone'?'Tagged':'Notified'))).toBe(false);
+    // Brief 220: a scheduled post is not live, so nobody is Notified yet; Everyone says they are told when it is.
+    expect(facts.find(f=>f.label==='Notified'||f.label==='Tagged')).toEqual(visibility==='anyone'?{label:'Tagged',value:'Thomas, Billy',sub:'Told when it’s live'}:{label:'Tagged',value:'Thomas, Billy'});
+    expect(facts.some(f=>f.label==='Notified')).toBe(false);
   });
   it.each(['followers','private'] as const)('restricted mention-only %s facts never claim notifications or invent tagged names', visibility => {const facts=outcomeFacts({...result,taggedNames:[],visibility});expect(facts.some(f=>f.label==='Tagged'||f.label==='Notified'||f.sub!=null)).toBe(false);});
-  it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Tagged at','Notified','Who can see it']));
+  it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Course','Tagged','Who can see it']));
   it('edit facts omit posting notifications and creation-only course/round rows', () => expect(outcomeFacts({...result,isEdit:true}).map(f=>f.label)).toEqual(['Tagged','Hole pages','Who can see it']));
   it('edit save keeps remote media and View post callback', () => {
     const view=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,isEdit:true}} onDone={()=>{}} onViewPost={view}/>);expect(baseElement.querySelector('[data-testid=outcome-tile] img')).toHaveAttribute('src','/saved.jpg');const button=screen.getByRole('button',{name:'View post'});expect(getComputedStyle(button).textTransform).toBe('none');fireEvent.click(button);expect(view).toHaveBeenCalledTimes(1);
   });
   it('scheduled outcome keeps both scheduled/done callbacks', () => {
-    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'View scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('none');expect(getComputedStyle(finish).textTransform).toBe('none');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
+    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'See scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('none');expect(getComputedStyle(finish).textTransform).toBe('none');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
   });
   it('uploading progress reads the controller and Keep using retains the handover', () => {
     h.snapshot={phase:'running',stage:'uploading',overallProgress:86,bytesUploaded:11000000,bytesTotal:15000000,completedFiles:0,currentItemId:'one'} as UploadJobSnapshot;

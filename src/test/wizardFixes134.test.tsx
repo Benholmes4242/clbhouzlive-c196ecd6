@@ -150,26 +150,28 @@ describe('Brief 134 §7 preview back returns to the composer', () => {
 });
 
 describe('Brief 134 §8 Tagged search closes', () => {
-  it('Done and an outside tap both close the results', async () => {
+  it('Done and Escape both close the sheet', async () => {
+    // Brief 220: the results live in the tag sheet, which covers the page; nothing outside it can be tapped while it is open.
     render(<div><button type="button" data-testid="outside">x</button><PostTaggedSection suggestions={[person('a')]} tagged={[]} onToggle={() => {}} search={async () => []} selfId="self" /></div>);
-    const input = screen.getByRole('textbox', { name: 'Tag someone else' });
-    fireEvent.focus(input);
-    expect(document.querySelector('.pw-tagged-results')).not.toBeNull();
-    fireEvent.click(screen.getByTestId('tagged-done'));
-    expect(document.querySelector('.pw-tagged-results')).toBeNull();
-    expect(screen.queryByTestId('tagged-done')).toBeNull();
-    fireEvent.focus(input);
-    expect(document.querySelector('.pw-tagged-results')).not.toBeNull();
-    fireEvent.pointerDown(screen.getByTestId('outside'));
-    expect(document.querySelector('.pw-tagged-results')).toBeNull();
+    const opener = screen.getByRole('button', { name: 'Tag someone else' });
+    fireEvent.click(opener);
+    expect(screen.getByTestId('tag-list')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('tag-sheet-done'));
+    expect(screen.queryByTestId('tag-list')).toBeNull();
+    expect(screen.queryByTestId('tag-sheet-done')).toBeNull();
+    fireEvent.click(opener);
+    expect(screen.getByTestId('tag-list')).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('tag-list')).toBeNull();
   });
-  it('the first outside tap on an avatar closes the list without toggling', () => {
+  it('closing the sheet toggles nothing; the next avatar tap toggles once', () => {
+    // Brief 220: the open sheet covers the page avatars, so no closing tap can land on one.
     const toggle = vi.fn();
     render(<PostTaggedSection suggestions={[person('a')]} tagged={[]} onToggle={toggle} search={async () => []} selfId="self" />);
-    fireEvent.focus(screen.getByRole('textbox', { name: 'Tag someone else' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tag someone else' }));
     const avatar = document.querySelector('[data-tag-person=a]') as HTMLElement;
-    fireEvent.pointerDown(avatar); fireEvent.click(avatar);
-    expect(document.querySelector('.pw-tagged-results')).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('tag-list')).toBeNull();
     expect(toggle).not.toHaveBeenCalled();
     fireEvent.click(avatar);
     expect(toggle).toHaveBeenCalledTimes(1);

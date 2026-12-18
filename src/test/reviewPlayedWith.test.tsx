@@ -110,10 +110,12 @@ function wizard(edit = false) {
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/courses/course/rate']}><Routes><Route path="/courses/:courseId/rate" element={<ReviewComposerV2 />} /></Routes></MemoryRouter></QueryClientProvider>);
 }
 async function pick(view: ReturnType<typeof wizard>) {
-  fireEvent.focus(screen.getByRole('textbox', { name: 'Who did you play with?' }));
-  await waitFor(() => expect(view.container.querySelector('.pw-tagged-result')).not.toBeNull());
-  fireEvent.click(required(view.container, '.pw-tagged-result'));
-  fireEvent.click(screen.getByTestId('tagged-done'));
+  // Brief 220: the field opens the tag sheet (a body portal); a row tap toggles and Done closes.
+  expect(screen.getByRole('button', { name: 'Who did you play with?' })).toHaveAttribute('data-testid', 'tagged-open');
+  fireEvent.click(screen.getByTestId('tagged-open'));
+  await waitFor(() => expect(document.querySelector('[data-tag-row]')).not.toBeNull());
+  fireEvent.click(required(document, '[data-tag-row]'));
+  fireEvent.click(screen.getByTestId('tag-sheet-done'));
 }
 function pressSave(view: ReturnType<typeof wizard>) {
   fireEvent.click(required(view.container, '[data-review-primary]'));

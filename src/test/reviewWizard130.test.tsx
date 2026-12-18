@@ -123,12 +123,12 @@ describe('Played with', () => {
     expect(view.container.querySelector('[data-testid="played-with"]')).toBeNull();
     const plain = render(<PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId={null} kicker="K130" placeholder="P130" />);
     expect(plain.container.querySelector('.pw-kicker')?.textContent).toBe('K130');
-    expect(plain.container.querySelector('input')?.getAttribute('placeholder')).toBe('P130');
+    expect(plain.container.querySelector('[data-testid="tagged-open"] span')?.textContent).toBe('P130');
   });
   it('keeps the post Tagged defaults unchanged', () => {
     const view = render(<PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId={null} />);
     expect(view.container.querySelector('.pw-kicker')?.textContent).toBe('Tagged');
-    expect(view.container.querySelector('input')?.getAttribute('placeholder')).toBe('Tag someone else');
+    expect(view.container.querySelector('[data-testid="tagged-open"] span')?.textContent).toBe('Tag someone else');
     expect(view.container.querySelector('.pw-meta')?.textContent).toBe('Up to 8');
   });
 });
