@@ -843,3 +843,75 @@ The schema inventory and effective anon table-privilege read are delivered in ch
 ## Never-blank final verification
 
 Four sequential quarters: 3,723 / 3,785 / 3,864 / 3,943 checks; 298 / 298 / 298 / 295 files; zero failures. Each JSON committed independently before the next quarter. Full suite 15,307 / 1,188 -> 15,315 / 1,189: eight new whsNeverBlankCourse checks only. Every existing assertion full name/count and file reconciles; none removed, renamed or rewritten. Final `oj typecheck -b --noEmit` exited 0. Full report and reconciliation under `.lovable/reports/never-blank-course/`. Nothing deployed, published or run against the database; live sync remains unverified.
+
+---
+
+# Update, 18 Dec 2026 (W1 in; the awards step settled; release schedule; detector cadence)
+
+## Recorded from Ben (W1)
+- 04:32 was the 02:00 run (enqueued 02:00:03, claimed 04:32:00, completed
+  04:32:02). No second writer. Config: drain 240 min, stale after 10 min, max
+  attempts 5, batch 200, concurrency 10.
+- Database-side writers of rounds: one function, `gam_reset_user`. Triggers on
+  rounds: enqueue-on-insert, enqueue-on-update, set-updated-at, block guest
+  writes. The four entry points are the whole writing surface.
+- The rewrite is unconditional: five runs with no new rounds each rewrote the
+  stored round and blanked its course. Nothing has to change at England Golf.
+- The 08:00 run reaches Abridge at about 10:32 and blanks it again until the
+  never-blank rule is live. R2 wrote 5, both self-checks passed, detector 0.
+- The detector log holds one row (manual, 0). The baseline was missed; the five
+  are evidenced by T1, T2 and R1. An empty log is not proof of no fault.
+
+## Which of the two statements about the awards step was wrong
+Read from `gam-evaluator/index.ts`.
+- Judging a round resolves the catalogue course from the ROUND's course, then
+  writes the whole analysis row, course included, with no test on whether a
+  course was found. A round judged while blanked gets an analysis row naming no
+  course. This statement was right.
+- "Leaves before writing anything when the round has no catalogue course" is
+  true only of the personal-bests step, which runs after the analysis row is
+  already written. It protects bests and the awards timestamp, not the
+  analysis course. As a description of the awards step it was WRONG.
+- The record-boards step also leaves when the analysis row names no course, so
+  the old board row stands until another round at that course rebuilds it.
+- The five kept their analysis course because they were never judged again
+  (Abridge: one queue row, done 5 Oct, never reset). Not because judging is safe.
+
+## Why a blanking did not queue a re-judge
+- The trigger function's body is not in the repository; only its name is.
+- What the evidence allows: the queue holds one row per round (the app's own
+  re-queues upsert on member, round and version and reset the row's dates).
+  Abridge's row still carries 5 October dates, so the trigger neither reset it
+  nor was it deleted and re-made. Either the function guards, or it inserts and
+  leaves an existing row alone. Statement G1 settles which.
+- The app re-queues a judged round itself in three places, which would be
+  redundant if the trigger did it: hole detail arriving on a released round,
+  a counting-flag change at sync, and the hole backfill.
+- So the window is neither minutes nor indefinite. A blanked round is safe
+  until its counting flag changes or hole detail arrives. A round inside the
+  member's latest thirty is exactly where counting flags move.
+
+## The release schedule (`* 5,6 * * *`)
+- Not a typo by the code's own design. The function header says "every minute;
+  exits before the configured London release hour", and the build note
+  (addendum 6) specified every minute all day. Hours 5 and 6 UTC cover 06:00
+  London in summer and in winter. It is a narrowing of 1,440 runs to 120.
+- Per run: the secret check, one read of the sync settings, then either an
+  immediate exit (before 06:00 London) or one claim call that returns nothing
+  once the morning's rows are released. It logs only when it released something.
+- In winter the 60 runs in hour 5 only read the settings and exit. In summer
+  the 60 runs in hour 6 each make one empty claim.
+- Once a day is not safe as a replacement: a run is budgeted at 90 seconds, a
+  failed run would have no second chance, and a worker that started in quiet
+  hours and finished just after 06:00 leaves a row only a later run picks up.
+- No fix brought. If fewer runs are wanted, every five minutes in those hours
+  keeps the retries; it needs the job's name, which is not in the repository.
+
+## Detector cadence
+- Statement DET-3 moves it to 30 minutes past the close of each drain window.
+- Limit: a retried connection can finish up to about 50 minutes after a window
+  closes (five attempts, ten minutes stale). Such a write is caught by the next
+  run and dated one window late.
+- The job keeps its name, which still says "nightly".
+- Once never-blank is live the sync's own log row (source
+  `sync_feed_sent_no_course`) dates each case to the run that saw it.

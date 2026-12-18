@@ -544,7 +544,8 @@
 
 # Lost round courses (18 Dec 2026); report in .lovable/reports/unmatched-queue/report.md
 - [x] Sync never blanks a stored course; failed course write fails only its rounds; whsNeverBlankCourse.test.ts (8).
-- [ ] Ben: publish, then R2 (five), then R3 (26), then M1.
+- [ ] Ben: publish the sync change (clock: about 10:32 daily blanking), re-run R2 if blanked, then R3 (26), then M1.
+- [ ] Ben: G1 (re-judge trigger body, pasted in chat only), G2 (sizing), DET-3 (detector cadence), L1 (is never-blank live).
 - [x] Explicit relational course-witness audit and deduplicated counting statement delivered in chat.
 - [ ] Ben: live column inventory, explicit-witness count and effective anon privileges. JSON payloads/old snapshots and fully erased historical evidence remain unmeasured.
 - [x] Effective anon table-privilege reconnaissance statement prepared for Ben; no grants changed.
