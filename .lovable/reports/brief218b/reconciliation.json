@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "report": ".lovable/reports/brief218",
+    "checks": 15392,
+    "files": 1194,
+    "failing": 4
+  },
+  "result": {
+    "checks": 15392,
+    "files": 1194,
+    "failing": 0
+  },
+  "shards": [
+    { "shard": 1, "checks": 3769, "files": 299, "failing": 0, "commit": "db59ab9e65" },
+    { "shard": 2, "checks": 3779, "files": 299, "failing": 0, "commit": "ff112ce4e2" },
+    { "shard": 3, "checks": 3887, "files": 299, "failing": 0, "commit": "a3d723e495" },
+    { "shard": 4, "checks": 3957, "files": 297, "failing": 0, "commit": "60c4de4a57" }
+  ],
+  "added": [],
+  "deleted": [],
+  "renamed": [
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "before": "title blocks a mention pick exceeding eighty plain characters",
+      "after": "title blocks a mention pick exceeding the title limit in plain characters"
+    },
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "before": "title truncates ordinary text to eighty plain characters",
+      "after": "title truncates ordinary text to the title limit in plain characters"
+    },
+    {
+      "file": "src/test/pf3aVideoUi.test.tsx",
+      "before": "title enforces 80 characters and updates the counter",
+      "after": "title enforces 200 characters and updates the counter"
+    }
+  ],
+  "rewritten": [
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "name": "typing @th and picking a member retains markup, plain title and plain counter",
+      "reason": "Update the maximum length and counter denominator to 200."
+    },
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "name": "title blocks a mention pick exceeding the title limit in plain characters",
+      "reason": "Move the mention-overflow boundary from 70 to 190 characters and rename the limit reference."
+    },
+    {
+      "file": "src/test/composerTagging.test.tsx",
+      "name": "title truncates ordinary text to the title limit in plain characters",
+      "reason": "Type 210 characters, expect 200, and rename the limit reference."
+    },
+    {
+      "file": "src/test/pf3aVideoUi.test.tsx",
+      "name": "title enforces 200 characters and updates the counter",
+      "reason": "Expect maxlength 200 and a 200-character value from 210 typed characters; rename the limit reference."
+    }
+  ],
+  "changedCheckFiles": [
+    "src/test/composerTagging.test.tsx",
+    "src/test/pf3aVideoUi.test.tsx"
+  ],
+  "changedApplicationFiles": [],
+  "unexpectedNameDifferences": [],
+  "unexpectedFailures": []
+}
