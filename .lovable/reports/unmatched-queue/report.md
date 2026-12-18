@@ -818,3 +818,23 @@ Known and stated:
 - Not live until published.
 - It does not cover a write made outside sync (a database function or trigger);
   none is visible from the repository.
+
+
+## Durable course evidence audit (18 Dec 2026, repository only)
+
+The generated table shapes and the evaluator/erasure writers were read; no database query was run. Live schema, grants, row values and function bodies still require Ben's reads.
+
+- `whs_scores.course_id` is the England Golf course-row id. Its raw payload is replaced on sync, not a historical copy.
+- `gam_round_stats.course_id` is a catalogue id and `course_name` is the accompanying name. Every judging upserts the current resolved course, including null after the score loses its course. It is not a permanent witness.
+- `gam_member_unit_bests.golf_course_id` plus `best_score_id` can witness the winning round only. An attempts count cannot identify all contributing rounds; updated_at cannot date that winning round's judging.
+- `round_weather.golf_course_id` plus `whs_score_id` can survive independently. Weather backfill skips an existing weather row, so it does not routinely rewrite this witness. It is not proof that a later blanking occurred.
+- `posts.course_id` with either `whs_score_id` or `attached_score_id`, and `post_drafts.course_id` with `attached_score_id`, are round-linked witnesses. They may represent a member's explicit choice, not a historic sync course.
+- `course_hole_media.course_id` with `proof_score_id` is another witness; erasure clears the proof link while keeping the photo.
+- `gam_course_legends.course_id` with `trigger_whs_score_id` names the triggering round only. The board is mutable and has no complete attempt history. `gam_course_legends_pre_purge` is a separate historical snapshot, not current state.
+- `course_divergence_ledger` carries stored/effective course ids by whs_score_id in the generated schema. No active writer was found in src or functions; current contents and id domains must be established before using it as evidence.
+- `gam_round_awards` names its round but has no course column. `gam_legend_pulse_events` has a course but no round id. Neither supplies a direct round-to-course join.
+- Notification/outbox payloads, AI insight JSON and static share cards may contain further evidence; their historical formats and coverage are not established by this scan. They must not be folded into an exact total by guessing JSON keys or course-name matching.
+
+The counting statement delivered in chat deduplicates round ids across explicit current relational witnesses. It counts present evidence against a round with no England Golf course, not all historic blanking. Even a blank round with a blank analysis row may retain a weather/photo/post/bests witness; but when all witnesses are gone, the database's current state cannot establish that it ever had a course. No exact total of completely erased historical evidence can be promised without older snapshots or logs.
+
+The schema inventory and effective anon table-privilege read are delivered in chat for Ben, not executed. A table grant is not proof that its rows are accessible: RLS policies, column grants, views and SECURITY DEFINER callers need individual inspection. No permission is revoked or changed.
