@@ -569,3 +569,74 @@ the answer is "too noisy" and attachment is on name and country alone.
    the two queue jobs (confirm the link / create the course, then link).
 5. Dry-run count, then the stamp with its holding rows, D2 clear, re-queue.
 6. Whole suite in quarters, reconciled by name.
+
+---
+
+# Update, 18 Dec 2026 (audit clean; the two timestamps; ties)
+
+Nothing run against the database. Statements are in chat.
+
+## Audit: clean
+590 compatible mappings carrying 9,748 rounds, zero "nations disagree". One
+"not in vocabulary": Marine Drive Golf Club, Canada, a correct match the
+vocabulary could not judge. CA, CAN and Canada added. The catalogue files Canada
+as one value and the United States by state; the vocabulary holds both shapes.
+The rule reads the catalogue's country and sub_country only; its country_code
+column is dead (one value, trailing space) and nothing is built on it.
+This is a clean result from an audit that can detect the error, not the earlier
+"none found by an audit that could not detect one".
+
+## Duplicates: closed
+Two cases of several England Golf numbers on one catalogue course (Reflection
+Bay, three numbers; St Andrews Old Course, two). None split across catalogue
+courses, none part-mapped, none unmapped.
+
+## What the stamp moves (Ben's figures)
+| Course | Differential | Stableford | Gross |
+|---|---|---|---|
+| Ashburnham | 2.1 to 1.6, new holder | 31 to 38, new holder | 76, tie |
+| Cleeve Hill | -1.4 to -2.1, new holder | 35 to 40, new holder | 70 to 68, new holder |
+| St Pierre (Old Course) | no move | 31 to 38, new holder | 78 to 73, new holder |
+| Tenby | 1.9 to 1.3, new holder | 32 to 38, new holder | 75, tie |
+No record moves at Abridge, Carlisle, Prince's, South Herts, both Sundridge Park
+courses or The Addington. Most rounds changes at St Pierre Old Course (18
+against 1) and Ashburnham (4 against 1). Latest play dates are 2023 and 2024, so
+the two-day play-date gate keeps every one silent.
+
+## An exact tie: the rule as built
+Both members hold first place jointly. Equal values share the lower rank and the
+next distinct value skips (1, 1, 3). Within the tie the member whose score was
+played earlier is listed first, then member id. Equality is tested to six
+decimal places. The standing holder is told nothing; the joiner would be told
+only if the round were inside the two-day gate, which these are not. A jointly
+held record counts as a title for both where the board has more than one
+claimant. So Ashburnham gross and Tenby gross become joint records; if the
+incoming round is the earlier one it is listed above the standing holder.
+
+## The two timestamps that were not bulk
+The bail-out is where I said: the step leaves before writing when the judged
+round has no catalogue course, and the timestamp is written last, after the
+bests. So a timestamp written seconds after the analysis row means the round HAD
+an England Golf course row with an eligible catalogue link when it was judged.
+The two rounds (5 Oct and 30 Nov) therefore had a course and lost it since.
+How a round loses its course: every sync re-reads the member's latest page of
+scores and rewrites each stored round whole, course included, from whatever
+England Golf sent that time. If England Golf sent a number once and later sends
+the round with an empty Course, the round's course is overwritten with nothing
+and the stored payload is overwritten too, which is why the payload now shows no
+number. A second route has the same effect: if the write of course rows fails,
+sync carries on with no courses and blanks the course on every round in that
+batch until the next sync (payload keeps its number in that case, so it is not
+what happened to these two).
+Consequences:
+- D2 must not clear the timestamp on these two. Their bests were genuinely
+  folded at the course they had; clearing and re-judging would count the attempt
+  twice. D2 applies to the ten bulk-stamped rounds only.
+- Their analysis row may still name the old catalogue course, in which case they
+  still stand on that course's boards while the round itself has no course.
+- The loss is not limited to 55 rounds or to the past: any round can lose its
+  course at the next sync. Proposed for ruling: sync never replaces a stored
+  course with nothing; a failed course write stops the batch rather than
+  blanking courses.
+Not established: which course the two had (statement in chat), and how many of
+the other 43 and the ten once had one.

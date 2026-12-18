@@ -8,6 +8,9 @@
  * mismatch (the December 2026 audit returned twelve rows, all correct
  * matches). So a country resolves to every value it may legitimately sit in.
  *
+ * READ `country` AND `sub_country` ONLY. `golf_courses.country_code` is a dead
+ * column (one value, with a trailing space); nothing may be built on it.
+ *
  * FAIL CLOSED. A code or name that is not listed resolves to nothing, and a
  * candidate with no `sub_country` is refused. Where a row carries both a
  * known code and a known name, a candidate must satisfy both.
@@ -57,6 +60,10 @@ export const WHS_CODE_TO_SUB_COUNTRIES: Record<string, readonly string[]> = {
   GR: ['Greece'],
   IT: ['Italy'],
   MX: ['Mexico'],
+  // The catalogue files Canada as one value, not by province (unlike the
+  // United States). Both shapes are valid; a set of one covers this one.
+  CA: ['Canada'],
+  CAN: ['Canada'],
 };
 
 /** Keys are lower case. */
@@ -77,6 +84,7 @@ export const WHS_NAME_TO_SUB_COUNTRIES: Record<string, readonly string[]> = {
   greece: ['Greece'],
   italy: ['Italy'],
   mexico: ['Mexico'],
+  canada: ['Canada'],
 };
 
 export type WhsCountry = {

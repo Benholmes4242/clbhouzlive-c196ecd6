@@ -46,6 +46,13 @@ describe('WHS country vocabulary: a country maps to a set of catalogue values', 
     expect(isWhsCountryCompatible({ country_code: 'GB-NIR' }, 'Ireland')).toBe(false);
   });
 
+  it('accepts a country the catalogue files whole, as it does Canada', () => {
+    expect(countryVerdict({ country_code: 'CA', country_name: 'Canada' }, 'Canada')).toBe('compatible');
+    expect(countryVerdict({ country_code: 'CA' }, 'Ontario')).toBe('nations_disagree');
+    expect(countryVerdict({ country_name: 'Canada' }, 'Washington')).toBe('nations_disagree');
+    expect(isWhsCountryCompatible({ country_code: 'US' }, 'Canada')).toBe(false);
+  });
+
   it('fails closed on an unknown country, a missing country and a missing catalogue value', () => {
     expect(countryVerdict({ country_code: 'ZZ' }, 'England')).toBe('not_in_vocabulary');
     expect(countryVerdict({}, 'England')).toBe('not_in_vocabulary');
