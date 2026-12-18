@@ -915,3 +915,25 @@ Read from `gam-evaluator/index.ts`.
 - The job keeps its name, which still says "nightly".
 - Once never-blank is live the sync's own log row (source
   `sync_feed_sent_no_course`) dates each case to the run that saw it.
+
+## 18 Dec 2026, 09:11 brief: published, the omissions table, the map reference table
+
+### Published
+The never-blank sync rule was deployed at about 09:12 UTC to the four sync entry points (whs-sync-worker, sync-whs-due, sync-whs-one, connect-whs), from the suite-clean commit 05a05bfee0. That version records kept courses in `whs_course_divergence_log` with source `sync_feed_sent_no_course`; any such rows written before the second deploy are excluded by the source filter below.
+
+### Ruling 5: the never-blank record has its own table
+- Sync now makes one database call per member (`whs_record_feed_course_omissions`, round ids only) and the database merges it into one row per sync run in `whs_feed_course_omissions`. Nothing in the repository writes `whs_course_divergence_log` any more.
+- A run is the six-hour window opening at 02:00, 08:00, 14:00 or 20:00 UTC, derived by the database from the time of the call, so all four entry points land in the same row without knowing a run id.
+- Until Ben runs the table statement the call fails and is logged to the function log only; the course is still kept.
+- Rule: any read of `whs_course_divergence_log` for divergence filters `source in ('cron','manual')`. Restore rows are never a divergence count. Checked: no screen, hook or server function in the repository reads the table today, the admin Health page included.
+- Test changed (authorised by ruling 5, named here): `whsNeverBlankCourse.test.ts`, "records every round where the feed sent nothing against a stored course". Old assertion: `expect(logRows(calls)).toEqual([{ source: 'sync_feed_sent_no_course', divergent_count: 2, round_ids: ['r1', 'r2'] }])` against `whs_course_divergence_log`. New: `expect(logRows(calls)).toEqual([{ p_round_ids: ['r1', 'r2'] }])` against the database call, plus `expect(divergenceWrites(calls)).toHaveLength(0)`. Count unchanged at 8.
+
+### Corrections accepted
+- R3's two closing messages each carried a doubled percent sign, which takes no argument, so both supplied two arguments too many. On a write run that would have rolled back a successful write. Ben corrected and ran it. Every RAISE in statements sent from here on is counted, placeholders against arguments, before sending.
+- G1 printed a function definition without the key-literal guard. The guard applies to every definition read, whichever function it is.
+- whs-release schedule: accepted as deliberate; struck from the open list.
+
+### spatial_ref_sys (integrity and availability only; no personal data)
+- Nothing in the repository writes it: no screen, server function, script or migration names it. The only mention is the generated database types file.
+- `user_nearby_status` in the repository: (1) `generate-handicap-insights` reads `lat` and `lng`, plain numbers, never `location`; (2) the database function `nearby_golfers` measures distance and radius on `location` and is the only reader that depends on the 4326 definition; (3) `cleanup_expired_open_to_play`, called by the `cleanup-open-to-play` function. No screen or hook in the app reads or writes the table or calls `nearby_golfers`: the nearby-golfers feature has no door in the app today. Migrations describe the functions as they were written; the live definitions were not read.
+- The course and business "nearby" lookups measure between bare points on a sphere and do not consult the reference table.
