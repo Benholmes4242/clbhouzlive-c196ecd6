@@ -937,3 +937,24 @@ The never-blank sync rule was deployed at about 09:12 UTC to the four sync entry
 - Nothing in the repository writes it: no screen, server function, script or migration names it. The only mention is the generated database types file.
 - `user_nearby_status` in the repository: (1) `generate-handicap-insights` reads `lat` and `lng`, plain numbers, never `location`; (2) the database function `nearby_golfers` measures distance and radius on `location` and is the only reader that depends on the 4326 definition; (3) `cleanup_expired_open_to_play`, called by the `cleanup-open-to-play` function. No screen or hook in the app reads or writes the table or calls `nearby_golfers`: the nearby-golfers feature has no door in the app today. Migrations describe the functions as they were written; the live definitions were not read.
 - The course and business "nearby" lookups measure between bare points on a sphere and do not consult the reference table.
+
+## 18 Dec 2026, 09:29 brief: G1 and G2, and how a round is judged again
+
+### How the app re-queues a judged round (answer to point 1)
+None of the paths goes through the insert trigger. Each writes the queue row itself, with the service role, on the same key and the same version 1, and resets five fields: status `queued`, attempts 0, error null, processed_at null, enqueued_at now. No new version is written.
+- Counting-flag change at sync: `_shared/counter-requeue.ts`.
+- Hole detail arriving at sync: `_shared/whs-fetch-core.ts` (`enrichPendingHoles`).
+- Hole backfill: `backfill-whs-holes/index.ts`.
+- As written in the migrations (live definitions not read): a course-link change on `whs_to_golf_course_map` re-queues every round of that England Golf course with the same reset, and a profile gender change re-queues a member's latest round per course.
+There is no admin function for it. A version change is not a route: it would judge every round as a first judging.
+
+### What a second judging does
+With `evaluator_version_last` already at the version: the analysis row is rewritten whole (course included, through the one course gate), the record boards are rebuilt for that course, the personal-bests step runs only if `awards_evaluated_at` is null, and derived streaks are re-walked. It does not re-apply milestones, Top 100 and travel milestone counts, seasons played, badges, statuses, rivalries, the season medal or the rate-a-course prompt. Notices are gated on play date (two days).
+
+### Corrections
+- WRONG (mine, 08:36): "R3 re-judges 26 rounds". Writing the course back fires only the insert trigger, which leaves a done row alone. R3 alone changes the round and nothing else.
+- G2's zero is closed by count: no round shows blanked-then-re-judged. The mechanism is narrower than "a judged round is never re-judged": the paths above do re-judge a done round, and a counting-flag change on a blanked round would have cost its analysis course. None did. Never-blank is live, so it no longer can.
+- D2: clearing `awards_evaluated_at` re-queues nothing. It only lets the personal-bests step run at the next judging; the same queue reset must follow it.
+
+### R3 as one sequence
+P1 restore (R3 with the corrected closing messages and a course-gate pre-flight), P2 re-queue exactly the rounds P1 logged, P3 verification. Delivered in chat only. Open: a round whose link the course gate does not accept is restored but its analysis will name no course until the link is confirmed; P1's dry run lists them.
