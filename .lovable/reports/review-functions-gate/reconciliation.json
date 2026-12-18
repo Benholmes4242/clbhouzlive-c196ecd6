@@ -1,0 +1,27 @@
+{
+ "before": {
+  "checks": 15329,
+  "files": 1191,
+  "failing": 0
+ },
+ "after": {
+  "checks": 15332,
+  "files": 1192,
+  "failing": 0
+ },
+ "added": [
+  [
+   "src/test/reviewFunctionsGate.test.ts",
+   "review functions: one guarded, one gone select-review-of-week checks the internal secret before it opens a database client"
+  ],
+  [
+   "src/test/reviewFunctionsGate.test.ts",
+   "review functions: one guarded, one gone delete-review-video has no source"
+  ],
+  [
+   "src/test/reviewFunctionsGate.test.ts",
+   "review functions: one guarded, one gone delete-review-video has no entry in the functions config"
+  ]
+ ],
+ "removed": []
+}
