@@ -541,3 +541,11 @@
 - [ ] Ben: wording for the 'not yet removed' message and the 'it is gone' notice (placeholders today).
 - [ ] Consent screen frozen as scaffolding until the signed-off mock; WHS_CONSENT_REQUIRED stays off.
 - [ ] Held for Ben: disconnected member still in others' friends lists; "delete my handicap data" leftovers.
+
+# Lost round courses (18 Dec 2026); report in .lovable/reports/unmatched-queue/report.md
+- [x] Sync never blanks a stored course; failed course write fails only its rounds; whsNeverBlankCourse.test.ts (8).
+- [ ] Ben: publish, then R2 (five), then R3 (26), then M1.
+- [ ] Every durable store of a round's course, and the counting query over them.
+- [ ] Anon table-privilege reconnaissance.
+- [ ] D1, D2 (seven, derived at run time, after the restores), D3.
+- [ ] Courses list and Top 100 card show one name for a joint record.

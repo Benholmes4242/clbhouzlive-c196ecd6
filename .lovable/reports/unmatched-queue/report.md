@@ -738,3 +738,83 @@ A cron command with no function, one run a day, writing to a log table in the
 shape of the retention log. Limit: it sees only rounds whose analysis row still
 names a course; a round blanked before it is judged, or re-judged after it is
 blanked, does not appear. Interim guard, not complete coverage.
+
+---
+
+# Update, 18 Dec 2026 (the name lookup; R3; never-blank built)
+
+## Recorded from Ben
+- Path B (8 courses, 24 rounds: Boat of Garten, Bramley, Greenmeadow, Moray
+  Old, Newport (Gwent), Pennard, St Pierre-Mathern, Whitchurch (Cardiff)): no
+  England Golf course row by name under any country code. Never numbered. This
+  is the case the built identity exists for. The marker statement (M1) is
+  approved to run.
+- Path A (11 courses, 31 rounds): every name resolves to exactly one course
+  row and the country code agrees exactly.
+- STRUCK: the country-code mismatch hypothesis. England Golf's course table
+  holds ENG 453, GB-SCT 36, WAL 11; the Scottish code is present and the names
+  are simply not there.
+- The rating band is a refusal test, never a confirmation. Worst gap among the
+  31 is St Pierre-Old at 3.4 course rating and 9 slope, inside the measured
+  p99 of 5.0 and 15. It refuses none.
+- R3: the R2 rule widened to every round whose England Golf name and country
+  code resolve to exactly one course row carrying a link to a catalogue
+  course, rating refusal applied, refused rounds reported not written, dry run
+  first, refuses unless 26. Kept apart from R2.
+- After R2 and R3 the no-course population is 24, all Path B.
+
+## Two caveats carried in R3's design
+1. A course row existing proves someone's round once carried that number, not
+   that these rounds did. The 26 rest on weaker evidence than the five, which
+   had the analysis row as a second witness.
+2. R3 re-judges 26 rounds and produces the four record changes already on
+   file: Ashburnham (score differential 2.1 to 1.6, stableford 31 to 38, gross
+   tied at 76), Cleeve Hill (-1.4 to -2.1, 35 to 40, 70 to 68), St Pierre Old
+   (stableford 31 to 38, gross 78 to 73), Tenby (1.9 to 1.3, 32 to 38, gross
+   tied at 75). All play dates 2023 or 2024, so silent under the two-day gate;
+   the two gross ties are joint holds.
+
+## Two failure modes in one list (Ben's figures)
+- Numbered once, then never again: St Pierre-Old 18 detached against 1
+  attached, Ashburnham 4 against 1, Tenby 1 against 2, Cleeve Hill 1 against 2.
+- Single rounds falling off a healthy course (the live blanking fault): Abridge
+  184 and 1, South Herts 75 and 1, Sundridge Park East 1,755 and 1, Sundridge
+  Park West 1,594 and 1.
+The never-blank rule addresses only the second. It cannot help a round that
+arrived with no number in the first place.
+
+## Wales and Scotland: what the code says
+Nothing in the code contradicts the finding. Specifically:
+- Sync treats every country alike. The one test is "did this score carry a
+  course number". There is no nation branch anywhere in ingest.
+- The country vocabulary already carries WAL and GB-SCT, so a Welsh or Scottish
+  built row can be checked against the catalogue.
+- One thing the code does assume, and it is the fault itself: a course exists
+  for a round only when a number was sent. Until the built identity ships, a
+  numberless Welsh or Scottish round can have no course at all.
+Not visible from code: whether England Golf's feed distinguishes "course not
+in our table" from "course in our table, number withheld". Both arrive as an
+empty Course block with a name.
+
+## Never-blank and the failed-write rule: BUILT (app code only)
+In the one writer of the round's course (`upsertScores`, all four entry points):
+- no course number in the payload: an existing round is written with the course
+  column left out, so the stored course stays; a new round arrives with none;
+- a different number wins;
+- each sync that keeps a course against an empty feed writes one row to
+  `whs_course_divergence_log` with source `sync_feed_sent_no_course` and the
+  round ids. Best effort: a failed log write is logged and never stops sync;
+- a failed course write is retried one course at a time; rounds carrying a
+  number that still could not be written are not written, keep what they hold,
+  and are returned as failures (`course_write_failed`), which the worker
+  already reports as a partial sync. They are tried again at the next sync.
+Checks: `src/test/whsNeverBlankCourse.test.ts`, 8, all new. No existing check
+changed.
+Known and stated:
+- The log will carry one row per sync per member for as long as such a round
+  sits in that member's latest page. That is "every occurrence is recorded" as
+  ruled; it is noisy by design. The table comment written with the detector
+  describes only the nightly rows and is now incomplete.
+- Not live until published.
+- It does not cover a write made outside sync (a database function or trigger);
+  none is visible from the repository.

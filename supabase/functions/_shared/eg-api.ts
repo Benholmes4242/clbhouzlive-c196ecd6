@@ -689,14 +689,28 @@ export async function upsertCoursesFromScores(
     .upsert(rows, { onConflict: "provider,upstream_course_id" })
     .select("id, upstream_course_id");
 
-  if (error) {
-    console.error("[eg-api] upsert courses failed:", error);
-    return new Map();
+  const idMap = new Map<number, string>();
+  if (!error) {
+    for (const row of data ?? []) {
+      idMap.set(row.upstream_course_id as number, row.id as string);
+    }
+    return idMap;
   }
 
-  const idMap = new Map<number, string>();
-  for (const row of data ?? []) {
-    idMap.set(row.upstream_course_id as number, row.id as string);
+  // The batch failed. Write the courses one at a time so one unstorable course
+  // costs only itself: a number missing from the returned map means "this
+  // course write failed", and upsertScores fails only the rounds that carry it.
+  console.error("[eg-api] upsert courses failed, retrying one at a time:", error.message);
+  for (const row of rows) {
+    const { data: one, error: oneErr } = await client
+      .from("whs_courses")
+      .upsert([row], { onConflict: "provider,upstream_course_id" })
+      .select("id, upstream_course_id");
+    if (oneErr) {
+      console.error(`[eg-api] course write failed number=${row.upstream_course_id}: ${oneErr.message}`);
+      continue;
+    }
+    for (const r of one ?? []) idMap.set(r.upstream_course_id as number, r.id as string);
   }
   return idMap;
 }
@@ -719,6 +733,18 @@ export interface ScoreUpsertResult {
  * Fast path is a single batch statement. If that statement fails, we retry row by
  * row so ONE unstorable score can never lose the other 29 — and every rejection is
  * reported back to the caller rather than swallowed.
+ *
+ * THE ROUND'S COURSE (Ben's rulings, 18 Dec 2026). This is the only writer of
+ * whs_scores.course_id, for all four sync entry points:
+ *  - a round's course is written only from a payload carrying a course number;
+ *  - a payload with no number leaves the stored course exactly as it is: the
+ *    column is left out of the statement, never sent as null;
+ *  - a different number wins;
+ *  - every "feed sent nothing against a round holding a course" is recorded
+ *    (whs_course_divergence_log, source 'sync_feed_sent_no_course');
+ *  - a failed course write never stops the batch and never blanks a course:
+ *    only the rounds carrying that number fail. They are not written, keep
+ *    what they hold, and come back as failures (constraint 'course_write_failed').
  */
 export async function upsertScores(
   client: SupabaseClient,
@@ -749,8 +775,25 @@ export async function upsertScores(
     requestCourseMapping(client, [...courseRows.values()], roundCounts);
   }
 
+  // A number the feed sent but whose course row could not be written.
+  const courseWriteFailed = (s: EgScore) =>
+    s.Course?.CourseId != null && !courseRows.has(s.Course.CourseId);
+  const courseFailures: ScoreUpsertRejection[] = scores
+    .filter((s) => s.WHSScoreUID != null && courseWriteFailed(s))
+    .map((s) => ({
+      whsScoreUid: String(s.WHSScoreUID),
+      playDate: egPlayDateToLocal(s.PlayDate),
+      constraint: "course_write_failed",
+      message: `course ${s.Course!.CourseId} could not be written; round left as stored`,
+    }));
+  for (const f of courseFailures) {
+    console.error(`[eg-api] score held back conn=${connectionId} uid=${f.whsScoreUid} play_date=${f.playDate}: ${f.message}`);
+  }
+  const heldBack = { written: 0, rejected: courseFailures.length, failures: courseFailures };
+
   const rows = scores
     .filter((s) => s.WHSScoreUID != null) // can't dedup without UID
+    .filter((s) => !courseWriteFailed(s))
     .map((s) => ({
       connection_id: connectionId,
       upstream_score_id: s.ScoreId,
@@ -796,28 +839,65 @@ export async function upsertScores(
       raw_payload: s,
     }));
 
-  if (rows.length === 0) return empty;
+  if (rows.length === 0) return heldBack;
 
   const existingUids = new Set<string>();
+  // Stored rounds that hold a course, by uid: the feed must never blank these.
+  const storedCourse = new Map<string, { id: string | null; courseId: string }>();
   {
     const { data: existing, error: exErr } = await client
       .from("whs_scores")
-      .select("whs_score_uid")
+      .select("id, whs_score_uid, course_id")
       .eq("connection_id", connectionId)
       .in("whs_score_uid", rows.map((r) => r.whs_score_uid));
     if (exErr) throw new Error(`[eg-api] existing-uid read failed for ${connectionId}: ${exErr.message}`);
-    for (const r of existing ?? []) existingUids.add(String((r as any).whs_score_uid));
+    for (const r of existing ?? []) {
+      const uid = String((r as any).whs_score_uid);
+      existingUids.add(uid);
+      if ((r as any).course_id) storedCourse.set(uid, { id: (r as any).id ?? null, courseId: (r as any).course_id });
+    }
   }
   const stampedAt = release === "now" ? new Date().toISOString() : null;
-  const withRelease = (row: (typeof rows)[number]) =>
-    existingUids.has(String(row.whs_score_uid)) ? [row] : [{ ...row, released_at: stampedAt }];
-  const oldRows = rows.filter((r) => existingUids.has(String(r.whs_score_uid)));
-  const newRows = rows.filter((r) => !existingUids.has(String(r.whs_score_uid))).map((r) => ({ ...r, released_at: stampedAt }));
+  const isOld = (row: (typeof rows)[number]) => existingUids.has(String(row.whs_score_uid));
+  // An existing round the feed sent no course for: leave the column out, so the
+  // stored course (if any) stays. Never send null over it.
+  const withoutCourse = (row: (typeof rows)[number]) => {
+    const { course_id: _leftAsStored, ...rest } = row;
+    return rest;
+  };
+  const shape = (row: (typeof rows)[number]): Record<string, unknown> =>
+    !isOld(row) ? { ...row, released_at: stampedAt }
+      : row.course_id == null ? withoutCourse(row)
+      : row;
+  const withRelease = (row: (typeof rows)[number]) => [shape(row)];
+  const oldRows = rows.filter((r) => isOld(r) && r.course_id != null).map(shape);
+  const oldRowsNoCourse = rows.filter((r) => isOld(r) && r.course_id == null).map(shape);
+  const newRows = rows.filter((r) => !isOld(r)).map(shape);
 
-  // Two statements so the column list of each is uniform: PostgREST nulls any
-  // column missing from a row in a mixed batch, which would un-release history.
+  // Recorded, never acted on: the feed sent nothing against a round holding a course.
+  {
+    const kept = rows
+      .filter((r) => r.course_id == null && storedCourse.has(String(r.whs_score_uid)))
+      .map((r) => storedCourse.get(String(r.whs_score_uid))!.id)
+      .filter((id): id is string => !!id);
+    if (kept.length > 0) {
+      console.warn(`[eg-api] feed sent no course for ${kept.length} round(s) holding one, conn=${connectionId}; stored course kept`);
+      try {
+        const { error: logErr } = await client
+          .from("whs_course_divergence_log")
+          .insert({ source: "sync_feed_sent_no_course", divergent_count: kept.length, round_ids: kept });
+        if (logErr) console.error("[eg-api] could not record kept courses:", logErr.message);
+      } catch (err) {
+        console.error("[eg-api] could not record kept courses:", (err as Error)?.message ?? err);
+      }
+    }
+  }
+
+  // One statement per column list so each is uniform: PostgREST nulls any
+  // column missing from a row in a mixed batch, which would un-release history
+  // or blank a stored course.
   let error: { message: string } | null = null;
-  for (const batch of [oldRows, newRows]) {
+  for (const batch of [oldRows, oldRowsNoCourse, newRows]) {
     if (batch.length === 0) continue;
     const { error: e } = await client
       .from("whs_scores")
@@ -826,7 +906,7 @@ export async function upsertScores(
   }
 
   if (!error) {
-    return { written: rows.length, rejected: 0, failures: [] };
+    return { written: rows.length, rejected: courseFailures.length, failures: courseFailures };
   }
 
   // Batch failed — one or more rows are unstorable. Retry individually so the
@@ -837,7 +917,7 @@ export async function upsertScores(
   );
 
   let written = 0;
-  const failures: ScoreUpsertRejection[] = [];
+  const failures: ScoreUpsertRejection[] = [...courseFailures];
   for (const row of rows) {
     const { error: rowErr } = await client
       .from("whs_scores")
