@@ -66,6 +66,7 @@ import MediaTray from './components/MediaTray';
 import SlideThumb from './components/SlideThumb';
 import CaptionField from './components/CaptionField';
 import CourseTagSheet from './components/CourseTagSheet';
+import { editCoursesToStage, editCourseWrite } from './lib/editCourses';
 import ScheduleSheetV2 from './components/ScheduleSheetV2';
 import DraftsSheetV2 from './components/DraftsSheetV2';
 import ScheduledPostsSheetV2 from './components/ScheduledPostsSheetV2';
@@ -227,6 +228,8 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   const initialExistingTagsRef = useRef<Record<string, ShotTag>>({});
   /** A course the member chose is never overridden by the date lookup. */
   const memberChoseCourseRef = useRef(false);
+  /** Brief 219: course ids the edited post loaded with; null = not loaded. */
+  const loadedCourseIdsRef = useRef<string[] | null>(null);
   const roundLookupRef = useRef(false);
 
   // Fetch the post's status + scheduled_at (useEditablePost doesn't return them).
@@ -288,11 +291,11 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
       trimEnd: null,
       posterTimestamp: null,
     }));
-    const allCourses = (data.courses ?? []).map((c) => ({
-      id: c.courseId,
-      name: c.courseName,
-      country: c.country,
-    }));
+    // Brief 219: the course shows as it does on a new post (name, place line,
+    // Change), and the ids loaded are remembered so the save only writes
+    // courses the member actually changed. Not loaded = never written.
+    const allCourses = editCoursesToStage(data.courses);
+    loadedCourseIdsRef.current = data.coursesLoaded ? allCourses.map((c) => c.id) : null;
     hydrate({
       caption: data.caption,
       courses: allCourses,
@@ -699,10 +702,12 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     if (saving) return;
     setSaving(true);
     try {
+      // Brief 219: courses are written only when they differ from the ones
+      // loaded; a caption-only edit and a failed course load leave them alone.
+      const courseWrite = editCourseWrite(loadedCourseIdsRef.current, state.courses.map((c) => c.id));
       const patch: Record<string, unknown> = {
         content: state.caption?.length ? state.caption : null,
-        course_id: state.course?.id ?? null,
-        tagged_course_ids: state.courses.map((c) => c.id),
+        ...(courseWrite ? { course_id: courseWrite.course_id, tagged_course_ids: courseWrite.tagged_course_ids } : {}),
         ...(!isPersonalActor || visibility !== initialVisibilityRef.current ? { visibility } : {}),
 
       };
@@ -715,17 +720,18 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
       if (upErr) throw upErr;
       if (!(patched as unknown[] | null)?.length) throw new Error(POST_CHANGE_REFUSED);
 
-      // Sync the single-course junction row to the primary course (best-effort;
-      // full multi-course junction editing stays with useUpdatePost).
-      const { error: pcDelErr } = await supabase.from('post_courses').delete().eq('post_id', editPostId);
-      if (pcDelErr) throw pcDelErr;
-      if (state.course?.id) {
-        const { error: pcInsErr } = await supabase.from('post_courses').insert({
-          post_id: editPostId,
-          course_id: state.course.id,
-          display_order: 0,
-        } as never);
-        if (pcInsErr) throw pcInsErr;
+      // post_courses mirrors the full ordered list, rewritten only with a
+      // course change (removing every course deletes the rows).
+      if (courseWrite) {
+        const { error: pcDelErr } = await supabase.from('post_courses').delete().eq('post_id', editPostId);
+        if (pcDelErr) throw pcDelErr;
+        if (courseWrite.rows.length > 0) {
+          const { error: pcInsErr } = await supabase.from('post_courses').insert(
+            courseWrite.rows.map((r) => ({ post_id: editPostId, ...r })) as never,
+          );
+          if (pcInsErr) throw pcInsErr;
+        }
+        loadedCourseIdsRef.current = courseWrite.tagged_course_ids;
       }
 
       // Removed media rows: snapshot for cleanup, then delete.

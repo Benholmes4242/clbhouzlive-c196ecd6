@@ -8,6 +8,7 @@ import type { ShotTagChoice } from '@/features/post-v2/lib/shotTagWrites';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
+import { orderEditCourseIds } from '@/features/post-v2/lib/editCourses';
 
 /**
  * AUDIENCE COPY RULE — READ BEFORE BUILDING ANY VISIBILITY PICKER.
@@ -49,6 +50,8 @@ export interface EditablePostCourse {
   courseId: string;
   courseName: string;
   country: string | null;
+  subCountry: string | null;
+  thumbnail: string | null;
   displayOrder: number;
 }
 
@@ -63,6 +66,9 @@ export interface EditablePost {
   sourceReviewId: string | null;
   media: EditablePostMedia[];
   courses: EditablePostCourse[];
+  /** Brief 219: false when the course read failed. An edit save then leaves
+   *  course_id, tagged_course_ids and post_courses untouched. */
+  coursesLoaded: boolean;
   /** Resolved server-side: post owner OR (business) owner/admin of actor_id. */
   canManage: boolean;
   /** Set when the post exists but the viewer can't manage it. */
@@ -83,7 +89,7 @@ export function useEditablePost(postId: string | null | undefined) {
       const { data: post, error: postError } = await supabase
         .from('posts')
         .select(
-          'id, user_id, content, visibility, actor_type, actor_id, source_review_id',
+          'id, user_id, content, visibility, actor_type, actor_id, source_review_id, course_id, tagged_course_ids',
         )
         .eq('id', postId)
         .maybeSingle();
@@ -123,6 +129,7 @@ export function useEditablePost(postId: string | null | undefined) {
           sourceReviewId: post.source_review_id,
           media: [],
           courses: [],
+          coursesLoaded: false,
           canManage: false,
           blockedReason: 'review-derived',
         };
@@ -139,6 +146,7 @@ export function useEditablePost(postId: string | null | undefined) {
           sourceReviewId: null,
           media: [],
           courses: [],
+          coursesLoaded: false,
           canManage: false,
           blockedReason: 'not-owner',
         };
@@ -156,15 +164,12 @@ export function useEditablePost(postId: string | null | undefined) {
             .order('created_at', { ascending: true }),
           supabase
             .from('post_courses')
-            .select(
-              'course_id, display_order, golf_courses!inner ( id, name, country )',
-            )
+            .select('course_id, display_order')
             .eq('post_id', post.id)
             .order('display_order', { ascending: true }),
         ]);
 
       if (mediaError) throw mediaError;
-      if (courseError) throw courseError;
 
       const media: EditablePostMedia[] = (mediaRows ?? []).map((row: any, idx: number) => ({
         id: row.id,
@@ -181,12 +186,34 @@ export function useEditablePost(postId: string | null | undefined) {
         displayOrder: typeof row.display_order === 'number' ? row.display_order : idx,
       }));
 
-      const courses: EditablePostCourse[] = (courseRows ?? []).map((row: any, idx: number) => ({
-        courseId: row.course_id,
-        courseName: row.golf_courses?.name ?? '',
-        country: row.golf_courses?.country ?? null,
-        displayOrder: typeof row.display_order === 'number' ? row.display_order : idx,
-      }));
+      // Brief 219: the composer saves a post's course on the post itself, so
+      // read it from there first (tagged order, then course_id), then any
+      // post_courses rows not already listed (older posts). A failed course
+      // read does not fail the edit: it marks the courses as not loaded so the
+      // save cannot clear them.
+      let courses: EditablePostCourse[] = [];
+      let coursesLoaded = !courseError;
+      if (coursesLoaded) {
+        const ids = orderEditCourseIds(
+          (post as { tagged_course_ids?: string[] | null }).tagged_course_ids,
+          (post as { course_id?: string | null }).course_id,
+          ((courseRows ?? []) as Array<{ course_id: string | null }>).map((r) => r.course_id),
+        );
+        if (ids.length > 0) {
+          const { data: courseData, error: courseDataError } = await supabase
+            .from('golf_courses')
+            .select('id, name, country, sub_country, thumbnail_image')
+            .in('id', ids);
+          if (courseDataError) coursesLoaded = false;
+          else {
+            const byId = new Map(((courseData ?? []) as Array<{ id: string; name: string | null; country: string | null; sub_country: string | null; thumbnail_image: string | null }>).map((c) => [c.id, c]));
+            courses = ids.flatMap((id) => {
+              const c = byId.get(id);
+              return c ? [{ courseId: id, courseName: c.name ?? '', country: c.country ?? null, subCountry: c.sub_country ?? null, thumbnail: c.thumbnail_image ?? null, displayOrder: 0 }] : [];
+            }).map((c, displayOrder) => ({ ...c, displayOrder }));
+          }
+        }
+      }
 
       return {
         id: post.id,
@@ -198,6 +225,7 @@ export function useEditablePost(postId: string | null | undefined) {
         sourceReviewId: null,
         media,
         courses,
+        coursesLoaded,
         canManage: true,
         blockedReason: null,
       };

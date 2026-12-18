@@ -12,7 +12,33 @@ export function dedupeGroups(groups: readonly CourseTagRow[][]): CourseTagRow[][
   const seen = new Set<string>();
   return groups.map(g => g.filter(c => { if (seen.has(c.id)) return false; seen.add(c.id); return true; }));
 }
+/** Brief 219: the query as words. Split on spaces and punctuation, words of
+ *  two or more characters, at most the first six. Empty = today's whole-phrase
+ *  search (an empty, one-letter or all-punctuation query). */
+export const COURSE_SEARCH_MAX_WORDS = 6;
+export function courseSearchWords(query: string): string[] {
+  return query.split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 2).slice(0, COURSE_SEARCH_MAX_WORDS);
+}
+/** One filter per word: the word must be in the name or the region. */
+export function courseWordFilter(word: string): string {
+  const w = word.replace(/[\\%_,().]/g, ' ').trim();
+  return `name.ilike.%${w}%,sub_country.ilike.%${w}%`;
+}
+/** Every word is in the name or the region, whatever the case. */
+export function courseMatchesWords(row: { name: string; sub_country?: string | null }, words: readonly string[]): boolean {
+  const name = row.name.toLocaleLowerCase(); const region = (row.sub_country ?? '').toLocaleLowerCase();
+  return words.every(w => { const x = w.toLocaleLowerCase(); return name.includes(x) || region.includes(x); });
+}
 export function rankCourseSearch(rows: readonly CourseTagRow[], query: string, played: ReadonlyMap<string, string>): CourseTagRow[] {
+  const words = courseSearchWords(query);
+  /* Brief 219: several words sort by the first one: names that start with it,
+     then the rest, each alphabetically. One word keeps the ranking it had. */
+  if (words.length > 1) {
+    const first = words[0].toLocaleLowerCase();
+    const starts = (name: string) => (name.toLocaleLowerCase().startsWith(first) ? 0 : 1);
+    return [...rows].sort((a,b) => starts(a.name) - starts(b.name) || a.name.localeCompare(b.name))
+      .slice(0,20).map(c => ({ ...c, playedAt: played.get(c.id) ?? null }));
+  }
   const q = query.trim().toLocaleLowerCase();
   const rank = (name: string) => {
     const n = name.toLocaleLowerCase();

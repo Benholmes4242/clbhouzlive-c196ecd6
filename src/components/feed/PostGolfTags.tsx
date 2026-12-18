@@ -61,6 +61,10 @@ function useEscape(open: boolean, close: () => void) {
   }, [open, close]);
 }
 
+/** Brief 219: the open panel paints above the carousel dots (zIndex 30 in
+ *  MediaCarousel) wherever the two share media. The closed chip keeps 20. */
+export const PLAYED_WITH_PANEL_Z = 31;
+
 export function PlayedWithChip({ people, expanded, onToggle, style, offset }: { people: ReadonlyArray<PlayedWithPerson>; expanded: boolean; onToggle: () => void; style?: React.CSSProperties; offset?: PlayedWithOffset }) {
   const text = withLine(people.map((p) => p.name));
   if (!text) return null;
@@ -96,7 +100,7 @@ export function PlayedWithPanel({ people, onClose, onOpenProfile, style, panelRe
       data-pw-offset={offset}
       onClick={stop} onDoubleClick={stop} onPointerDown={stop} onTouchStart={stop}
       style={{
-        position: 'absolute', left: 12, zIndex: 21, width: 'min(300px, calc(100% - 24px))', boxSizing: 'border-box',
+        position: 'absolute', left: 12, zIndex: PLAYED_WITH_PANEL_Z, width: 'min(300px, calc(100% - 24px))', boxSizing: 'border-box',
         borderRadius: 16, padding: '6px 6px 6px 12px', background: 'rgba(22,22,26,0.55)', backdropFilter: GLASS_BLUR, WebkitBackdropFilter: GLASS_BLUR,
         border: '1px solid rgba(255,255,255,0.16)', color: INK, pointerEvents: 'auto', textAlign: 'left', ...style,
       }}

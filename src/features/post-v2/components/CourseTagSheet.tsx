@@ -13,7 +13,7 @@ import type { StageCourse } from '../hooks/useStageComposer';
 import { usePopularCourses } from '../hooks/usePopularCourses';
 import { usePostCourseGroups } from '../hooks/usePostCourseGroups';
 import { useCourseSearchPlaceholder } from '../hooks/useCourseCatalogueCount';
-import { dedupeGroups, nameParts, rankCourseSearch, type CourseTagRow } from '../lib/postFlowRules';
+import { courseSearchWords, courseWordFilter, dedupeGroups, nameParts, rankCourseSearch, type CourseTagRow } from '../lib/postFlowRules';
 import useKeyboardHeight from '@/hooks/messaging/useKeyboardHeight';
 import '@/styles/post-flow.css';
 interface Props { open:boolean; onClose:()=>void; onDone:(selected:StageCourse[])=>void; selected:StageCourse[]; userId?:string|null; actor?:ActiveActor|null; title?:string; selectionMode?:'single'|'multi' }
@@ -31,8 +31,13 @@ export default function CourseTagSheet({open,onClose,onDone,selected,userId,acto
       setSearching(true);
       const escaped=q.trim().replace(/[\\%_,().]/g,' ');
       try {
-        const {data,error}=await supabase.from('golf_courses').select('id, name, country, sub_country, thumbnail_image')
-          .or(`name.ilike.%${escaped}%,sub_country.ilike.%${escaped}%`).limit(50);
+        /* Brief 219: every word must be in the name or the region, one filter
+           per word; a query with no usable word searches the phrase as before. */
+        const words=courseSearchWords(q);
+        let read=supabase.from('golf_courses').select('id, name, country, sub_country, thumbnail_image');
+        if(words.length)for(const w of words)read=read.or(courseWordFilter(w));
+        else read=read.or(`name.ilike.%${escaped}%,sub_country.ilike.%${escaped}%`);
+        const {data,error}=await read.limit(50);
         if(live)setRows(error?[]:(data??[]).map(c=>({id:c.id,name:c.name,country:c.country,sub_country:c.sub_country,thumbnail:c.thumbnail_image})));
       }catch{if(live)setRows([]);}finally{if(live)setSearching(false);}
     },180);return()=>{live=false;clearTimeout(timer);};
