@@ -123,9 +123,6 @@ verify_jwt = false
 [functions.cleanup-review-videos]
 verify_jwt = false
 
-[functions.delete-review-video]
-verify_jwt = false
-
 
 [functions.create-join-request]
 verify_jwt = true

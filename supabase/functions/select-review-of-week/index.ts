@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalSecret } from '../_shared/internalAuth.ts';
 function getISOWeek(date: Date): number {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const dayNum = d.getUTCDay() || 7;
@@ -12,6 +13,11 @@ function getISOWeek(date: Date): number {
 Deno.serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+  // Scheduled job only: it holds full database access and rewrites the
+  // review of the week, so it runs for no caller without the internal secret.
+  const denied = requireInternalSecret(req, corsHeaders);
+  if (denied) return denied;
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

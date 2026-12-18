@@ -1088,3 +1088,37 @@ Read from the repository only. Nothing was run against the database.
 - Five media maintenance functions opened a full-access database client with no caller check: update-video-references, update-database-urls-to-stream, fix-stream-account-ids, convert-iframe-to-hls, analyze-video-urls. The first took an old and a new link from the request and rewrote every matching row in post media, profile media and review media.
 - Nothing in the app calls any of the five. Each now refuses without the internal secret, before any database client is made (fails closed if the secret is unset).
 - Not changed, listed for ruling: select-review-of-week (public, full access, idempotent per week) and delete-review-video (no caller; acts as the signed-in member and leans on the review-media policies).
+
+## 18 Dec 2026, 14:10 brief: the whole-day rulings
+
+Ben's correction, recorded so it is never revived: the finding that posts had two permissive SELECT policies leaking drafts and followers-only posts was WRONG and is struck. "Friends-only members' personal posts are for friends" is RESTRICTIVE, so it narrows. Only three restrictive SELECT policies exist: posts, user_top_ten_courses, user_top10_exclusions. This report never carried that finding; nothing else here depends on it.
+
+Measured by Ben:
+- course_review_media: 899 rows; 12 pending with no review, all January 2026, none since; zero rows whose owner is not the review's author; zero owner-less rows ever. CRM-1 approved; it replaces the tourniquet rather than dropping it; the original scoped pair stays as the refusal at the top.
+- SELECT triage across anon and PUBLIC: 114 policies on 111 tables open to all; 73 on 49 tables with no identity test; 23 on 21 with an OR branch; 98 on 83 with a clean identity test. Of the 23, three are wrong and all latent: pings (ALL and NEARBY carry no identity test; is_anonymous never referenced, so creator_id is exposed), events (the broken correlation is in the SELECT policy as well as the UPDATE one), user_presence (readable by anyone, nine rows). Shape 2's 73 are unread.
+- beta_waitlist: seven rows, seven distinct emails, busiest hour two. business_analytics_events: 394 rows in 30 days, busiest minute eight. analytics_events: 98,130 rows in 30 days, 30,096 unauthenticated, peak 103 a minute.
+- Backups: seven exist; five already closed. _feed_v3_backup_20260923 holds one row, no reader. gam_course_legends_pre_purge holds 242,204 rows.
+
+Rulings:
+- No rate limits on any of the three paths. Fix analytics attribution (a row carries no member id or the caller's own) and waiting-list integrity (one row per lower(email), an email-shape check), or drop the waiting-list policy if the table is dead.
+- select-review-of-week is guarded with the internal secret; delete-review-video is deleted.
+- REV-1 approved as one block. Drop _feed_v3_backup_20260923. gam_course_legends_pre_purge: table first, then the erasure line.
+- pings, events and user_presence sit behind shape 2 because they are latent; events is fixed when events ship.
+- Course work is complete: 24 rounds remain with no course, all Path B, awaiting M1 and the built-identity route.
+
+Built in this pass:
+- select-review-of-week calls requireInternalSecret straight after the preflight, before any database client. Its scheduled job must present the header or it is refused; the statement that adds the header was sent to Ben in chat.
+- delete-review-video removed: source, config entry and the deployed function.
+- src/test/reviewFunctionsGate.test.ts, three checks.
+
+Found from the code:
+- user_presence: nothing in the app reads or writes it. src/hooks/usePresence.ts is the only file that names the table or calls update_presence, and nothing imports that hook. The live "online" signal is a realtime channel (usePresenceTracker), which does not touch the table. So nothing legitimately needs presence to be public, and the nine rows come from an older build or another caller.
+- Analytics attribution: every client writer sends the signed-in member's own id or null (analyticsEvents.ts holds it from the session, authAnalytics.ts reads the session, businessAnalyticsTracking.ts is passed the viewer's id). The one edge: a hide-time or sign-out-time event sent after the session has ended carries the old id with no valid sign-in; under the new rule that row is refused and lost, where today it is stored. secure-admin-operations writes with full access and is unaffected.
+- beta_waitlist: nothing in src or supabase/functions reads or writes it. Where its form lives cannot be told from this repository.
+- gam_course_legends_pre_purge: no migration or function in the repository creates or fills it; only the erasure sequence names it. It has no rebuild_reason column, so it predates 17 December's rebuild flag. What purge it backs up cannot be told from the repository.
+
+Phase 5, recorded and not started:
+- Six unlinked rows in whs_to_golf_course_map, never reviewed, holding 168 rounds: Tournament Course EG 2725 (not_a_venue, 0.300, 139 rounds), Farleigh-Yellow 9 EG 5366 (create_new_course_suggested, 12), West Malling-Hurricane EG 2565 (create_new_course_suggested, 0.000, 10), International Course EG 2726 (not_a_venue, 5), Fernhill Artisans EG 817 (1), Chestfield EG 532 (echo_no_match, 0.800, 1).
+- whs_map_failure_has_no_course forbids a failure-method row from holding a catalogue course, so the method must change before anything is mapped.
+- Payloads carry no club name, only CapturedByClub ids. Tournament Course appears under eleven club ids, 139 rounds, 21 members: one whs_courses row stands in for many real courses. That needs its own design.
+- The question to answer when Phase 5 opens: where would an admin ever see these six.

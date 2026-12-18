@@ -546,7 +546,7 @@
 - [x] Sync never blanks a stored course; failed course write fails only its rounds; whsNeverBlankCourse.test.ts (8).
 - [x] Never-blank sync published 18 Dec about 09:12 UTC to all four sync entry points.
 - [x] Course-change follow-up built with the same queue reset; full suite 15,324/1,190/0 (+9 checks, +1 file), four quarter JSONs committed alone; reconciliation in .lovable/reports/course-change-requeue/.
-- [ ] Ben: course-change follow-up deployment decision; no deployment made in this pass, never-blank remains live.
+- [x] Course-change follow-up published 18 Dec (Ben: "still needs deploying").
 - [x] P1, P2, P3a run and verified by Ben (26 restored, judged and matching); 24 remain, all Path B.
 - [ ] Ben: M1 (approved, unrun), then the built-identity route for the 24.
 - [ ] Ben: run OM-1 (whs_feed_course_omissions); until then kept courses are recorded in the function log only.
@@ -563,3 +563,14 @@
 - [ ] D1 and D3, rating band as a refusal only.
 - [ ] Anon policy triage (live exposure), then the other standing items listed in the report.
 - [ ] Courses list and Top 100 card show one name for a joint record.
+
+# Whole-day brief (18 Dec 2026, 14:10); report section in .lovable/reports/unmatched-queue/report.md
+- [x] select-review-of-week guarded; delete-review-video deleted; reviewFunctionsGate.test.ts (3).
+- [ ] Ben: SRW-1 then SRW-2 so the review-of-the-week job presents the internal secret (refused until then).
+- [ ] Ben: CRM-1 (replaces the tourniquet), AN-1 (analytics attribution), WL-0 then WL-1 or WL-2, REV-1, BK-1, PP-1.
+- [ ] After Ben drops gam_course_legends_pre_purge: remove its line from _shared/whsErasure.ts.
+- [ ] Shape 2: SH2-1 results, then read each helper that does not test the caller.
+- [ ] Latent, behind shape 2: pings (identity test and is_anonymous), user_presence (nothing in the app uses it), events (when events ship).
+- [ ] Then D1, D3, M1.
+- [ ] Phase 5 (not started): six unreviewed map rows holding 168 rounds; "Tournament Course" is one row standing in for many courses; where an admin would see them.
+- [ ] Standing list: Ben to rule which items come off and which get a dedicated pass (proposal sent in chat).
