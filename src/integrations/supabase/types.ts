@@ -14609,6 +14609,37 @@ export type Database = {
         }
         Relationships: []
       }
+      spatial_ref_sys_fingerprint_log: {
+        Row: {
+          changed: boolean
+          fingerprint: string
+          id: number
+          matches_baseline: boolean
+          ran_at: string
+          row_count: number
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed: boolean
+          fingerprint: string
+          id?: never
+          matches_baseline: boolean
+          ran_at?: string
+          row_count: number
+          source: string
+        }
+        Update: {
+          changed?: boolean
+          fingerprint?: string
+          id?: never
+          matches_baseline?: boolean
+          ran_at?: string
+          row_count?: number
+          source?: string
+        }
+        Relationships: []
+      }
       sr_course_holes: {
         Row: {
           course_id: string | null
@@ -21991,6 +22022,34 @@ export type Database = {
           provider?: Database["public"]["Enums"]["whs_provider"]
           updated_at?: string
           upstream_course_id?: number
+        }
+        Relationships: []
+      }
+      whs_feed_course_omissions: {
+        Row: {
+          first_recorded_at: string
+          last_recorded_at: string
+          member_syncs: number
+          omitted_count: number | null
+          round_ids: string[]
+          run_started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          first_recorded_at?: string
+          last_recorded_at?: string
+          member_syncs?: number
+          omitted_count?: never
+          round_ids?: string[]
+          run_started_at: string
+        }
+        Update: {
+          first_recorded_at?: string
+          last_recorded_at?: string
+          member_syncs?: number
+          omitted_count?: never
+          round_ids?: string[]
+          run_started_at?: string
         }
         Relationships: []
       }
@@ -32584,6 +32643,10 @@ export type Database = {
         Args: { p_response_id: string }
         Returns: undefined
       }
+      spatial_ref_sys_fingerprint_check: {
+        Args: { p_source?: string }
+        Returns: boolean
+      }
       st_3dclosestpoint: {
         Args: { geom1: unknown; geom2: unknown }
         Returns: unknown
@@ -33675,6 +33738,10 @@ export type Database = {
           p_whs_course_id: string
         }
         Returns: boolean
+      }
+      whs_record_feed_course_omissions: {
+        Args: { p_round_ids: string[] }
+        Returns: undefined
       }
       whs_score_publicly_visible: {
         Args: { p_score_id: string }
