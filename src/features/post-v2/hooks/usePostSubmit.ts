@@ -43,7 +43,7 @@ export interface SubmitInput {
   visibility?: PostVisibility;
   /** Played with: member ids written to post_with after the post exists. */
   playedWith?: string[];
-  playedWithPeople?: { id: string; name: string }[];
+  playedWithPeople?: { id: string; name: string; avatarUrl?: string | null }[];
   bestHour?: number | null;
   /** Per-photo course tags, carried with the upload job. */
   shotTags?: ShotTagJob;
@@ -103,6 +103,8 @@ export interface SubmitResult {
   /** Ordered picked media for the card's media block. `file` is absent for
    *  already-uploaded items (edit path) — those have no local preview. */
   taggedNames?: string[];
+  /** Brief 220: the same saved list as taggedNames, with faces for the card. */
+  taggedPeople?: { id: string; name: string; avatarUrl: string | null }[];
   mentionNames?: string[];
   visibility?: PostVisibility;
   isEdit?: boolean;
@@ -222,7 +224,8 @@ export function usePostSubmit() {
       // database trigger on post_with; nothing is sent from here.
       const withResult = input.playedWith?.length ? await writePostWith(postId, userId, input.playedWith) : { saved: [], error: null };
       reportPostWithError(withResult.error, input.playedWith?.length ?? 0, 'create');
-      const taggedNames = withResult.saved.flatMap(id => { const p = input.playedWithPeople?.find(p => p.id === id); return p ? [p.name] : []; });
+      const taggedPeople = withResult.saved.flatMap(id => { const p = input.playedWithPeople?.find(p => p.id === id); return p ? [{ id: p.id, name: p.name, avatarUrl: p.avatarUrl ?? null }] : []; });
+      const taggedNames = taggedPeople.map(p => p.name);
       const holeTags = input.actorType !== 'personal' || (input.visibility ?? 'anyone') !== 'anyone' ? [] : Object.entries(input.shotTags?.items ?? {}).flatMap(([itemId, choice]) => {
         if (!('hole' in choice.tag)) return [];
         const course = (input.courses ?? (input.course ? [input.course] : [])).find(c => c.id === choice.courseId);
@@ -242,6 +245,7 @@ export function usePostSubmit() {
           scheduledAt: bornObj.scheduled_at ?? input.scheduledAt?.toISOString(),
           isScheduled,
           taggedNames,
+          taggedPeople,
           mentionNames: mentions.map(m => m.display.replace(/^@/, '')),
           visibility: input.visibility ?? 'anyone',
           round: input.round,
@@ -274,6 +278,7 @@ export function usePostSubmit() {
       return {
         kind: 'uploading',
         taggedNames,
+        taggedPeople,
         mentionNames: mentions.map(m => m.display.replace(/^@/, '')),
         visibility: input.visibility ?? 'anyone',
         round: input.round,

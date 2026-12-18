@@ -1074,6 +1074,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
               placeholder={t('review.wizard.stepOne.playedWithPlaceholder')}
               offerWhere={t('review.wizard.stepOne.playedWithOffer')}
               inputLabel="Who did you play with?"
+              context="review"
               onActiveChange={setWithActive}
             />
           )}
@@ -1169,7 +1170,8 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
       {viewerIndex != null && createPortal(<MediaPreviewViewer items={media.items.map((item, i) => ({ id: item.id, type: item.type, previewUrl: item.previewUrl, thumbnailUrl: item.posterUrl ?? undefined, order: i,
         ...(item.type === 'video' && item.streamId && !item.previewUrl.startsWith('blob:') ? { hlsUrl: generateStreamHlsUrl(item.streamId) } : {}) }))} initialIndex={viewerIndex} onClose={() => setViewerIndex(null)} />, document.body)}
 
-      <KeyboardDonePill {...keyboard} />
+      {/* Brief 220: hidden while the Played with sheet is open. */}
+      {!withActive && <KeyboardDonePill {...keyboard} />}
 
       {/* §1a: the one question before several paragraphs are thrown away —
           the review's own leave sheet (the shared DiscardDraftDialog is unchanged). */}

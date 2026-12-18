@@ -22,9 +22,21 @@ interface Props {
   bottomOffset?: number;
   /** Opt-in entry-sheet material/geometry; default composer sheets unchanged. */
   surfaceClassName?: string;
+  /** Brief 220, opt-in: the sheet's top sits this many px below the screen top
+   *  (full-height sheet). Default sheets keep their capped heights. */
+  topInset?: number;
+  /** Brief 220, opt-in: a downward swipe that starts outside a
+   *  [data-sheet-no-swipe] region closes the sheet. */
+  swipeDownToClose?: boolean;
+  /** Brief 220, opt-in: the dim behind the sheet. */
+  backdrop?: string;
 }
 
-export default function BottomSheet({ open, title, onClose, children, fullHeight, fixedHeight, bottomOffset, surfaceClassName }: Props) {
+/** A downward swipe closes: 72px or more, and more down than across. */
+export const SHEET_SWIPE_CLOSE_PX = 72;
+
+export default function BottomSheet({ open, title, onClose, children, fullHeight, fixedHeight, bottomOffset, surfaceClassName, topInset, swipeDownToClose, backdrop }: Props) {
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const { t } = useTranslation('common');
 
   /* BRIEF_SHEET_BACK_BEHAVIOUR §2 — THE SECOND PRIMITIVE.
@@ -55,6 +67,17 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
      value, so closed-keyboard geometry is unchanged. */
   const headroom = `calc(100dvh - max(env(safe-area-inset-top, 0px), 47px) - 12px${bottomOffset ? ` - ${bottomOffset}px` : ''})`;
   const cap = (v: string) => `min(${v}, ${headroom})`;
+  const inset = topInset != null ? `calc(100dvh - ${topInset}px${bottomOffset ? ` - ${bottomOffset}px` : ''})` : null;
+  const swipeHandlers = swipeDownToClose ? {
+    onPointerDown: (e: React.PointerEvent) => { swipe.current = (e.target as HTMLElement).closest?.('[data-sheet-no-swipe]') ? null : { x: e.clientX, y: e.clientY }; },
+    onPointerUp: (e: React.PointerEvent) => {
+      const from = swipe.current; swipe.current = null;
+      if (!from) return;
+      const dy = e.clientY - from.y;
+      if (dy >= SHEET_SWIPE_CLOSE_PX && dy > Math.abs(e.clientX - from.x)) onClose();
+    },
+    onPointerCancel: () => { swipe.current = null; },
+  } : {};
 
   return (
     <div
@@ -64,20 +87,22 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
         zIndex: Z.sheet ?? 12003,
         display: 'flex',
         alignItems: 'flex-end',
-        background: 'linear-gradient(to bottom, rgba(15,17,23,0.62) 0px, rgba(15,17,23,0.45) calc(env(safe-area-inset-top, 47px) + 8px), rgba(15,17,23,0.45) 100%)',
+        background: backdrop ?? 'linear-gradient(to bottom, rgba(15,17,23,0.62) 0px, rgba(15,17,23,0.45) calc(env(safe-area-inset-top, 47px) + 8px), rgba(15,17,23,0.45) 100%)',
         paddingBottom: bottomOffset ? `${bottomOffset}px` : undefined,
         transition: 'padding-bottom 180ms cubic-bezier(.2,.8,.2,1)',
       }}
+      data-sheet-backdrop=""
       onClick={onClose}
     >
       <div
         data-sheet-canon=""
         className={`post-v2-sheet ${surfaceClassName ?? ''}`}
         onClick={(e) => e.stopPropagation()}
+        {...swipeHandlers}
         style={{
           width: '100%',
-          maxHeight: cap(fixedHeight ?? '85dvh'),
-          height: fixedHeight ? cap(fixedHeight) : (fullHeight ? cap('85dvh') : 'auto'),
+          maxHeight: inset ?? cap(fixedHeight ?? '85dvh'),
+          height: inset ?? (fixedHeight ? cap(fixedHeight) : (fullHeight ? cap('85dvh') : 'auto')),
           background: SHEET_CANVAS,
           borderTop: `1px solid ${SHEET_EDGE}`,
           borderTopLeftRadius: 20,
@@ -86,10 +111,10 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
           flexDirection: 'column',
           overflow: 'hidden',
           boxShadow: '0 -8px 24px rgba(15,17,23,0.18)',
-          paddingBottom: (fullHeight || fixedHeight) ? undefined : 'env(safe-area-inset-bottom, 0px)',
+          paddingBottom: (fullHeight || fixedHeight || inset) ? undefined : 'env(safe-area-inset-bottom, 0px)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px 0 4px' }}>
+        <div data-sheet-grab="" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px 0 4px' }}>
           <div style={{ width: 36, height: 4, borderRadius: 999, background: 'rgba(255,255,255,0.18)' }} />
         </div>
         {title && (
@@ -104,7 +129,7 @@ export default function BottomSheet({ open, title, onClose, children, fullHeight
             </button>
           </div>
         )}
-        <div style={{ flex: (fullHeight || fixedHeight) ? 1 : '0 1 auto', overflow: 'auto', minHeight: 0 }}>{children}</div>
+        <div style={{ flex: (fullHeight || fixedHeight || inset) ? 1 : '0 1 auto', overflow: 'auto', minHeight: 0 }}>{children}</div>
       </div>
     </div>
   );

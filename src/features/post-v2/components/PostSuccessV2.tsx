@@ -7,20 +7,29 @@
  * pages" row and nothing else, so a chip never claims a tag the row does not.
  * The strip and the status copy share outcomeCurrentItem, so the marked tile
  * is always the shot the copy is about. The viewer is a sibling portal of the
- * overlay, never a child, so no tap inside it reaches the overlay's close. */
+ * overlay, never a child, so no tap inside it reaches the overlay's close.
+ * Brief 220 (posting_screen_mock.html, P1 to P5): several shots are 150x232
+ * tiles, each with its own state (done tick, spinner plus its own bar from the
+ * snapshot's itemProgress, failed mark, waiting dimmed); the status block has a
+ * headline in every state; and the card of what is going up (caption and rows
+ * from the submit result) shows in every state except failed. Scheduled copy
+ * and buttons are as before. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { SubmitResult } from '../hooks/usePostSubmit';
 import { subscribeToJob, getJobSnapshot, type UploadJobSnapshot } from '../lib/postUploadController';
-import { outcomeFacts, uploadFailureCopy } from '../lib/wizardOutcome';
+import { outcomeFacts, postingHeadline, preparingLine, shotPlace, toldLine, uploadFailureCopy } from '../lib/wizardOutcome';
+import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
+import { getInitialsFromName } from '@/lib/avatarFallback';
+import { stripMentionMarkup } from '@/lib/mentions/format';
 import { formatScheduleTime } from '../lib/formatSchedule';
 import { datedSchedule, scheduleDayKey, countdown } from '../lib/postFlowRules';
 import { useClubhouseShare } from '@/components/clubhouse/hooks/useClubhouseShare';
 import { buildDraftFeedPost } from './golf/PostPreview';
 import SlideThumb from './SlideThumb';
-import { wizardTileSize, singleTilePadding } from '../lib/wizardTileRules';
+import { outcomeTileSize, singleTilePadding } from '../lib/wizardTileRules';
 import { chapterTime } from '../lib/videoDetails';
 import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
 import { generateStreamHlsUrl } from '@/config/cloudflareStream';
@@ -61,12 +70,13 @@ export function OutcomeStrip({ result, snapshot, mode, holes, onOpen }: { result
   const count = previews.length;
   const completed = snapshot?.completedFiles ?? 0;
   const current = mode === 'uploading' || mode === 'failed' ? outcomeCurrentItem(result, snapshot) : undefined;
-  const allDone = mode === 'uploading' && count > 0 && completed >= count;
+  // Publishing: every shot is up, so every tile is ticked.
+  const allDone = mode === 'uploading' && count > 0 && (completed >= count || snapshot?.stage === 'publishing');
   const stateOf = (id: string) => {
-    if (mode === 'failed') return current?.id === id ? 'failed' : '';
-    if (mode !== 'uploading') return '';
+    if (mode !== 'uploading' && mode !== 'failed') return '';
     if (allDone || previews.findIndex(m => m.id === id) < completed) return 'done';
-    return current?.id === id ? 'uploading' : 'waiting';
+    if (current?.id === id) return mode === 'failed' ? 'failed' : 'uploading';
+    return 'waiting';
   };
   const followId = allDone ? null : current?.id ?? null;
   useEffect(() => {
@@ -81,10 +91,10 @@ export function OutcomeStrip({ result, snapshot, mode, holes, onOpen }: { result
   }, [mode, followId, media.length]);
   if (!count) return null;
   // Brief 208 §6: one posted shot is centred; two or more stay left-aligned.
-  const singlePad = singleTilePadding(count, media[0] ? wizardTileSize(media[0], count).width : 0);
+  const singlePad = singleTilePadding(count, media[0] ? outcomeTileSize(media[0], count).width : 0);
   return <div ref={stripRef} className="pw-outcome-strip" data-testid="outcome-strip" data-single={count === 1 || undefined} onClick={e => e.stopPropagation()} style={singlePad ? { paddingLeft: singlePad, paddingRight: singlePad } : undefined}>
     {media.map((m, i) => {
-      const size = wizardTileSize(m, count);
+      const size = outcomeTileSize(m, count);
       const state = stateOf(m.id);
       const hole = holes?.get(m.id);
       const timed = m.type === 'video' && typeof m.duration === 'number' && m.duration >= 1;
@@ -95,7 +105,9 @@ export function OutcomeStrip({ result, snapshot, mode, holes, onOpen }: { result
         <SlideThumb item={m} glyph={0}/>
         {timed ? <><span className="pw-strip-duration">{chapterTime(m.duration as number)}</span><span className="pw-strip-play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></> : <span className="pw-strip-number">{i + 1}</span>}
         {typeof hole === 'number' && <span className="pw171-shot-chip" data-tagged="true" style={{ position: 'absolute', left: 8, bottom: 8 }}><Check size={11} strokeWidth={3.2}/>Hole {hole}</span>}
+        {state === 'done' && <span className="pw-outcome-ok" aria-label="Uploaded"><Check size={14} strokeWidth={3.4}/></span>}
         {state === 'uploading' && <span className="pw-outcome-spin" aria-label="Uploading"/>}
+        {state === 'uploading' && <span className="pw-outcome-bar" data-testid="outcome-tile-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, snapshot?.itemProgress?.[m.id] ?? 0))}%` }}/></span>}
         {state === 'failed' && <span className="pw-outcome-bad" aria-label="This shot stopped uploading">!</span>}
       </div>;
     })}
@@ -139,16 +151,25 @@ export default function PostSuccessV2({ result, onDone, onViewPost, onOpenSchedu
   const day = target ? dayKey ? t(`postFlow.${dayKey}`) : datedSchedule(target) : '';
   const remaining = target ? countdown(target, now) : null;
   const confirmed = snapshot?.phase === 'complete' ? { ...result, holeTags: (snapshot.savedHoleTags ?? []).flatMap(tag => { const fact=result.holeTags?.find(f=>f.courseId===tag.courseId&&f.hole===tag.hole); return fact ? [{ ...fact, itemId: tag.itemId }] : []; }) } : result;
-  const facts = uploading || failed ? [] : outcomeFacts(confirmed, scheduled);
+  const facts = failed ? [] : outcomeFacts(confirmed, scheduled, uploading);
   const item = outcomeCurrentItem(result, snapshot);
   const mode = uploading ? 'uploading' : failed ? 'failed' : scheduled ? 'scheduled' : 'live';
   // Chips only where the Hole pages row is shown, from the same confirmed list.
   const holes = new Map<string, number>(facts.some(f => f.label === 'Hole pages') ? (confirmed.holeTags ?? []).flatMap(t => t.itemId ? [[t.itemId, t.hole] as [string, number]] : []) : []);
-  const photos = result.mediaPreviews?.filter(m => m.type === 'image') ?? [];
-  const photoIndex = item ? Math.max(1, photos.findIndex(m => m.id === item.id) + 1) : 1;
-  const pct = Math.max(0, Math.min(100, snapshot?.overallProgress ?? 0));
+  const shots = result.mediaPreviews ?? [];
+  const itemIndex = item ? shots.findIndex(m => m.id === item.id) : -1;
   const stage = snapshot?.stage ?? 'preparing';
-  const stageText = stage==='preparing' ? t('postFlow.preparing') : stage==='publishing' ? t('postFlow.processing') : item?.type==='video' ? <>Uploading video · <b>{Math.round((snapshot?.bytesUploaded??0)/1000000)} of {Math.round((snapshot?.bytesTotal??0)/1000000)} MB</b></> : `Uploading photo ${photoIndex} of ${photos.length}`;
+  const preparing = uploading && stage === 'preparing';
+  const publishing = uploading && stage === 'publishing';
+  const pct = publishing ? 100 : Math.max(0, Math.min(100, snapshot?.overallProgress ?? 0));
+  const megabytes = (bytes?: number) => Math.round((bytes ?? 0) / 1000000);
+  const stageText = preparing ? preparingLine(shots) : publishing ? 'Publishing your post'
+    : <>{shotPlace(item?.type, Math.max(0, itemIndex), shots.length)}{(snapshot?.bytesTotal ?? 0) > 0 && <> · <b>{megabytes(snapshot?.bytesUploaded)} of {megabytes(snapshot?.bytesTotal)} MB</b></>}</>;
+  const live = !uploading && !failed && !scheduled;
+  const told = live ? toldLine(result) : null;
+  const caption = failed ? '' : stripMentionMarkup(result.caption ?? '').trim();
+  const title = uploading ? publishing ? 'Nearly there' : postingHeadline(shots)
+    : failed ? 'Your post didn’t go up' : scheduled ? target ? `Goes live at ${formatScheduleTime(target)}` : 'Scheduled' : result.isEdit ? 'Saved' : 'Your post is live';
   const share = () => {
     const post = buildDraftFeedPost({ caption: result.caption ?? '', media: [], course: null, actor: { id: result.actorId ?? '', type: 'personal', name: result.actorName ?? '', avatarUrl: result.actorAvatarUrl ?? null, username: null }, userId: '' });
     handleShare({ ...post, id: result.postId });
@@ -156,16 +177,29 @@ export default function PostSuccessV2({ result, onDone, onViewPost, onOpenSchedu
   return <>{createPortal(<div className="pw128-outcome pw128-root" role="dialog" aria-modal="true" onClick={failed ? undefined : onDone} style={{ zIndex: 12500 }}>
     <div className="pw-outcome-content" style={{ paddingBottom: footerHeight + 24 }}>
     <OutcomeStrip result={result} snapshot={snapshot} mode={mode} holes={holes} onOpen={setViewerIndex}/>
-    <div className="pw-outcome-status"><div className="pw-outcome-kicker"><i className="pw-outcome-dot" data-tone={failed ? 'failed' : scheduled || uploading ? 'neutral' : 'live'}/>{uploading ? 'Posting' : failed ? 'Upload failed' : scheduled ? 'Scheduled' : 'Live in the Clubhouse'}</div>
-      {!uploading && <h2 className="pw-outcome-title">{failed ? 'Your post didn’t go up' : scheduled ? target ? `Goes live at ${formatScheduleTime(target)}` : 'Scheduled' : result.isEdit ? 'Saved' : 'Posted'}</h2>}
-      {uploading ? <><div className="pw-outcome-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}><div style={{ width: `${pct}%` }}/></div><div className="pw-outcome-stage"><span>{stageText}</span><span>{Math.round(pct)}%</span></div><p className="pw-outcome-body">{t('postFlow.background')}</p></> : failed ? <p className="pw-outcome-body">{uploadFailureCopy(item?.type)}</p> : scheduled && remaining ? <p className="pw-outcome-body">{day} · in {remaining.hours} hr {remaining.minutes} min</p> : result.isEdit ? <p className="pw-outcome-body">Your changes are on the post.</p> : null}
+    <div className="pw-outcome-status" data-outcome-mode={mode}><div className="pw-outcome-kicker"><i className="pw-outcome-dot" data-tone={failed ? 'failed' : scheduled || uploading ? 'neutral' : 'live'} data-pulse={uploading || undefined}/>{uploading ? 'Posting' : failed ? 'Upload failed' : scheduled ? 'Scheduled' : 'Live'}</div>
+      <h2 className="pw-outcome-title">{title}</h2>
+      {uploading ? <>
+        {preparing
+          ? <div className="pw-outcome-progress" data-preparing="" role="progressbar" aria-busy="true" aria-label={preparingLine(shots)}><div/></div>
+          : <div className="pw-outcome-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}><div style={{ width: `${pct}%` }}/></div>}
+        <div className="pw-outcome-stage" data-testid="outcome-stage"><span>{stageText}</span><span data-testid="outcome-percent">{preparing ? '' : `${Math.round(pct)}%`}</span></div>
+        <p className="pw-outcome-body">{publishing ? 'Keep using the app. We’ll tell you when it’s live.' : 'Keep using the app. It finishes in the background and we’ll tell you when it’s live.'}</p>
+      </> : failed ? <p className="pw-outcome-body">{uploadFailureCopy(item?.type, itemIndex, shots.length)}</p> : scheduled && remaining ? <p className="pw-outcome-body">{day} · in {remaining.hours} hr {remaining.minutes} min</p> : result.isEdit ? <p className="pw-outcome-body">Your changes are on the post.</p> : told ? <p className="pw-outcome-body" data-testid="outcome-told">{told}</p> : null}
     </div>
-    {facts.length > 0 && <div className="pw-card pw-outcome-facts">{facts.map(f => <div className="pw-outcome-fact" key={f.label} data-outcome-fact={f.label}><span>{f.label}</span><div><b>{f.value}</b>{f.sub && <small>{f.sub}</small>}</div></div>)}</div>}
+    {!failed && (!!caption || facts.length > 0) && <div className="pw-card pw-outcome-facts" data-testid="outcome-card">
+      <div className="pw-outcome-cardk">{live ? 'Posted' : 'Going up'}</div>
+      {caption && <p className="pw-outcome-caption"><span>{caption}</span></p>}
+      {facts.map(f => <div className="pw-outcome-fact" key={f.label} data-outcome-fact={f.label}><span>{f.label}</span><div>
+        {f.faces && f.faces.length > 0 && <span className="pw-outcome-faces" data-testid="outcome-faces">{f.faces.map(p => <span className="pw-outcome-face" key={p.id} data-outcome-face={p.id}><SquircleAvatar src={p.avatarUrl} alt={p.name} fallback={getInitialsFromName(p.name)} userId={p.id} surface="canvas" size={24} hairlineRing /></span>)}</span>}
+        <span className="pw-outcome-fact-main"><b>{f.value}</b>{f.sub && <small>{f.sub}</small>}</span>
+      </div></div>)}
+    </div>}
     </div>
     <div ref={footerRef} className="pw-outcome-footer" onClick={e => e.stopPropagation()}>
     {!uploading && !failed && <div className="pw-outcome-hint">TAP ANYWHERE ELSE TO CLOSE</div>}
     <div className="pw-outcome-buttons" data-single={uploading || failed}>
-      {uploading ? <button type="button" className="pw-pill" onClick={onDone}>Keep using the app</button> : failed ? <button type="button" className="pw-pill" onClick={onDone}>Done</button> : scheduled ? <><button type="button" className="pw-pill pw-pill-outline" onClick={onOpenScheduled}>View scheduled</button><button type="button" className="pw-pill" onClick={onDone}>Done</button></> : <><button type="button" className="pw-pill pw-pill-outline" onClick={result.isEdit ? onDone : share}>{result.isEdit ? 'Done' : 'Share link'}</button><button type="button" className="pw-pill" onClick={onViewPost}>View post</button></>}
+      {uploading ? <button type="button" className="pw-pill" onClick={onDone}>Keep using the app</button> : failed ? <button type="button" className="pw-pill" onClick={onDone}>Done</button> : scheduled ? <><button type="button" className="pw-pill pw-pill-outline" onClick={onOpenScheduled}>View scheduled</button><button type="button" className="pw-pill" onClick={onDone}>Done</button></> : <><button type="button" className="pw-pill" onClick={onViewPost}>View post</button><button type="button" className="pw-pill pw-pill-outline" onClick={result.isEdit ? onDone : share}>{result.isEdit ? 'Done' : 'Share'}</button></>}
     </div>
     </div>
   </div>, document.body)}{viewerIndex !== null && <OutcomeViewer result={result} index={viewerIndex} onClose={() => setViewerIndex(null)}/>}</>;

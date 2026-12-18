@@ -5,6 +5,11 @@ export function wizardTileSize(item: { naturalWidth?: number; naturalHeight?: nu
   const aspect = item.naturalWidth > 0 && item.naturalHeight > 0 ? item.naturalWidth / item.naturalHeight : .75;
   return { height, width: Math.round(height * Math.max(.6, Math.min(1, aspect))) };
 }
+/** Brief 220: on the posting screen several shots are 150x232 tiles; one shot
+ *  keeps the wizard's own size and centring. */
+export function outcomeTileSize(item: { naturalWidth?: number; naturalHeight?: number }, count: number) {
+  return count > 1 ? { width: 150, height: 232 } : wizardTileSize(item, count);
+}
 export function wizardDragSlot(widths: number[], from: number, dx: number) {
   const direction = dx < 0 ? -1 : 1;
   let slot = from, distance = 0;

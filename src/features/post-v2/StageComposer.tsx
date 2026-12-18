@@ -663,7 +663,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         authorUsername,
         visibility,
         playedWith: isPersonalActor ? withTagged.map((p) => p.id) : [],
-        playedWithPeople: isPersonalActor ? withTagged.map(p => ({ id:p.id, name:p.name })) : [],
+        playedWithPeople: isPersonalActor ? withTagged.map(p => ({ id:p.id, name:p.name, avatarUrl:p.avatarUrl })) : [],
         bestHour: scheduleBestHour,
         shotTags: newShotTagJob(state.media),
         attachedScoreId:isPersonalActor?state.attachedScoreId:null,
@@ -826,6 +826,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         caption: state.caption, actorName: authorName,
         actorId: editable.data.actorId, actorAvatarUrl: authorAvatar, courseName: state.course?.name,
         visibility, taggedNames: isPersonalActor ? withTagged.map(p => p.name) : [],
+        taggedPeople: isPersonalActor ? withTagged.map(p => ({ id: p.id, name: p.name, avatarUrl: p.avatarUrl })) : [],
         mentionNames: extractMentions(state.caption).map(m => m.display.replace(/^@/, '')),
         holeTags: !isPersonalActor || visibility !== 'anyone' ? [] : Object.entries(shotTagMap).flatMap(([itemId, choice]) => {
           if (!isHoleTag(choice.tag)) return [];
@@ -1265,7 +1266,8 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
         {tagAndDetails}
       </div>
 
-      <KeyboardDonePill {...keyboard} />
+      {/* Brief 220: hidden while the Tag people sheet is open. */}
+      {!withActive && <KeyboardDonePill {...keyboard} />}
 
       {/* SHARE — 54px pill and its sub-line. ONE owner (ShareFooter) shared
           with the Preview page so the two cannot drift (PV1). */}

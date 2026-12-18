@@ -97,6 +97,9 @@ export interface UploadJobSnapshot {
   bytesTotal: number;
   savedHoleTags?: SavedHoleTag[];
   currentItemId?: string;
+  /** Brief 220: each shot's own progress, 0..100, keyed by item id (the
+   *  controller's perFile), so a tile can draw its own bar. */
+  itemProgress?: Record<string, number>;
   error?: string;
 }
 
@@ -126,6 +129,7 @@ function emitSnapshot(job: InternalJob) {
   for (const b of Object.values(job.bytesById)) { up += b.uploaded; tot += b.total; }
   job.snapshot.bytesUploaded = up;
   job.snapshot.bytesTotal = tot;
+  job.snapshot.itemProgress = { ...job.perFile };
   for (const l of job.listeners) l(job.snapshot);
   for (const l of globalListeners) l(job.snapshot);
 }
