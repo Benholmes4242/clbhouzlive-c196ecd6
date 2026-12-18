@@ -21892,6 +21892,31 @@ export type Database = {
           },
         ]
       }
+      whs_course_divergence_log: {
+        Row: {
+          divergent_count: number
+          id: number
+          ran_at: string
+          round_ids: string[]
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          divergent_count: number
+          id?: never
+          ran_at?: string
+          round_ids?: string[]
+          source: string
+        }
+        Update: {
+          divergent_count?: number
+          id?: never
+          ran_at?: string
+          round_ids?: string[]
+          source?: string
+        }
+        Relationships: []
+      }
       whs_course_match_requests: {
         Row: {
           created_at: string
