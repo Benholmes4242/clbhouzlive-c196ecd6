@@ -21,7 +21,7 @@ import { PostTaggedSection, toldWhenItPosts } from '@/features/post-v2/component
 import { TAG_SHEET_TOP, TAP_SLOP_PX } from '@/features/post-v2/components/golf/TagPeopleSheet';
 import { SHEET_SWIPE_CLOSE_PX } from '@/features/post-v2/components/BottomSheet';
 import PostSuccessV2, { OutcomeStrip } from '@/features/post-v2/components/PostSuccessV2';
-import { outcomeFacts, postingHeadline, preparingLine, toldLine, uploadFailureCopy } from '@/features/post-v2/lib/wizardOutcome';
+import { cardNames, outcomeFacts, postingHeadline, preparingLine, scheduledHeadline, scheduledLine, toldLine, uploadFailureCopy, uploadingLine } from '@/features/post-v2/lib/wizardOutcome';
 import { outcomeTileSize, wizardTileSize } from '@/features/post-v2/lib/wizardTileRules';
 import { MAX_PLAYED_WITH } from '@/features/post-v2/lib/golfPostRules';
 
@@ -347,7 +347,7 @@ describe('Brief 220 B: the posting screen', () => {
     expect(card.querySelector('.pw-outcome-caption')?.textContent).toBe('When it’s wet on course, it’s practice time!');
     expect([...card.querySelectorAll('[data-outcome-fact]')].map(r => r.getAttribute('data-outcome-fact'))).toEqual(['Course', 'Tagged', 'Who can see it']);
     expect(fact('Course')?.querySelector('b')?.textContent).toBe('Sundridge Park (East Course)');
-    expect(fact('Tagged')?.querySelector('b')?.textContent).toBe('Simon, Matt, Julian, Cypha');
+    expect(fact('Tagged')?.querySelector('b')?.textContent).toBe('Simon, Matt, Julian and 1 more');
     expect(fact('Tagged')?.querySelector('small')?.textContent).toBe('Told when it’s live');
     expect([...fact('Tagged')!.querySelectorAll('[data-outcome-face]')].map(f => f.getAttribute('data-outcome-face'))).toEqual(['simon', 'matt', 'julian']);
     expect(fact('Who can see it')?.querySelector('b')?.textContent).toBe('Everyone');
@@ -397,15 +397,67 @@ describe('Brief 220 B: the posting screen', () => {
     expect(buttons()).toEqual(['Done']);
     expect(document.querySelector('.pw-outcome-hint')).toBeNull();
   });
-  it('scheduled: the card with the "Going up" kicker, and its two buttons', () => {
-    page(submitted({ kind: 'scheduled', jobId: undefined, isScheduled: true, scheduledAt: new Date(Date.now() + 11 * 3600_000).toISOString() }));
+  it('scheduled: the card with the "Going up" kicker, See scheduled (outline) then Done (solid)', () => {
+    const onOpenScheduled = vi.fn();
+    h.snapshot = null;
+    render(<PostSuccessV2 result={submitted({ kind: 'scheduled', jobId: undefined, isScheduled: true, scheduledAt: new Date(Date.now() + 11 * 3600_000).toISOString() })} onDone={vi.fn()} onViewPost={vi.fn()} onOpenScheduled={onOpenScheduled} />);
     expect(document.querySelector('.pw-outcome-kicker')?.textContent).toBe('Scheduled');
     const card = screen.getByTestId('outcome-card');
     expect(card.querySelector('.pw-outcome-cardk')?.textContent).toBe('Going up');
     expect(fact('Tagged')?.querySelector('small')?.textContent).toBe('Told when it’s live');
-    expect(buttons()).toHaveLength(2);
-    expect(buttons()[1]).toBe('Done');
+    expect(buttons()).toEqual(['See scheduled', 'Done']);
+    const [see, done] = [...document.querySelectorAll('.pw-outcome-buttons button')];
+    expect(see.classList.contains('pw-pill-outline')).toBe(true);
+    expect(done.classList.contains('pw-pill-outline')).toBe(false);
+    fireEvent.click(see);
+    expect(onOpenScheduled).toHaveBeenCalledTimes(1);
+    expect(title()).toMatch(/^Goes live at \d{2}:\d{2} (today|tomorrow)$/);
+    expect(screen.getByTestId('outcome-countdown').textContent).toBe('In 11 hours 0 minutes.');
     expect(document.querySelector('.pw-outcome-hint')).not.toBeNull();
+  });
+  it('the scheduled headline names today, tomorrow, or the day beyond tomorrow', () => {
+    const now = new Date(2026, 11, 18, 19, 50);
+    expect(scheduledHeadline(new Date(2026, 11, 18, 21, 15), now)).toBe('Goes live at 21:15 today');
+    expect(scheduledHeadline(new Date(2026, 11, 19, 7, 30), now)).toBe('Goes live at 07:30 tomorrow');
+    expect(scheduledHeadline(new Date(2026, 11, 21, 7, 30), now)).toBe('Goes live at 07:30 on Mon 21 Dec');
+  });
+  it('the scheduled line drops 0 hours and uses singular for 1 hour and 1 minute', () => {
+    const now = new Date(2026, 11, 18, 19, 50);
+    const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
+    expect(scheduledLine(at(11 * 60 + 40), now)).toBe('In 11 hours 40 minutes.');
+    expect(scheduledLine(at(45), now)).toBe('In 45 minutes.');
+    expect(scheduledLine(at(1), now)).toBe('In 1 minute.');
+    expect(scheduledLine(at(61), now)).toBe('In 1 hour 1 minute.');
+    expect(scheduledLine(at(120), now)).toBe('In 2 hours 0 minutes.');
+  });
+  it('one shot reads "Uploading your video" with megabytes, or "Uploading your photo" with none', () => {
+    expect(uploadingLine('video', 0, 1)).toBe('Uploading your video');
+    expect(uploadingLine('image', 0, 1)).toBe('Uploading your photo');
+    expect(uploadingLine('video', 1, 3)).toBe('Video 2 of 3');
+    expect(uploadingLine('image', 0, 2)).toBe('Photo 1 of 2');
+    const one = page(submitted({ mediaPreviews: [shot('a')] }), snap({ totalFiles: 1, completedFiles: 0, currentItemId: 'a', itemProgress: { a: 46 } }));
+    expect(screen.getByTestId('outcome-stage').firstElementChild?.textContent).toBe('Uploading your video · 21 of 46 MB');
+    one.unmount();
+    page(submitted({ mediaPreviews: [shot('a', 'image')] }), snap({ totalFiles: 1, completedFiles: 0, currentItemId: 'a', itemProgress: { a: 46 } }));
+    expect(screen.getByTestId('outcome-stage').firstElementChild?.textContent).toBe('Uploading your photo');
+  });
+  it('one shot that stops is "The video stopped uploading", never "Video 1 of 1"', () => {
+    expect(uploadFailureCopy('video', 0, 1)).toBe('The video stopped uploading, so nothing was published and nobody was told.');
+    expect(uploadFailureCopy('image', 0, 1)).toBe('The photo stopped uploading, so nothing was published and nobody was told.');
+  });
+  it('the Tagged and Notified rows name at most three people, then "and N more", on one line', () => {
+    const eight = ['Simon Savage', 'Matt Ward', 'Julian Roe', 'Cypha Lee', 'Ann Day', 'Bo Fox', 'Cy Gil', 'Di Hay'];
+    expect(cardNames(eight)).toBe('Simon, Matt, Julian and 5 more');
+    expect(cardNames(eight.slice(0, 4))).toBe('Simon, Matt, Julian and 1 more');
+    expect(cardNames(eight.slice(0, 3))).toBe('Simon, Matt, Julian');
+    expect(cardNames(eight.slice(0, 1))).toBe('Simon');
+    expect(outcomeFacts(submitted({ taggedNames: eight }), false, true).find(r => r.label === 'Tagged')?.value).toBe('Simon, Matt, Julian and 5 more');
+    const live = outcomeFacts(submitted({ kind: 'published', taggedNames: eight }));
+    expect(live.find(r => r.label === 'Notified')?.value).toBe('Simon, Matt, Julian and 5 more');
+    expect(live.find(r => r.label === 'Notified')?.faces).toHaveLength(3);
+    expect(outcomeFacts(submitted({ kind: 'published', isEdit: true, taggedNames: eight })).find(r => r.label === 'Tagged')?.value).toBe('Simon, Matt, Julian and 5 more');
+    const css = readFileSync('src/styles/post-wizard128.css', 'utf8');
+    expect(css).toContain('.pw-outcome-fact[data-outcome-fact="Tagged"] .pw-outcome-fact-main>b,.pw-outcome-fact[data-outcome-fact="Notified"] .pw-outcome-fact-main>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}');
   });
   it('the new styles use weights 400 to 700 only, never change size on press, and still the soft bar under reduced motion', () => {
     const css = readFileSync('src/styles/post-wizard128.css', 'utf8');

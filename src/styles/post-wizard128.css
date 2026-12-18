@@ -260,6 +260,8 @@
 .pw-outcome-caption{margin:0;padding:10px 0 12px;font-size:14px;line-height:1.45;color:var(--pw-ink)}
 .pw-outcome-caption>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .pw-outcome-fact-main{min-width:0;display:block}
+/* Brief 220 ruling: at most three names then "and N more", on one line. */
+.pw-outcome-fact[data-outcome-fact="Tagged"] .pw-outcome-fact-main>b,.pw-outcome-fact[data-outcome-fact="Notified"] .pw-outcome-fact-main>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pw-outcome-faces{display:flex;flex:none}
 .pw-outcome-face{display:block;flex:none;width:24px;height:24px;border-radius:34%;box-shadow:0 0 0 2px #131317;margin-left:-4px;background:#1B1B20;position:relative}
 .pw-outcome-face:first-child{margin-left:0}

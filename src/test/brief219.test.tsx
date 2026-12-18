@@ -79,7 +79,7 @@ vi.mock('@/components/clubhouse/hooks/useClubhouseShare', () => ({ useClubhouseS
 import StageComposer from '@/features/post-v2/StageComposer';
 import { useEditablePost } from '@/hooks/useEditablePost';
 import { editCourseWrite, editCoursesToStage, orderEditCourseIds } from '@/features/post-v2/lib/editCourses';
-import { COURSE_SEARCH_MAX_WORDS, courseMatchesWords, courseSearchWords, courseWordFilter, rankCourseSearch } from '@/features/post-v2/lib/postFlowRules';
+import { COURSE_SEARCH_MAX_WORDS, courseMatchesWords, courseSearchWords, courseWordFilter, nameParts, rankCourseSearch } from '@/features/post-v2/lib/postFlowRules';
 import { PLAYED_WITH_PANEL_Z, PlayedWithMediaOverlay, PlayedWithViewerChip } from '@/components/feed/PostGolfTags';
 
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -237,6 +237,26 @@ describe('Brief 219 §2: course search matches word by word', () => {
     const rows = ['The Sundridge Park East', 'Sundridge Park West East', 'Abbey Sundridge Park East', 'Sundridge Park East'].map((n, i) => ({ id: String(i), name: n }));
     expect(rankCourseSearch(rows, 'sundridge park east', new Map([['0', '2026-10-28']])).map(c => c.name))
       .toEqual(['Sundridge Park East', 'Sundridge Park West East', 'Abbey Sundridge Park East', 'The Sundridge Park East']);
+  });
+  it('several words: every matched word is marked, each occurrence, whatever the case', () => {
+    expect(nameParts(name, 'sundridge park east course')).toEqual([
+      { text: 'Sundridge', hit: true }, { text: ' ', hit: false }, { text: 'Park', hit: true }, { text: ' Golf Club (', hit: false },
+      { text: 'East', hit: true }, { text: ' ', hit: false }, { text: 'Course', hit: true }, { text: ')', hit: false },
+    ]);
+    expect(nameParts('Park Hill Park', 'PARK hill').filter(p => p.hit).map(p => p.text)).toEqual(['Park', 'Hill', 'Park']);
+    expect(nameParts('Royal Lytham', 'royal zz')).toEqual([{ text: 'Royal', hit: true }, { text: ' Lytham', hit: false }]);
+    expect(nameParts('Parkstone', 'park stone')).toEqual([{ text: 'Parkstone', hit: true }]);
+    expect(nameParts('Eastbourne', 'east astb')).toEqual([{ text: 'Eastb', hit: true }, { text: 'ourne', hit: false }]);
+  });
+  it('one word marks exactly as before', () => {
+    expect(nameParts(name, 'park')).toEqual([{ text: 'Sundridge ', hit: false }, { text: 'Park', hit: true }, { text: ' Golf Club (East Course)', hit: false }]);
+    expect(nameParts(name, '')).toEqual([{ text: name, hit: false }]);
+    expect(nameParts('St Andrews', 'st a')).toEqual([{ text: 'St A', hit: true }, { text: 'ndrews', hit: false }]);
+    expect(nameParts(name, 'zz')).toEqual([{ text: name, hit: false }]);
+  });
+  it('the sheet draws each matched word in the same mark as a single match', async () => {
+    const src = readFileSync('src/features/post-v2/components/CourseTagSheet.tsx', 'utf8');
+    expect(src).toContain('nameParts(row.name,query).map((p,i)=>p.hit?<mark key={i}>{p.text}</mark>:<span key={i}>{p.text}</span>)');
   });
   describe('the sheet', () => {
     const search = async (text: string) => {

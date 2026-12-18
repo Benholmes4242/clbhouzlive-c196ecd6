@@ -8,6 +8,8 @@
 import type { SubmitResult } from '../hooks/usePostSubmit';
 import { ordinal } from './composerGolfRules';
 import { visibilityLabel } from './golfPostRules';
+import { formatScheduleTime } from './formatSchedule';
+import { countdown, datedSchedule, scheduleDayKey } from './postFlowRules';
 import { shortCourseName } from '@/features/courses/_shared/courseLabel';
 export type OutcomeFace = { id: string; name: string; avatarUrl: string | null };
 export interface OutcomeFact { label: string; value: string; sub?: string; faces?: OutcomeFace[] }
@@ -23,12 +25,20 @@ const names = joinFirstNames;
 const canClaimNotified = (result: SubmitResult) => result.visibility != null && NOTIFIED_OUTCOME_VISIBILITIES.includes(result.visibility);
 /** The card shows at most this many faces. */
 export const OUTCOME_FACES = 3;
+/** The Tagged and Notified rows name at most this many people, then count the rest. */
+export const OUTCOME_NAMES = 3;
+/** "Simon, Matt, Julian" or "Simon, Matt, Julian and 5 more". */
+export function cardNames(values?: readonly string[]): string {
+  const list = firstNames(values);
+  const more = list.length - OUTCOME_NAMES;
+  return more > 0 ? `${list.slice(0, OUTCOME_NAMES).join(', ')} and ${more} more` : list.join(', ');
+}
 /** `pending` = the post is not live yet (uploading or scheduled). */
 export function outcomeFacts(result: SubmitResult, scheduled = false, uploading = false): OutcomeFact[] {
   const rows: OutcomeFact[] = [];
   const pending = scheduled || uploading;
   const tagged = names(result.taggedNames), mentioned = names(result.mentionNames);
-  const taggedList = firstNames(result.taggedNames).join(', ');
+  const taggedList = cardNames(result.taggedNames);
   const faces = result.taggedPeople?.length ? result.taggedPeople.slice(0, OUTCOME_FACES) : undefined;
   if (!result.isEdit && result.courseName) rows.push({ label: 'Course', value: shortCourseName(result.courseName) });
   if (result.isEdit && tagged) rows.push({ label: 'Tagged', value: taggedList, faces });
@@ -67,12 +77,28 @@ export function preparingLine(shots: readonly Shot[]): string {
   if (!shots.length) return 'Getting your post ready';
   return `Getting your ${noun(shots)}${shots.length === 1 ? '' : 's'} ready`;
 }
-/** "Video 2 of 3": the shot's place among everything submitted. */
+/** "Video 2 of 3": the shot's place among everything submitted. Two or more shots only. */
 export function shotPlace(type: string | undefined, index: number, count: number): string {
   return `${type === 'video' ? 'Video' : 'Photo'} ${index + 1} of ${count}`;
 }
+/** The words of the stage line while a shot is going up: one shot is
+ *  "Uploading your video" / "Uploading your photo"; several are "Video 2 of 3". */
+export function uploadingLine(type: string | undefined, index: number, count: number): string {
+  return count > 1 ? shotPlace(type, index, count) : `Uploading your ${type === 'video' ? 'video' : 'photo'}`;
+}
 export function uploadFailureCopy(type?: string, index?: number, count?: number) {
   const tail = 'so nothing was published and nobody was told.';
-  if ((type === 'video' || type === 'image') && index != null && index >= 0 && count) return `${shotPlace(type, index, count)} stopped uploading, ${tail}`;
+  if ((type === 'video' || type === 'image') && index != null && index >= 0 && count != null && count > 1) return `${shotPlace(type, index, count)} stopped uploading, ${tail}`;
   return type === 'video' ? `The video stopped uploading, ${tail}` : type === 'image' ? `The photo stopped uploading, ${tail}` : `The upload stopped, ${tail}`;
+}
+/** Scheduled (P5): "Goes live at 07:30 today", "… tomorrow", or "… on Mon 21 Dec". */
+export function scheduledHeadline(target: Date, now: Date): string {
+  const key = scheduleDayKey(target, now);
+  return `Goes live at ${formatScheduleTime(target)} ${key ?? `on ${datedSchedule(target)}`}`;
+}
+/** "In 11 hours 40 minutes." No hours part at 0 hours; "1 hour", "1 minute". */
+export function scheduledLine(target: Date, now: Date): string {
+  const { hours, minutes } = countdown(target, now);
+  const h = hours > 0 ? `${hours} ${hours === 1 ? 'hour' : 'hours'} ` : '';
+  return `In ${h}${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`;
 }

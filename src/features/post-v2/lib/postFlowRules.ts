@@ -50,17 +50,27 @@ export function rankCourseSearch(rows: readonly CourseTagRow[], query: string, p
   return [...rows].sort((a,b) => rank(a.name) - rank(b.name) || Number(played.has(b.id)) - Number(played.has(a.id)) || a.name.localeCompare(b.name))
     .slice(0,20).map(c => ({ ...c, playedAt: played.get(c.id) ?? null }));
 }
+/** One word (or a phrase with no usable word) marks the typed text, as before.
+ *  Brief 219: two or more words mark every occurrence of each word, whatever
+ *  the case; overlapping matches join into one mark. */
 export function nameParts(name: string, query: string): { text: string; hit: boolean }[] {
   const q = query.trim().toLocaleLowerCase();
   if (!q) return [{ text: name, hit: false }];
+  const words = courseSearchWords(query);
+  const needles = words.length > 1 ? [...new Set(words.map(w => w.toLocaleLowerCase()))] : [q];
+  const lower = name.toLocaleLowerCase();
+  const spans: [number, number][] = [];
+  for (const n of needles) for (let at = lower.indexOf(n); at >= 0; at = lower.indexOf(n, at + n.length)) spans.push([at, at + n.length]);
+  spans.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const parts: { text: string; hit: boolean }[] = [];
   let pos = 0;
-  while (pos < name.length) {
-    const at = name.toLocaleLowerCase().indexOf(q, pos);
-    if (at < 0) { parts.push({text:name.slice(pos),hit:false}); break; }
-    if (at > pos) parts.push({text:name.slice(pos,at),hit:false});
-    parts.push({text:name.slice(at,at+q.length),hit:true}); pos = at+q.length;
+  for (let i = 0; i < spans.length; i++) {
+    let [from, to] = spans[i];
+    while (i + 1 < spans.length && spans[i + 1][0] <= to) to = Math.max(to, spans[++i][1]);
+    if (from > pos) parts.push({ text: name.slice(pos, from), hit: false });
+    parts.push({ text: name.slice(from, to), hit: true }); pos = to;
   }
+  if (pos < name.length) parts.push({ text: name.slice(pos), hit: false });
   return parts;
 }
 export function bestHour(rows: readonly BestHourRow[], now: Date): number | null {
