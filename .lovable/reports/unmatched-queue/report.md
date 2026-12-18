@@ -640,3 +640,101 @@ Consequences:
   blanking courses.
 Not established: which course the two had (statement in chat), and how many of
 the other 43 and the ten once had one.
+
+---
+
+# Update, 18 Dec 2026 (the fifteen bests; writers; which column each stage reads)
+
+Read from the repository only. Nothing run against the database, nothing built.
+Statements are in chat.
+
+## Recorded from Ben
+- All fifteen bests rows name the same catalogue course as the analysis row
+  (Carlisle 10, Sundridge Park East 4, South Herts 1).
+- Restore the round's course on five rounds; analysis rows and bests untouched;
+  stamps stay. Rule per round: the England Golf course row whose name equals the
+  payload name AND whose link row points at the analysis row's catalogue course.
+  Exactly one, or the round is not restored and is reported by name. No fuzzy
+  fallback, no map-only fallback.
+- D2 is seven rounds, derived at run time (stamped, no analysis course, no
+  bests, no awards), self-checked to seven. Not built before the restore.
+- Sync: never blank a stored course; a different number wins; every "feed sent
+  nothing against a round holding a course" is recorded. A failed course write
+  fails only the rounds that depend on it; never stop the batch.
+- Tie rule accepted as stated.
+
+## Every writer of whs_scores in the repository
+One function writes the course column: `upsertScores` (`_shared/eg-api.ts`),
+reached only through `fetchAndUpsertRounds` (`_shared/whs-fetch-core.ts`).
+Four entry points call it:
+1. `whs-sync-worker`: cron every two minutes; works through the run enqueued by
+   `whs-sync-enqueue` (08:00, 14:00, 20:00, 02:00 UTC), PACED across
+   `drain_window_minutes` from the run's first enqueue. A connection is written
+   whenever its turn comes in that window, and again on a retry after
+   `stale_after_minutes`. So one 02:00 run can write at 02:34 and at 04:32.
+2. `sync-whs-due`: the older sweep (job name `sync-whs-due-every-6h`, minute 0
+   of every sixth hour). Whether it is still scheduled is not in the repository.
+3. `sync-whs-one`: a member's own "sync now", any time.
+4. `connect-whs`: connecting or reconnecting.
+Writers of other columns only: hole detail (`enrichScoresWithHoles`, from the
+three sync paths and `backfill-whs-holes`) sets the hole flag and hole payload;
+the awards job sets the version stamp; `whs-release` / the worker set
+`released_at`. Deletes: erasure, delete-my-handicap-data and account deletion,
+through the connection.
+Not visible: database triggers, database functions and cron commands. Which
+writer produced 04:32 is settled by the queue row, not by the code.
+
+## Which column each stage reads
+- Awards job: reads the ROUND's course (`whs_scores.course_id`), resolves the
+  catalogue course through the one gate, and WRITES the analysis row's course
+  from it on every judging, first or repeat.
+- Bests: read the analysis course just computed in the same pass. Never re-read
+  later. `updated_at` on a bests row moves whenever ANY round by that member at
+  that course is folded; it does not mean the round named in `best_score_id`
+  was re-read.
+- Record boards: rebuilt from analysis rows by catalogue course.
+- Round post builder: a database job, not in the repository. Ben's reading.
+- Course detail page, club analytics, Top 100, courses played: database
+  functions; every key visible from the app is the analysis course or the map.
+- Readers of the round's own course in the app: the member's handicap round
+  lists and round page, friends' last rounds, head-to-head, the round post
+  card's course name, shared rounds in Messages (joined on date and course),
+  weather backfill, and the matching screens and their counts.
+
+## What that changes
+- The expectation "little but the matching screens reads it" does not hold.
+- The five still carry an analysis course only because they have not been
+  judged again since they were blanked. The next judging of any of them (a
+  counting-flag change at sync, hole detail arriving, a link change, a gender
+  change) rewrites the analysis course to nothing, and the board step is
+  skipped, so the old board row stays until another round at that course
+  rebuilds it. After that the restore rule cannot resolve the round and the
+  detector cannot see it.
+- So "five" is "blanked and not yet re-judged". How many of the other fifty
+  are "blanked and re-judged" is not established.
+- A restored round still in the member's latest thirty is blanked again at the
+  next sync if England Golf still sends no course. The never-blank rule has to
+  be live for the restore to hold.
+- D2's seven: the proof they were never folded is that their analysis rows have
+  not been touched since 24 July and name no course, so the 21 September bulk
+  pass had no course to fold them at. "Zero bests" alone would not prove it: a
+  folded round that is not a personal best names no bests row.
+
+## Ties: read, not asserted
+- Two names shown: the Record Book on the course page (two names, or "first &
+  n others"), Up for grabs on the You tab, the Champions boards, the featured
+  round card ("Joint record").
+- One name by construction: the Courses list and Top 100 card
+  (`get_course_record_holders`, one row per course, order decided in the
+  database, not visible) and the same record in the post course context.
+- No name when joint: the Clubhouse/Explore record signal drops a course with
+  more than one first place rather than pick one.
+- Titles: joint firsts already count for each holder when the board has more
+  than one claimant (`legendTitles.ts`, live). No new inflation; the joiner
+  gains one title, the standing holder's count does not move.
+
+## Detector
+A cron command with no function, one run a day, writing to a log table in the
+shape of the retention log. Limit: it sees only rounds whose analysis row still
+names a course; a round blanked before it is judged, or re-judged after it is
+blanked, does not appear. Interim guard, not complete coverage.

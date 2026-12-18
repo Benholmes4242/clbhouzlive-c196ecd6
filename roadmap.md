@@ -1,3 +1,9 @@
+# Lost round courses (18 Dec 2026)
+- [x] Writers of rounds named; which column each stage reads; tie surfaces read. Report updated.
+- [ ] Waits on Ben: W1 (who wrote 04:32), restore dry run then write, detector statements, E1 (the 19 courses).
+- [ ] Waits on Ben: whether the never-blank rule ships ahead of the new sync so the restore holds.
+- [ ] After the restore: D2 at seven, then D1 and D3.
+
 # Brief 215b/215c — approved test rulings
 - [x] Both approved diffs applied exactly; no other test changes.
 - [x] Four shards, each committed; 15,259 / 1,186, 14 failing (consent only); previous run under brief215c/before-edits/.
