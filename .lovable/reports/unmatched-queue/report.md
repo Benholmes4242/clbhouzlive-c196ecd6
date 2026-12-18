@@ -958,3 +958,37 @@ With `evaluator_version_last` already at the version: the analysis row is rewrit
 
 ### R3 as one sequence
 P1 restore (R3 with the corrected closing messages and a course-gate pre-flight), P2 re-queue exactly the rounds P1 logged, P3 verification. Delivered in chat only. Open: a round whose link the course gate does not accept is restored but its analysis will name no course until the link is confirmed; P1's dry run lists them.
+
+## 18 Dec 2026, 09:37 brief: course-change re-queue and six rulings
+
+### Course change: the same fault, not a new one
+Built in the existing before/after sync helper (`counter-requeue.ts`): snapshot the course alongside the counting flag; re-queue a stored, released round that gains a course or changes course. Same key, version 1, status queued, attempts 0, error null, processed_at null, enqueued_at now. New rounds, unreleased rounds and unchanged courses are left to their existing paths. Nine new checks in whsCourseChangeRequeue.test.ts; no existing test altered. This follow-up is not deployed yet; never-blank remains the earlier live change. The detector extension is delivered to Ben in chat, never run here: original null-round/named-analysis direction plus a non-null effective catalogue course differing from analysis, distinct round ids, same table and cron/manual source.
+
+### P2 and P3 ruling
+P1 restores all 26. P2 resets only gate-accepted rounds, reports rejected rounds by England Golf name and date, and leaves their restored round course intact. Sundridge Park East: restored, awaiting mapping confirmation before re-judging (expected, not verified here). P3 counts rejected rounds separately; they do not enter its judged/analysis-match pass denominator. P2 dry run and verification statements are supplied complete in chat. No queue operation was run here.
+
+### D2
+Deferred until P1/P2/P3 have completed and been verified. Seven derived at runtime: Moray Old 18–20 June 2024, Pennard 26–28 June 2024, Sundridge Park-West 8 June 2025. A before-image and timestamp clear must be followed by the same queue reset; no D2 statement built in this pass.
+
+### Reference table correction and approved statements
+Ben corrected his earlier scope: only nearby_golfers depends on 4326; generate-handicap-insights reads plain lat/lng; no member-visible entrypoint exists today. SRS-1 still stands (future integrity/availability guard), including baseline refusal, matches_baseline and rolled-back alert test. SRS-1, OM-1, OWN-1/2 and DET-4 approved for Ben to run; approval is not evidence of execution. whs-release cadence remains closed.
+
+### Privacy programme: friend writers and the earlier deletion
+Code: fetchAndUpsertRounds calls egListFriends, which filters at receipt to passport ids on whs_connections with deleted_at null, and fails closed on membership lookup error. Its only upsertFriends caller passes that filtered list. upsertFriends itself does not perform a second membership read: it writes the supplied rows, including friend_handicap_index, last_round_played_at and other last-round fields, but not gender/photo/privacy. Therefore the present code path writes those facts only for connected members at the receipt check; a disconnect between check and write is not a database-enforced guarantee, and old rows are not erased by a subsequent empty fetch.
+
+No app or edge-function writer of whs_friend_handicap_snapshots was found; repository migrations only read it. Any live trigger/function writer and its membership guard are unconfirmed. A passport-keyed row without a user foreign key is not itself proof of a non-member: membership is the live passport-id join. Ben's live non-member count is pending.
+
+02-delete-non-members.sql was meant to delete entire non-member whs_friends rows and their handicap snapshots, not just clear three fields. It explicitly self-checks zero non-member rows and preserves connected-member rows. Step 3 deletes non-member handicap snapshots; step 6 deletes non-member friends rows. Separate 04/04b clear gender/photo/privacy for everyone. Step 4 deletes unredeemed invites addressed to non-members, but deliberately keeps redeemed invitations. Ben reports the sequence ran and undo copies were dropped; the observed remaining counts are his evidence, not a query run here. Present residual rows cannot be explained solely from code: could be member rows, post-sweep writes, membership ending after the sweep, or a different executed statement. Do not assert a cause before the live count/writer evidence.
+
+### Legacy invitations: options only, neither built
+Current InviteFriendsSheet calls create_generic_invite; no create-whs-invite entrypoint remains in the repository. Legacy fetchSentInvites still reads whs_invite_status, and whsErasure deletes invites by inviter user id. The body of the current create_generic_invite RPC and any old deployed writer were not inspected. Do not assert that no live writer exists.
+
+Option A: a narrow, explicitly stated exception for a member-initiated invitation. Requires Ben's justification and wording, least fields, visibility to the inviter, a defined retention deadline and suppression/erasure treatment. Keeping passport/name/club indefinitely is not justified by initiation alone. Engineering cost: audit writers/readers, enforce expiry and clean-up and test the limits; operational/legal cost: ongoing identifiable data and exception governance. This changes the standing no-retention rule and needs Ben's explicit approval.
+
+Option B: trim identifying invitee fields on redemption or expiry (or delete the legacy invite row if nothing needs its status). Preserve anonymous aggregate counts only if needed. Engineering cost: audit redemption/status readers, hook the existing completion mechanism, add expiry cleanup through the existing job mechanism, one-time counted cleanup plus tests. Operational cost: lose historical invitee identity and automatic reminders after expiry; less long-term personal data. A pending invitation still needs an explicit temporary exception; this option does not by itself satisfy no retention before expiry. No invented cost in pounds or hours.
+
+### Unchanged
+Anon function/reader triage, D1/D3, M1 and the ten standing items are untouched. No SQL, database query, migration or database function body written to a committed file in this pass.
+
+### Completed full-suite check
+Command: bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/cc/sN.json, N=1..4 sequentially. Each JSON committed alone before the next shard began. Quarters: 3,723/298; 3,781/298; 3,870/298; 3,950/296, all zero failing. Total 15,324 checks across 1,190 files, versus 15,315/1,189 before. Exactly nine additions in whsCourseChangeRequeue.test.ts; no check removed, renamed or rewritten. Reconciliation preserves occurrence counts of existing duplicate full names. Platform build OK. No live-round check or deployment of this follow-up; no database action. Reports: .lovable/reports/course-change-requeue/report.md and reconciliation.json alongside s1–s4.

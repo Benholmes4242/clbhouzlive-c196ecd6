@@ -545,10 +545,16 @@
 # Lost round courses (18 Dec 2026); report in .lovable/reports/unmatched-queue/report.md
 - [x] Sync never blanks a stored course; failed course write fails only its rounds; whsNeverBlankCourse.test.ts (8).
 - [x] Never-blank sync published 18 Dec about 09:12 UTC to all four sync entry points.
+- [x] Course-change follow-up built with the same queue reset; full suite 15,324/1,190/0 (+9 checks, +1 file), four quarter JSONs committed alone; reconciliation in .lovable/reports/course-change-requeue/.
+- [ ] Ben: course-change follow-up deployment decision; no deployment made in this pass, never-blank remains live.
 - [ ] Ben: re-run R2 if blanked; R3 is now P1 restore, P2 re-queue, P3 verify, run as one sequence; then M1.
 - [ ] Ben: run OM-1 (whs_feed_course_omissions); until then kept courses are recorded in the function log only.
 - [ ] Ben: run SRS-1 (map reference fingerprint guard), OWN-1/OWN-2 (tables not owned by postgres), DET-4 (rename the detector job and table comment).
-- [ ] Ben: G1 (re-judge trigger body, pasted in chat only), G2 (sizing), DET-3 (detector cadence), L1 (is never-blank live).
+- [x] G1/G2 settled by Ben's results; never-blank live timing accepted; whs-release cadence closed.
+- [ ] Ben: P2/P3 gate-aware replacements and DET-5 mirror extension delivered in chat; Sundridge Park East restored, awaiting mapping confirmation before re-judging (expected, awaiting P3 evidence).
+- [ ] D2 held until P1/P2/P3 verified; seven derived at runtime, timestamp clear followed by queue reset.
+- [x] Friend writers/deletion scope and two legacy-invite options reported from code; neither option built.
+- [ ] Ben: live non-member count and any database-side handicap-history writer; legacy invite retention choice.
 - [x] Explicit relational course-witness audit and deduplicated counting statement delivered in chat.
 - [ ] Ben: live column inventory, explicit-witness count and effective anon privileges. JSON payloads/old snapshots and fully erased historical evidence remain unmeasured.
 - [x] Effective anon table-privilege reconnaissance statement prepared for Ben; no grants changed.

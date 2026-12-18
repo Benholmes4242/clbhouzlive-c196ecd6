@@ -1,0 +1,82 @@
+{
+  "before": {
+    "checks": 15315,
+    "files": 1189
+  },
+  "after": {
+    "checks": 15324,
+    "files": 1190,
+    "failing": 0
+  },
+  "quarters": [
+    {
+      "quarter": 1,
+      "checks": 3723,
+      "files": 298,
+      "failing": 0
+    },
+    {
+      "quarter": 2,
+      "checks": 3781,
+      "files": 298,
+      "failing": 0
+    },
+    {
+      "quarter": 3,
+      "checks": 3870,
+      "files": 298,
+      "failing": 0
+    },
+    {
+      "quarter": 4,
+      "checks": 3950,
+      "files": 296,
+      "failing": 0
+    }
+  ],
+  "added": [
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) does not re-queue a round whose course is unchanged"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) does not re-queue an unreleased round whose course changed"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) leaves a new round to the normal path"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) re-queues a round once when both its counting flag and its course changed"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) re-queues a stored round that held no course and gains one"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) re-queues a stored round whose course number changed"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) reports nothing re-queued when the queue write fails, and does not throw"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) still re-queues a counting-flag change with the course unchanged"
+    },
+    {
+      "file": "src/test/whsCourseChangeRequeue.test.ts",
+      "name": "course change re-queue at sync (18 Dec 2026) uses the one queue reset: same key, version 1, five fields reset"
+    }
+  ],
+  "removed": [],
+  "renamed": [],
+  "rewritten": [],
+  "addedFiles": [
+    "src/test/whsCourseChangeRequeue.test.ts"
+  ],
+  "removedFiles": []
+}
