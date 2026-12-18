@@ -1,0 +1,148 @@
+{
+ "brief": "221",
+ "files_changed": [
+  "src/components/courses/course-detail/CourseReviewsTab.tsx",
+  "src/lib/reviews/reviewListCache.ts",
+  "src/test/brief221.test.tsx"
+ ],
+ "existing_test_files_changed": [],
+ "no_existing_test_file_changed": true,
+ "sites_1_5": [
+  {
+   "site": "src/components/courses/course-detail/CourseReviewsTab.tsx toggleReviewLike getQueriesData",
+   "status": "changed: reviewListFilter(courseId)"
+  },
+  {
+   "site": "src/components/courses/course-detail/CourseReviewsTab.tsx toggleReviewLike setQueriesData",
+   "status": "changed: reviewListFilter(courseId) plus if (!Array.isArray(old)) return old"
+  },
+  {
+   "site": "src/hooks/useOptimisticReviewUpdate.ts setQueriesData (upsert, about line 134)",
+   "status": "already guarded with Array.isArray(old); untouched"
+  },
+  {
+   "site": "src/hooks/useOptimisticReviewUpdate.ts setQueriesData (delete, about line 228)",
+   "status": "already guarded with Array.isArray(old); untouched"
+  },
+  {
+   "site": "src/hooks/useOptimisticReviewUpdate.ts setQueriesData (rollback, about line 303)",
+   "status": "calls no array method on old, so outside 1.5 and untouched; REPORTED: it writes the snapshot of the exact two-part key over every entry under the prefix, the rater context and the community sample included"
+  }
+ ],
+ "other_readers_of_prefix_confirmed_not_written": [
+  "useCourseRatingsRealtime.ts (invalidate/refetch only)",
+  "invalidateCourseRatingCaches.ts (invalidate only)",
+  "feedQueryKeys.ts (key list only)",
+  "useOptimisticReviewUpdate.ts setQueryData/getQueryData on the exact two-part key (not a prefix match)"
+ ],
+ "typecheck": {
+  "command": "oj typecheck -b --noEmit (the project forbids tsc; this is its stand-in for npx tsc --noEmit -p tsconfig.app.json)",
+  "exit": 0
+ },
+ "focused": {
+  "command": "bunx vitest run src/test/brief221.test.tsx src/test/brief208.test.tsx src/test/reviews91.test.tsx src/test/reviewsState1.test.tsx src/test/brief180.test.tsx",
+  "files": 5,
+  "passed": 122,
+  "failed": 0,
+  "per_file": {
+   "brief221": 12,
+   "brief208": 67,
+   "reviews91": 13,
+   "reviewsState1": 6,
+   "brief180": 24
+  }
+ },
+ "without_the_fix": "With the tab restored to its previous version in a scratch state, 7 of the 12 new checks fail (2.1 twice, 2.2, 2.3, 2.4 and both 2.6); the fix was then put back.",
+ "full_suite": {
+  "command": "bunx vitest run --shard=N/4 --maxWorkers=2, one quarter at a time, each committed before the next",
+  "quarters": [
+   [
+    3772,
+    300,
+    0
+   ],
+   [
+    3822,
+    300,
+    0
+   ],
+   [
+    3921,
+    300,
+    0
+   ],
+   [
+    3957,
+    297,
+    0
+   ]
+  ],
+  "passed": 15472,
+  "checks": 15472,
+  "files": 1197,
+  "failed": 0,
+  "raw": "shard1.json to shard4.json beside this file"
+ },
+ "baseline": {
+  "source": "Brief 220c",
+  "checks": 15460,
+  "files": 1196,
+  "failed": 0
+ },
+ "reconciliation": {
+  "added": [
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 reviewListFilter 2.5 is false for data that is not an array under any key"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 reviewListFilter 2.5 is false for the community sample, though it is an array"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 reviewListFilter 2.5 is false for the single-rater context, whatever it holds"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 reviewListFilter 2.5 is true for a list key holding an array"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 reviewListFilter 2.5 keeps the broad prefix and names the two side keys"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 source guard 2.6 no setQueriesData on the prefix calls an array method on old without an Array.isArray guard"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 source guard 2.6 the tab snapshots and writes through reviewListFilter(courseId)"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 the like on a Reviews tab card 2.1 one review by another member: the like is sent once, nothing throws and the rater context is untouched"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 the like on a Reviews tab card 2.1 the same holds when the rater context is the hook's own fetched object, not a seeded one"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 the like on a Reviews tab card 2.2 the community sample rows gain nothing while the list row moves by one"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 the like on a Reviews tab card 2.3 three reviews by others: one insert and the tapped row moves by one"
+   ],
+   [
+    "test/brief221.test.tsx",
+    "Brief 221 the like on a Reviews tab card 2.4 a failed write puts the list row back and leaves the context and sample alone"
+   ]
+  ],
+  "deleted": [],
+  "renamed": [],
+  "rewritten": []
+ },
+ "finding": "Every review card reads the rater context (reviewFlatBits.tsx line 132), not only the one-review page, so the throw could happen on any course once a card context had loaded. Check 2.3 (three reviews) fails without the fix for that reason."
+}
