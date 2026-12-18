@@ -1,5 +1,7 @@
 .video-teaser{min-width:0;pointer-events:auto;position:relative;color:var(--video-about-ink)}
 .video-teaser .video-title{display:block;max-width:100%;height:auto;padding:0;border-radius:0;background:none;color:var(--video-about-ink);text-align:left;white-space:normal;overflow-wrap:break-word;font-size:16px;font-weight:700;line-height:1.3;margin-top:10px;letter-spacing:0}
+/* Brief 218: a title can run to 200 characters; two lines here, the whole title in the About sheet. The clamp sits on the inner span because a button does not clamp reliably. */
+.video-teaser .video-title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;min-width:0}
 .video-teaser-description{font-size:13.5px;line-height:1.4;color:var(--video-about-body);margin-top:6px;white-space:nowrap;overflow:hidden}
 .video-teaser .video-more{display:inline;height:auto;padding:0;border-radius:0;background:none;color:var(--video-about-ink);font-size:inherit;font-weight:700;line-height:inherit;letter-spacing:0}
 .video-teaser .video-chapter{display:block;height:auto;max-width:100%;white-space:normal;padding:0;margin-top:8px;border-radius:0;background:none;color:var(--video-about-mute);font-size:12px;line-height:1.4;text-align:left;overflow-wrap:break-word}

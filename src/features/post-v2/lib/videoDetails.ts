@@ -4,7 +4,7 @@
  */
 import { isLongFormVideo } from '@/constants/videoRules';
 import { stripMentionMarkup } from '@/lib/mentions/format';
-export const VIDEO_LIMITS = { title: 80, credits: 10, links: 5, thanks: 3, gear: 10, gearText: 60, url: 300, label: 30 } as const;
+export const VIDEO_LIMITS = { title: 200, credits: 10, links: 5, thanks: 3, gear: 10, gearText: 60, url: 300, label: 30 } as const;
 export const CREDIT_ROLES = [['host', 'Host'], ['guest', 'Guest'], ['filmed', 'Filmed'], ['edited', 'Edited'], ['filmed_edited', 'Filmed & edited']] as const;
 export type CreditRole = typeof CREDIT_ROLES[number][0];
 export interface VideoCredit { id: string; name: string; avatarUrl: string | null; role: CreditRole }

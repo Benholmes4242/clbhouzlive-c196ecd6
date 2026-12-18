@@ -28,7 +28,7 @@ export function VideoTeaser({ title, description, hasMore, chapter, chapterLabel
   }, [line, hasMore]);
   const more = hasMore || cut !== null || /\r?\n/.test(description);
   return <div data-video-teaser className={`video-teaser${feed ? ' video-teaser-feed' : ''}`} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
-    {title && <Button variant="ghost" className="video-title" onClick={onOpen}>{title}</Button>}
+    {title && <Button variant="ghost" className="video-title" onClick={onOpen}><span className="video-title-text">{title}</span></Button>}
     <div ref={ref} className="video-teaser-description">{hasMention ? <MentionText text={markupPrefix(markupLine, (cut ?? line).length)} /> : cut ?? line}{cut !== null && '…'}{more && <>{' '}<Button variant="ghost" className="video-more" onClick={onOpen}>more</Button></>}</div>
     <span ref={mirror} className="video-teaser-mirror" aria-hidden />
     {chapter && <Button variant="ghost" className="video-chapter" onClick={onOpen}>● {chapterLabel ?? `${chapter.time} ${chapter.label}`}</Button>}

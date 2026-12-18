@@ -6,7 +6,7 @@ import { extractPoster } from '../../lib/videoPoster';
 import { fallbackPoster, StillShimmer } from '../SlideThumb';
 import { extractMentions, MENTION_REGEX, stripMentionMarkup } from '@/lib/mentions/format';
 import { MentionsComposerInput } from '@/components/mentions/MentionsComposerInput';
-import { parseChapters, videoDescriptionMeta, videoDuration, videoCoverSelection, type VideoDetails } from '../../lib/videoDetails';
+import { parseChapters, videoDescriptionMeta, videoDuration, videoCoverSelection, VIDEO_LIMITS, type VideoDetails } from '../../lib/videoDetails';
 import './videoCreator.css';
 import { RoundVideoFields, type RoundVideoContext } from './RoundVideoFields';
 
@@ -29,10 +29,10 @@ export function VideoTitleDescription({ details, description, duration, long, cu
   const updateTitle = (value: string) => {
     let next = value.replace(/[\r\n]+/g, '');
     const plain = stripMentionMarkup(next);
-    if (plain.length > 80) {
+    if (plain.length > VIDEO_LIMITS.title) {
       const previous = new Set(extractMentions(markup).map(m => `${m.entityType}:${m.entityId}`));
       if (extractMentions(next).some(m => !previous.has(`${m.entityType}:${m.entityId}`))) return;
-      next = next.slice(0, titleOffset(next, 80));
+      next = next.slice(0, titleOffset(next, VIDEO_LIMITS.title));
     }
     onChange({ titleMarkup: next, title: stripMentionMarkup(next) });
   };
@@ -50,9 +50,9 @@ export function VideoTitleDescription({ details, description, duration, long, cu
       updateTitle(markup.slice(0, titleOffset(markup, input.selectionStart)) + text.replace(/[\r\n]+/g, '') + markup.slice(titleOffset(markup, input.selectionEnd, true)));
     }}>
       <style>{`.vc-title-input{padding:6px 16px 0;min-width:0}.vc-title-input .mentions-composer textarea,.vc-title-input .mentions-composer__highlighter{font-weight:700!important}`}</style>
-      <MentionsComposerInput value={markup} onChange={updateTitle} placeholder="What's this video?" maxLength={80} currentUserId={currentUserId} inputRef={el => { titleRef.current = el; el?.setAttribute('aria-label', 'Video title'); }} textStyle={{ fontSize: 21, lineHeight: 1.25, padding: '0', minHeight: 27, color: 'var(--video-ink)', caretColor: 'var(--video-ink)', placeholderColor: 'var(--video-dim)' }} />
+      <MentionsComposerInput value={markup} onChange={updateTitle} placeholder="What's this video?" maxLength={VIDEO_LIMITS.title} currentUserId={currentUserId} inputRef={el => { titleRef.current = el; el?.setAttribute('aria-label', 'Video title'); }} textStyle={{ fontSize: 21, lineHeight: 1.25, padding: '0', minHeight: 27, color: 'var(--video-ink)', caretColor: 'var(--video-ink)', placeholderColor: 'var(--video-dim)' }} />
     </div>
-    <div className="vc-rule" /><div className="vc-count">{details.title.length}/80</div>
+    <div className="vc-rule" /><div className="vc-count">{details.title.length}/{VIDEO_LIMITS.title}</div>
     <div className="vc-description-wrap"><button type="button" className="vc-description" onClick={onDetails}><span className="vc-grow"><b>Description</b><span className="vc-preview">{stripMentionMarkup(description) || 'Add the story, credits and links'}</span>{meta && <span className="vc-meta">{meta}</span>}</span><span className="vc-chevron">›</span></button></div>
   </div>;
 }
