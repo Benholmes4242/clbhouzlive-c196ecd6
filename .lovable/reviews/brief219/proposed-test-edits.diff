@@ -1,0 +1,16 @@
+diff --git a/src/test/reviewCourseSearch.test.tsx b/src/test/reviewCourseSearch.test.tsx
+index 8e0982495f..c6e00cdd66 100644
+--- a/src/test/reviewCourseSearch.test.tsx
++++ b/src/test/reviewCourseSearch.test.tsx
+@@ -265,7 +265,10 @@ describe('wiring', () => {
+     const tag = readFileSync('src/features/post-v2/components/CourseTagSheet.tsx', 'utf8');
+     expect(tag).not.toContain('excludeReviewedForUserId');
+     expect(tag).toContain('autoFocus');
+-    expect(tag).toContain(".or(`name.ilike.%${escaped}%,sub_country.ilike.%${escaped}%`).limit(50)");
++    // Brief 219: one filter per word; a query with no usable word keeps the phrase search. The limit stays 50.
++    expect(tag).toContain('for(const w of words)read=read.or(courseWordFilter(w));');
++    expect(tag).toContain("else read=read.or(`name.ilike.%${escaped}%,sub_country.ilike.%${escaped}%`);");
++    expect(tag).toContain('await read.limit(50)');
+     expect(readFileSync('src/features/post-v2/StageComposer.tsx', 'utf8')).toContain('CourseTagSheet');
+   });
+   it('analytics labels are registered', () => {
