@@ -1,0 +1,85 @@
+{
+ "before": {
+  "checks": 15379,
+  "files": 1193,
+  "failing": 0
+ },
+ "after": {
+  "checks": 15392,
+  "files": 1194,
+  "failing": 4
+ },
+ "added": [
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit 200 characters are all kept and the counter reads 200/200"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit VIDEO_LIMITS.title is 200"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit a 201st character is refused"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit a new mention that would pass 200 is refused"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit a pasted title longer than 200 is cut to 200"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit the cut never goes through a mention"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit the field hands the limit to the input"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a71: the limit the title field reads the constant and types no 80 or 200"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a72: long titles where they are shown the About sheet title has no clamp"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a72: long titles where they are shown the feed size keeps the same clamp"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a72: long titles where they are shown the feed title is drawn inside the clamp and still opens About"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a72: long titles where they are shown the fullscreen title is drawn inside the clamp and still opens About"
+  ],
+  [
+   "src/test/brief218.test.tsx",
+   "Brief 218 \u00a72: long titles where they are shown the teaser title holds two lines with an ellipsis"
+  ]
+ ],
+ "removed": [],
+ "failing": [
+  [
+   "src/test/composerTagging.test.tsx",
+   "composer tagging typing @th and picking a member retains markup, plain title and plain counter"
+  ],
+  [
+   "src/test/composerTagging.test.tsx",
+   "composer tagging title blocks a mention pick exceeding eighty plain characters"
+  ],
+  [
+   "src/test/composerTagging.test.tsx",
+   "composer tagging title truncates ordinary text to eighty plain characters"
+  ],
+  [
+   "src/test/pf3aVideoUi.test.tsx",
+   "PF3A creator controls title enforces 80 characters and updates the counter"
+  ]
+ ]
+}
