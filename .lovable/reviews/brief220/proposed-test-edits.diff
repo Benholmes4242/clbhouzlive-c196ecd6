@@ -1,0 +1,271 @@
+--- a/src/test/postFlowScreens.test.tsx
++++ b/src/test/postFlowScreens.test.tsx
+@@ -32,13 +32,13 @@
+ describe('success lifecycle and actions',()=>{
+  it('posted does not auto-dismiss',async()=>{vi.useFakeTimers();const done=vi.fn();mount(<PostSuccessV2 result={result} onDone={done}/>);await act(async()=>vi.advanceTimersByTime(5000));expect(done).not.toHaveBeenCalled();});
+  it('edit-saved confirmation retains remote media and waits for Done',async()=>{vi.useFakeTimers();const done=vi.fn();mount(<PostSuccessV2 result={{kind:'published',postId:'edit',isEdit:true,actorName:'Ben',mediaPreviews:[{id:'remote',type:'image',url:'/saved-edit.jpg'}]}} onDone={done}/>);await act(async()=>vi.advanceTimersByTime(2200));expect(done).not.toHaveBeenCalled();expect(document.querySelector('[data-testid="outcome-tile"] img')).toHaveAttribute('src','/saved-edit.jpg');fireEvent.click(screen.getByRole('button',{name:'Done'}));expect(done).toHaveBeenCalledTimes(1);});
+- it('share uses existing share hook and post id',()=>{mount(<PostSuccessV2 result={result} onDone={vi.fn()}/>);fireEvent.click(screen.getByRole('button',{name:'Share link'}));expect(h.share).toHaveBeenCalledWith(expect.objectContaining({id:'post1'}));});
++ it('share uses existing share hook and post id',()=>{mount(<PostSuccessV2 result={result} onDone={vi.fn()}/>);fireEvent.click(screen.getByRole('button',{name:'Share'}));expect(h.share).toHaveBeenCalledWith(expect.objectContaining({id:'post1'}));});
+  it('view post calls destination without closing by bubbling',()=>{const view=vi.fn(),done=vi.fn();mount(<PostSuccessV2 result={result} onDone={done} onViewPost={view}/>);fireEvent.click(screen.getByRole('button',{name:'View post'}));expect(view).toHaveBeenCalledTimes(1);expect(done).not.toHaveBeenCalled();});
+  it('keep using closes without cancelling job',()=>{const done=vi.fn();mount(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);fireEvent.click(screen.getByRole('button',{name:'Keep using the app'}));expect(done).toHaveBeenCalledTimes(1);});
+  it('upload progress reflects real job percentage',()=>{h.snapshot={phase:'running',stage:'uploading',overallProgress:42,completedFiles:0,totalFiles:1,currentItemId:'v',bytesUploaded:16000000,bytesTotal:38000000};mount(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job',mediaPreviews:[{id:'v',type:'video'}]}} onDone={vi.fn()}/>);expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','42');});
+  it('unconfirmed hole tags do not render completion facts',()=>{h.snapshot={phase:'complete',savedHoleTags:[],completedFiles:1};mount(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job',holeTags:[{courseId:'c',courseName:'Course',hole:7}]}} onDone={vi.fn()}/>);expect(document.querySelectorAll('[data-outcome-fact]')).toHaveLength(0);});
+  it('confirmed hole write adds one completion fact',()=>{h.snapshot={phase:'complete',savedHoleTags:[{itemId:'m',courseId:'c',hole:7}],completedFiles:1};mount(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job',holeTags:[{courseId:'c',courseName:'Course',hole:7}]}} onDone={vi.fn()}/>);expect(document.querySelectorAll('[data-outcome-fact]')).toHaveLength(1);});
+- it('scheduled buttons open list and finish separately',()=>{const open=vi.fn(),done=vi.fn();mount(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:new Date(2026,10,3,19).toISOString()}} onOpenScheduled={open} onDone={done}/>);fireEvent.click(screen.getByRole('button',{name:'View scheduled'}));expect(open).toHaveBeenCalledTimes(1);expect(done).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Done'}));expect(done).toHaveBeenCalledTimes(1);});
++ it('scheduled buttons open list and finish separately',()=>{const open=vi.fn(),done=vi.fn();mount(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:new Date(2026,10,3,19).toISOString()}} onOpenScheduled={open} onDone={done}/>);fireEvent.click(screen.getByRole('button',{name:'See scheduled'}));expect(open).toHaveBeenCalledTimes(1);expect(done).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Done'}));expect(done).toHaveBeenCalledTimes(1);});
+ });
+ describe('schedule selection',()=>{
+  it('native input accepts minute precision and commits only with Schedule post',()=>{const change=vi.fn(),close=vi.fn();mount(<ScheduleSheetV2 open value={new Date(Date.now()+86400000)} onChange={change} onClose={close}/>);fireEvent.change(screen.getByLabelText('TIME'),{target:{value:'19:07'}});expect(change).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'SCHEDULE POST'}));expect(change.mock.calls[0][0].getMinutes()).toBe(7);expect(close).toHaveBeenCalledTimes(1);});
+--- a/src/test/postWizard128.test.tsx
++++ b/src/test/postWizard128.test.tsx
+@@ -149,13 +149,13 @@
+     const view=render(<Demo/>);const tile=screen.getByRole('button',{name:'Tag Firsta Lasta'});fireEvent.click(tile);expect(tile).toHaveAttribute('aria-pressed','true');expect(view.container.querySelector('.pw-tagged-tick')).not.toBeNull();fireEvent.click(tile);expect(tile).toHaveAttribute('aria-pressed','false');
+     view.unmount();render(<PlayedWithSection suggestions={[]} tagged={[]} onToggle={()=>{}} search={async()=>[]} selfId="self"/>);expect(screen.getByTestId('played-with')).toBeInTheDocument();expect(screen.queryByTestId('post-tagged')).toBeNull();
+   });
+-  it('max eight disables untagged people and search but still permits deselection', () => {
++  it('max eight disables untagged people, keeps the sheet opener and still permits deselection', () => {
+     const toggle=vi.fn();render(<PostTaggedSection suggestions={[person('extra')]} tagged={Array.from({length:8},(_,i)=>person(String(i)))} onToggle={toggle} search={async()=>[]} selfId="self"/>);
+-    expect(screen.getByRole('textbox')).toBeDisabled();expect(screen.getByRole('button',{name:'Tag Firstextra Lastextra'})).toBeDisabled();fireEvent.click(screen.getByRole('button',{name:'Tag Firstextra Lastextra'}));expect(toggle).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Tag First0 Last0'}));expect(toggle).toHaveBeenCalledWith(person('0'));
++    expect(screen.queryByRole('textbox')).toBeNull();expect(screen.getByTestId('tagged-open')).not.toBeDisabled();expect(screen.getByRole('button',{name:'Tag Firstextra Lastextra'})).toBeDisabled();fireEvent.click(screen.getByRole('button',{name:'Tag Firstextra Lastextra'}));expect(toggle).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Tag First0 Last0'}));expect(toggle).toHaveBeenCalledWith(person('0'));
+   });
+-  it('caption offers add without rewriting caption and search hands footer focus back on Escape', async () => {
++  it('caption offers add without rewriting caption and the sheet hands footer focus back on Escape', async () => {
+     const toggle=vi.fn(),active=vi.fn();render(<PostTaggedSection suggestions={[]} tagged={[]} mentioned={[person('a')]} onToggle={toggle} search={async()=>[]} selfId="self" onActiveChange={active}/>);
+-    fireEvent.click(screen.getByRole('button',{name:/is in your caption/}));expect(toggle).toHaveBeenCalledWith(person('a'));await waitFor(()=>expect(active).toHaveBeenLastCalledWith(true));fireEvent.keyDown(screen.getByRole('textbox'),{key:'Escape'});await waitFor(()=>expect(active).toHaveBeenLastCalledWith(false));
++    fireEvent.click(screen.getByRole('button',{name:/is in your caption/}));expect(toggle).toHaveBeenCalledWith(person('a'));expect(active).not.toHaveBeenCalledWith(true);fireEvent.click(screen.getByTestId('tagged-open'));await waitFor(()=>expect(active).toHaveBeenLastCalledWith(true));fireEvent.keyDown(screen.getByRole('textbox'),{key:'Escape'});await waitFor(()=>expect(active).toHaveBeenLastCalledWith(false));
+   });
+   const sharingProps={personal:true,visibility:'anyone' as const,onVisibility:vi.fn(),actors,actor:actors[0],authorName:'Self',edit:false,onActor:vi.fn(),showSchedule:true,scheduledAt:null,onSchedule:vi.fn(),drafts:2,onDrafts:vi.fn()};
+   it.each(['anyone','followers','private'] as const)('sets %s via its radio with no sheet', value => {
+@@ -185,22 +185,23 @@
+     await waitFor(()=>expect(container.querySelector('.pw-draft-thumb img')).toHaveAttribute('src','/draft.jpg'));expect(container.querySelector('.pw-draft-text b')?.textContent).not.toContain('(u:');expect(container.querySelector('.pw-draft-count')).toHaveTextContent('1');expect(h.from).toHaveBeenCalledTimes(1);
+   });
+   it('absent facts never create zero or dash rows', () => expect(outcomeFacts({kind:'published',postId:'post'})).toEqual([]));
+-  it('posted facts retain actual round figures and only supplied hole tags', () => {const facts=outcomeFacts(result);expect(facts.find(r=>r.label==='Round')?.value).toBe('82 (+11) on the post');expect(facts.find(r=>r.label==='Hole pages')?.value).toBe('1 shot on the 12th');expect(facts.find(r=>r.label==='Notified')).toEqual({label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'});expect(facts.some(f=>f.label==='Tagged')).toBe(false);});
+-  it('Only you reports tagged names without notification claims', () => {const facts=outcomeFacts({...result,visibility:'private'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas and Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
+-  it('Followers reports tagged names without claiming recipient eligibility', () => {const facts=outcomeFacts({...result,visibility:'followers'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas and Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
++  it('posted facts retain actual round figures and only supplied hole tags', () => {const facts=outcomeFacts(result);expect(facts.find(r=>r.label==='Round')?.value).toBe('82 (+11) on the post');expect(facts.find(r=>r.label==='Hole pages')?.value).toBe('1 shot on the 12th');expect(facts.find(r=>r.label==='Notified')).toEqual({label:'Notified',value:'Thomas, Billy',sub:'Tagged · Danny, mentioned'});expect(facts.some(f=>f.label==='Tagged')).toBe(false);});
++  it('Only you reports tagged names without notification claims', () => {const facts=outcomeFacts({...result,visibility:'private'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas, Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
++  it('Followers reports tagged names without claiming recipient eligibility', () => {const facts=outcomeFacts({...result,visibility:'followers'});expect(facts.find(f=>f.label==='Tagged')).toEqual({label:'Tagged',value:'Thomas, Billy'});expect(facts.some(f=>f.label==='Notified'||f.sub!=null)).toBe(false);});
+   it.each(['anyone','followers','private'] as const)('scheduled notification facts follow the same %s visibility rule', visibility => {
+     const facts=outcomeFacts({...result,kind:'scheduled',visibility},true);
+-    expect(facts.find(f=>f.label==='Notified'||f.label==='Tagged')).toEqual(visibility==='anyone'?{label:'Notified',value:'Thomas and Billy, tagged',sub:'Danny, mentioned'}:{label:'Tagged',value:'Thomas and Billy'});
+-    expect(facts.some(f=>f.label===(visibility==='anyone'?'Tagged':'Notified'))).toBe(false);
++    // Brief 220: a scheduled post is not live, so nobody is Notified yet; Everyone says they are told when it is.
++    expect(facts.find(f=>f.label==='Notified'||f.label==='Tagged')).toEqual(visibility==='anyone'?{label:'Tagged',value:'Thomas, Billy',sub:'Told when it’s live'}:{label:'Tagged',value:'Thomas, Billy'});
++    expect(facts.some(f=>f.label==='Notified')).toBe(false);
+   });
+   it.each(['followers','private'] as const)('restricted mention-only %s facts never claim notifications or invent tagged names', visibility => {const facts=outcomeFacts({...result,taggedNames:[],visibility});expect(facts.some(f=>f.label==='Tagged'||f.label==='Notified'||f.sub!=null)).toBe(false);});
+-  it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Tagged at','Notified','Who can see it']));
++  it('scheduled facts omit hole publication and attached-round results', () => expect(outcomeFacts(result,true).map(f=>f.label)).toEqual(['Course','Tagged','Who can see it']));
+   it('edit facts omit posting notifications and creation-only course/round rows', () => expect(outcomeFacts({...result,isEdit:true}).map(f=>f.label)).toEqual(['Tagged','Hole pages','Who can see it']));
+   it('edit save keeps remote media and View post callback', () => {
+     const view=vi.fn();const {baseElement}=render(<PostSuccessV2 result={{...result,isEdit:true}} onDone={()=>{}} onViewPost={view}/>);expect(baseElement.querySelector('[data-testid=outcome-tile] img')).toHaveAttribute('src','/saved.jpg');const button=screen.getByRole('button',{name:'View post'});expect(getComputedStyle(button).textTransform).toBe('none');fireEvent.click(button);expect(view).toHaveBeenCalledTimes(1);
+   });
+   it('scheduled outcome keeps both scheduled/done callbacks', () => {
+-    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'View scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('none');expect(getComputedStyle(finish).textTransform).toBe('none');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
++    const scheduled=vi.fn(),done=vi.fn();render(<PostSuccessV2 result={{...result,kind:'scheduled',scheduledAt:'2026-12-09T17:00:00Z'}} onDone={done} onOpenScheduled={scheduled}/>);const view=screen.getByRole('button',{name:'See scheduled'}),finish=screen.getByRole('button',{name:'Done'});expect(getComputedStyle(view).textTransform).toBe('none');expect(getComputedStyle(finish).textTransform).toBe('none');fireEvent.click(view);expect(scheduled).toHaveBeenCalledTimes(1);fireEvent.click(finish);expect(done).toHaveBeenCalledTimes(1);
+   });
+   it('uploading progress reads the controller and Keep using retains the handover', () => {
+     h.snapshot={phase:'running',stage:'uploading',overallProgress:86,bytesUploaded:11000000,bytesTotal:15000000,completedFiles:0,currentItemId:'one'} as UploadJobSnapshot;
+--- a/src/test/brief160.test.tsx
++++ b/src/test/brief160.test.tsx
+@@ -99,33 +99,38 @@
+   it('leader without a gap keeps Thru without an invented margin', () => { expect(slotLead({ tournament: event, tour: 'pga', state: 'live' }, [{ ...leader, thru: 12 }], t)?.detail).toBe('Thru 12'); });
+ });
+ describe('played-with focus', () => {
+-  it('aligns the field through the actual scroll owner on focus and viewport resize', () => {
++  it('opening the tag sheet never scrolls or moves the field, on open or viewport resize', () => {
+     const viewport = Object.assign(new EventTarget(), { height: 600 });
+     vi.stubGlobal('visualViewport', viewport);
+     const view = render(<div id="root"><PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId="author" /></div>);
+     const root = node(view.container, '#root');
+     const field = node(view.container, '.pw-field');
+     vi.spyOn(field, 'getBoundingClientRect').mockImplementation(() => ({ x: 0, y: 300 - root.scrollTop, top: 300 - root.scrollTop, left: 16, right: 374, bottom: 346 - root.scrollTop, width: 358, height: 46, toJSON: () => ({}) }));
+-    fireEvent.focus(node(view.container, 'input'));
+-    expect(root.scrollTop).toBe(194); expect(field.style.top).toBe('106px');
++    // Brief 220: the field is a button that opens the sheet; nothing on the page is measured or moved.
++    expect(view.container.querySelector('input')).toBeNull();
++    fireEvent.click(screen.getByTestId('tagged-open'));
++    expect(screen.getByTestId('tag-people-sheet')).toBeInTheDocument();
++    expect(root.scrollTop).toBe(0); expect(field.style.top).toBe('');
+     root.scrollTop = 100;
+     act(() => { viewport.dispatchEvent(new Event('resize')); });
+-    expect(root.scrollTop).toBe(194);
+-    fireEvent.blur(node(view.container, 'input')); root.scrollTop = 100;
++    expect(root.scrollTop).toBe(100);
++    fireEvent.click(screen.getByTestId('tag-sheet-done')); root.scrollTop = 100;
+     act(() => { viewport.dispatchEvent(new Event('resize')); });
+     expect(root.scrollTop).toBe(100);
+   });
+-  it('pins the field and contains the results scroller only while focused', () => {
++  it('never pins the field; the list scrolls inside the sheet only while it is open', () => {
+     const view = render(<PostTaggedSection suggestions={[{ id: 'p', name: 'Person', avatarUrl: null, username: null, sameRound: false, lastInteraction: '' }]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId="author" />);
+-    const input = node(view.container, 'input'); fireEvent.focus(input);
+-    expect(node(view.container, '.pw-field').style.position).toBe('sticky');
+-    expect(node(view.container, '.pw-tagged-results').style.overscrollBehavior).toBe('contain');
+-    fireEvent.blur(input); expect(node(view.container, '.pw-field').style.position).toBe(''); expect(view.container.querySelector('.pw-tagged-results')).toBeNull();
++    // Brief 220: no inline dropdown. The list lives in the sheet, which contains its own scrolling.
++    fireEvent.click(screen.getByTestId('tagged-open'));
++    expect(node(view.container, '.pw-field').style.position).toBe(''); expect(view.container.querySelector('.pw-tagged-results')).toBeNull();
++    expect(screen.getByTestId('tag-list')).toHaveAttribute('data-sheet-no-swipe');
++    expect(readFileSync('src/styles/post-wizard128.css', 'utf8')).toMatch(/\.pw-tag-list\{[^}]*overflow-y:auto;overscroll-behavior:contain/);
++    fireEvent.click(screen.getByTestId('tag-sheet-done')); expect(node(view.container, '.pw-field').style.position).toBe(''); expect(screen.queryByTestId('tag-list')).toBeNull();
+   });
+   it('removes the review SubmitBar while active and restores it on Done', () => {
+     const view = wizard(); expect(view.container.querySelector('[data-submit-appearance]')).not.toBeNull();
+-    fireEvent.focus(node(view.container, '[data-testid="post-tagged"] input')); expect(view.container.querySelector('[data-submit-appearance]')).toBeNull();
+-    fireEvent.click(screen.getByTestId('tagged-done')); expect(view.container.querySelector('[data-submit-appearance="step1"]')).not.toBeNull();
++    fireEvent.click(node(view.container, '[data-testid="post-tagged"] [data-testid="tagged-open"]')); expect(view.container.querySelector('[data-submit-appearance]')).toBeNull();
++    fireEvent.click(screen.getByTestId('tag-sheet-done')); expect(view.container.querySelector('[data-submit-appearance="step1"]')).not.toBeNull();
+   });
+ });
+ describe('review preview tray', () => {
+--- a/src/test/brief171.test.tsx
++++ b/src/test/brief171.test.tsx
+@@ -106,11 +106,11 @@
+ });
+ describe('Brief 171 posting screen',()=>{
+   it('uploading has no shade or pending overlay and the white footer button',()=>{h.snapshot={jobId:'job',postId:'post',phase:'running',totalFiles:1,completedFiles:0,failedFiles:0,overallProgress:42,stage:'uploading',bytesUploaded:0,bytesTotal:0} satisfies UploadJobSnapshot;const {baseElement}=wrap(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={()=>{}}/>);expect(baseElement.querySelector('.pw-outcome-pending,.pw-outcome-shade')).toBeNull();const button=screen.getByRole('button',{name:'Keep using the app'});expect(button.closest('.pw-outcome-footer')).not.toBeNull();expect(button).not.toHaveClass('pw-pill-outline');expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','42');});
+-  it('posted footer holds share, view and close hint',()=>{wrap(<PostSuccessV2 result={result} onDone={()=>{}}/>);for(const name of ['Share link','View post'])expect(screen.getByRole('button',{name}).closest('.pw-outcome-footer')).not.toBeNull();expect(document.querySelector('.pw-outcome-footer .pw-outcome-hint')).not.toBeNull();});
++  it('posted footer holds share, view and close hint',()=>{wrap(<PostSuccessV2 result={result} onDone={()=>{}}/>);for(const name of ['Share','View post'])expect(screen.getByRole('button',{name}).closest('.pw-outcome-footer')).not.toBeNull();expect(document.querySelector('.pw-outcome-footer .pw-outcome-hint')).not.toBeNull();});
+   it.each([{width:1600,height:900,w:'360px'},{width:undefined,height:undefined,w:'270px'}])('single shot takes the wizard tile size ($w wide)',({width,height,w})=>{wrap(<PostSuccessV2 result={{...result,mediaPreviews:[{...result.mediaPreviews![0],naturalWidth:width,naturalHeight:height}]}} onDone={()=>{}}/>);const tiles=screen.getAllByTestId('outcome-tile');expect(tiles).toHaveLength(1);expect(tiles[0].style.height).toBe('360px');expect(tiles[0].style.width).toBe(w);});
+   it('failed keeps the single 360 tile, Done and no close hint',()=>{h.snapshot={phase:'failed',completedFiles:0} as UploadJobSnapshot;const done=vi.fn();wrap(<PostSuccessV2 result={{...result,kind:'uploading',jobId:'job'}} onDone={done}/>);expect(screen.getByTestId('outcome-tile').style.height).toBe('360px');expect(document.querySelector('.pw-outcome-hint')).toBeNull();fireEvent.click(screen.getByRole('dialog'));expect(done).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Done'}));expect(done).toHaveBeenCalledOnce();});
+-  it('scheduled footer keeps View scheduled and Done',()=>{wrap(<PostSuccessV2 result={{...result,kind:'scheduled'}} onDone={()=>{}}/>);expect(screen.getByRole('button',{name:'View scheduled'}).closest('.pw-outcome-footer')).not.toBeNull();expect(screen.getByRole('button',{name:'Done'}).closest('.pw-outcome-footer')).not.toBeNull();});
+-  it('multi-shot shows one numbered 300 tile per shot and no count',()=>{wrap(<PostSuccessV2 result={{...result,mediaPreviews:[...result.mediaPreviews!,{id:'b',type:'image',url:'/b.jpg'}]}} onDone={()=>{}}/>);const tiles=screen.getAllByTestId('outcome-tile');expect(tiles).toHaveLength(2);for(const tile of tiles)expect(tile.style.height).toBe('300px');expect(tiles.map(tile=>tile.querySelector('.pw-strip-number')?.textContent)).toEqual(['1','2']);expect(document.querySelector('.pw-outcome-count')).toBeNull();expect(document.querySelector('.pw-outcome-author')).toBeNull();});
++  it('scheduled footer keeps See scheduled and Done',()=>{wrap(<PostSuccessV2 result={{...result,kind:'scheduled'}} onDone={()=>{}}/>);expect(screen.getByRole('button',{name:'See scheduled'}).closest('.pw-outcome-footer')).not.toBeNull();expect(screen.getByRole('button',{name:'Done'}).closest('.pw-outcome-footer')).not.toBeNull();});
++  it('multi-shot shows one numbered 232 tile per shot and no count',()=>{wrap(<PostSuccessV2 result={{...result,mediaPreviews:[...result.mediaPreviews!,{id:'b',type:'image',url:'/b.jpg'}]}} onDone={()=>{}}/>);const tiles=screen.getAllByTestId('outcome-tile');expect(tiles).toHaveLength(2);for(const tile of tiles)expect(tile.style.height).toBe('232px');expect(tiles.map(tile=>tile.querySelector('.pw-strip-number')?.textContent)).toEqual(['1','2']);expect(document.querySelector('.pw-outcome-count')).toBeNull();expect(document.querySelector('.pw-outcome-author')).toBeNull();});
+ });
+ describe('Brief 171 handicap tile',()=>{
+   it('doubled connect rule owns block layout',()=>expect(readFileSync('src/components/profile/overview/profile98.css','utf8')).toMatch(/\.pf98-connect\.pf98-connect\s*\{\s*display:block/));
+--- a/src/test/brief176.test.tsx
++++ b/src/test/brief176.test.tsx
+@@ -103,9 +103,9 @@
+ afterEach(() => { style?.remove(); style = null; });
+ 
+ describe('Brief 176 §2 the wizard tiles, read-only', () => {
+-  it('1. three shots: 300 tall, 240/300/300 wide, gap 10, numbered, nothing editable', () => {
++  it('1. three shots: 232 tall, 150 wide, gap 10, numbered, nothing editable', () => {
+     wrap(<PostSuccessV2 result={posted()} onDone={() => {}}/>);
+-    expect(tiles().map(t => [t.style.width, t.style.height])).toEqual([['240px', '300px'], ['300px', '300px'], ['300px', '300px']]);
++    expect(tiles().map(t => [t.style.width, t.style.height])).toEqual([['150px', '232px'], ['150px', '232px'], ['150px', '232px']]);
+     expect(tiles().map(t => t.dataset.mediaId)).toEqual(['a', 'b', 'c']);
+     expect(tiles().map(t => t.querySelector('.pw-strip-number')?.textContent)).toEqual(['1', '2', '3']);
+     const stripEl = screen.getByTestId('outcome-strip');
+@@ -126,7 +126,7 @@
+     expect(tile('v').querySelector('.pw-strip-duration')).toHaveTextContent('0:24');
+     expect(tile('v').querySelector('.pw-strip-play svg')).toHaveAttribute('width', '22');
+     expect(tile('v').querySelector('.pw-strip-number')).toBeNull();
+-    expect(tile('v').style.width).toBe('180px');
++    expect(tile('v').style.width).toBe('150px');
+     expect(tile('v')).toHaveAttribute('aria-label', 'Video 1');
+     expect(tile('w').querySelector('.pw-strip-duration,.pw-strip-play')).toBeNull();
+     expect(tile('w').querySelector('.pw-strip-number')).toHaveTextContent('2');
+@@ -164,7 +164,7 @@
+   });
+   it('11. an edit sizes tiles from its dimensions and puts chips on the tagged shots', () => {
+     wrap(<PostSuccessV2 result={posted({ isEdit: true, holeTags: [{ ...course, hole: 4, itemId: 'a' }, { ...course, hole: 12, itemId: 'c' }] })} onDone={() => {}}/>);
+-    expect(tiles().map(t => t.style.width)).toEqual(['240px', '300px', '300px']);
++    expect(tiles().map(t => t.style.width)).toEqual(['150px', '150px', '150px']);
+     expect(chip('a')).toHaveTextContent('Hole 4');
+     expect(chip('b')).toBeNull();
+     expect(chip('c')).toHaveTextContent('Hole 12');
+@@ -204,7 +204,7 @@
+     h.snapshot = snap({ phase: 'failed', completedFiles: 1, currentItemId: 'b' });
+     const done = vi.fn();
+     wrap(<PostSuccessV2 result={posted({ kind: 'uploading', jobId: 'job' })} onDone={done}/>);
+-    expect(tiles().map(t => t.dataset.state)).toEqual(['', 'failed', '']);
++    expect(tiles().map(t => t.dataset.state)).toEqual(['done', 'failed', 'waiting']);
+     expect(tile('b').querySelector('.pw-outcome-bad')).toHaveTextContent('!');
+     expect(document.querySelectorAll('.pw-outcome-bad')).toHaveLength(1);
+     expect(document.querySelector('.pw171-shot-chip')).toBeNull();
+@@ -284,7 +284,7 @@
+     expect(css).toContain('@keyframes pw-outcome-spin{to{transform:rotate(360deg)}}');
+     expect(css).toMatch(/\.pw-outcome-bad\{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var\(--pw-red\);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:\d+;pointer-events:none\}/);
+     expect(css).toMatch(/@media\(prefers-reduced-motion:reduce\)\{[^@]*\.pw-outcome-spin::after\{animation:none\}\}/);
+-    expect(css).toContain('.pw-outcome-status{margin-top:20px}');
++    expect(css).toContain('.pw-outcome-status{margin-top:18px;padding:0 4px}');
+   });
+   it('the photo card is gone from the confirmation and both producers pass the tile facts', () => {
+     const page = readFileSync('src/features/post-v2/components/PostSuccessV2.tsx', 'utf8');
+--- a/src/test/reviewPlayedWith.test.tsx
++++ b/src/test/reviewPlayedWith.test.tsx
+@@ -110,10 +110,12 @@
+   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/courses/course/rate']}><Routes><Route path="/courses/:courseId/rate" element={<ReviewComposerV2 />} /></Routes></MemoryRouter></QueryClientProvider>);
+ }
+ async function pick(view: ReturnType<typeof wizard>) {
+-  fireEvent.focus(screen.getByRole('textbox', { name: 'Who did you play with?' }));
+-  await waitFor(() => expect(view.container.querySelector('.pw-tagged-result')).not.toBeNull());
+-  fireEvent.click(required(view.container, '.pw-tagged-result'));
+-  fireEvent.click(screen.getByTestId('tagged-done'));
++  // Brief 220: the field opens the tag sheet (a body portal); a row tap toggles and Done closes.
++  expect(screen.getByRole('button', { name: 'Who did you play with?' })).toHaveAttribute('data-testid', 'tagged-open');
++  fireEvent.click(screen.getByTestId('tagged-open'));
++  await waitFor(() => expect(document.querySelector('[data-tag-row]')).not.toBeNull());
++  fireEvent.click(required(document, '[data-tag-row]'));
++  fireEvent.click(screen.getByTestId('tag-sheet-done'));
+ }
+ function pressSave(view: ReturnType<typeof wizard>) {
+   fireEvent.click(required(view.container, '[data-review-primary]'));
+--- a/src/test/reviewWizard130.test.tsx
++++ b/src/test/reviewWizard130.test.tsx
+@@ -123,12 +123,12 @@
+     expect(view.container.querySelector('[data-testid="played-with"]')).toBeNull();
+     const plain = render(<PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId={null} kicker="K130" placeholder="P130" />);
+     expect(plain.container.querySelector('.pw-kicker')?.textContent).toBe('K130');
+-    expect(plain.container.querySelector('input')?.getAttribute('placeholder')).toBe('P130');
++    expect(plain.container.querySelector('[data-testid="tagged-open"] span')?.textContent).toBe('P130');
+   });
+   it('keeps the post Tagged defaults unchanged', () => {
+     const view = render(<PostTaggedSection suggestions={[]} tagged={[]} onToggle={vi.fn()} search={async () => []} selfId={null} />);
+     expect(view.container.querySelector('.pw-kicker')?.textContent).toBe('Tagged');
+-    expect(view.container.querySelector('input')?.getAttribute('placeholder')).toBe('Tag someone else');
++    expect(view.container.querySelector('[data-testid="tagged-open"] span')?.textContent).toBe('Tag someone else');
+     expect(view.container.querySelector('.pw-meta')?.textContent).toBe('Up to 8');
+   });
+ });
+--- a/src/test/wizardFixes134.test.tsx
++++ b/src/test/wizardFixes134.test.tsx
+@@ -150,26 +150,28 @@
+ });
+ 
+ describe('Brief 134 §8 Tagged search closes', () => {
+-  it('Done and an outside tap both close the results', async () => {
++  it('Done and Escape both close the sheet', async () => {
++    // Brief 220: the results live in the tag sheet, which covers the page; nothing outside it can be tapped while it is open.
+     render(<div><button type="button" data-testid="outside">x</button><PostTaggedSection suggestions={[person('a')]} tagged={[]} onToggle={() => {}} search={async () => []} selfId="self" /></div>);
+-    const input = screen.getByRole('textbox', { name: 'Tag someone else' });
+-    fireEvent.focus(input);
+-    expect(document.querySelector('.pw-tagged-results')).not.toBeNull();
+-    fireEvent.click(screen.getByTestId('tagged-done'));
+-    expect(document.querySelector('.pw-tagged-results')).toBeNull();
+-    expect(screen.queryByTestId('tagged-done')).toBeNull();
+-    fireEvent.focus(input);
+-    expect(document.querySelector('.pw-tagged-results')).not.toBeNull();
+-    fireEvent.pointerDown(screen.getByTestId('outside'));
+-    expect(document.querySelector('.pw-tagged-results')).toBeNull();
++    const opener = screen.getByRole('button', { name: 'Tag someone else' });
++    fireEvent.click(opener);
++    expect(screen.getByTestId('tag-list')).toBeInTheDocument();
++    fireEvent.click(screen.getByTestId('tag-sheet-done'));
++    expect(screen.queryByTestId('tag-list')).toBeNull();
++    expect(screen.queryByTestId('tag-sheet-done')).toBeNull();
++    fireEvent.click(opener);
++    expect(screen.getByTestId('tag-list')).toBeInTheDocument();
++    fireEvent.keyDown(document, { key: 'Escape' });
++    expect(screen.queryByTestId('tag-list')).toBeNull();
+   });
+-  it('the first outside tap on an avatar closes the list without toggling', () => {
++  it('closing the sheet toggles nothing; the next avatar tap toggles once', () => {
++    // Brief 220: the open sheet covers the page avatars, so no closing tap can land on one.
+     const toggle = vi.fn();
+     render(<PostTaggedSection suggestions={[person('a')]} tagged={[]} onToggle={toggle} search={async () => []} selfId="self" />);
+-    fireEvent.focus(screen.getByRole('textbox', { name: 'Tag someone else' }));
++    fireEvent.click(screen.getByRole('button', { name: 'Tag someone else' }));
+     const avatar = document.querySelector('[data-tag-person=a]') as HTMLElement;
+-    fireEvent.pointerDown(avatar); fireEvent.click(avatar);
+-    expect(document.querySelector('.pw-tagged-results')).toBeNull();
++    fireEvent.keyDown(document, { key: 'Escape' });
++    expect(screen.queryByTestId('tag-list')).toBeNull();
+     expect(toggle).not.toHaveBeenCalled();
+     fireEvent.click(avatar);
+     expect(toggle).toHaveBeenCalledTimes(1);
