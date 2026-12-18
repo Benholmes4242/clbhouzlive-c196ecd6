@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 beforeAll(() => { (globalThis as any).Deno = { env: { get: () => undefined } }; });
 
 type Stored = { id: string; whs_score_uid: string; course_id: string | null };
-type Call = { table: string; op: 'upsert' | 'insert'; payload: any[] };
+type Call = { table: string; op: 'upsert' | 'insert' | 'rpc'; payload: any[] };
 
 function fakeClient(stored: Stored[], opts: { failCourseNumbers?: number[] } = {}) {
   const calls: Call[] = [];
@@ -31,7 +31,8 @@ function fakeClient(stored: Stored[], opts: { failCourseNumbers?: number[] } = {
     };
     return b;
   };
-  return { calls, client: { from: (t: string) => builder(t) } as any };
+  const rpc = (name: string, args: any) => { calls.push({ table: name, op: 'rpc', payload: [args] }); return Promise.resolve({ error: null }); };
+  return { calls, client: { from: (t: string) => builder(t), rpc } as any };
 }
 
 const score = (uid: string, courseNumber: number | null) => ({
@@ -50,8 +51,11 @@ async function load() {
 
 const roundRows = (calls: Call[]) =>
   calls.filter((c) => c.table === 'whs_scores' && c.op === 'upsert').flatMap((c) => c.payload);
+// Ruled 18 Dec 2026: expected noise goes to its own table through one database
+// call per member, merged into one row per sync run; never the divergence log.
 const logRows = (calls: Call[]) =>
-  calls.filter((c) => c.table === 'whs_course_divergence_log').flatMap((c) => c.payload);
+  calls.filter((c) => c.op === 'rpc' && c.table === 'whs_record_feed_course_omissions').flatMap((c) => c.payload);
+const divergenceWrites = (calls: Call[]) => calls.filter((c) => c.table === 'whs_course_divergence_log');
 
 describe('sync never blanks a stored course (18 Dec 2026)', () => {
   it('leaves the course column out when the feed sends no course number for a stored round', async () => {
@@ -79,9 +83,8 @@ describe('sync never blanks a stored course (18 Dec 2026)', () => {
       { id: 'r3', whs_score_uid: '3', course_id: null },
     ]);
     await upsertScores(client, 'c1', [score('1', null), score('2', null), score('3', null)]);
-    expect(logRows(calls)).toEqual([
-      { source: 'sync_feed_sent_no_course', divergent_count: 2, round_ids: ['r1', 'r2'] },
-    ]);
+    expect(logRows(calls)).toEqual([{ p_round_ids: ['r1', 'r2'] }]);
+    expect(divergenceWrites(calls)).toHaveLength(0);
   });
 
   it('lets a different course number win over the stored course', async () => {

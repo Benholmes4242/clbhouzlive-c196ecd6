@@ -741,7 +741,12 @@ export interface ScoreUpsertResult {
  *    column is left out of the statement, never sent as null;
  *  - a different number wins;
  *  - every "feed sent nothing against a round holding a course" is recorded
- *    (whs_course_divergence_log, source 'sync_feed_sent_no_course');
+ *    in whs_feed_course_omissions, one row per sync run, through
+ *    whs_record_feed_course_omissions (the database merges this member's
+ *    round ids into the run's row). It is expected noise and never goes into
+ *    whs_course_divergence_log, where any non-zero row must be news. Anything
+ *    reading that log for divergence filters source in ('cron','manual'):
+ *    restore rows are not a divergence count;
  *  - a failed course write never stops the batch and never blanks a course:
  *    only the rounds carrying that number fail. They are not written, keep
  *    what they hold, and come back as failures (constraint 'course_write_failed').
@@ -883,9 +888,7 @@ export async function upsertScores(
     if (kept.length > 0) {
       console.warn(`[eg-api] feed sent no course for ${kept.length} round(s) holding one, conn=${connectionId}; stored course kept`);
       try {
-        const { error: logErr } = await client
-          .from("whs_course_divergence_log")
-          .insert({ source: "sync_feed_sent_no_course", divergent_count: kept.length, round_ids: kept });
+        const { error: logErr } = await client.rpc("whs_record_feed_course_omissions", { p_round_ids: kept });
         if (logErr) console.error("[eg-api] could not record kept courses:", logErr.message);
       } catch (err) {
         console.error("[eg-api] could not record kept courses:", (err as Error)?.message ?? err);
