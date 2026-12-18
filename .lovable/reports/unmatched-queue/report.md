@@ -992,3 +992,29 @@ Anon function/reader triage, D1/D3, M1 and the ten standing items are untouched.
 
 ### Completed full-suite check
 Command: bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/cc/sN.json, N=1..4 sequentially. Each JSON committed alone before the next shard began. Quarters: 3,723/298; 3,781/298; 3,870/298; 3,950/296, all zero failing. Total 15,324 checks across 1,190 files, versus 15,315/1,189 before. Exactly nine additions in whsCourseChangeRequeue.test.ts; no check removed, renamed or rewritten. Reconciliation preserves occurrence counts of existing duplicate full names. Platform build OK. No live-round check or deployment of this follow-up; no database action. Reports: .lovable/reports/course-change-requeue/report.md and reconciliation.json alongside s1–s4.
+
+## 18 Dec 2026, 13:16 brief: the repair is verified; D2 built as statements
+
+### Where the fault stands (Ben's results)
+- P1, P2 and P3a ran and verified. P3a: rounds 26, restored 26, gate_accepted 26, judged 26, analysis_names_the_linked_course 26, awaiting_mapping_confirmation 0, waiting_or_failed 0, disagree 0. The queue drained in about ninety seconds; P3b was not needed.
+- 55 rounds carried no course this morning. 5 were restored by R2 with their analysis rows already correct. 26 were restored by P1 and re-judged by P2 with their analysis rows rebuilt. 24 remain, all Path B: courses England Golf has never sent a number for. That is not a fault, it is the absence of an identity, which M1 exists to give.
+- The four record changes (Ashburnham, Cleeve Hill, St Pierre Old, Tenby) landed at P2's judging and were silent, as the tie rule and the two-day gate required. The gross ties at Ashburnham 76 and Tenby 75 are joint holds.
+- The queue reset was the right mechanism. The insert trigger could never have done it (it leaves a done row alone), and a version bump would have judged every round as a first judging.
+- My expectation that Sundridge Park East would be gate-rejected was wrong: gate_accepted 26, awaiting 0.
+
+### D2 (built as two statements, delivered in chat, not run here)
+- Scope: the seven rounds stamped with no analysis course, no bests and no awards (Moray Old 18, 19, 20 June 2024; Pennard 26, 27, 28 June 2024; Sundridge Park-West 8 June 2025). Derived at run time, refused unless exactly seven.
+- D2-A clears `awards_evaluated_at` and writes a `d2_clear` row (round ids) to `whs_course_divergence_log`. D2-B reads that row and applies the one queue reset. Clearing alone re-queues nothing.
+- D2 does not give the six Path B rounds a course and is not meant to. They hold none before and none after; re-judging writes an analysis row naming no course and leaves the timestamp empty, because the bests step leaves when there is no catalogue course. The point is to remove a stamp claiming a judging that never properly happened.
+- Open, stated to Ben: six of the seven are Path B, so Sundridge Park-West is not, and if it was among the 26 its analysis row now names a course. The derivation therefore has a second arm (a stamped round with no bests and no awards that is in the latest `restore_r3` row); the dry run shows which arm each round came through. If it was not among the 26 the first arm finds it. Either way anything other than seven refuses.
+- Sundridge Park-West is the one round where D2 can change something visible: its bests are folded for the first time, silently (played 8 June 2025, outside the two-day gate).
+- The before-image is the round ids in the log row plus the single timestamp printed by the write run; the log table has no column for a timestamp, so the undo takes it as a value Ben enters. The undo refuses once D2-B has run.
+
+### Run order Ben is working through
+OM-1, SRS-1, DET-3, DET-4, DET-5, the DET-5 manual baseline, OWN-1, OWN-2. DET-5 after P3a was the right order.
+
+### Next, in order
+D1 and D3 (rating band as a refusal, never a confirmation: 190 of 692 eighteen-hole rating pairs sit on more than one course row, one on nine, so a rating pair cannot identify a course); M1 and the built-identity route for the 24; then the course-change re-queue deploys and the detector takes its mirror direction.
+
+### Still open, unworked since Wednesday
+Anon policy triage (every INSERT, UPDATE, DELETE or ALL policy applying to anon or PUBLIC, with USING and WITH CHECK text): the largest untouched item, a live-exposure question. Then: reader triage on anon-callable SECURITY DEFINER functions; whether msg_edit, msg_delete, msg_remove_member and msg_set_role verify the identity handed to them; log reconnaissance on whether the anon exposure was used; share-card removal on post deletion; the file remover's dry run; which 49 functions were locked before 17 December; the 2,000-row cap in the tidied-name step; how three of the 55 got a round post with no course; Echo's "country is a tie-breaker" instruction; friends-on-disconnect retention and the live writer of whs_friend_handicap_snapshots; invite trim on redemption or expiry; project memory at its 200-file limit.
