@@ -1052,3 +1052,34 @@ Three read-only statements delivered in chat (AP-1 counts, AP-2 the suspects, AP
 - The recent-round test is now the same expression as P2: play_date::date >= current_date - 3, in D2-A and D2-B.
 - gam_round_stats.user_id is relied on by D2-A, D2-B and D2-V and had never appeared in a pre-flight; Ben is confirming it before running. It is in the generated types; that is not evidence of the live column.
 - What D2 does: removes a stamp claiming a judging that never properly happened. What it does not do: give the six a course. They are Path B, hold none before and none after. Nothing visible changes for any member, which makes it the safest statement in the sequence.
+
+## 18 Dec 2026, 13:41 brief: course_review_media, the 22 locked tables, ceilings, events
+
+Read from the repository only. Nothing was run against the database.
+
+### course_review_media: what the upload flow needs
+- Every writer in the app saves the review first, then inserts media with the review id, status `attached` and the member's own id as owner (four sites: uploadPipeline.ts, and three in useReviewMediaPipeline.ts).
+- Nothing in the app inserts a row with no owner, with no review, or with status `pending`. The "upload before the review exists" flow the January policies were written for is not used by today's app.
+- `delete-review-video` (acts as the caller, refuses attached media) has no caller in the app. `cleanup-review-videos` is the hourly job for pending rows with no review.
+- Client deletes are by row id on the member's own review, or by review id on the member's own review. The original pair of policies covers both.
+- Two further members-only faults in the January policies, beyond the two Ben named: the first insert branch lets a member attach media carrying their own owner id to anyone's review; the update policy lets an owner repoint a row to anyone's review.
+- Unknown: whether an older installed build still uses the pending flow. CRM-0 shows it by the data.
+- No deletion evidence is kept in the table; only request logs could show a past delete.
+
+### The 22 RLS-on, no-policy tables
+- No screen or hook reads any of the 22. Server functions name ten of them.
+- whs_connection_consents and whs_vault_deletions are the consent and deletion-audit tables. They are correctly locked and must never be loosened.
+- gam_course_legends_pre_purge is still named in the erasure sequence (_shared/whsErasure.ts). If it is dropped, that step records a non-fatal error on every erasure until the line is removed; the line must stay while the table exists.
+- _feed_v3_backup_20260923 has no reader anywhere in the repository.
+
+### The three open insert policies
+- No rate limit exists on any of the three paths. The app sends analytics rows straight to the table.
+- Nothing in this repository writes beta_waitlist.
+- Open policies with `true` also let an unauthenticated caller write a row carrying any member's user id (both analytics tables).
+
+### Events
+- No screen, hook or server function reads or writes events or event_participants, apart from account deletion. That is why the broken co-organiser rule has not been reported.
+
+### D2
+- gam_round_stats.user_id confirmed live by Ben.
+- Agreed: a missing version-1 queue row is acceptable for the six; D2-B's write already inserts where none exists.
