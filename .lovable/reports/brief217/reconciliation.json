@@ -1,0 +1,320 @@
+{
+ "before": {
+  "checks": 15332,
+  "files": 1192,
+  "failing": 0
+ },
+ "after": {
+  "checks": 15379,
+  "files": 1193,
+  "failing": 23
+ },
+ "added": [
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line HERO_LEGACY_LINE is the old fixed start line, unchanged"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line HERO_ISLAND_GAP is 52"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line HERO_CONTENT_TOP is built from the chrome constants, with the max() guard for routes without islands"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line HERO_PHOTO_OVERHANG is how far the text moved up, never negative"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line the file types no chrome number of its own"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line heroBandSpacing returns exactly the three values"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a71: the island-anchored line a kicker-row offset comes off the top only"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing components/courses/CoursesPageHero.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing components/golf-club/GolfClubView.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing components/business/hero/ClubProfileHero.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing components/profile/hero/ProfileCoverBand.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing components/profile/hero/HeroShell.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing features/tourhub/components/overview-v3/HybridPhotoFrame.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing features/tourhub/components/overview-v3/HybridHeroBands/PhotoBand.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing features/amateur/AmateurHero.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing features/review-v2/components/ReviewCourseHero.tsx"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing no file outside heroHeights.ts pads with HERO_CONTENT_TOP directly"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing the Tour live band is top-anchored in play, with the overhang margin"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing the profile hero reserve is the max() form, so the reserved height is unchanged"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing the stacked news layout still starts at CHROME_CLEARANCE and is not a hero band"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a72: every photo hero uses heroBandSpacing the review hero keeps its opt-in class path out of the shared spacing"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line features/tourhub/components/overview-v3/HybridOverviewShell.tsx takes heroBandSpacing and marks its band"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line components/skeletons/tourOverviewSkeletonShell.tsx takes heroBandSpacing and marks its band"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line components/skeletons/CourseDetailSkeleton.tsx takes heroBandSpacing and marks its band"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line components/skeletons/ProfileSurfaceSkeleton.tsx takes heroBandSpacing and marks its band"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line components/skeletons/PlayerPageSkeleton.tsx takes heroBandSpacing and marks its band"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line the profile skeleton passes the line and the overhang to its stylesheet"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line the tournament skeleton keeps its band and starts the text on the line"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a74: loading states use the same line the Courses hero bones sit inside the hero, so they start on its line"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it the shared constants"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it one rule positions every sibling after a hero band or its wrapper, at zero specificity and with no z-index"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Courses: the tab row and the list are full-width boxes above the hero, with no ground of their own"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Tour overview: both button rows share one box above the hero, and the band has no ground"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Tournament page: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Tournament hero: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Live tab: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Players front page: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Player page: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Review composer: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Review receipt: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Personal profile hero: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Personal profile page: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Business profile: the hero wrapper is marked, so the sections after it follow the rule"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Course detail: the hero is a marked band whose siblings are the page sections"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it Club hero: the actions row after the cover paints above it"
+  ],
+  [
+   "src/test/brief217.test.tsx",
+   "Brief 217 \u00a73: what follows a hero paints above it the tournament skeleton tiles and rows are positioned above its band"
+  ]
+ ],
+ "removed": [],
+ "failing": [
+  [
+   "src/test/reviewConfirmationRedesign.test.tsx",
+   "receipt hero reuses the photo block but omits its reference line",
+   "AssertionError: expected '' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "ALL_HEROES_MATCH review wizard step 1 the photo header flows from the shared reference",
+   "AssertionError: expected '/** Photo/wash/fade/masthead have one\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "ALL_HEROES_MATCH pro profile shell replaces the wash, ramp and top guard with the shared fade",
+   "AssertionError: expected '0px' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the Courses page, amateur and course-detail heroes read the shared reference",
+   "AssertionError: expected 'import { memo, useEffect, useMemo } f\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the tournament hero flows without a safe-area term",
+   "AssertionError: expected '/** Selected-event sections consume n\u2026' to contain 'style={{paddingTop:HERO_CONTENT_TOP,p\u2026'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the review photo header flows with no safe-area term",
+   "AssertionError: expected '/** Photo/wash/fade/masthead have one\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the golfer cover band flows with no safe-area term",
+   "AssertionError: expected '/** Brief 98 \u2014 personal cover mechani\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the business cover flows with or without a photo",
+   "AssertionError: expected '/**\\n * ClubProfileHero (CB103) \u2014 the\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the pro hero carries a derived minHeight floor with a cover, none without",
+   "AssertionError: expected '/**\\n * HeroShell - the ONE dark prof\u2026' to contain 'minHeight: coverUrl ? HERO_CONTENT_TO\u2026'"
+  ],
+  [
+   "src/test/allHeroesMatch.test.tsx",
+   "HERO_350 \u2014 every photo hero is 350px with the notch counted inside the profile skeleton starts at the shared reference",
+   "AssertionError: expected '/**\\n * ProfileSurfaceSkeleton \u2014 the \u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/brief68News.test.tsx",
+   "Brief 68 Tour News stacked photography stacked renders one in-flow photo before its content, without a fade over it",
+   "AssertionError: expected '/** Overview-only photo/card material\u2026' to contain 'paddingTop: stacked ? CHROME_CLEARANC\u2026'"
+  ],
+  [
+   "src/test/tourOverviewMergedAiry.test.tsx",
+   "Merged Airy photo puts the sentence and note on the photo in 'upcoming' at the derived height",
+   "AssertionError: expected '' to be '14px' // Object.is equality"
+  ],
+  [
+   "src/test/tourOverviewMergedAiry.test.tsx",
+   "Merged Airy photo puts the sentence and note on the photo in 'live' at the derived height",
+   "AssertionError: expected '' to be '14px' // Object.is equality"
+  ],
+  [
+   "src/test/tourOverviewMergedAiry.test.tsx",
+   "Merged Airy photo puts the sentence and note on the photo in 'results' at the derived height",
+   "AssertionError: expected '' to be '14px' // Object.is equality"
+  ],
+  [
+   "src/test/tournamentNotch.test.ts",
+   "Tournament notch ownership tournament photo flows from the notch-inclusive reference",
+   "AssertionError: expected '/** Selected-event sections consume n\u2026' to contain 'style={{paddingTop:HERO_CONTENT_TOP,p\u2026'"
+  ],
+  [
+   "src/test/heroStartLine.test.tsx",
+   "HERO_START_LINE ruling derives the reference and matches the measured live three-face text top within 0.5px",
+   "AssertionError: expected 'max(calc(env(safe-area-inset-top, 0px\u2026' to be 193.9 // Object.is equality"
+  ],
+  [
+   "src/test/heroStartLine.test.tsx",
+   "HERO_START_LINE ruling keeps the review offset measured, with the first-paint fallback",
+   "AssertionError: expected '/** Photo/wash/fade/masthead have one\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/heroStartLine.test.tsx",
+   "HERO_START_LINE ruling shares the reference across every converted hero and named skeleton",
+   "AssertionError: expected 'import { memo, useEffect, useMemo } f\u2026' to contain 'paddingTop: HERO_CONTENT_TOP'"
+  ],
+  [
+   "src/test/courseHeroesMatch.test.tsx",
+   "Course headers match the Tour material keeps detail flow reference and one canonical fade (recordfalse,modalfalse)",
+   "AssertionError: expected '' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ],
+  [
+   "src/test/courseHeroesMatch.test.tsx",
+   "Course headers match the Tour material keeps detail flow reference and one canonical fade (recordtrue,modalfalse)",
+   "AssertionError: expected '' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ],
+  [
+   "src/test/courseHeroesMatch.test.tsx",
+   "Course headers match the Tour material keeps detail flow reference and one canonical fade (recordfalse,modaltrue)",
+   "AssertionError: expected '' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ],
+  [
+   "src/test/courseHeroesMatch.test.tsx",
+   "Course headers match the Tour material keeps detail flow reference and one canonical fade (recordtrue,modaltrue)",
+   "AssertionError: expected '' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ],
+  [
+   "src/test/reviewReceiptHero.test.tsx",
+   "receipt hero uses Step 1 geometry: HERO_CONTENT padding, no height override, no receipt class",
+   "AssertionError: expected '' to be 'max(calc(env(safe-area-inset-top, 0px\u2026' // Object.is equality"
+  ]
+ ]
+}
