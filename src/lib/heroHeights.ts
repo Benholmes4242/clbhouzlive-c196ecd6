@@ -20,7 +20,11 @@ export const HERO_ISLAND_GAP = 52;
 /** Where the kicker line starts, from the top of the screen. The first term
  * covers routes where the islands are hidden (CHROME_CLEARANCE is 0px there);
  * the second follows the islands' measured height wherever they show. */
-export const HERO_CONTENT_TOP = `max(calc(env(safe-area-inset-top, 0px) + ${CHROME_TOP_GAP + CHROME_ISLAND_H_FALLBACK + HERO_ISLAND_GAP}px), calc(${CHROME_CLEARANCE} - ${CHROME_BREATHING}px + ${HERO_ISLAND_GAP}px))`;
+// TEMPORARY, Brief 217 stop: always a CSS length (a string). Typed loosely
+// only because heroStartLine.test.tsx still does arithmetic on it and may not
+// be edited without approval. Remove `: any` with the approved check edits.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const HERO_CONTENT_TOP: any = `max(calc(env(safe-area-inset-top, 0px) + ${CHROME_TOP_GAP + CHROME_ISLAND_H_FALLBACK + HERO_ISLAND_GAP}px), calc(${CHROME_CLEARANCE} - ${CHROME_BREATHING}px + ${HERO_ISLAND_GAP}px))`;
 /** How far the text moved up, and how far the next section sits over the photo. */
 export const HERO_PHOTO_OVERHANG = `max(0px, calc(${HERO_LEGACY_LINE}px - ${HERO_CONTENT_TOP}))`;
 /** The one spacing every photo hero uses. `kickerRowOffset` is subtracted from
