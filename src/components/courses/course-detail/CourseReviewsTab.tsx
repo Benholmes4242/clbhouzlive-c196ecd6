@@ -66,6 +66,7 @@ import './reviews/reviews91.css';
 
 import { useCourseReviewSample } from '@/hooks/useCourseReviewSample';
 import { reviewsCommunitySample } from '@/lib/reviews/communitySample';
+import { reviewListFilter } from '@/lib/reviews/reviewListCache';
 import { reviewsCourseState } from '@/lib/reviews/sampleRules';
 import { useContentReactions } from '@/components/explore-tab-new/courseled/hooks/useContentReactions';
 import { useCourseReviews, type ReviewsSortBy, type CourseReview } from '@/hooks/useCourseReviews';
@@ -364,16 +365,19 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
        card's guess: the count can move by one, in the direction the write goes. */
     const before = reactions.stateFor('review', reviewId).mine;
     const action: 'helpful' | 'clear' = before ? 'clear' : 'helpful';
-    const reviewsKey = { queryKey: ['course-reviews-full', courseId] } as const;
-    const prevReviews = queryClient.getQueriesData<CourseReview[]>(reviewsKey);
+    /* BRIEF 221: only the review LIST entries. The same prefix also holds the
+       single-rater context (an object) and the community sample (score rows);
+       mapping those threw on every one-review course before the like was sent. */
+    const prevReviews = queryClient.getQueriesData<CourseReview[]>(reviewListFilter(courseId));
     // The count moves under the finger, then reconciles on settle.
-    queryClient.setQueriesData<CourseReview[]>(reviewsKey, (old) =>
-      old?.map((r) =>
+    queryClient.setQueriesData<CourseReview[]>(reviewListFilter(courseId), (old) => {
+      if (!Array.isArray(old)) return old;
+      return old.map((r) =>
         r.id === reviewId
           ? { ...r, helpful_count: Math.max(0, (r.helpful_count ?? 0) + (action === 'helpful' ? 1 : -1)) }
           : r
-      )
-    );
+      );
+    });
     reactions.toggle('review', reviewId, (outcome) => {
       /* On failure the hook rolls back its own cache; restore ours too.
          BRIEF 208 §2.7: the same when the server was already in that state (a
