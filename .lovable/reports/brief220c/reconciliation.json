@@ -1,0 +1,92 @@
+{
+ "before": [
+  15459,
+  1196,
+  31
+ ],
+ "after": [
+  15460,
+  1196,
+  0
+ ],
+ "added": [
+  [
+   "test/brief160.test.tsx",
+   "played-with focus never pins the field; the list scrolls inside the sheet only while it is open"
+  ],
+  [
+   "test/brief160.test.tsx",
+   "played-with focus opening the tag sheet never scrolls or moves the field, on open or viewport resize"
+  ],
+  [
+   "test/brief171.test.tsx",
+   "Brief 171 posting screen multi-shot shows one numbered 232 tile per shot and no count"
+  ],
+  [
+   "test/brief171.test.tsx",
+   "Brief 171 posting screen scheduled footer keeps See scheduled and Done"
+  ],
+  [
+   "test/brief176.test.tsx",
+   "Brief 176 \u00a72 the wizard tiles, read-only 1. three shots: 232 tall, 150 wide, gap 10, numbered, nothing editable"
+  ],
+  [
+   "test/brief220.test.tsx",
+   "Brief 220 B: the posting screen the live line stops at three names, then \"and N more\", from the card rows' helper"
+  ],
+  [
+   "test/postWizard128.test.tsx",
+   "Brief 128 Tagged and Sharing caption offers add without rewriting caption and the sheet hands footer focus back on Escape"
+  ],
+  [
+   "test/postWizard128.test.tsx",
+   "Brief 128 Tagged and Sharing max eight disables untagged people, keeps the sheet opener and still permits deselection"
+  ],
+  [
+   "test/wizardFixes134.test.tsx",
+   "Brief 134 \u00a78 Tagged search closes Done and Escape both close the sheet"
+  ],
+  [
+   "test/wizardFixes134.test.tsx",
+   "Brief 134 \u00a78 Tagged search closes closing the sheet toggles nothing; the next avatar tap toggles once"
+  ]
+ ],
+ "removed": [
+  [
+   "test/brief160.test.tsx",
+   "played-with focus aligns the field through the actual scroll owner on focus and viewport resize"
+  ],
+  [
+   "test/brief160.test.tsx",
+   "played-with focus pins the field and contains the results scroller only while focused"
+  ],
+  [
+   "test/brief171.test.tsx",
+   "Brief 171 posting screen multi-shot shows one numbered 300 tile per shot and no count"
+  ],
+  [
+   "test/brief171.test.tsx",
+   "Brief 171 posting screen scheduled footer keeps View scheduled and Done"
+  ],
+  [
+   "test/brief176.test.tsx",
+   "Brief 176 \u00a72 the wizard tiles, read-only 1. three shots: 300 tall, 240/300/300 wide, gap 10, numbered, nothing editable"
+  ],
+  [
+   "test/postWizard128.test.tsx",
+   "Brief 128 Tagged and Sharing caption offers add without rewriting caption and search hands footer focus back on Escape"
+  ],
+  [
+   "test/postWizard128.test.tsx",
+   "Brief 128 Tagged and Sharing max eight disables untagged people and search but still permits deselection"
+  ],
+  [
+   "test/wizardFixes134.test.tsx",
+   "Brief 134 \u00a78 Tagged search closes Done and an outside tap both close the results"
+  ],
+  [
+   "test/wizardFixes134.test.tsx",
+   "Brief 134 \u00a78 Tagged search closes the first outside tap on an avatar closes the list without toggling"
+  ]
+ ]
+}
