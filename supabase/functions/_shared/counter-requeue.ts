@@ -16,18 +16,30 @@
 // does not re-apply streaks, badges, statuses or rivalries, so nothing is
 // double-counted.
 
+//
+// COURSE CHANGE RE-ENQUEUE (Ben's ruling, 18 Dec 2026). The same fault from
+// the other side: sync lets a different course number win on the round (and a
+// round holding no course can gain one), but gam_round_stats.course_id is a
+// snapshot taken at judging. So the same before/after pair also re-queues any
+// stored, released round whose course differs after the upsert, with the SAME
+// queue reset. A round that merely keeps its course (the feed sent no number)
+// is unchanged and is not re-queued. Nothing here bumps the evaluator version.
+
 // deno-lint-ignore no-explicit-any
 type Client = any;
 
-/** whs_score_uid -> is_counter, as stored before the upsert. */
+/** What a stored round held before the upsert. */
+export type RoundBefore = { isCounter: boolean; courseId: string | null };
+
+/** whs_score_uid -> counting flag and course, as stored before the upsert. */
 export async function snapshotCounterFlags(
   client: Client,
   connectionId: string,
-): Promise<Map<string, boolean>> {
-  const map = new Map<string, boolean>();
+): Promise<Map<string, RoundBefore>> {
+  const map = new Map<string, RoundBefore>();
   const { data, error } = await client
     .from("whs_scores")
-    .select("whs_score_uid, is_counter")
+    .select("whs_score_uid, is_counter, course_id")
     .eq("connection_id", connectionId);
   if (error) {
     console.warn("[counter-requeue] snapshot failed (non-fatal):", error.message);
@@ -35,30 +47,36 @@ export async function snapshotCounterFlags(
   }
   for (const row of data ?? []) {
     if (row.whs_score_uid == null) continue;
-    map.set(String(row.whs_score_uid), row.is_counter === true);
+    map.set(String(row.whs_score_uid), {
+      isCounter: row.is_counter === true,
+      courseId: row.course_id ?? null,
+    });
   }
   return map;
 }
 
 /**
- * Re-enqueue every round of this connection whose is_counter differs from the
- * pre-upsert snapshot. Rounds absent from the snapshot are NEW and are enqueued
- * by the normal insert path, so they are ignored here. Non-fatal throughout.
+ * Re-enqueue every round of this connection whose is_counter or course differs
+ * from the pre-upsert snapshot. Rounds absent from the snapshot are NEW and are
+ * enqueued by the normal insert path, so they are ignored here. Non-fatal
+ * throughout. Returns how many rounds were re-queued.
  */
 export async function requeueCounterFlips(
   client: Client,
   connectionId: string,
   userId: string,
-  before: Map<string, boolean>,
+  before: Map<string, RoundBefore>,
 ): Promise<number> {
   try {
     const { data, error } = await client
       .from("whs_scores")
-      .select("id, whs_score_uid, is_counter, released_at")
+      .select("id, whs_score_uid, is_counter, course_id, released_at")
       .eq("connection_id", connectionId);
     if (error) throw error;
 
     const changedIds: string[] = [];
+    let counterFlips = 0;
+    let courseChanges = 0;
     for (const row of data ?? []) {
       if (row.whs_score_uid == null) continue;
       // Unreleased rounds are evaluated by the release stamp (addendum 5);
@@ -66,7 +84,12 @@ export async function requeueCounterFlips(
       if (row.released_at == null) continue;
       const prev = before.get(String(row.whs_score_uid));
       if (prev === undefined) continue; // new round, normal path owns it
-      if (prev !== (row.is_counter === true)) changedIds.push(row.id);
+      const flipped = prev.isCounter !== (row.is_counter === true);
+      // A course the round holds now and did not hold before the upsert.
+      const courseChanged = row.course_id != null && row.course_id !== prev.courseId;
+      if (flipped) counterFlips++;
+      if (courseChanged) courseChanges++;
+      if (flipped || courseChanged) changedIds.push(row.id);
     }
     if (changedIds.length === 0) return 0;
 
@@ -75,10 +98,13 @@ export async function requeueCounterFlips(
         evt: "whs_counter_flip_requeued",
         connection_id: connectionId,
         count: changedIds.length,
+        counter_flips: counterFlips,
+        course_changes: courseChanges,
       }),
     );
 
-    await client.from("gam_evaluation_queue").upsert(
+    // THE queue reset. One shape for every re-judge: same key, version 1.
+    const { error: qErr } = await client.from("gam_evaluation_queue").upsert(
       changedIds.map((id) => ({
         user_id: userId,
         whs_score_id: id,
@@ -91,6 +117,7 @@ export async function requeueCounterFlips(
       })),
       { onConflict: "user_id,whs_score_id,evaluator_version" },
     );
+    if (qErr) throw qErr;
     return changedIds.length;
   } catch (e) {
     console.error("[counter-requeue] requeue failed (non-fatal):", e);
