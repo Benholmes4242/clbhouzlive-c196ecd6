@@ -20,7 +20,7 @@ describe('Tournament notch ownership',()=>{
   });
   it('tournament photo flows from the notch-inclusive reference',()=>{
     const sections=readFileSync(resolve(__dirname,'../features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx'),'utf8');
-    expect(sections).toContain('style={{paddingTop:HERO_CONTENT_TOP,paddingBottom:HERO_CONTENT_BOTTOM}}');
+    expect(sections).toContain('style={heroBandSpacing()}');
     expect(sections).not.toContain('photoBandHeight(340,true)');
   });
   it('overview keeps its existing definite carousel height',()=>{

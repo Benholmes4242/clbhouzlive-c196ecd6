@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CourseMasthead, MASTHEAD_NAME } from '@/components/courses/CourseMasthead';
-import { HERO_CONTENT_TOP } from '@/lib/heroHeights';
 import { MEDAL_GOLD } from '@/lib/tokens/medals';
 import type { CourseLegendRow } from '@/lib/gam/types';
 
@@ -68,7 +67,7 @@ describe('Course headers match the Tour material', () => {
     const fade = container.querySelector('[data-photo-band-fade]');
     expect(container.querySelectorAll('[data-photo-band-fade]')).toHaveLength(1);
     expect(fade?.parentElement?.style.height).toBe('');
-    expect(fade?.parentElement?.style.paddingTop).toBe(`${HERO_CONTENT_TOP}px`);
+    expect(fade?.parentElement?.hasAttribute('data-hero-band')).toBe(true);
     const title = screen.getByRole('heading');
     expect(title.classList.contains('ov48-title')).toBe(true);
     const overlay = title.closest('h1')?.parentElement?.parentElement?.parentElement?.parentElement;

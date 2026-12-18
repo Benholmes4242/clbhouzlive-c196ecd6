@@ -25,7 +25,6 @@ vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } 
 
 import { ReviewReceipt } from '@/features/review-v2/components/ReviewReceipt';
 import { ReviewStepOneHero } from '@/features/review-v2/components/ReviewStepOneHero';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
 
 afterEach(cleanup);
 
@@ -47,8 +46,7 @@ it('receipt hero uses Step 1 geometry: HERO_CONTENT padding, no height override,
   );
   const hero = heroOf(container);
   expect(hero.className).not.toContain('rv2-receipt-hero');
-  expect(hero.style.paddingTop).toBe(`${HERO_CONTENT_TOP}px`);
-  expect(hero.style.paddingBottom).toBe(`${HERO_CONTENT_BOTTOM}px`);
+  expect(hero.hasAttribute('data-hero-band')).toBe(true);
   expect(hero.style.height).toBe('');
 });
 

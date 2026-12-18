@@ -41,7 +41,8 @@ describe('Merged Airy photo', () => {
     expect(v.container.querySelector('[data-overview-situation]')).toBeNull();
     const text = band?.querySelector<HTMLElement>('[data-overview-photo-text]');
     expect(text?.style.position).toBe(state.kind === 'live' ? 'absolute' : 'relative');
-    expect(state.kind === 'live' ? text?.style.bottom : text?.style.paddingBottom).toBe('14px');
+    // Brief 217: in play the text is anchored from the top; brief217.test.tsx pins the anchor.
+    expect(text?.style.bottom).toBe('');
     expect(band?.querySelector('h1')?.style.fontSize).toBe('26px');
     expect(band?.querySelector<HTMLElement>('[data-overview-photo-situation]')?.style.lineHeight).toBe('1.4');
     expect(band?.querySelector<HTMLElement>('[data-overview-situation-note]')?.style.marginTop).toBe('4px');

@@ -17,9 +17,9 @@ vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: ()
 import { PhotoBandFade, photoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 import { ProfileCoverBand } from '@/components/profile/hero/ProfileCoverBand';
 import { ClubProfileHero } from '@/components/business/hero/ClubProfileHero';
-import { HeroShell } from '@/components/profile/hero/HeroShell';
+import { HeroShell, HERO_TALLEST_CONTENT } from '@/components/profile/hero/HeroShell';
 import { PERSONAL_COVER_ASPECT, PERSONAL_COVER_ASPECT_CSS, BUSINESS_COVER_ASPECT, BUSINESS_COVER_ASPECT_CSS } from '@/lib/tokens/coverAspect';
-import { HERO_PHOTO_HEIGHT, HERO_CONTENT_TOP, EXPLORE_COURSE_HERO_HEIGHT } from '@/lib/heroHeights';
+import { HERO_PHOTO_HEIGHT, EXPLORE_COURSE_HERO_HEIGHT } from '@/lib/heroHeights';
 import { OVERVIEW_PHOTO_BAND_HEIGHT, PHOTO_BAND_HEIGHT } from '@/features/tourhub/components/overview-v3/HybridHero.constants';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
@@ -48,7 +48,7 @@ describe('ALL_HEROES_MATCH step 0 — the shared fade', () => {
 
 describe('ALL_HEROES_MATCH review wizard step 1', () => {
   it('the photo header flows from the shared reference', () => {
-    expect(src('features/review-v2/components/ReviewCourseHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
+    expect(src('features/review-v2/components/ReviewCourseHero.tsx')).toContain('heroBandSpacing()');
     // Brief 130 ruling: ReviewStepOneHero renders ReviewCourseHero in its default branch (no class, no height).
     expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).toMatch(/<ReviewCourseHero objectPosition=/);
     expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).not.toMatch(/height=|safe-area-inset/);
@@ -139,8 +139,8 @@ describe('ALL_HEROES_MATCH pro profile shell', () => {
     expect(shell).not.toContain('COVER_TOP_GUARD');
     const { container } = render(<HeroShell coverUrl="x.jpg" avatar={<span>A</span>} displayName="Mason Essam" counters={[]} kicker={<div className="pro-hero-kicker">Alps Tour · Dartford Golf Club</div>} />);
     const section = container.querySelector('section') as HTMLElement;
-    expect(section.style.paddingTop).toBe(`${HERO_CONTENT_TOP}px`);
-    expect(section.style.paddingBottom).toBe('14px');
+    expect(shell).toContain('...heroBandSpacing(),');
+    expect(section.hasAttribute('data-hero-band')).toBe(true);
     expect(section.querySelector('[data-photo-band-fade]')).not.toBeNull();
     expect(section.textContent).toContain('Alps Tour · Dartford Golf Club');
   });
@@ -172,34 +172,34 @@ describe('HERO_350 — every photo hero is 350px with the notch counted inside',
     expect(photoBand).toContain('height: inPlay ? photoBandHeight(bandHeight) : undefined');
   });
   it('the Courses page, amateur and course-detail heroes read the shared reference', () => {
-    expect(src('components/courses/CoursesPageHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
-    expect(src('features/amateur/AmateurHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
+    expect(src('components/courses/CoursesPageHero.tsx')).toContain('heroBandSpacing()');
+    expect(src('features/amateur/AmateurHero.tsx')).toContain('heroBandSpacing()');
     const detail = src('components/golf-club/GolfClubView.tsx');
-    expect(detail).toContain('paddingTop: HERO_CONTENT_TOP');
-    expect(detail).toContain('paddingBottom: HERO_CONTENT_BOTTOM');
+    expect(detail).toContain('heroBandSpacing()');
+    expect(detail).toContain('{...HERO_BAND_ATTR}');
   });
   it('the tournament hero flows without a safe-area term', () => {
     const sections = src('features/tourhub/tournament-v2/sections/TournamentV3Sections.tsx');
-    expect(sections).toContain('style={{paddingTop:HERO_CONTENT_TOP,paddingBottom:HERO_CONTENT_BOTTOM}}');
+    expect(sections).toContain('style={heroBandSpacing()}');
     expect(sections).not.toContain('photoBandHeight(340,true)');
     expect(sections).not.toContain('photoBandHeight(HERO_PHOTO_HEIGHT,true)');
   });
   it('the review photo header flows with no safe-area term', () => {
-    expect(src('features/review-v2/components/ReviewCourseHero.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
+    expect(src('features/review-v2/components/ReviewCourseHero.tsx')).toContain('heroBandSpacing()');
     // Brief 130 ruling: ReviewStepOneHero renders ReviewCourseHero in its default branch (no class, no height).
     expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).toMatch(/<ReviewCourseHero objectPosition=/);
     expect(src('features/review-v2/components/ReviewStepOneHero.tsx')).not.toMatch(/height=|safe-area-inset/);
   });
   it('the golfer cover band flows with no safe-area term', () => {
     const band = src('components/profile/hero/ProfileCoverBand.tsx');
-    expect(band).toContain('paddingTop: HERO_CONTENT_TOP');
+    expect(band).toContain('heroBandSpacing()');
     expect(band).not.toContain('aspectRatio');
     const { container } = render(<ProfileCoverBand coverUrl="x.jpg" avatar={<span>A</span>} displayName="Benjamin Holmes" subline={null} />);
     expect((container.firstElementChild as HTMLElement).style.height).toBe('');
   });
   it('the business cover flows with or without a photo', () => {
     const heroSrc = src('components/business/hero/ClubProfileHero.tsx');
-    expect(heroSrc).toContain('paddingTop: HERO_CONTENT_TOP');
+    expect(heroSrc).toContain('heroBandSpacing()');
     for (const coverUrl of ['cover.jpg', null]) {
       const { container, unmount } = render(
         <ClubProfileHero name="Sundridge Park Golf Club" placeLine={null} coverUrl={coverUrl} onShare={() => {}} renderMore={(t) => t} team={null} isFollowing={false} onFollowToggle={() => {}} onBookTeeTime={() => {}} onMessage={() => {}} />,
@@ -210,15 +210,15 @@ describe('HERO_350 — every photo hero is 350px with the notch counted inside',
   });
   it('the pro hero carries a derived minHeight floor with a cover, none without', () => {
     const shell = src('components/profile/hero/HeroShell.tsx');
-    expect(shell).toContain('minHeight: coverUrl ? HERO_CONTENT_TOP + HERO_TALLEST_CONTENT : undefined');
+    expect(shell).toContain('minHeight: coverUrl ? `calc(max(${HERO_LEGACY_LINE}px, ${HERO_CONTENT_TOP}) + ${HERO_TALLEST_CONTENT}px)` : undefined');
     expect(shell).not.toContain('BUSINESS_COVER_ASPECT_CSS');
     const withCover = render(<HeroShell coverUrl="x.jpg" avatar={<span>A</span>} displayName="Mason Essam" counters={[]} />);
-    expect((withCover.container.querySelector('section') as HTMLElement).style.minHeight).toBe(`${HERO_CONTENT_TOP + 295}px`);
+    expect(HERO_TALLEST_CONTENT).toBe(295);
     withCover.unmount();
     const noCover = render(<HeroShell coverUrl={null} avatar={<span>A</span>} displayName="Mason Essam" counters={[]} />);
     expect((noCover.container.querySelector('section') as HTMLElement).style.minHeight).toBe('');
   });
   it('the profile skeleton starts at the shared reference', () => {
-    expect(src('components/skeletons/ProfileSurfaceSkeleton.tsx')).toContain('paddingTop: HERO_CONTENT_TOP');
+    expect(src('components/skeletons/ProfileSurfaceSkeleton.tsx')).toContain('heroBandSpacing()');
   });
 });

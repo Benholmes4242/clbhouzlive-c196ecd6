@@ -92,7 +92,7 @@ describe('Brief 68 Tour News stacked photography', () => {
     expect(image.parentElement).toBe(band);
     expect(image.nextElementSibling).toBe(content);
     expect(cssSource()).toContain('.ov48-photo-stacked { display:block; width:100%; aspect-ratio:16 / 10; height:auto; object-fit:cover; object-position:50% 30%; }');
-    expect(frameSource()).toContain('paddingTop: stacked ? CHROME_CLEARANCE : HERO_CONTENT_TOP');
+    expect(frameSource()).toContain('style={stacked ? { paddingTop: CHROME_CLEARANCE, paddingBottom: HERO_CONTENT_BOTTOM } : heroBandSpacing()}');
   });
 
   it('an image error unmounts the stacked photo and keeps the story text', () => {
