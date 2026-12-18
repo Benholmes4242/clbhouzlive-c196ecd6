@@ -1018,3 +1018,20 @@ D1 and D3 (rating band as a refusal, never a confirmation: 190 of 692 eighteen-h
 
 ### Still open, unworked since Wednesday
 Anon policy triage (every INSERT, UPDATE, DELETE or ALL policy applying to anon or PUBLIC, with USING and WITH CHECK text): the largest untouched item, a live-exposure question. Then: reader triage on anon-callable SECURITY DEFINER functions; whether msg_edit, msg_delete, msg_remove_member and msg_set_role verify the identity handed to them; log reconnaissance on whether the anon exposure was used; share-card removal on post deletion; the file remover's dry run; which 49 functions were locked before 17 December; the 2,000-row cap in the tidied-name step; how three of the 55 got a round post with no course; Echo's "country is a tie-breaker" instruction; friends-on-disconnect retention and the live writer of whs_friend_handicap_snapshots; invite trim on redemption or expiry; project memory at its 200-file limit.
+
+## 18 Dec 2026, 13:26 brief: six statements verified; ownership finding narrowed; policy triage delivered
+
+### Run and verified by Ben
+OM-1, SRS-1, DET-3, DET-4 and DET-5 ran clean. The DET-5 manual baseline reads divergent_count 0 with empty round_ids, both directions. The fingerprint guard is live; its nightly job runs at 03:19 UTC.
+
+### The fingerprint expression in force is Ben's, not the one I sent
+The SRS-1 I sent hashed an md5 over concatenated per-row md5s. That gives a different value from Ben's baseline and would have refused at install, so Ben substituted his own before running. The stored baseline (8,500 rows, 77641ba11fd4490377a02ae958261342) is: one md5 over all rows joined with newlines, each row being srid, auth_name, auth_srid, srtext and proj4text separated by pipes, ordered by srid. Anyone recomputing by hand with my per-row expression will get a different hash and wrongly conclude the table changed. I do not hold Ben's expression character for character (null handling and the exact casts are his); the live function is the authority.
+
+### Ownership: not a class
+Exactly three relations in public are not owned by postgres, all PostGIS: spatial_ref_sys (table), geometry_columns and geography_columns (views). All three carry the same ACL: supabase_admin, postgres, anon, authenticated and service_role each arwdDxtm, PUBLIC select. Every other relation in public is owned by postgres. One extension install did this to its own three objects; it is not platform-wide. The two halves are different problems: 393 of our own tables are grant-permissive to anon but gated by row level security; these three are grant-permissive, ungated, and cannot be revoked as postgres.
+
+### The two views
+Nothing in the repository reads geometry_columns or geography_columns at run time: no screen, hook, server function or script, and no migration names them. The only mention is the generated database types file, which lists every relation. Ben is probing whether a write is refused on the view itself. The guard is not extended to them (they move with normal schema activity); if the read is worth closing, it is a Supabase-side revoke.
+
+### Anon policy triage
+Three read-only statements delivered in chat (AP-1 counts, AP-2 the suspects, AP-3 everything). Classification is by policy text and is a sieve, not a verdict: "names no caller" only means the text contains no auth call, and a helper function can still check the caller. Policy text passes through the key-literal guard. Comes before D1 and D3.
