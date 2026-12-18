@@ -838,3 +838,8 @@ The generated table shapes and the evaluator/erasure writers were read; no datab
 The counting statement delivered in chat deduplicates round ids across explicit current relational witnesses. It counts present evidence against a round with no England Golf course, not all historic blanking. Even a blank round with a blank analysis row may retain a weather/photo/post/bests witness; but when all witnesses are gone, the database's current state cannot establish that it ever had a course. No exact total of completely erased historical evidence can be promised without older snapshots or logs.
 
 The schema inventory and effective anon table-privilege read are delivered in chat for Ben, not executed. A table grant is not proof that its rows are accessible: RLS policies, column grants, views and SECURITY DEFINER callers need individual inspection. No permission is revoked or changed.
+
+
+## Never-blank final verification
+
+Four sequential quarters: 3,723 / 3,785 / 3,864 / 3,943 checks; 298 / 298 / 298 / 295 files; zero failures. Each JSON committed independently before the next quarter. Full suite 15,307 / 1,188 -> 15,315 / 1,189: eight new whsNeverBlankCourse checks only. Every existing assertion full name/count and file reconciles; none removed, renamed or rewritten. Final `oj typecheck -b --noEmit` exited 0. Full report and reconciliation under `.lovable/reports/never-blank-course/`. Nothing deployed, published or run against the database; live sync remains unverified.

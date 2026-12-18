@@ -1,7 +1,7 @@
 # Lost round courses (18 Dec 2026)
 - [x] Writers of rounds named; which column each stage reads; tie surfaces read. Report updated.
 - [ ] Waits on Ben: W1 (who wrote 04:32), restore dry run then write, detector statements, E1 (the 19 courses).
-- [x] Never-blank and dependent-round failed-write rule built ahead of D1/D2/D3; full-suite verification in progress.
+- [x] Never-blank and dependent-round failed-write rule built ahead of D1/D2/D3; full suite 15,315 / 1,189 / 0 failing; final typecheck exit 0.
 - [ ] After the restore: D2 at seven, then D1 and D3.
 
 # Brief 215b/215c — approved test rulings
@@ -545,7 +545,8 @@
 # Lost round courses (18 Dec 2026); report in .lovable/reports/unmatched-queue/report.md
 - [x] Sync never blanks a stored course; failed course write fails only its rounds; whsNeverBlankCourse.test.ts (8).
 - [ ] Ben: publish, then R2 (five), then R3 (26), then M1.
-- [ ] Every durable store of a round's course, and the counting query over them.
+- [x] Explicit relational course-witness audit and deduplicated counting statement delivered in chat.
+- [ ] Ben: live column inventory, explicit-witness count and effective anon privileges. JSON payloads/old snapshots and fully erased historical evidence remain unmeasured.
 - [x] Effective anon table-privilege reconnaissance statement prepared for Ben; no grants changed.
 - [ ] D1, D2 (seven, derived at run time, after the restores), D3.
 - [ ] Courses list and Top 100 card show one name for a joint record.

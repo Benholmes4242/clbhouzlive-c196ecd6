@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "checks": 15307,
+    "files": 1188
+  },
+  "after": {
+    "checks": 15315,
+    "files": 1189
+  },
+  "quarters": [
+    {
+      "quarter": 1,
+      "checks": 3723,
+      "files": 298,
+      "failures": 0
+    },
+    {
+      "quarter": 2,
+      "checks": 3785,
+      "files": 298,
+      "failures": 0
+    },
+    {
+      "quarter": 3,
+      "checks": 3864,
+      "files": 298,
+      "failures": 0
+    },
+    {
+      "quarter": 4,
+      "checks": 3943,
+      "files": 295,
+      "failures": 0
+    }
+  ],
+  "added": {
+    "test/whsNeverBlankCourse.test.ts": [
+      "sync never blanks a stored course (18 Dec 2026) leaves the course column out when the feed sends no course number for a stored round",
+      "sync never blanks a stored course (18 Dec 2026) leaves the column out for a stored round that holds no course either",
+      "sync never blanks a stored course (18 Dec 2026) records every round where the feed sent nothing against a stored course",
+      "sync never blanks a stored course (18 Dec 2026) lets a different course number win over the stored course",
+      "sync never blanks a stored course (18 Dec 2026) still writes a new round with no course number, holding no course",
+      "sync never blanks a stored course (18 Dec 2026) never puts rows with and without the course column in one statement",
+      "sync never blanks a stored course (18 Dec 2026) fails only the rounds that depend on a failed course write, and writes the rest",
+      "sync never blanks a stored course (18 Dec 2026) reports the held-back rounds even when every round in the batch depended on the failed course"
+    ]
+  },
+  "removed_files": [],
+  "existing_assertion_changes": [],
+  "renamed": [],
+  "deleted": []
+}
