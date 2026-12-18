@@ -1083,3 +1083,8 @@ Read from the repository only. Nothing was run against the database.
 ### D2
 - gam_round_stats.user_id confirmed live by Ben.
 - Agreed: a missing version-1 queue row is acceptable for the six; D2-B's write already inserts where none exists.
+
+### Same rule, server side (found and fixed 18 Dec, 13:46)
+- Five media maintenance functions opened a full-access database client with no caller check: update-video-references, update-database-urls-to-stream, fix-stream-account-ids, convert-iframe-to-hls, analyze-video-urls. The first took an old and a new link from the request and rewrote every matching row in post media, profile media and review media.
+- Nothing in the app calls any of the five. Each now refuses without the internal secret, before any database client is made (fails closed if the secret is unset).
+- Not changed, listed for ruling: select-review-of-week (public, full access, idempotent per week) and delete-review-video (no caller; acts as the signed-in member and leans on the review-media policies).

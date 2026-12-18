@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalSecret } from '../_shared/internalAuth.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { normalizeError } from '../_shared/normalize-error.ts';
 import { generateStreamHlsUrl } from '../_shared/cloudflare-config.ts';
@@ -10,6 +11,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
+  // Maintenance only: rewrites stored media links with full database access,
+  // so it runs for the internal secret and for nobody else (fails closed).
+  const denied = requireInternalSecret(req, corsHeaders);
+  if (denied) return denied;
 
   try {
     // Get Supabase credentials from environment
