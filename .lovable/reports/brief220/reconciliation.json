@@ -1,0 +1,341 @@
+{
+  "before": {
+    "checks": 15414,
+    "files": 1195,
+    "failing": 1
+  },
+  "after": {
+    "checks": 15451,
+    "files": 1196,
+    "failing": 29
+  },
+  "added": [
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet at rest the search field is a button and the page holds no input or dropdown"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet the opener opens the sheet, titled \"Tag people\", with the count line and one Done"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet the field is focused when the sheet opens"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet a tap toggles a row and the chips and the faces row behind update at once"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet a pointer that moves more than 8px toggles nothing and keeps the sheet open"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet a press during which the list scrolled toggles nothing and keeps the sheet open"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet there is no pointer-up selection: a pointer-up alone tags nobody"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet the list scrolling blurs the field"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet Done closes it and clears the query"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet a swipe down from the header closes it; a shorter one and one inside the list do not"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet a tap on the dimmed page above the sheet closes it"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet Escape closes it"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet \u00d7 on a chip untags"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet 8 tagged shows the note and disables untagged rows; tagged rows can still be unticked"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet searching shows three bone rows, then the results with their count"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet no match shows the copy with what was searched"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet the sheet reports itself open, and both composers hide the KeyboardDonePill and share footer for that long"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet the review composer shows the \"Played with\" title and no post sub line or told line"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet T8: the composer says who is told when it posts"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 A: the Tag people sheet caption offers stay on the composer page"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen several shots are 150x232 tiles; one shot keeps the wizard size"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen uploading: done is ticked, the uploading tile has the spinner and its own bar from itemProgress, waiting is dimmed"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen the tile bar follows its own shot, not the overall figure"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen publishing: every tile is ticked; failed: done ticked, the stopped shot marked, the rest dimmed; live: no marks"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen the controller exposes each shot's progress on the snapshot"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen each headline matches the counts"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen uploading names the shot in progress, its megabytes and the percent"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen preparing shows no percent and a soft bar in place of 0%"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen publishing reads \"Nearly there\" with a full bar"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen the card rows are built from the submit result, with the first three tagged faces"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen rows only show when they have a value"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen a restricted audience never claims anyone is told"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen live: \"Your post is live\", who was told, the Notified row, and View post then Share"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen one person has been told; edits keep \"Saved\""
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen failed: says which shot stopped, shows no card and one Done"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen scheduled: the card with the \"Going up\" kicker, and its two buttons"
+    },
+    {
+      "file": "src/test/brief220.test.tsx",
+      "name": "Brief 220 B: the posting screen the new styles use weights 400 to 700 only, never change size on press, and still the soft bar under reduced motion"
+    }
+  ],
+  "removed": [],
+  "renamed": [],
+  "rewritten": [],
+  "failures": [
+    {
+      "file": "src/test/postFlowScreens.test.tsx",
+      "name": "success lifecycle and actions share uses existing share hook and post id",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"Share link\"",
+      "location": "at /dev-server/src/test/postFlowScreens.test.tsx:35:135"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 Tagged and Sharing max eight disables untagged people and search but still permits deselection",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\"",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:154:19"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 Tagged and Sharing caption offers add without rewriting caption and search hands footer focus back on Escape",
+      "error": "AssertionError: expected last \"spy\" call to have been called with [ true ]",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:158:159"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts posted facts retain actual round figures and only supplied hole tags",
+      "error": "AssertionError: expected { label: 'Notified', \u2026(3) } to deeply equal { label: 'Notified', \u2026(2) }",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:188:319"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts Only you reports tagged names without notification claims",
+      "error": "AssertionError: expected { label: 'Tagged', \u2026(2) } to deeply equal { label: 'Tagged', \u2026(1) }",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:189:175"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts Followers reports tagged names without claiming recipient eligibility",
+      "error": "AssertionError: expected { label: 'Tagged', \u2026(2) } to deeply equal { label: 'Tagged', \u2026(1) }",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:190:189"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts scheduled notification facts follow the same anyone visibility rule",
+      "error": "AssertionError: expected { label: 'Tagged', \u2026(3) } to deeply equal { label: 'Notified', \u2026(2) }",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:193:69"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts scheduled notification facts follow the same followers visibility rule",
+      "error": "AssertionError: expected { label: 'Tagged', \u2026(2) } to deeply equal { label: 'Tagged', \u2026(1) }",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:193:69"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts scheduled notification facts follow the same private visibility rule",
+      "error": "AssertionError: expected { label: 'Tagged', \u2026(2) } to deeply equal { label: 'Tagged', \u2026(1) }",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:193:69"
+    },
+    {
+      "file": "src/test/postWizard128.test.tsx",
+      "name": "Brief 128 draft and outcome facts scheduled facts omit hole publication and attached-round results",
+      "error": "AssertionError: expected [ Array(3) ] to deeply equal [ 'Tagged at', 'Notified', \u2026(1) ]",
+      "location": "at /dev-server/src/test/postWizard128.test.tsx:197:130"
+    },
+    {
+      "file": "src/test/reviewCourseSearch.test.tsx",
+      "name": "wiring Post or review opens the new sheet; CourseTagSheet loses only the review branch",
+      "error": "AssertionError: expected '/** Signed-off post tagger. Ordered s\u2026' to contain '.or(`name.ilike.%${escaped}%,sub_coun\u2026'",
+      "location": "at /dev-server/src/test/reviewCourseSearch.test.tsx:268:17"
+    },
+    {
+      "file": "src/test/brief160.test.tsx",
+      "name": "played-with focus aligns the field through the actual scroll owner on focus and viewport resize",
+      "error": "Error: Missing input",
+      "location": "at node (/dev-server/src/test/brief160.test.tsx:71:131)"
+    },
+    {
+      "file": "src/test/brief160.test.tsx",
+      "name": "played-with focus pins the field and contains the results scroller only while focused",
+      "error": "Error: Missing input",
+      "location": "at node (/dev-server/src/test/brief160.test.tsx:71:131)"
+    },
+    {
+      "file": "src/test/brief160.test.tsx",
+      "name": "played-with focus removes the review SubmitBar while active and restores it on Done",
+      "error": "Error: Missing [data-testid=\"post-tagged\"] input",
+      "location": "at node (/dev-server/src/test/brief160.test.tsx:71:131)"
+    },
+    {
+      "file": "src/test/brief171.test.tsx",
+      "name": "Brief 171 posting screen posted footer holds share, view and close hint",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"Share link\"",
+      "location": "at /dev-server/src/test/brief171.test.tsx:109:174"
+    },
+    {
+      "file": "src/test/brief171.test.tsx",
+      "name": "Brief 171 posting screen multi-shot shows one numbered 300 tile per shot and no count",
+      "error": "AssertionError: expected '232px' to be '300px' // Object.is equality",
+      "location": "at /dev-server/src/test/brief171.test.tsx:113:340"
+    },
+    {
+      "file": "src/test/brief176.test.tsx",
+      "name": "Brief 176 \u00a72 the wizard tiles, read-only 1. three shots: 300 tall, 240/300/300 wide, gap 10, numbered, nothing editable",
+      "error": "AssertionError: expected [ [ '150px', '232px' ], \u2026(2) ] to deeply equal [ [ '240px', '300px' ], \u2026(2) ]",
+      "location": "at /dev-server/src/test/brief176.test.tsx:108:63"
+    },
+    {
+      "file": "src/test/brief176.test.tsx",
+      "name": "Brief 176 \u00a72 the wizard tiles, read-only 3. a video with a duration shows its length and the play mark; without one, its number",
+      "error": "AssertionError: expected '150px' to be '180px' // Object.is equality",
+      "location": "at /dev-server/src/test/brief176.test.tsx:129:35"
+    },
+    {
+      "file": "src/test/brief176.test.tsx",
+      "name": "Brief 176 \u00a73 hole chips follow the Hole pages row 11. an edit sizes tiles from its dimensions and puts chips on the tagged shots",
+      "error": "AssertionError: expected [ '150px', '150px', '150px' ] to deeply equal [ '240px', '300px', '300px' ]",
+      "location": "at /dev-server/src/test/brief176.test.tsx:167:45"
+    },
+    {
+      "file": "src/test/brief176.test.tsx",
+      "name": "Brief 176 \u00a74 upload states 7. failed on b: the mark is on b, the page does not close on tap, Done still does",
+      "error": "AssertionError: expected [ 'done', 'failed', 'waiting' ] to deeply equal [ '', 'failed', '' ]",
+      "location": "at /dev-server/src/test/brief176.test.tsx:207:47"
+    },
+    {
+      "file": "src/test/brief176.test.tsx",
+      "name": "Brief 176 \u00a75 to \u00a77 source rules 12. the photo card rules are gone and the strip rules carry the \u00a75 values",
+      "error": "AssertionError: expected '/* Brief 128 global semantic palette;\u2026' to contain '.pw-outcome-status{margin-top:20px}'",
+      "location": "at /dev-server/src/test/brief176.test.tsx:287:17"
+    },
+    {
+      "file": "src/test/reviewPlayedWith.test.tsx",
+      "name": "review Played with (b) create waits for the returned review id before writing selected ids",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\" and name \"Who did you play with?\"",
+      "location": "at pick (/dev-server/src/test/reviewPlayedWith.test.tsx:113:26)"
+    },
+    {
+      "file": "src/test/reviewPlayedWith.test.tsx",
+      "name": "review Played with (b) edit preloads tags then syncs removal and addition after save",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\" and name \"Who did you play with?\"",
+      "location": "at pick (/dev-server/src/test/reviewPlayedWith.test.tsx:113:26)"
+    },
+    {
+      "file": "src/test/reviewPlayedWith.test.tsx",
+      "name": "review Played with (c) review tag error reports review_create for eight seconds and still shows saved review",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\" and name \"Who did you play with?\"",
+      "location": "at pick (/dev-server/src/test/reviewPlayedWith.test.tsx:113:26)"
+    },
+    {
+      "file": "src/test/reviewPlayedWith.test.tsx",
+      "name": "review Played with staged wizard waits for the published review id and preserves mention markup",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\" and name \"Who did you play with?\"",
+      "location": "at pick (/dev-server/src/test/reviewPlayedWith.test.tsx:113:26)"
+    },
+    {
+      "file": "src/test/reviewWizard130.test.tsx",
+      "name": "Played with renders PostTaggedSection with the review label and placeholder",
+      "error": "AssertionError: expected undefined to be 'P130' // Object.is equality",
+      "location": "at /dev-server/src/test/reviewWizard130.test.tsx:126:81"
+    },
+    {
+      "file": "src/test/reviewWizard130.test.tsx",
+      "name": "Played with keeps the post Tagged defaults unchanged",
+      "error": "AssertionError: expected undefined to be 'Tag someone else' // Object.is equality",
+      "location": "at /dev-server/src/test/reviewWizard130.test.tsx:131:80"
+    },
+    {
+      "file": "src/test/wizardFixes134.test.tsx",
+      "name": "Brief 134 \u00a78 Tagged search closes Done and an outside tap both close the results",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\" and name \"Tag someone else\"",
+      "location": "at /dev-server/src/test/wizardFixes134.test.tsx:155:26"
+    },
+    {
+      "file": "src/test/wizardFixes134.test.tsx",
+      "name": "Brief 134 \u00a78 Tagged search closes the first outside tap on an avatar closes the list without toggling",
+      "error": "TestingLibraryElementError: Unable to find an accessible element with the role \"textbox\" and name \"Tag someone else\"",
+      "location": "at /dev-server/src/test/wizardFixes134.test.tsx:169:28"
+    }
+  ]
+}

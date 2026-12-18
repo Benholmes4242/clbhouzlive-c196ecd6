@@ -1,3 +1,11 @@
+# Briefs 219 and 220 — current stops
+- [x] Brief 219 implemented; four quarters: 15,414 / 1,195 / 1 failing; +22 checks in brief219 only.
+- [ ] Ben: approve the exact Brief 219 proposed test diff and resolve its outstanding rulings.
+- [x] Brief 220 implemented; all 37 new checks pass; four quarters preserved separately: 15,451 / 1,196 / 29 failing.
+- [ ] STOP: 28 additional failures in eight existing files; no existing checks changed; named runner errors and reconciliation in Brief 220 report.
+- [ ] Ben: resolve Scheduled P5 brief/mock conflict and the seven previously reported interpretations.
+- [ ] Signed-in app/device verification remains unavailable here; no deployment or database action.
+
 # Lost round courses (18 Dec 2026)
 - [x] Writers of rounds named; which column each stage reads; tie surfaces read. Report updated.
 - [ ] Waits on Ben: W1 (who wrote 04:32), restore dry run then write, detector statements, E1 (the 19 courses).
