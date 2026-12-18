@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CourseMastheadSkeleton } from '@/components/courses/CourseMasthead';
 
@@ -27,7 +27,7 @@ export const CourseDetailSkeleton = () => {
   return (
     <div className="min-h-screen bg-background pb-20 animate-in fade-in duration-200">
       {/* Hero skeleton */}
-      <div className="relative" style={{ paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }}>
+      <div className="relative" {...HERO_BAND_ATTR} style={heroBandSpacing()}>
         <Skeleton className="absolute inset-0 rounded-none" />
         {/* Title area */}
         {/* Masthead shape: kicker, name, place, figure row. */}

@@ -16,7 +16,7 @@ import React from 'react';
 import { FallbackCover } from './FallbackCover';
 import { A, FIGS } from '@/features/courses/components/holes/analytical/tokens';
 import { formatNumber } from '@/i18n/format';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM, HERO_LEGACY_LINE, heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { PhotoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 
 /* The hero's FALLBACK GROUND, shown only when there is no cover photo.
@@ -292,6 +292,7 @@ export const HeroShell: React.FC<HeroShellProps> = ({
 
   return (
     <section
+      {...HERO_BAND_ATTR}
       style={{
         position: 'relative',
         background: HERO_GROUND,
@@ -306,7 +307,9 @@ export const HeroShell: React.FC<HeroShellProps> = ({
         width: '100%',
         maxWidth: '100%',
         overflow: 'hidden',
-        paddingTop: HERO_CONTENT_TOP,
+        /* Brief 217: the island-anchored line; the box keeps its old height and
+           the section after it is pulled up over the photo by the overhang. */
+        ...heroBandSpacing(),
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
@@ -320,7 +323,7 @@ export const HeroShell: React.FC<HeroShellProps> = ({
            `coverBroken` is set by onError after first paint, so gating on it
            would collapse the block post-paint - a worse jump than the one the
            floor removes. A URL that 404s keeps the floor and shows ink. */
-        minHeight: coverUrl ? HERO_CONTENT_TOP + HERO_TALLEST_CONTENT : undefined,
+        minHeight: coverUrl ? `calc(max(${HERO_LEGACY_LINE}px, ${HERO_CONTENT_TOP}) + ${HERO_TALLEST_CONTENT}px)` : undefined,
 
 
 

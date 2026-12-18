@@ -35,7 +35,7 @@ import '@/components/courses/course-detail/coursePageTop82.css';
 import { useTranslation } from 'react-i18next';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { TAB_LEAD_IN } from '@/components/courses/course-detail/about/AboutSection';
 import { useHeroReferenceLine } from '@/components/courses/course-detail/about/useHeroReferenceLine';
 import { useCourseRecordSummary } from '@/components/courses/course-detail/useCourseRecordSummary';
@@ -277,9 +277,9 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
   const modalHeroBlock = (
     <div
       className="relative overflow-hidden"
+      {...HERO_BAND_ATTR}
       style={{
-        paddingTop: HERO_CONTENT_TOP,
-        paddingBottom: HERO_CONTENT_BOTTOM,
+        ...heroBandSpacing(),
         marginTop: 0,
         background: heroImageBackground,
         backgroundColor: A.CANVAS,
@@ -306,10 +306,10 @@ const GolfClubView: React.FC<GolfClubViewProps> = ({ courseId, isInModal = false
   const cinematicHero = (
     <div
       className="relative overflow-hidden"
+      {...HERO_BAND_ATTR}
       style={{
         width: '100%',
-        paddingTop: HERO_CONTENT_TOP,
-        paddingBottom: HERO_CONTENT_BOTTOM,
+        ...heroBandSpacing(),
         background: heroImageBackground,
         backgroundColor: A.CANVAS,
         display: 'flex',

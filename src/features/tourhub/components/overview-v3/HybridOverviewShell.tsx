@@ -1,6 +1,6 @@
 /** Briefs 48–48C loading geometry. Bars describe only visible lines; the
  * shell does not render retired lead sentences, pick intros or leaders. */
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import type { CSSProperties } from 'react';
 import type { OverviewShape } from './overviewShells';
 import '@/styles/tour-overview-hybrid.css';
@@ -13,7 +13,7 @@ function Rows({ count }: { count: number }) { return <div className="ov48-card" 
 export function HybridOverviewShell({ shape, children }: { shape: OverviewShape; children?: React.ReactNode }) {
   const phase = shape.hybridPhase ?? 'live';
   return <>
-    <div className="ov48-photo" style={{ paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }} data-tour-shell="hero" data-overview-skeleton-hero><div className="ov48-photo-content"><Line width="55%" font={11} /><div style={{ marginTop: 8 }}><Line width="95%" font={30} /><Line width="70%" font={30} /></div>{phase !== 'recap' ? <div style={{ marginTop: 6 }}><Line width="85%" font={13} /></div> : null}<div className="ov48-glass"><div className="ov48-glass-left"><span style={{ width: 48, height: 48, borderRadius: 15, background: 'var(--ov48-shell-bar)', flex: 'none' }} /><div style={{ minWidth: 0, flex: 1 }}><Line width="55%" font={9.5} /><Line width="85%" font={16} /><Line width="95%" font={12} /></div></div><Line width={42} font={34} /></div>{phase === 'recap' ? <div className="ov48-next-up"><div style={{ minWidth: 0, flex: 1 }}><Line width={55} font={9.5} /><Line width="80%" font={14} /><Line width="70%" font={11.5} /></div><Line width={25} font={22} /></div> : null}</div></div>
+    <div className="ov48-photo" {...HERO_BAND_ATTR} style={heroBandSpacing()} data-tour-shell="hero" data-overview-skeleton-hero><div className="ov48-photo-content"><Line width="55%" font={11} /><div style={{ marginTop: 8 }}><Line width="95%" font={30} /><Line width="70%" font={30} /></div>{phase !== 'recap' ? <div style={{ marginTop: 6 }}><Line width="85%" font={13} /></div> : null}<div className="ov48-glass"><div className="ov48-glass-left"><span style={{ width: 48, height: 48, borderRadius: 15, background: 'var(--ov48-shell-bar)', flex: 'none' }} /><div style={{ minWidth: 0, flex: 1 }}><Line width="55%" font={9.5} /><Line width="85%" font={16} /><Line width="95%" font={12} /></div></div><Line width={42} font={34} /></div>{phase === 'recap' ? <div className="ov48-next-up"><div style={{ minWidth: 0, flex: 1 }}><Line width={55} font={9.5} /><Line width="80%" font={14} /><Line width="70%" font={11.5} /></div><Line width={25} font={22} /></div> : null}</div></div>
     <div className="ov48-switcher" data-tour-shell="chips">{[23, 30, 52, 44, 17].map((w, i) => <div key={i} style={{ padding: '8px 0', display: 'flex', justifyContent: 'center', minWidth: 0 }}><Bar width={w} font={12.5} /></div>)}</div>
     <Tiles />
     {phase === 'upcoming' ? <><section data-tour-shell="yourPlayers"><Head /><Rows count={3} /></section><section data-tour-shell="lastYear"><Head /><div className="ov48-card ov48-shell-chart" /></section></> : <section data-tour-shell="board"><Head /><Rows count={phase === 'recap' ? 5 : shape.boardRows || 10} /></section>}

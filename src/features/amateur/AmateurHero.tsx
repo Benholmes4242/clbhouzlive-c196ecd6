@@ -19,7 +19,7 @@ import { useAmateurHeroCards } from '@/features/amateur/hero/useAmateurHeroCards
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { A, FIGS } from '@/features/courses/components/holes/analytical/tokens';
 import { SCRIM_STANDOUT } from '@/styles/photoScrim';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 
 /**
  * AMATEUR HERO (BRIEF_AMATEUR_PAGE, block 0).
@@ -270,10 +270,10 @@ export function AmateurHero({
 
   return (
     <section
+      {...HERO_BAND_ATTR}
       style={{
         position: 'relative',
-        paddingTop: HERO_CONTENT_TOP,
-        paddingBottom: HERO_CONTENT_BOTTOM,
+        ...heroBandSpacing(),
         /* FULL BLEED INTO THE NOTCH: the route is immersive, so the hero pays
            the safe area itself and the photograph runs under the status bar. */
         marginTop: 0,

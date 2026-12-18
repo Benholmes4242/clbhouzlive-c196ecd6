@@ -108,7 +108,7 @@
 .pf98-error-button:active { opacity:.7; }
 .pf98-bone { display:block; border-radius:8px; background:rgba(255,255,255,.07); }
 .pf98-bone-dark { background:rgba(255,255,255,.1); }
-.pf98-skeleton-hero { position:relative; padding-top:var(--pf98-hero-top); padding-bottom:18px; background:linear-gradient(180deg,#141418,#0A0A0C 70%); }
+.pf98-skeleton-hero { position:relative; padding-top:var(--pf98-hero-top); padding-bottom:calc(18px + var(--pf98-hero-overhang, 0px)); margin-bottom:calc(-1 * var(--pf98-hero-overhang, 0px)); background:linear-gradient(180deg,#141418,#0A0A0C 70%); }
 .pf98-skeleton-glass { height:78px; box-sizing:border-box; }
 .pf98-skeleton-switcher { height:42px; }
 @media(max-width:359px) { .pf98-name { font-size:26px; } .pf98-action.pf98-action { font-size:12px; } }

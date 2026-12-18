@@ -28,7 +28,7 @@
 import React from 'react';
 import { A, SANS } from '@/features/courses/components/holes/analytical/tokens';
 import { W_10 } from '@/components/profile/hero/HeroShell';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { HERO_CONTENT_BOTTOM, heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { MEMBER_CELL } from '@/lib/tokens/surfaces';
 
 const DARK_FILL = MEMBER_CELL;
@@ -67,11 +67,12 @@ function HeroSkeleton({
 }) {
   return (
     <section
+      {...HERO_BAND_ATTR}
       style={{
         position: 'relative',
         background: A.INK,
         padding: `0 20px ${HERO_CONTENT_BOTTOM}px`,
-        paddingTop: HERO_CONTENT_TOP,
+        ...heroBandSpacing(),
         fontFamily: SANS,
       }}
     >

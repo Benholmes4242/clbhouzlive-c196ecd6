@@ -38,6 +38,7 @@ When AGENTS.md approaches its limit, always move an architecture note into a fil
 - Club analytics opening copy is computed by courseLead from the selected CourseBlock payload only; no seed fallback or additional reads, so chip switches cannot mix courses.
 - AccountGlance content ownership: see AccountGlance.tsx header; PostingAsMenu retains actor routing and source ownership while GlanceShell supplies the shared modal lifecycle.
 - Course tab gaps and canon: see tabCanon.css and AboutSection.tsx; null chains stay aligned.
+- Photo hero start line, photo depth and the section-after rule: see src/lib/heroHeights.ts header; heroes take heroBandSpacing and never pad with a typed number, so every hero and skeleton moves together.
 - Course photo publication and metadata live in `src/lib/courseMedia`; shared payloads prevent entrypoint drift.
 - Course Media ordering/identity: courseGallery; opening/hydration: useCourseGallery header. Chrome uses the canonical fullscreen engine; replacements never nest opens, preserving playback and synthetic request gates.
 - Media place catalogue, independent owner-source contributions and ready-cover selection are shared by tab surfaces; see places.ts and useCoursePlaceMedia.ts headers, so hole writes and admin paths remain isolated.

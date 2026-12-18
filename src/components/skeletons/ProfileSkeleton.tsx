@@ -1,6 +1,6 @@
 /** Brief 98 loading silhouette; business profiles keep ProfileSurfaceSkeleton. */
 import React from 'react';
-import { HERO_CONTENT_TOP } from '@/lib/heroHeights';
+import { HERO_CONTENT_TOP, HERO_PHOTO_OVERHANG, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import '@/styles/tour-overview-hybrid.css';
 import '../profile/overview/profile98.css';
 
@@ -9,8 +9,8 @@ export * from './ProfileSkeletonHelpers';
 const Bone = ({ dark = false, style }: { dark?: boolean; style?: React.CSSProperties }) => <span className={`pf98-bone${dark ? ' pf98-bone-dark' : ''}`} style={style} />;
 
 export const ProfileSkeleton = () => (
-  <div className="pf98" aria-hidden="true" style={{ minHeight: '100vh', background: 'var(--ov48-canvas)', ['--pf98-hero-top' as string]: `${HERO_CONTENT_TOP}px` }}>
-    <section className="pf98-skeleton-hero">
+  <div className="pf98" aria-hidden="true" style={{ minHeight: '100vh', background: 'var(--ov48-canvas)', ['--pf98-hero-top' as string]: HERO_CONTENT_TOP, ['--pf98-hero-overhang' as string]: HERO_PHOTO_OVERHANG }}>
+    <section className="pf98-skeleton-hero" {...HERO_BAND_ATTR}>
       <div className="pf98-cover-content">
         <Bone dark style={{ width: '44%', height: 11 }} />
         <div className="pf98-identity">

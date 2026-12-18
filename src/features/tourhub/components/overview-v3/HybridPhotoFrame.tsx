@@ -4,7 +4,7 @@
  * photograph is the story, so the opt-in stacked layout shows it whole below
  * the islands, without an overlay, before the story text on the canvas. */
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { HERO_CONTENT_BOTTOM, heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 import { useOverviewBandReady } from './overviewShells';
 import { PhotoBandFade } from './HybridHeroBands/photoBandMaterial';
@@ -39,7 +39,7 @@ export function HybridPhotoFrame({ title, kicker, tone = 'dim', venue, image, ca
   useOverviewBandReady('photoImage', ready);
   const stacked = layout === 'stacked';
   const stackedImage = stacked && image && failedImage !== image ? image : null;
-  return <div className={stacked ? 'ov48-photo ov48-photo--stacked' : 'ov48-photo'} style={{ paddingTop: stacked ? CHROME_CLEARANCE : HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }} data-overview-photo-band data-overview-photo-state={stateKey} {...(onOpen ? { role: 'button', tabIndex: 0, 'aria-label': title, onClick: onOpen, onKeyDown: (event: React.KeyboardEvent) => {
+  return <div className={stacked ? 'ov48-photo ov48-photo--stacked' : 'ov48-photo'} style={stacked ? { paddingTop: CHROME_CLEARANCE, paddingBottom: HERO_CONTENT_BOTTOM } : heroBandSpacing()} {...(stacked ? {} : HERO_BAND_ATTR)} data-overview-photo-band data-overview-photo-state={stateKey} {...(onOpen ? { role: 'button', tabIndex: 0, 'aria-label': title, onClick: onOpen, onKeyDown: (event: React.KeyboardEvent) => {
     if (event.key === 'Enter') onOpen();
     if (event.key === ' ') { event.preventDefault(); onOpen(); }
   } } : {})}>

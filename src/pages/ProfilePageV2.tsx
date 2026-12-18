@@ -1107,7 +1107,7 @@ const ProfilePageV2Content: React.FC = () => {
           124px cover avatar, the name row, the white figure panel, the counts
           line, the handicap trend panel and the trophies row. */}
       {profile?.id && (
-        <div className="relative z-10 pointer-events-auto">
+        <div className="relative z-10 pointer-events-auto" data-hero-wrap="">
           {<TeachingProHero enabled={proMember?.pro_kind === 'teaching_pro'} userId={profile.id} viewerId={user?.id}><ProfileHero
             userId={profile.id}
             onOpenRanking={() => { setSearchParams({ tab: 'ranking' }); tabBarRef.current?.scrollIntoView({ block: 'start' }); }}

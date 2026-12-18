@@ -53,7 +53,6 @@ import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 
 import { AMBER, GOLD, INK, WHITE_ALPHA_06, WHITE_ALPHA_65, TOPAR_UNDER_DARK, LIVE_INK, STATUS_NEGATIVE } from '../../../_shared/tokens';
-import { PAGE_CANVAS } from '@/lib/tokens/surfaces';
 import { MiniBoard } from '../../../tournament-v2/sections/MiniBoard';
 import { CompletedWeekBlock } from '../../../tournament-v2/sections/CompletedWeekBlock';
 import { useTournamentWeekFacts } from '../../../tournament-v2/data/useTournamentWeekFacts';
@@ -588,7 +587,9 @@ function StandardHeroBoardSection({
 
   return (
     <OverviewReadinessBand id="band" base={live.ready && overviewQueryReady({ isFetched: predictionsQuery.ready }, picksEnabled && !!picksTid) && overviewQueryReady(weekFactsQuery, completedStroke) && overviewQueryReady(weekAnalysisQuery, overviewHybrid && completedStroke) && overviewQueryReady(pickTeesQuery, picksEnabled && phase !== 'completed' && !!picksTid && picks.some(p => !!p.playerId))} expect={hasPicks && hasStrokeBoard(eventType) ? ['picks'] : []}>
-    <div style={{ background: PAGE_CANVAS }}>
+    {/* Brief 217: no ground of its own. The band sits over the hero photo's
+        lower edge and every page that mounts it is already on PAGE_CANVAS. */}
+    <div data-hero-next="" style={{ background: 'transparent' }}>
       {overviewHybrid ? <>
         {hasStrokeBoard(eventType) ? <>
           {phase === 'upcoming' ? <>
@@ -777,7 +778,7 @@ function SkinsOverviewBand({ tournamentId, entries, phase, championSrId, boardUp
     phase === 'live' && liveKind ? { kind: liveKind, round: currentRound ?? 1, totalRounds: totalRounds ?? 1, entries, currentRoundStatus, status: eventStatus } : null, now);
   const r = skins.result;
   return <OverviewReadinessBand id="band" base={!skins.isLoading && live.ready} expect={[]}>
-    {r ? <div data-overview-skins style={{ background: PAGE_CANVAS }}>
+    {r ? <div data-overview-skins data-hero-next="" style={{ background: 'transparent' }}>
       {overviewHybrid ? <>
         <HybridTiles cells={(phase === 'completed' ? [['Skins', r.skinsWon], ['Holes tied', r.holesTied], ['Biggest pot', skinsBiggestPot(r)], ['Playoff', r.playoff?.pot ?? '–']] : [['Skins won', r.skinsWon], ['Carrying', r.carrying], ['Next hole', r.nextWorth ?? '–'], ['Holes tied', r.holesTied]]).map(([label, value]) => ({ key: String(label), label: String(label), value: String(value) }))} />
         <HybridHead eyebrow="The skins" title={skinsTableTitle({ ...r, finished: r.finished || phase === 'completed' })} live={phase === 'live' && !r.finished} action="Hole by hole ›" onAction={() => navigate(`/tourhub/tournament/${tournamentId}`)} />

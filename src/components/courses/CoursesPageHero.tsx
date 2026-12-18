@@ -14,7 +14,7 @@ import { useHeroCourseFact } from '@/hooks/courses/useHeroCourseFact';
 import { COURSE_GRADIENT } from '@/features/tourhub/components/overview-v3/HybridHero.constants';
 import { PhotoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 import { Skeleton } from '@/components/ui/skeleton';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { supabase } from '@/integrations/supabase/client';
 import { courseHeroKicker } from '@/lib/courses/courseHeroKicker';
 import { shareCourseName } from '@/lib/courses/shareCourseName';
@@ -135,8 +135,9 @@ function CoursesPageHeroInner() {
         }
       } : undefined}
       className="relative overflow-hidden"
+      {...HERO_BAND_ATTR}
       style={{
-        width: '100%', paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM,
+        width: '100%', ...heroBandSpacing(),
         background, backgroundColor: A.CANVAS, display: 'flex', flexDirection: 'column',
         cursor: hero && !loading ? 'pointer' : 'default',
       }}

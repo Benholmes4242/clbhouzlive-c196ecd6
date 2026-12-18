@@ -1,3 +1,4 @@
+import { HERO_NEXT_SECTION } from '@/lib/heroHeights';
 import { OverviewReadinessBand, overviewQueryReady } from './overviewShells';
 /**
  * OverviewHero — Hero River. The carousel crosses ALL tours in the
@@ -391,6 +392,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
 <OverviewReadinessBand key={active.tournament.id} id="hero" hero base={firstPaintReady} expect={activeRecap ? ['recapRecord', 'photoImage'] : ['photo', 'photoImage', 'champion', 'band', ...(heroState.kind === 'upcoming' ? ['upcoming'] : [])]}>
     <div
       data-overview-hero-frame
+      data-hero-wrap=""
       style={{
         position: 'relative',
         width: '100%',
@@ -408,6 +410,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
+          data-hero-wrap=""
           style={{ height: activeHeroHeight === 'auto' ? 'auto' : '100%' }}
         >
           {activeRecap ? (
@@ -435,12 +438,17 @@ export function OverviewHero({ height }: OverviewHeroProps) {
         screen's right edge so the next chip peeks in. */}
     {/* URGENT_FIX §2: on finished events the champion block sits straight
         off the photo, ABOVE the tour buttons. Renders nothing otherwise. */}
+    {/* Brief 217: the buttons sit over the photo's lower edge. One full-width
+        box holds both rows and their gaps, so a tap between them never opens
+        the hero behind. */}
+    <div data-hero-next="" style={{ ...HERO_NEXT_SECTION, display: 'flow-root' }}>
     <OverviewTourSwitcher selectedTour={active.tournament.tourSlug} onSelect={tour => {
       if (tour === active.tournament.tourSlug) return;
       const target = slides.find(s => s.tournament.tourSlug === tour);
       if (target) onChipChange(target.tournament.id);
     }} />
     <OverviewEventSwitcher slides={slides.filter(s => s.tournament.tourSlug === active.tournament.tourSlug)} activeId={active.tournament.id} onSelect={onChipChange} />
+    </div>
 
     {/* The band EXTENDS the hero downward. It tracks the active slide and
         cross-fades in place on swipe. On a live or completed slide it carries

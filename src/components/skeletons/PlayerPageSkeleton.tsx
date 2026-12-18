@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { CSSProperties } from 'react';
 import { MEMBER_PANEL, PAGE_CANVAS } from '@/lib/tokens/surfaces';
 import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
-import { HERO_CONTENT_BOTTOM, HERO_CONTENT_TOP } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 
 const SLATE_50 = PAGE_CANVAS;
 const SURFACE = MEMBER_PANEL;
@@ -39,10 +39,10 @@ export function PlayerPageSkeleton() {
     <div data-player-skeleton style={{ background: SLATE_50, minHeight: '100vh' }}>
       {/* Brief 71A — hybrid hero bone. Same boxes as HeroSection/HybridPhotoFrame:
           band from y=0 (immersive route, no chrome padding), content from
-          HERO_CONTENT_TOP, cutout box at CHROME_CLEARANCE/right -14/240 tall with
+          the shared hero line (heroBandSpacing), cutout box at CHROME_CLEARANCE/right -14/240 tall with
           the cutout's mask. Bones are the smallest loaded shape so the page only
           grows downward when data lands: kicker row = flag line, name = 1 line. */}
-      <div data-player-skeleton-band style={{ position: 'relative', overflow: 'hidden', background: PLAYER_BACKDROP, paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM }}>
+      <div data-player-skeleton-band {...HERO_BAND_ATTR} style={{ position: 'relative', overflow: 'hidden', background: PLAYER_BACKDROP, ...heroBandSpacing() }}>
         <div data-player-skeleton-cutout style={{ position: 'absolute', top: CHROME_CLEARANCE, right: -14, height: 240, width: 180, WebkitMaskImage: CUTOUT_MASK, maskImage: CUTOUT_MASK, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as CSSProperties}>
           <Skeleton variant="dark" style={{ width: '100%', height: '100%', borderRadius: 0 }} />
         </div>

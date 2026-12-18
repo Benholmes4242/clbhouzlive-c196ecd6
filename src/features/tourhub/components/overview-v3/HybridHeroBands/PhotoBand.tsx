@@ -19,12 +19,12 @@ import { OVERVIEW } from '../overviewTokens';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { RoundSpine } from './RoundSpine';
 import { PhotoBandFade, photoBandHeight } from './photoBandMaterial';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { HERO_CONTENT_TOP, HERO_PHOTO_OVERHANG, heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { heroStateLine } from './heroStateLine';
 import { heroStateLineShort } from './heroStateLineShort';
 import './liveStates.css';
 import { SkinsProgress } from '../../../skins/SkinsProgress';
-import { OVERVIEW_KICKER_ROW_HEIGHT, OVERVIEW_TITLE_SIZE, OVERVIEW_TITLE_LINE_HEIGHT, OVERVIEW_TITLE_GAP, OVERVIEW_VENUE_LINE_HEIGHT, OVERVIEW_VENUE_GAP, OVERVIEW_FACE_SIZE, OVERVIEW_FACE_ROW_HEIGHT, OVERVIEW_FACE_GAP, OVERVIEW_LEADER_NAME_SIZE, OVERVIEW_LEADER_NAME_LINE_HEIGHT, OVERVIEW_LEADER_NAME_GAP, OVERVIEW_SENTENCE_FONT_SIZE, OVERVIEW_SENTENCE_LINE_HEIGHT, OVERVIEW_SENTENCE_MARGIN_TOP, OVERVIEW_SENTENCE_BLOCK, OVERVIEW_SPINE_LABEL_SIZE, OVERVIEW_SPINE_LABEL_LINE_HEIGHT, OVERVIEW_SPINE_MARGIN_TOP, OVERVIEW_SPINE_BLOCK } from './photoBandGeometry';
+import { OVERVIEW_KICKER_ROW_HEIGHT, OVERVIEW_KICKER_LINE_HEIGHT, OVERVIEW_TITLE_SIZE, OVERVIEW_TITLE_LINE_HEIGHT, OVERVIEW_TITLE_GAP, OVERVIEW_VENUE_LINE_HEIGHT, OVERVIEW_VENUE_GAP, OVERVIEW_FACE_SIZE, OVERVIEW_FACE_ROW_HEIGHT, OVERVIEW_FACE_GAP, OVERVIEW_LEADER_NAME_SIZE, OVERVIEW_LEADER_NAME_LINE_HEIGHT, OVERVIEW_LEADER_NAME_GAP, OVERVIEW_SENTENCE_FONT_SIZE, OVERVIEW_SENTENCE_LINE_HEIGHT, OVERVIEW_SENTENCE_MARGIN_TOP, OVERVIEW_SENTENCE_BLOCK, OVERVIEW_SPINE_LABEL_SIZE, OVERVIEW_SPINE_LABEL_LINE_HEIGHT, OVERVIEW_SPINE_MARGIN_TOP, OVERVIEW_SPINE_BLOCK } from './photoBandGeometry';
 export { OVERVIEW_SENTENCE_FONT_SIZE, OVERVIEW_SENTENCE_LINE_HEIGHT, OVERVIEW_SENTENCE_MARGIN_TOP, OVERVIEW_SENTENCE_BLOCK, OVERVIEW_SPINE_LABEL_SIZE, OVERVIEW_SPINE_LABEL_LINE_HEIGHT, OVERVIEW_SPINE_MARGIN_TOP, OVERVIEW_SPINE_BLOCK } from './photoBandGeometry';
 
 
@@ -97,6 +97,10 @@ export interface PhotoBandSkins {
 /** Skins lead line (14.5 × 1.4 + 12) and progress (14 + 3 + 7 + 10.5 × 1.2) less the live sentence and spine they replace. */
 export const SKINS_BAND_EXTRA = (14.5 * 1.4 + 12 + 14 + 3 + 7 + 10.5 * 1.2) - (OVERVIEW_SENTENCE_BLOCK + OVERVIEW_SPINE_BLOCK);
 /** Brief 47A: the finished skins hero has no progress line. */
+/** Brief 217: the kicker row is taller than its text line, so the row starts
+ * this far above the shared line and the TEXT lands on it. */
+const KICKER_ROW_OFFSET = (OVERVIEW_KICKER_ROW_HEIGHT - OVERVIEW_KICKER_LINE_HEIGHT) / 2;
+const notInPlaySpacing = heroBandSpacing(KICKER_ROW_OFFSET);
 export const SKINS_PROGRESS_BLOCK = 14 + 3 + 7 + 10.5 * 1.2;
 
 export function PhotoBand({
@@ -177,6 +181,7 @@ export function PhotoBand({
       } : undefined}
       aria-label={onOpen ? title : undefined}
       data-overview-photo-band
+      {...HERO_BAND_ATTR}
       data-overview-photo-state={stateKey ?? state.kind}
       data-overview-photo-fallback={venueImageUrl ? undefined : 'true'}
       style={{
@@ -185,6 +190,8 @@ export function PhotoBand({
         width: '100%',
         height: inPlay ? photoBandHeight(bandHeight) : undefined,
         margin: 0,
+        /* Brief 217: the section after the band sits over the photo's lower edge. */
+        marginBottom: `calc(-1 * ${HERO_PHOTO_OVERHANG})`,
         padding: 0,
         overflow: 'hidden',
         border: 'none',
@@ -203,10 +210,10 @@ export function PhotoBand({
           position: inPlay ? 'absolute' : 'relative',
           left: inPlay ? 20 : undefined,
           right: inPlay ? 20 : undefined,
-          bottom: inPlay ? HERO_CONTENT_BOTTOM : undefined,
+          top: inPlay ? `calc(${HERO_CONTENT_TOP} - ${KICKER_ROW_OFFSET}px)` : undefined,
           margin: inPlay ? undefined : '0 20px',
-          paddingTop: inPlay ? undefined : HERO_CONTENT_TOP - (OVERVIEW_KICKER_ROW_HEIGHT - 11 * 1.2) / 2,
-          paddingBottom: inPlay ? undefined : HERO_CONTENT_BOTTOM,
+          paddingTop: inPlay ? undefined : notInPlaySpacing.paddingTop,
+          paddingBottom: inPlay ? undefined : notInPlaySpacing.paddingBottom,
           minWidth: 0,
         }}
       >

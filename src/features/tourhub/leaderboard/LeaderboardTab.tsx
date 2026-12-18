@@ -595,7 +595,7 @@ export function LeaderboardTab() {
     return (
       <div className="tour-board-shell lb63" data-lb63 style={{ minHeight: '60vh' }}>
         <DockBlur visible={dock.stuck} rowHeight={dock.height} />
-        <div data-lb63-hero>
+        <div data-lb63-hero data-hero-wrap="">
           <OverviewHybridPhoto tournament={heroTournament} state={startsToday ? { kind: 'upcoming', variant: 'far', countdown: '', meta: '' } as HeroState : liveHeroState} rows={boardEntries} image={imageMap?.get(selected.id) ?? null} dates={heroDates} startDay={startsToday ? t('liveTab.startsToday.day') : null}
             startsTodayTab={startsTodayCard}
             roundState={liveRoundShared.result ?? null} first={null} zone={liveRoundShared.meta?.course_timezone ?? meta?.course_timezone ?? meta?.timezone ?? null}

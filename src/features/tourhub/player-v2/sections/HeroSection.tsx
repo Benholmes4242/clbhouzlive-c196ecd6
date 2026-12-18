@@ -38,7 +38,7 @@ export function HeroSection({ player, header, results, tour, race, following, bu
   const college = player.college ? <CollegeStamp normalizedName={player.college_normalized ?? ''} fallbackName={player.college} variant="player" tone="dark" onActivate={mode => void analyticsEvents.track('tour_player_college_stamp_activated', { player_id: player.id, college: player.college, college_slug: player.college_normalized, mode })} /> : undefined;
   const card = liveCard ?? (header?.next_tournament_id ? <NextStart id={header.next_tournament_id} name={header.next_name} sub={sub} label={nextStartLabel(inPicks)} /> : undefined);
   return <>
-    <section data-player-hero>
+    <section data-player-hero data-hero-wrap="">
       <HybridPhotoFrame stateKey="player" title={player.full_name} titleRef={nameRef} kicker={kicker} kickerExtra={college} tone="dim" image={null}
         venueNode={heroLine(results, header?.world_rank ?? null, race, tour) ? <PlayerLine className="pv9-line" line={heroLine(results, header?.world_rank ?? null, race, tour)} /> : undefined}
         backdrop={<div data-player-backdrop style={{ position: 'absolute', inset: 0, background: PLAYER_BACKDROP, overflow: 'hidden' }}><PlayerCutout name={player.full_name} photoUrl={player.photo_url} headshotOverride={player.headshot_override} tour={tour} /></div>}

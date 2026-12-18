@@ -6150,3 +6150,12 @@ em-emoji-picker input:focus {
 [data-sheet-canon] [style*=";color: rgb(220, 38, 38)"]{color:#EF4444 !important}
 [data-sheet-canon] [stroke="#DC2626" i]{stroke:#EF4444}
 [data-sheet-canon] [fill="#DC2626" i]{fill:#EF4444}
+
+/* Brief 217: a photo hero keeps its photo's depth while the section after it
+   is pulled up over the photo's lower edge (heroBandSpacing in
+   src/lib/heroHeights.ts). A positioned hero would paint over, and take the
+   taps of, plain sections that follow it, so every sibling after a hero band
+   or its wrapper is positioned. Zero specificity: anything that sets its own
+   position (sticky, fixed, absolute) keeps it. No z-index, so nothing inside
+   those sections is trapped under the islands or the nav. */
+:where([data-hero-band], [data-hero-wrap]) ~ * { position: relative; }

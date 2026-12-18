@@ -64,7 +64,7 @@ export function BusinessProfileHero({
   const clubIconCells = clubTeam ? Number(!!clubTeam.canPost) + 1 : 0;
   const clubGrid = clubTeam ? `${clubTextCells ? `repeat(${clubTextCells},minmax(0,1fr)) ` : ''}${clubIconCells ? `repeat(${clubIconCells},44px)` : ''}` : undefined;
 
-  return <div className="pf98 biz110-hero" data-biz110-hero>
+  return <div className="pf98 biz110-hero" data-biz110-hero data-hero-wrap="">
     <ProfileCoverBand displayName={name} nameRef={nameRef} verified={verified === true} coverUrl={coverUrl ?? null} subline={placeLine || null} onAvatarTap={onAvatarTap}
       avatar={logoUrl && !brokenLogo ? <img className="biz110-logo" src={logoUrl} alt="" onError={() => setBrokenLogo(true)} /> : <span className="biz110-initials">{getInitialsFromName(name)}</span>}
       socialLine={social.length ? <div className="pf98-social" data-biz110-social>{social.map((part, i) => <span key={part.id}>{i > 0 && <span className="pf98-social-sep">·</span>}<button type="button" data-biz110-stat={part.id} onClick={part.tap}><b>{part.value.toLocaleString('en-GB')}</b> {part.label}</button></span>)}</div> : null}

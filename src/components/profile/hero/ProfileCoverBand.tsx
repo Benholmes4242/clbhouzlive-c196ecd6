@@ -7,7 +7,7 @@ import '@/features/creator/profile-creator.css';
 import { MoreHorizontal } from 'lucide-react';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { INVERTED_CONTROL_SURFACE } from '@/lib/tokens/surfaces';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { PhotoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 import { FallbackCover } from './FallbackCover';
 import { fullViewportWidth, sizedImageSrc } from '@/utils/imageSrc';
@@ -89,8 +89,8 @@ export const ProfileCoverBand: React.FC<Props> = ({
   const showCover = !!coverUrl && !broken;
 
   return (
-    <section className="pf98" style={{
-      position: 'relative', paddingTop: HERO_CONTENT_TOP, paddingBottom: HERO_CONTENT_BOTTOM,
+    <section className="pf98" {...HERO_BAND_ATTR} style={{
+      position: 'relative', ...heroBandSpacing(),
       overflow: 'hidden', background: A.CANVAS, fontFamily: 'inherit', isolation: 'isolate',
     }}>
       <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0 }}>

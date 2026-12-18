@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import CoursesPageHero from './CoursesPageHero';
+import { HERO_NEXT_SECTION } from '@/lib/heroHeights';
 import MyCourses from './MyCourses';
 import FriendsCoursesSignedOutEmpty from './FriendsCoursesSignedOutEmpty';
 import UserCoursesContent from './UserCoursesContent';
@@ -406,12 +407,17 @@ const CoursesContent: React.FC<CoursesContentProps> = ({ username, displayName }
           const shellTabsNode = (
             <div
               ref={shellTabsAnchor}
+              data-hero-next=""
               style={{
-                /* Opaque canonical page canvas — this row sits in NORMAL FLOW,
-                 * so nothing ever scrolls beneath it. Do not use --background
-                 * here: its HSL value resolves to #17181C, not the canonical
-                 * #15171F used by course detail and the filter rails. */
-                background: 'var(--bg-page)',
+                /* Brief 217: this row sits over the hero photo's lower edge, so
+                 * it paints above the hero, takes the taps there (the hero is
+                 * one whole link) and has no ground of its own: the photo
+                 * shows behind the tabs. flow-root keeps the tabs' top margin
+                 * inside this box so the gap above them is covered too. It
+                 * sits in NORMAL FLOW, so nothing ever scrolls beneath it. */
+                ...HERO_NEXT_SECTION,
+                display: 'flow-root',
+                background: 'transparent',
               }}
             >
 
@@ -435,10 +441,12 @@ const CoursesContent: React.FC<CoursesContentProps> = ({ username, displayName }
 
                {activeTab === 'top100' ? (
 
-                <div data-ct126-heads="" style={{ display: 'contents' }}><Top100CoursesHubPanel /></div>
+                <div data-ct126-heads="" style={{ display: 'contents' }}><div data-hero-next="" style={{ position: 'relative', display: 'flow-root' }}><Top100CoursesHubPanel /></div></div>
               ) : (
                 <>
-                  <div className="px-4 pt-0" data-ct126-heads="">
+                  {/* Brief 217: flow-root keeps the first row's top margin inside this box, so
+                      it meets the tab row and the gap between them never opens the hero. */}
+                  <div className="px-4 pt-0" data-ct126-heads="" data-hero-next="" style={{ position: 'relative', display: 'flow-root' }}>
                     <CoursesListStuckContext.Provider value={setListChipsStuck}>
                     <CoursesBrowsePage
                       onOpenDirectory={(c) => {

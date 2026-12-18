@@ -68,7 +68,7 @@ function Hero({ data, actions }: { data: PageData; actions: PageActions }) {
   const sub = heroSub({ wins: leader.wins, top10s: leader.top10s, events: leader.events, gap, secondName: second?.name ?? null });
   return (
     <>
-      <div data-players-hero>
+      <div data-players-hero data-hero-wrap="">
         <HybridPhotoFrame
           title={headline} kicker={heroKicker(data.title, data.race, today)} tone="dim" venue={sub || null} image={null} stateKey="players"
           backdrop={<div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: PLAYERS_HERO_WASH }}><HeroPortrait p={leader} /></div>}

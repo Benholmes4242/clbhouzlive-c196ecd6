@@ -208,7 +208,7 @@ export const ProfileHero: React.FC<Props> = ({
     : showLinkedNotice ? <LinkedHandicapNotice provider={chip.connection?.provider} appearance="glass" /> : null;
 
   return (
-    <div className="pf98">
+    <div className="pf98" data-hero-wrap="">
       <ProfileCoverBand coverUrl={cover} onAvatarTap={onAvatarTap} displayName={displayName} nameRef={nameRef}
         isCreator={isCreator} isPro={!!proMember} isAmateur={amateurs.has(userId)} badgeUserId={userId}
         subline={kickerNode}

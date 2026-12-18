@@ -18,7 +18,7 @@ import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { MASTHEAD_KICKER } from '@/components/courses/CourseMasthead';
 import { PhotoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
 import { FallbackCover } from '@/components/profile/hero/FallbackCover';
-import { HERO_CONTENT_TOP, HERO_CONTENT_BOTTOM } from '@/lib/heroHeights';
+import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 
 const CANVAS = '#0B0B0D';
 const INK = '#F8FAFC';
@@ -225,10 +225,10 @@ export const ClubProfileHero: React.FC<Props> = (p) => {
     <section data-club-hero="" style={{ background: CANVAS, fontFamily: 'inherit', color: INK }}>
       <div
         data-club-cover=""
+        {...HERO_BAND_ATTR}
         style={{
           position: 'relative',
-          paddingTop: HERO_CONTENT_TOP,
-          paddingBottom: HERO_CONTENT_BOTTOM,
+          ...heroBandSpacing(),
           background: CANVAS,
           overflow: 'hidden',
         }}
@@ -291,7 +291,7 @@ export const ClubProfileHero: React.FC<Props> = (p) => {
         </div>
       </div>
 
-      <div style={{ position: 'relative' }}>
+      <div style={{ position: 'relative', zIndex: 1 }}>
         <div
           data-club-actions={team ? 'team' : 'visitor'}
           className="scrollbar-hide"

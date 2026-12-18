@@ -64,7 +64,7 @@ export function ReviewStepOneHero({
   const refParts = referenceLine ? referenceLine.split(' · ') : [];
   const hasReference = !!score || refParts.length > 0;
   return (
-    <div className="rw-hero" data-step1-hero>
+    <div className="rw-hero" data-step1-hero data-hero-wrap="">
       <ReviewCourseHero objectPosition="center 46%" courseId={courseId} courseRegion={courseRegion} subCountry={subCountry} country={country} name={name} thumbnail={thumbnail} reference={hasReference ? (
         <div data-header-reference className="tabular-nums lining-nums" style={{ fontSize: 13, fontWeight: 600, color: SURFACE.dark.body }}>
           {score && <><b style={{ fontWeight: 700, color: '#F8FAFC' }}>{score.avg}</b> {fromMembers}{refParts.length > 0 && <RefSep />}</>}
