@@ -111,12 +111,12 @@ describe('composer tagging', () => {
     mount(<Title />);
     typeTitle('@th');
     expect(screen.getByRole('textbox', { name: 'Video title' })).toBeInTheDocument();
-    expect(titleProps()).toMatchObject({ currentUserId: 'me', maxLength: 80 });
+    expect(titleProps()).toMatchObject({ currentUserId: 'me', maxLength: 200 });
     act(() => titleProps().onChange(`So close ${mention}`));
     expect(screen.getByTestId('markup').textContent).toBe(`So close ${mention}`);
     expect(screen.getByTestId('plain').textContent).toBe('So close @Thomas Holmes');
     expect(screen.getByRole('textbox', { name: 'Video title' })).toHaveValue('So close @Thomas Holmes');
-    expect(screen.getByText('23/80')).toBeInTheDocument();
+    expect(screen.getByText('23/200')).toBeInTheDocument();
   });
   it('title suggestions include businesses and exclude the current member', () => {
     mount(<><Title /><VideoDetailsPage details={emptyVideoDetails()} description="" long={false} userId="me" onChange={() => {}} onDescription={() => {}} onBack={() => {}} /></>);
@@ -133,17 +133,17 @@ describe('composer tagging', () => {
     expect(screen.getByTestId('markup').textContent).toBe(business);
     expect(screen.getByTestId('plain').textContent).toBe('@Thomas Golf');
   });
-  it('title blocks a mention pick exceeding eighty plain characters', () => {
-    mount(<Title initial={'a'.repeat(70)} />);
-    typeTitle(`${'a'.repeat(70)} @th`);
+  it('title blocks a mention pick exceeding the title limit in plain characters', () => {
+    mount(<Title initial={'a'.repeat(190)} />);
+    typeTitle(`${'a'.repeat(190)} @th`);
     const previous = screen.getByTestId('markup').textContent;
-    act(() => titleProps().onChange(`${'a'.repeat(70)} ${mention}`));
-    expect(screen.getByTestId('plain').textContent).toBe(`${'a'.repeat(70)} @th`);
+    act(() => titleProps().onChange(`${'a'.repeat(190)} ${mention}`));
+    expect(screen.getByTestId('plain').textContent).toBe(`${'a'.repeat(190)} @th`);
     expect(screen.getByTestId('markup').textContent).toBe(previous);
   });
-  it('title truncates ordinary text to eighty plain characters', () => {
-    mount(<Title />); typeTitle('a'.repeat(90));
-    expect(screen.getByTestId('plain').textContent).toBe('a'.repeat(80));
+  it('title truncates ordinary text to the title limit in plain characters', () => {
+    mount(<Title />); typeTitle('a'.repeat(210));
+    expect(screen.getByTestId('plain').textContent).toBe('a'.repeat(200));
   });
   it('Enter including Shift+Enter cannot insert a title newline', () => {
     mount(<Title />); const input = typeTitle('Film');
