@@ -553,7 +553,8 @@
 - [ ] Ben: run SRS-1 (map reference fingerprint guard), OWN-1/OWN-2 (tables not owned by postgres), DET-4 (rename the detector job and table comment).
 - [x] G1/G2 settled by Ben's results; never-blank live timing accepted; whs-release cadence closed.
 - [ ] Ben: P2/P3 gate-aware replacements and DET-5 mirror extension delivered in chat; Sundridge Park East restored, awaiting mapping confirmation before re-judging (expected, awaiting P3 evidence).
-- [ ] Ben: D2-A (clear), D2-B (queue reset), D2-V (verify), delivered in chat 18 Dec 13:16; dry run first.
+- [ ] Ben: D2-A, D2-B, D2-V re-delivered 18 Dec 13:30 (six rounds, single condition; the 13:16 versions are withdrawn); dry run first.
+- [ ] Ben: AP-1, AP-2, AP-3 anon policy triage delivered 13:26; results awaited.
 - [x] Friend writers/deletion scope and two legacy-invite options reported from code; neither option built.
 - [ ] Ben: live non-member count and any database-side handicap-history writer; legacy invite retention choice.
 - [x] Explicit relational course-witness audit and deduplicated counting statement delivered in chat.

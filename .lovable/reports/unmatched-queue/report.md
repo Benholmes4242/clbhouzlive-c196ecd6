@@ -1035,3 +1035,20 @@ Nothing in the repository reads geometry_columns or geography_columns at run tim
 
 ### Anon policy triage
 Three read-only statements delivered in chat (AP-1 counts, AP-2 the suspects, AP-3 everything). Classification is by policy text and is a sieve, not a verdict: "names no caller" only means the text contains no auth call, and a helper function can still check the caller. Policy text passes through the key-literal guard. Comes before D1 and D3.
+
+## 18 Dec 2026, 13:30 brief: PostGIS views closed; D2 is six, single condition
+
+### The three PostGIS objects (Ben's probes)
+- geometry_columns: an insert with the anon key is refused by Postgres on the view itself (0A000, cannot perform INSERT RETURNING). The write grant on both views is nominal.
+- A read with the anon key returns an empty array: the view's own definition filters on has_table_privilege, so an unauthenticated caller sees no rows. Nothing leaks.
+- So spatial_ref_sys was the only real exposure of the three, and it is watched nightly by the fingerprint guard.
+- Ben's correction to his own morning framing: not a class across the platform. Three objects from one extension install, two closed by their own definitions.
+- Confirmed again from the code: nothing in clbhouz reads geometry_columns or geography_columns at run time. The generated types file is the only mention.
+
+### D2 corrected: six rounds, one condition
+- WRONG (mine, 13:16): the second arm, "a stamped round with no bests and no awards in the latest restore_r3 row". It was not selective: it would catch any of the 26 that produced no bests, and the set would exceed seven. It would also have cleared a legitimate stamp. Only the shared-timestamp refusal would have stopped it. A design that survives because a guard stops it is not a correct design.
+- Sundridge Park-West left D2's scope because a different route fixed it properly: it was among the 26, P1 gave it a course and P2 judged it against that course. Its stamp now records a real judging. This is the correct outcome, not a gap.
+- D2-A is rebuilt with the single condition: stamped, no analysis course, no bests, no awards. Expected six (Moray Old 18, 19, 20 June 2024; Pennard 26, 27, 28 June 2024). Every other refusal kept: one shared timestamp, unreleased, unjudged, recent, queue not done. The dry run prints the list.
+- The recent-round test is now the same expression as P2: play_date::date >= current_date - 3, in D2-A and D2-B.
+- gam_round_stats.user_id is relied on by D2-A, D2-B and D2-V and had never appeared in a pre-flight; Ben is confirming it before running. It is in the generated types; that is not evidence of the live column.
+- What D2 does: removes a stamp claiming a judging that never properly happened. What it does not do: give the six a course. They are Path B, hold none before and none after. Nothing visible changes for any member, which makes it the safest statement in the sequence.
