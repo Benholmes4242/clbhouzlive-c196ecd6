@@ -1,0 +1,7 @@
+/* Brief 223 §3: the + on the Courses page's Pros & coaches and Clubs & businesses cards
+   (courses_page_options_mock.html, section 3). The glass is the Courses page's shared
+   glass chip (canon over the mock's own glass). Press feedback dims only; nothing scales. */
+.follow-tile .people-plus { position:absolute; top:10px; right:10px; z-index:2; box-sizing:border-box; height:30px; min-width:30px; margin:0; padding:0; border-radius:999px; color:#FFFFFF; font-family:inherit; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+.follow-tile .people-plus-mark { font-size:19px; font-weight:500; line-height:1; margin-top:-2px; }
+.follow-tile .people-plus-following { font-size:12px; font-weight:600; line-height:1; padding:0 11px; white-space:nowrap; }
+.follow-tile .people-plus[data-people-plus=idle]:active { opacity:.7; }

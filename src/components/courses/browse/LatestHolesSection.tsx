@@ -41,8 +41,8 @@ const OTHER_PLACE = COURSE_PLACES[COURSE_PLACES.length - 1];
  * Brief 222 §3 (Latest shots): the rail reads get_latest_course_shots, which returns
  * get_latest_hole_media's columns plus kind and place, hole and place shots together under
  * the same cursor and the same two-per-course rule. A hole card is unchanged; a place card
- * holds the place's own icon (COURSE_PLACES) where the number sits and its name where
- * PAR · YDS sits, and opens in the viewer as a place shot, never as hole 0. The gate id,
+ * holds a glass chip top-right (Brief 223: the place's own COURSE_PLACES icon at the text's
+ * size, then its name), built like the video chip, and opens in the viewer as a place shot, never as hole 0. The gate id,
  * the three-card rule, autoplay and openedFrom keep their Latest holes values.
  */
 export { LATEST_HOLE_W, LATEST_HOLE_H };
@@ -102,10 +102,10 @@ function LatestHoleCard({ row, onOpen }: {
       </div>
       <div className="latest-hole-scrim latest-hole-bottom" style={{ background: 'var(--latest-hole-bottom-scrim)', zIndex: 1 }} />
       <div className="latest-hole-scrim latest-hole-corner" style={{ background: 'var(--latest-hole-corner-scrim)', zIndex: 1 }} />
-      {isPlace ? <div className="latest-hole-figure" data-shot-place={row.place ?? 'other'} style={{ zIndex: 2 }}>
-        <div className="latest-hole-place-icon"><PlaceIcon size={26} strokeWidth={2} color="#FFFFFF" aria-hidden="true" /></div>
-        <div className="latest-hole-label">{placeName.toUpperCase()}</div>
-      </div> : <div className="latest-hole-figure" style={{ zIndex: 2 }}>
+      {isPlace ? <span className="glass-chip latest-hole-place" data-shot-place={row.place ?? 'other'} style={{ zIndex: 2 }}>
+        <PlaceIcon size={12} strokeWidth={2.4} color="#FFFFFF" aria-hidden="true" />
+        <span>{placeName.toUpperCase()}</span>
+      </span> : <div className="latest-hole-figure" style={{ zIndex: 2 }}>
         <div className="latest-hole-number">{row.hole_no}</div>
         {row.par != null && <div className="latest-hole-label">PAR {row.par}{row.yards != null && <>{' \u00B7 '}{row.yards} YDS</>}</div>}
       </div>}

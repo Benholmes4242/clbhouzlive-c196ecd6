@@ -9,6 +9,10 @@
  * `dismiss` out gets no ✕. `following: 'glass'` is the Courses rails' resting
  * Following button; the feed keeps its own ('ink'). Data, follow calls, routing and
  * session state stay with each caller.
+ *
+ * Brief 223: a caller that leaves `follow` out gets no button and the bottom block 14 from
+ * the bottom (the Courses rails' showcase card, which passes its + through `corner`).
+ * With `follow` passed, as the feed does, nothing here differs.
  */
 import type { MouseEvent, ReactNode } from 'react';
 import { X, Play } from 'lucide-react';
@@ -31,7 +35,7 @@ const FOLLOWING_STYLE = {
   glass: { background: 'rgba(255,255,255,.12)', color: A.INK },
 } as const;
 
-export function FollowTile({ name, mark, reason, stat, avatar, source, sourcesSettled, onImageError, onOpen, closing = false, dismiss, follow }: {
+export function FollowTile({ name, mark, reason, stat, avatar, source, sourcesSettled, onImageError, onOpen, closing = false, dismiss, follow, corner }: {
   name: ReactNode;
   /** The PRO label or verified tick, straight after the name. */
   mark: ReactNode;
@@ -46,10 +50,13 @@ export function FollowTile({ name, mark, reason, stat, avatar, source, sourcesSe
   closing?: boolean;
   /** Omitted: the card has no ✕. */
   dismiss?: { label: string; onDismiss: () => void };
-  follow: { label: string; followed: boolean; pending: boolean; onClick: (event: MouseEvent) => void; following?: keyof typeof FOLLOWING_STYLE };
+  /** Omitted: no Follow button (Brief 223 showcase card). */
+  follow?: { label: string; followed: boolean; pending: boolean; onClick: (event: MouseEvent) => void; following?: keyof typeof FOLLOWING_STYLE };
+  /** Drawn top-right over the picture, in the ✕'s spot. */
+  corner?: ReactNode;
 }) {
   return (
-    <div role="button" tabIndex={0} className="follow-tile" data-follow-tile-source={!sourcesSettled ? 'pending' : source?.media ? 'media' : source ? 'cover' : 'none'}
+    <div role="button" tabIndex={0} className="follow-tile" data-follow-tile-showcase={follow ? undefined : ''} data-follow-tile-source={!sourcesSettled ? 'pending' : source?.media ? 'media' : source ? 'cover' : 'none'}
       onClick={onOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpen(); }}
       style={{ flex: 'none', width: closing ? 0 : FOLLOW_TILE_W, height: FOLLOW_TILE_H, boxSizing: 'border-box', borderRadius: 18,
         marginRight: closing ? -10 : 0, opacity: closing ? 0 : 1, overflow: 'hidden', position: 'relative',
@@ -59,6 +66,7 @@ export function FollowTile({ name, mark, reason, stat, avatar, source, sourcesSe
       {dismiss && <Button variant={null} size={null} className="follow-tile-dismiss" type="button"
         aria-label={dismiss.label}
         onClick={(e) => { e.stopPropagation(); dismiss.onDismiss(); }}><X size={14} strokeWidth={2.6} /></Button>}
+      {corner}
       {source?.media?.media_type === 'video' && <span data-follow-tile-play className="follow-tile-play" aria-hidden><Play size={13} fill="currentColor" strokeWidth={0} /></span>}
       {!source && <div data-follow-tile-avatar="large" className="follow-tile-avatar follow-tile-avatar-large">{avatar(84)}</div>}
       <div className="follow-tile-bottom">
@@ -66,10 +74,10 @@ export function FollowTile({ name, mark, reason, stat, avatar, source, sourcesSe
         <div className="follow-tile-name"><span>{name}</span>{mark}</div>
         <div className="follow-tile-reason">{reason}</div>
         <div data-testid="rail-slot" className="follow-tile-stat">{stat}</div>
-        <Button type="button" variant={null} size={null} onClick={follow.onClick} disabled={follow.pending} className="follow-tile-follow"
+        {follow && <Button type="button" variant={null} size={null} onClick={follow.onClick} disabled={follow.pending} className="follow-tile-follow"
           style={{ opacity: follow.pending ? 0.7 : 1, ...(follow.followed ? FOLLOWING_STYLE[follow.following ?? 'ink'] : {}) }}>
           {follow.label}
-        </Button>
+        </Button>}
       </div>
     </div>
   );

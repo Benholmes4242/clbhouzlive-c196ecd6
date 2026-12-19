@@ -62,7 +62,7 @@ export const GuestGateHost: React.FC = () => {
 
   const copy: GuestCardCopy =
     active.kind === 'action'
-      ? guestActionCopy(active.action, { firstName: active.firstName, postKind: active.postKind })
+      ? guestActionCopy(active.action, { firstName: active.firstName, postKind: active.postKind, targetKind: active.targetKind })
       : guestSurfaceCopy(active.surface);
 
   const activeSurface: GuestSurfaceKey | null = active.surface;

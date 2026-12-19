@@ -16,3 +16,5 @@
 .follow-tile .follow-tile-stat { font-size:11.5px; font-weight:700; color:var(--follow-tile-ink); margin-top:6px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .follow-tile .follow-tile-follow { margin-top:10px; width:100%; height:34px; min-height:34px; border-radius:999px; border:0; background:var(--follow-tile-ink); color:var(--follow-tile-canvas); font-size:13.5px; font-weight:700; padding:0; }
 .follow-tile .follow-tile-follow:hover { background:var(--follow-tile-ink); }
+/* Brief 223: the Courses rails' showcase card has no Follow button; its bottom block sits 14 up. The feed card never carries this attribute. */
+.follow-tile[data-follow-tile-showcase] .follow-tile-bottom { bottom:14px; }

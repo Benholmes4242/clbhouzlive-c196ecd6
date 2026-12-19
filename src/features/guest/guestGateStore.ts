@@ -86,6 +86,8 @@ export type GuestCardRequest =
       surface: GuestSurfaceKey | null;
       action: GuestAction;
       firstName?: string;
+      /** Brief 223: who a follow is for; absent reads as a person. */
+      targetKind?: 'person' | 'business';
       postKind?: 'post' | 'round' | 'review';
     };
 

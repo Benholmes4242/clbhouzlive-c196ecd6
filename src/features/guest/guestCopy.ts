@@ -108,7 +108,7 @@ const QUICK_BODY = 'It’s free and takes a minute.';
 
 export function guestActionCopy(
   action: GuestAction,
-  ctx: { firstName?: string; postKind?: 'post' | 'round' | 'review' } = {},
+  ctx: { firstName?: string; postKind?: 'post' | 'round' | 'review'; targetKind?: 'person' | 'business' } = {},
 ): GuestCardCopy {
   const name = ctx.firstName?.trim() || 'them';
   switch (action) {
@@ -129,7 +129,7 @@ export function guestActionCopy(
         headline: [
           { text: 'Follow ' },
           { text: name, amber: true },
-          { text: ' and see every round they post.' },
+          { text: ctx.targetKind === 'business' ? ' and see everything they post.' : ' and see every round they post.' },
         ],
         body: SOCIAL_BODY,
       };
