@@ -104,3 +104,4 @@ Report the suite total before and after, and name the source of any delta. A cou
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
 - A new job only triggers an existing mechanism, never reimplements it; copies drift or double-fire.
+- The Who to follow card's markup lives in `features/find-people/FollowTile.tsx`; the feed rails and the Courses people rails pass data in and own their own follow, session and ordering rules, so the card cannot fork.

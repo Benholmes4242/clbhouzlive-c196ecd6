@@ -1,0 +1,429 @@
+--- a/src/test/brief206.test.tsx
++++ b/src/test/brief206.test.tsx
+@@ -162,25 +162,24 @@
+ });
+ const Counted = stub('holes');
+ 
+-/* The brief and mock write 294×359 for a 430 phone; chartCardSize(430) is 294×358
+-   (floor(1.22 × 294) = floor(358.68)), which is what the clbhouz Ten itself draws.
+-   These tests hold the cards to chartCardSize, the stated rule. Reported for a ruling. */
++/* Brief 222 §1 supersedes Brief 206 §2: cards no longer take the clbhouz Ten's card size.
++   Every card is 293 tall; portrait media 220 wide, landscape or square media 293 wide,
++   whatever the screen width. */
+ describe('§2 one card size', () => {
+-  it.each([[390, 264, 322], [430, 294, 358], [320, 213, 259]])('at %i wide a card is chartCardSize: %i×%i', (screen, w, h) => {
++  it.each([[390, 220, 293], [430, 220, 293], [320, 220, 293]])('at %i wide a card is %i×%i', (screen, w, h) => {
+     width(screen);
+-    expect(chartCardSize(screen)).toEqual({ width: w, height: h });
+     const card = mountCard().container.querySelector('[data-rail-card]') as HTMLElement;
+     expect(card.style.width).toBe(`${w}px`);
+     expect(card.style.height).toBe(`${h}px`);
+     expect(card.getAttribute('data-card-shape')).toBe('portrait');
+-    expect(card.hasAttribute('data-card-narrow')).toBe(screen === 320);
++    expect(card.hasAttribute('data-card-narrow')).toBe(true);
+   });
+-  it('the rail hands every card the measured size', () => {
++  it('every card on both rails is 220×293', () => {
+     fixture(); width(390);
+     const { container } = render(wrap(<WhoPlayingSection />));
+     const cards = [...container.querySelectorAll<HTMLElement>('[data-rail-card]')];
+     expect(cards).toHaveLength(18);
+-    for (const card of cards) { expect(card.style.width).toBe('264px'); expect(card.style.height).toBe('322px'); }
++    for (const card of cards) { expect(card.style.width).toBe('220px'); expect(card.style.height).toBe('293px'); }
+   });
+   it.each([[200, 100], [100, 100], [96, 100]])('landscape or square media (%i×%i) gives a square card of the same height', async (w, h) => {
+     f.near = true;
+@@ -188,19 +187,19 @@
+     const { container } = mountCard(group([round()]), chartCardSize(430));
+     const card = container.querySelector('[data-rail-card]') as HTMLElement;
+     await waitFor(() => expect(card.getAttribute('data-card-shape')).toBe('square'));
+-    expect(card.style.width).toBe('358px');
+-    expect(card.style.height).toBe('358px');
++    expect(card.style.width).toBe('293px');
++    expect(card.style.height).toBe('293px');
+   });
+   it('portrait media and the stock course image both give the portrait card', async () => {
+-    expect(playedCardBox(chartCardSize(430), null)).toEqual({ width: 294, height: 358, wide: false });
+-    expect(playedCardBox(chartCardSize(430), { width: 100, height: 150 })).toEqual({ width: 294, height: 358, wide: false });
+-    expect(playedCardBox(chartCardSize(430), { width: null, height: null })).toEqual({ width: 294, height: 358, wide: false });
++    expect(playedCardBox(null)).toEqual({ width: 220, height: 293, wide: false });
++    expect(playedCardBox({ width: 100, height: 150 })).toEqual({ width: 220, height: 293, wide: false });
++    expect(playedCardBox({ width: null, height: null })).toEqual({ width: 220, height: 293, wide: false });
+     f.near = true;
+     f.media = [{ media_type: 'image', media_url: '/tall.jpg', post_user_id: 'ben', post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: 100, height: 150 }];
+     const { container } = mountCard(group([round()]), chartCardSize(430));
+     await waitFor(() => expect(container.querySelector('[data-rail-media] img')).not.toBeNull());
+     const card = container.querySelector('[data-rail-card]') as HTMLElement;
+-    expect(card.style.width).toBe('294px');
++    expect(card.style.width).toBe('220px');
+     expect(card.getAttribute('data-card-shape')).toBe('portrait');
+   });
+   it('the shell is radius 20 on the placeholder ground under the Ten\'s fade, and snaps to the rail', () => {
+@@ -212,14 +211,14 @@
+     expect(PLAYED_CARD_FADE).toBe('linear-gradient(0deg, rgba(4,6,4,.88) 0%, rgba(4,6,4,.45) 34%, rgba(4,6,4,0) 58%)');
+     expect(card.querySelector('[data-card-fade]')).not.toBeNull();
+   });
+-  it('the rail has a 10px gap and scroll-snap', () => {
++  it('the rail has an 8px gap and scroll-snap', () => {
+     fixture();
+     const { container } = render(wrap(<WhoPlayingSection />));
+     const rails = [...container.querySelectorAll<HTMLElement>('[data-played-rail]')];
+     expect(rails).toHaveLength(2);
+     for (const rail of rails) {
+       expect(rail.style.display).toBe('flex');
+-      expect(rail.style.gap).toBe('10px');
++      expect(rail.style.gap).toBe('8px');
+       expect(rail.style.padding).toBe('0px 16px');
+       expect(rail.style.overflowX).toBe('auto');
+       expect(rail.style.scrollSnapType).toBe('x mandatory');
+@@ -297,15 +296,15 @@
+   it('bottom block, name and place', () => {
+     has('.played206-bottom', 'left:16px', 'right:16px', 'bottom:16px');
+     has('.played206-name', 'font-size:19px', 'font-weight:700', 'letter-spacing:-.02em', 'line-height:1.15', '-webkit-line-clamp:2');
+-    has('.played206-place', 'margin-top:4px', 'font-size:12px', 'font-weight:600', 'color:rgba(255,255,255,.72)', 'white-space:nowrap', 'text-overflow:ellipsis');
++    has('.played206-place', 'margin-top:4px', 'font-size:13px', 'font-weight:600', 'color:rgba(255,255,255,.72)', 'white-space:nowrap', 'text-overflow:ellipsis');
+   });
+   it('row, golfer and figures', () => {
+     has('.played206-row', 'display:flex', 'align-items:flex-end', 'gap:14px', 'margin-top:12px', 'padding-top:11px', 'border-top:1px solid rgba(255,255,255,.16)');
+     has('.played206-who', 'flex:1', 'min-width:0', 'align-self:center', 'gap:8px');
+     has('.played206-member', 'font-size:13px', 'font-weight:600', 'white-space:nowrap');
+-    has('.played206-figure b', 'font-size:16px', 'font-weight:700', 'letter-spacing:-.02em', 'line-height:1.2', 'tabular-nums');
+-    has('.played206-figure b i', 'font-size:11px', 'font-weight:600', 'color:rgba(255,255,255,.55)', 'margin-left:1px');
+-    has('.played206-figure small', 'margin-top:2px', 'font-size:8.5px', 'font-weight:700', 'letter-spacing:.16em', 'text-transform:uppercase', 'color:rgba(255,255,255,.55)', 'line-height:1.2');
++    has('.played206-figure b', 'font-size:18px', 'font-weight:700', 'letter-spacing:-.02em', 'line-height:1.2', 'tabular-nums');
++    has('.played206-figure b i', 'font-size:12px', 'font-weight:600', 'color:rgba(255,255,255,.55)', 'margin-left:1px');
++    has('.played206-figure small', 'margin-top:2px', 'font-size:9px', 'font-weight:700', 'letter-spacing:.16em', 'text-transform:uppercase', 'color:rgba(255,255,255,.55)', 'line-height:1.2');
+     has('.played206-figures', 'flex:none');
+   });
+   it('320pt: the golfer keeps face + gap + 40px before the figures can squeeze it', () => has('[data-card-narrow] .played206-who', 'min-width:70px'));
+@@ -344,7 +343,7 @@
+     expect(emptyChipLine('GB&I')).toBe('Nothing played in GB&I in the last 30 days.');
+     expect(emptyChipLine(null)).toBe('Nothing picked for you in the last 30 days.');
+   });
+-  it.each([[430, 294, 358], [390, 264, 322]])('shell at %i: no head bars, five chip bars and two card bars at chartCardSize', (screen, w, h) => {
++  it.each([[430], [390]])('shell at %i: no head bars, five chip bars and the two card bars (a 293 square, a 220 portrait)', (screen) => {
+     width(screen);
+     const shell = render(<WhoPlayingShell />).container.querySelector('[data-who-shell]') as HTMLElement;
+     expect([...shell.children].map((el) => el.hasAttribute('data-who-shell-pills') ? 'chips' : el.hasAttribute('data-who-shell-rail') ? 'rail' : 'other')).toEqual(['chips', 'rail']);
+@@ -355,11 +354,12 @@
+     expect(chips.style.padding).toBe('0px 16px');
+     const rail = shell.querySelector('[data-who-shell-rail]') as HTMLElement;
+     expect(rail.style.marginTop).toBe('14px');
+-    expect(rail.style.gap).toBe('10px');
++    expect(rail.style.gap).toBe('8px');
+     expect(rail.style.padding).toBe('0px 16px');
+     expect(rail.children).toHaveLength(2);
++    expect([...rail.children].map((bar) => (bar as HTMLElement).style.width)).toEqual(['293px', '220px']);
+     for (const bar of [...rail.children] as HTMLElement[]) {
+-      expect(bar.style.width).toBe(`${w}px`); expect(bar.style.height).toBe(`${h}px`); expect(bar.style.borderRadius).toBe('20px');
++      expect(bar.style.height).toBe('293px'); expect(bar.style.borderRadius).toBe('20px');
+       expect(bar.style.backgroundColor).toMatch(/#1C1C21|rgb\(28, 28, 33\)/i);
+     }
+   });
+@@ -374,11 +374,12 @@
+     expect(signedOut.firstElementChild).toHaveClass('clb-ten', 'ct118-section');
+     expect(signedOut.firstElementChild).not.toHaveClass('played206-lead');
+   });
+-  it('the Ten\'s pending shell carries the measured card size', () => {
++  it('the Ten\'s pending shell takes the band\'s shape: the #1 block and four row blocks', () => {
+     width(390);
+     const shell = render(<ClbhouzTenShell />).container.querySelector('[data-clb-ten-shell]') as HTMLElement;
+-    expect(shell.style.getPropertyValue('--ten-card-w')).toBe('264px');
+-    expect(shell.style.getPropertyValue('--ten-card-h')).toBe('322px');
+-    expect(shell.querySelectorAll('.clb-ten-shell-card')).toHaveLength(2);
++    expect(shell.style.getPropertyValue('--ten-card-w')).toBe('');
++    expect(shell.querySelectorAll('[data-ten-shell-one]')).toHaveLength(1);
++    expect(shell.querySelectorAll('[data-ten-shell-row]')).toHaveLength(4);
++    expect(shell.querySelectorAll('.clb-ten-shell-card')).toHaveLength(0);
+   });
+ });
+--- a/src/test/brief207.test.tsx
++++ b/src/test/brief207.test.tsx
+@@ -220,13 +220,13 @@
+     expect(container.querySelector('[data-rail-card] img[src="' + STOCK + '"]')).toBeNull();
+   });
+   it('a card still pending stays portrait, then takes its shape from the settled pick', async () => {
+-    const { container } = render(wrap(card(group(), { size: { width: 294, height: 358 } })));
++    const { container } = render(wrap(card(group())));
+     const el = container.querySelector('[data-rail-card]') as HTMLElement;
+-    expect(el.style.width).toBe('294px');
++    expect(el.style.width).toBe('220px');
+     await answer(ok([{ ...photo('https://media/wide.jpg'), width: 1600, height: 900 }]));
+     await waitFor(() => expect(el).toHaveAttribute('data-card-shape', 'square'));
+-    expect(el.style.width).toBe('358px');
+-    expect(el.style.height).toBe('358px');
++    expect(el.style.width).toBe('293px');
++    expect(el.style.height).toBe('293px');
+   });
+ });
+ 
+--- a/src/test/brief32ClbhouzTen.test.tsx
++++ b/src/test/brief32ClbhouzTen.test.tsx
+@@ -29,24 +29,26 @@
+  });
+  it('renders no section below the Everyone threshold', () => { state.everyone = chart(2); const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>); expect(container.querySelector('[data-clb-ten]')).toBeNull(); });
+  it('renders no toggle at four voters and the toggle at five', () => { state.everyone = chart(7, 4); const view = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>); expect(screen.queryByRole('button', { name: 'Pros' })).toBeNull(); state.everyone = chart(7, 5); view.rerender(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>); expect(screen.getByRole('button', { name: 'Pros' })).toBeInTheDocument(); });
+- it('uses seven cards and seven ticks and resets to one on cohort switch', () => {
++ it('draws #1 and rows 2 to 5 with no ticks, and the Pros board on cohort switch', () => {
+   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
+-  expect(container.querySelectorAll('.clb-ten-card')).toHaveLength(7); expect(container.querySelectorAll('.clb-ten-tick')).toHaveLength(7);
+-  fireEvent.click(screen.getByRole('button', { name: 'Pros' })); expect(container.querySelectorAll('.clb-ten-card')).toHaveLength(3); expect(screen.getByRole('button', { name: 'Go to card 1' })).toHaveAttribute('aria-current', 'true');
++  expect(container.querySelectorAll('[data-ten-one]')).toHaveLength(1); expect(container.querySelectorAll('[data-ten-row]')).toHaveLength(4); expect(container.querySelectorAll('.clb-ten-card, .clb-ten-tick')).toHaveLength(0);
++  fireEvent.click(screen.getByRole('button', { name: 'Pros' })); expect(container.querySelectorAll('[data-ten-one]')).toHaveLength(1); expect(container.querySelectorAll('[data-ten-row]')).toHaveLength(2); expect(screen.getByRole('button', { name: 'Pros' })).toHaveAttribute('aria-pressed', 'true');
+  });
+- it('consumes canonical heading roles without a week stamp', () => {
++ it('carries the band head with the week as day and month, never the raw date', () => {
+   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
+-  const eyebrow = container.querySelector('[data-ov48-head] .ov48-kicker'); const title = container.querySelector('[data-ov48-head] .cp86-title');
++  const eyebrow = container.querySelector('[data-ov48-head] [data-ten-eyebrow]'); const title = container.querySelector('[data-ov48-head] h2.ten222-title');
+   expect(eyebrow).not.toBeNull(); expect(title).not.toBeNull();
++  expect(eyebrow?.textContent).toContain('23 NOV');
+   expect(container.textContent).not.toContain('2026-11-23');
+  });
+  it('marks exactly the requested course in the reusable sheet', () => {
+   render(<MemoryRouter><ClbhouzTenSheet open cohort="everyone" highlightCourseId="course-3" onOpenChange={() => {}} /></MemoryRouter>);
+   expect(document.querySelectorAll('[data-highlight=true]')).toHaveLength(1); expect(document.querySelector('[data-highlight=true]')).toHaveTextContent('Course 3');
+  });
+- it('prints the requested seven-card hint', () => {
+-  render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
+-  expect(screen.getByText('Swipe for 2 to 7')).toBeInTheDocument();
++ it('prints the voters line where the swipe hint was', () => {
++  const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
++  expect(screen.queryByText('Swipe for 2 to 7')).toBeNull();
++  expect(container.querySelector('[data-ten-voters]')).toHaveTextContent('20 golfers voted this week');
+  });
+  it('binds up and down movement pills to the signed-off colors', () => {
+   const data = chart();
+@@ -63,7 +65,7 @@
+  });
+  it('omits every movement pill for null first-week movements', () => {
+   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
+-  expect(container.querySelectorAll('.clb-ten-card')).toHaveLength(7);
+-  expect(container.querySelectorAll('.clb-ten-movement')).toHaveLength(0);
++  expect(container.querySelectorAll('[data-ten-one], [data-ten-row]')).toHaveLength(5);
++  expect(container.querySelectorAll('.clb-ten-movement, [data-ten-chip], [data-ten-move]')).toHaveLength(0);
+  });
+ });
+--- a/src/test/brief45TenOwnerScore.test.tsx
++++ b/src/test/brief45TenOwnerScore.test.tsx
+@@ -95,7 +95,7 @@
+   it('6. the Courses chart card corner and the share card pills still render', () => {
+     const chart = mount(<TenRailCard rank={1} courseId="c1" name="Course 1" imageUrl={null} place="Fife" figures={[]} ariaLabel="#1" onClick={() => {}} corner={<span className="clb-ten-movement" data-movement="up">▲3</span>} />);
+     expect(chart.container.querySelector('.clb-ten-movement')).toHaveTextContent('▲3');
+-    expect(readFileSync('src/components/courses/browse/ClbhouzTenSection.tsx', 'utf8')).toContain('corner={movementLabel(row)');
++    expect(readFileSync('src/components/courses/browse/ClbhouzTenSection.tsx', 'utf8')).toContain('data-ten-chip data-movement={one.movement}>{oneMove}</span>');
+     chart.unmount();
+     const share = render(<TopTenShareCard format="story" courses={[{ position:1, name:'A', region:'Kent', sub_country:'England', country:'GB', thumbnail_image:null, rating:9.4 }]} identity={{ displayName:'Thomas', avatarUrl:null, handicapIndex:null, rounds:1, rated:1 }} showHandicap={false} showHeroPhoto photos={[null]} />);
+     expect(share.container.querySelector('[data-share-pill]')).toHaveTextContent('9.4');
+--- a/src/test/brief70TenMedia.test.tsx
++++ b/src/test/brief70TenMedia.test.tsx
+@@ -67,7 +67,7 @@
+   });
+   it('the Courses chart card passes no media', () => {
+     const src = readFileSync('src/components/courses/browse/ClbhouzTenSection.tsx', 'utf8');
+-    expect(src).toContain('<TenRailCard');
++    expect(src).not.toContain('<TenRailCard');
+     expect(src).not.toMatch(/media=/);
+   });
+ });
+--- a/src/test/coursesPageV5Sections.test.tsx
++++ b/src/test/coursesPageV5Sections.test.tsx
+@@ -28,14 +28,14 @@
+ const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
+ 
+ describe('V5 §2 shell row', () => {
+-  // Brief 206 §4.2: two card bars at the clbhouz Ten's card size (294 × 358 on a 430 phone), radius 20, 10px apart.
+-  it('draws two card bars at the clbhouz Ten card size, radius 20, 10px apart, with no sub line', () => {
++  // Brief 222 §1: two card bars 293 tall (a 293 square, then a 220 portrait), radius 20, 8px apart.
++  it('draws two card bars 293 tall (a 293 square and a 220 portrait), radius 20, 8px apart, with no sub line', () => {
+     Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 430 });
+     const { container } = wrap(<WhoPlayingShell />);
+-    const big = [...container.querySelectorAll('[data-bar][data-h="358"]')] as HTMLElement[];
++    const big = [...container.querySelectorAll('[data-bar][data-h="293"]')] as HTMLElement[];
+     expect(big).toHaveLength(2);
+-    for (const b of big) expect([b.dataset.w, b.dataset.r]).toEqual(['294', '20']);
+-    expect((big[0].parentElement as HTMLElement).style.gap).toBe('10px');
++    expect(big.map(b => [b.dataset.w, b.dataset.r])).toEqual([['293', '20'], ['220', '20']]);
++    expect((big[0].parentElement as HTMLElement).style.gap).toBe('8px');
+   });
+ });
+ 
+--- a/src/test/coursesPhotoTopScrims.test.tsx
++++ b/src/test/coursesPhotoTopScrims.test.tsx
+@@ -18,7 +18,7 @@
+ vi.mock('@/components/explore-tab-new/courseled/CourseImageFallback', () => ({ CourseImageFallback: ({ children }: { children: React.ReactNode }) => <div data-photo="">{children}</div> }));
+ vi.mock('@/components/explore-tab-new/courseled/hooks/useGalleryCourseMedia', () => ({ useGalleryCourseMedia: () => ({ data: undefined, isError: false }), galleryCourseMediaQuery: vi.fn() }));
+ vi.mock('@/lib/openWithOrigin', () => ({ openWithOrigin: vi.fn() }));
+-vi.mock('@tanstack/react-query', async original => ({ ...await original<typeof import('@tanstack/react-query')>(), useQueryClient: () => ({ fetchQuery: vi.fn(() => new Promise(() => {})) }), useInfiniteQuery: (options: { queryKey: string[] }) => ({ data: { pages: [options.queryKey[1] === 'get_latest_hole_media' ? f.holes : f.courses] }, isLoading: false, isFetched: true, isError: false, hasNextPage: false, isFetching: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }) }));
++vi.mock('@tanstack/react-query', async original => ({ ...await original<typeof import('@tanstack/react-query')>(), useQueryClient: () => ({ fetchQuery: vi.fn(() => new Promise(() => {})) }), useInfiniteQuery: (options: { queryKey: string[] }) => ({ data: { pages: [options.queryKey[1] === 'get_latest_course_shots' ? f.holes : f.courses] }, isLoading: false, isFetched: true, isError: false, hasNextPage: false, isFetching: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }) }));
+ 
+ import { HardestSection } from '@/components/courses/browse/HardestSection';
+ import { LatestCoursesSection } from '@/components/courses/browse/LatestCoursesSection';
+--- a/src/test/coursesRailsUnlimited.test.tsx
++++ b/src/test/coursesRailsUnlimited.test.tsx
+@@ -18,7 +18,7 @@
+ 
+ type Row = LatestHoleMedia | LatestCourseMedia;
+ const kinds = [
+-  { kind: 'holes', name: 'get_latest_hole_media', size: 20, width: 220, skeleton: '.latest-hole-skeleton-card', Section: LatestHolesSection },
++  { kind: 'holes', name: 'get_latest_course_shots', size: 20, width: 220, skeleton: '.latest-hole-skeleton-card', Section: LatestHolesSection },
+   { kind: 'courses', name: 'get_latest_course_media', size: 10, width: LATEST_COURSE_W, skeleton: '.latest-course-skeleton-card', Section: LatestCoursesSection },
+ ] as const;
+ type Kind = typeof kinds[number];
+--- a/src/test/coursesTab118.test.tsx
++++ b/src/test/coursesTab118.test.tsx
+@@ -262,15 +262,17 @@
+ 
+ describe('Brief 118 section, colour and locale wiring', () => {
+   // Brief 206 §1.1: Picked for you has no head; the other sections keep Head86.
+-  it('uses Head86 on every section except the headless Picked for you block', () => {
++  it('uses Head86 on every section except the headless Picked for you block and the Ten\'s own band head', () => {
+     const who = source('src/components/courses/browse/WhoPlayingSection.tsx');
+     expect(who).not.toContain('<Head86');
+     expect(who).not.toContain('data-ct118-lead');
+-    for (const file of ['ClbhouzTenSection.tsx', 'LatestHolesSection.tsx', 'LatestReviewsSection.tsx']) expect(source(`src/components/courses/browse/${file}`)).toContain('<Head86');
++    for (const file of ['LatestHolesSection.tsx', 'LatestReviewsSection.tsx', 'CoursesPeopleRail.tsx']) expect(source(`src/components/courses/browse/${file}`)).toContain('<Head86');
++    // Brief 222 §2: the Ten's eyebrow sits on its own line above the title-and-switch row, so it draws its own head.
++    expect(source('src/components/courses/browse/ClbhouzTenSection.tsx')).toContain('<div className="ten222-head" data-ov48-head>');
+   });
+-  it('keeps See all as a native Head86 meta button and cohort as meta', () => {
++  it('keeps See all as a native Head86 meta button and the cohort switch beside the Ten\'s title', () => {
+     expect(source('src/components/courses/browse/RegionRails.tsx')).toContain('className="ct118-head-button" data-rail-see-all');
+-    expect(source('src/components/courses/browse/ClbhouzTenSection.tsx')).toContain('meta={cohortSwitch}');
++    expect(source('src/components/courses/browse/ClbhouzTenSection.tsx')).toContain('<h2 className="ten222-title">{tenTitle(cohort)}</h2>{cohortSwitch}</div>');
+   });
+   it('uses local 34px shells with visible-line-safe head bones', () => {
+     const shells = source('src/components/courses/browse/sectionShells.tsx');
+--- a/src/test/coursesWholePageHold.test.tsx
++++ b/src/test/coursesWholePageHold.test.tsx
+@@ -19,6 +19,8 @@
+ vi.mock('@/components/courses/browse/HardestSection', async () => ({ HardestSection: await section('hardest') }));
+ vi.mock('@/components/courses/browse/LatestHolesSection', async () => ({ LatestHolesSection: await section('latestHoles') }));
+ vi.mock('@/components/courses/browse/LatestReviewsSection', () => ({ LatestReviewsSection: () => null }));
++// Brief 222 §4: the two people rails join the gate with their own ids.
++vi.mock('@/components/courses/browse/CoursesPeopleRail', async () => { const Pros = await section('prosRail'); const Businesses = await section('businessRail'); return { CoursesPeopleRail: ({ kind }: { kind: string }) => (kind === 'pros' ? <Pros /> : <Businesses />) }; });
+ import CoursesBrowsePage from '@/components/courses/CoursesBrowsePage';
+ // The page's own reads (the reviews pool's author rounds) need a query client.
+ const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+@@ -33,7 +35,7 @@
+   expect(screen.queryByTestId('courses-shell')).toBeNull();
+   expect(screen.queryByTestId('latestCourses')).toBeNull();
+   for (const id of ['whoPlaying', 'latestHoles', 'list']) expect(screen.getByTestId(id)).not.toBeVisible();
+-  f.ready = Object.fromEntries(['whoPlaying', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures'].map(id => [id, true]));
++  f.ready = Object.fromEntries(['whoPlaying', 'clbhouzTen', 'latestHoles', 'prosRail', 'businessRail', 'latestReviews', 'figures'].map(id => [id, true]));
+   view.rerender(tree());
+   expect(screen.getByTestId('list')).not.toBeVisible();
+   f.ready.list = true; view.rerender(tree());
+--- a/src/test/guestStage22.test.tsx
++++ b/src/test/guestStage22.test.tsx
+@@ -89,17 +89,17 @@
+     await waitFor(() => expect(calls('get_feats_window')).toBe(2));
+   });
+ 
+-  it('get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion', async () => {
++  it('get_latest_course_media and get_latest_course_shots fire for a guest, and again after conversion', async () => {
+     const c = client();
+     render(<><LatestCoursesSection /><LatestHolesSection /></>, { wrapper: wrap(c) });
+     await waitFor(() => {
+       expect(calls('get_latest_course_media')).toBe(1);
+-      expect(calls('get_latest_hole_media')).toBe(1);
++      expect(calls('get_latest_course_shots')).toBe(1);
+     });
+     act(() => h.convert());
+     await waitFor(() => {
+       expect(calls('get_latest_course_media')).toBe(2);
+-      expect(calls('get_latest_hole_media')).toBe(2);
++      expect(calls('get_latest_course_shots')).toBe(2);
+     });
+   });
+ 
+--- a/src/test/latestHolesSection.test.tsx
++++ b/src/test/latestHolesSection.test.tsx
+@@ -73,10 +73,10 @@
+   });
+   it('three cards retain RPC order and the specified query contract', () => {
+     mountRail(); expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Hole 4, Course first, Par 3, 182 yards, Thomas Holmes · Jun 2025', 'Hole 4, Course second, Par 3, 182 yards, Thomas Holmes · Jun 2025', 'Hole 4, Course third, Par 3, 182 yards, Thomas Holmes · Jun 2025']);
+-    expect(f.rpc).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['gam_rpc', 'get_latest_hole_media', 'infinite', expect.anything(), false], staleTime: 60_000 }));
++    expect(f.rpc).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['gam_rpc', 'get_latest_course_shots', 'infinite', expect.anything(), false], staleTime: 60_000 }));
+     const options = f.rpc.mock.calls[0][0];
+     const request = options.queryFn({ pageParam: undefined });
+-    expect(f.holeRpc).toHaveBeenCalledWith('get_latest_hole_media', { p_limit: 20 });
++    expect(f.holeRpc).toHaveBeenCalledWith('get_latest_course_shots', { p_limit: 20 });
+     return request;
+   });
+   it('two shots from one course render as two cards', () => {
+@@ -123,7 +123,7 @@
+   });
+   it('video duration formats longer than one minute', () => { f.latest[0] = latest('first', { media_type: 'video', duration_seconds: 75 }); mountRail(); expect(screen.getByText('1:15')).toBeInTheDocument(); });
+   it('the kicker reads "Through members\' eyes"', () => {
+-    const view = mountRail(); expect(view.container.querySelector('[data-ov48-head] .ov48-kicker')).toHaveTextContent('Through members’ eyes'); expect(screen.getByText('Latest holes')).toBeInTheDocument();
++    const view = mountRail(); expect(view.container.querySelector('[data-ov48-head] .ov48-kicker')).toHaveTextContent('Through members’ eyes'); expect(screen.getByText('Latest shots')).toBeInTheDocument();
+   });
+   /* H1 replaces the five Option A tile tests with Ben's explicit approval. */
+   it('the hole numbers live in the corner figure rather than an amber kicker', () => {
+--- a/src/test/portraitReviewCards80A.test.tsx
++++ b/src/test/portraitReviewCards80A.test.tsx
+@@ -44,13 +44,13 @@
+   };
+   it('portrait card: the rating is the Rated figure beside the golfer', () => {
+     const { container } = mount();
+-    expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '294px', height: '358px' });
++    expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '220px', height: '293px' });
+     rated(container);
+   });
+   it('landscape card: a square card with the same Rated figure', async () => {
+     f.near = true; f.media = [image(300, 200)];
+     const { container } = mount();
+-    await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '358px', height: '358px' }));
++    await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '293px', height: '293px' }));
+     rated(container);
+   });
+   it('Thomas Holmes with PRO keeps the full row on a portrait card', () => {
+--- a/src/test/railTileShapes.test.tsx
++++ b/src/test/railTileShapes.test.tsx
+@@ -30,35 +30,35 @@
+ function card(container: HTMLElement) { const el = container.querySelector<HTMLElement>('[data-rail-card]'); if (!el) throw new Error('rail card absent'); return el; }
+ class IO { constructor(private cb: IntersectionObserverCallback) {} observe(target: Element) { this.cb([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); } disconnect() {} unobserve() {} takeRecords() { return []; } }
+ let origIO: unknown;
+-// Brief 206 §2: region cards take the clbhouz Ten's card size — 294 × 358 on a 430 phone, square (358) for landscape media.
++// Brief 222 §1: region cards are 293 tall — 220 wide, or a 293 square for landscape media.
+ beforeEach(() => { f.result = []; Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 430 }); origIO = (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver; (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = IO; });
+ afterEach(() => { cleanup(); (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = origIO; });
+ it.each([
+   [4032, 3024, 252], [1000, 1000, 252], [1080, 1920, 156], [950, 1000, 252], [940, 1000, 156],
+   [null, 1000, 156], [1000, null, 156], [0, 1000, 156], [1000, 0, 156], [NaN, 1000, 156], [1000, NaN, 156], [Infinity, 1000, 156], [1000, Infinity, 156],
+ ])('railTileWidth(%s, %s) returns %s', (w, h, result) => { expect(railTileWidth(w, h)).toBe(result); });
+-it.each([[4032, 3024, 358], [1080, 1920, 294], [null, null, 294]])('region member media %s x %s uses %s by 358', async (width, height, expected) => {
++it.each([[4032, 3024, 293], [1080, 1920, 220], [null, null, 220]])('region member media %s x %s uses %s by 293', async (width, height, expected) => {
+   f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', post_created_at: new Date().toISOString(), width, height }];
+   const v = mountRail();
+   await waitFor(() => expect(v.container.querySelector('[data-rail-media]')).not.toBeNull());
+-  expect(card(v.container).style.width).toBe(`${expected}px`); expect(card(v.container).style.height).toBe('358px');
++  expect(card(v.container).style.width).toBe(`${expected}px`); expect(card(v.container).style.height).toBe('293px');
+ });
+-it('region fallback without member media stays 294 by 358', async () => {
+-  const v = mountRail(); await waitFor(() => expect(card(v.container).style.width).toBe('294px'));
+-  expect(card(v.container).style.height).toBe('358px'); expect(v.container.querySelector('[data-rail-media]')).toBeNull();
++it('region fallback without member media stays 220 by 293', async () => {
++  const v = mountRail(); await waitFor(() => expect(card(v.container).style.width).toBe('220px'));
++  expect(card(v.container).style.height).toBe('293px'); expect(v.container.querySelector('[data-rail-media]')).toBeNull();
+ });
+ it('region card widens once on deferred media settlement and never on image load', async () => {
+   f.result = [{ media_url: 'https://photo/member.jpg', media_type: 'image', post_created_at: new Date().toISOString(), width: 4032, height: 3024 }];
+-  const v = mountRail(); expect(card(v.container).style.width).toBe('294px');
+-  await waitFor(() => expect(card(v.container).style.width).toBe('358px'));
++  const v = mountRail(); expect(card(v.container).style.width).toBe('220px');
++  await waitFor(() => expect(card(v.container).style.width).toBe('293px'));
+   const img = v.container.querySelector('[data-rail-media] img'); if (!img) throw new Error('member image absent');
+-  fireEvent.load(img); expect(card(v.container).style.width).toBe('358px');
++  fireEvent.load(img); expect(card(v.container).style.width).toBe('293px');
+   expect(v.container.querySelector('[data-rail-count]')).not.toBeNull(); expect(card(v.container)).toHaveTextContent(course.name);
+   expect(v.container.querySelector('[data-card-round] b')).toHaveTextContent('70');
+ });
+ it('region video width uses the media row geometry, not its poster', async () => {
+   f.result = [{ media_url: 'https://video/manifest.m3u8', media_type: 'video', poster_url: 'https://portrait/poster.jpg', post_created_at: new Date().toISOString(), width: 1920, height: 1080 }];
+-  const v = mountRail(); await waitFor(() => expect(v.container.querySelector('[data-video]')).not.toBeNull()); expect(card(v.container).style.width).toBe('358px');
++  const v = mountRail(); await waitFor(() => expect(v.container.querySelector('[data-video]')).not.toBeNull()); expect(card(v.container).style.width).toBe('293px');
+ });
+ const tile: ReturnType<typeof usePlayedTile> = { ready: true, hardestHole: null, coursePosts: [], holes: [
+   { kind: 'hole', key: 'h', width: 4032, height: 3024, holeNo: 3, addedAt: '', imageUrl: 'https://photo/hole.jpg', par: 4, yards: 400, memberName: 'Member', memberId: 'm', memberPhoto: null, sourcePostId: null },

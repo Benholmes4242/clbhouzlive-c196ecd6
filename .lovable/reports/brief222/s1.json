@@ -1,0 +1,196 @@
+{
+ "brief": "222 \u2014 Courses page: smaller course cards, the clbhouz Ten as a chart, Latest shots, Pros & coaches, Clubs & businesses",
+ "status": "STOPPED for approval of test edits: 46 existing checks pin what the brief changes. No existing test file changed.",
+ "nothing_run_against_database": true,
+ "files_changed": {
+  "new": [
+   "src/components/courses/browse/clbhouzTenBand.css",
+   "src/components/courses/browse/CoursesPeopleRail.tsx",
+   "src/components/courses/browse/coursesPeopleRules.ts",
+   "src/features/find-people/FollowTile.tsx",
+   "src/lib/courseMedia/placeShotLabel.ts",
+   "src/test/brief222.test.tsx"
+  ],
+  "changed": [
+   "src/components/courses/CoursesBrowsePage.tsx",
+   "src/components/courses/browse/ClbhouzTenSection.tsx",
+   "src/components/courses/browse/ClbhouzTenPendingShell.tsx",
+   "src/components/courses/browse/clbhouzTenRules.ts",
+   "src/components/courses/browse/LatestHolesSection.tsx",
+   "src/components/courses/browse/latestHoles.css",
+   "src/components/courses/browse/RegionRails.tsx",
+   "src/components/courses/browse/WhoPlayingSection.tsx",
+   "src/components/courses/browse/railTileHeights.ts",
+   "src/components/courses/browse/sectionShells.tsx",
+   "src/index.css (four card type sizes)",
+   "src/lib/courseMedia/memberShotPosts.ts",
+   "src/features/find-people/WhoToFollowRail.tsx (card markup moved to FollowTile, unchanged)",
+   "src/features/find-people/railRules.ts (type of businessCategoryLabel argument only)",
+   "src/components/course-media-tab/CourseGalleryTagger.tsx and AdminHoleTagging.tsx (also mark the new rail key stale after a tag)"
+  ],
+  "deleted": [
+   "src/components/courses/browse/useChartCardSize.ts (nothing imports it once the rails stop taking the Ten card size)"
+  ]
+ },
+ "canon_versus_mock": [
+  "Guest follow: the app's guest card (openGuestCard, surface courses, action follow, firstName) replaces the mock's join sheet, as the brief directs.",
+  "Movement green and red are the app's --ten-up #3DDC97 and --ten-down #F0544A, shared with the Full chart sheet, not the mock's #34d399 / #f87171.",
+  "The Everyone / Pros switch is the existing one (round pill, 11.5/700), not the mock's 13/600 radius-14 segment: the brief says the existing switch.",
+  "The #1 card uses the existing Ten bottom shade as the brief says; it is lighter than the shade drawn in the mock.",
+  "People cards are the feed's card unchanged: Follow label 700 (mock 600), 6px above the place line (mock 4), and no fixed reason height, so a one-line reason sits lower than a two-line one, as in the feed.",
+  "Course cards: only what \u00a71 lists changed (sizes, place 13, figure 18, /10 12, label 9, gap 8). The pill, bottom offset, name tracking, place weight and colour, rule and fade stay as Brief 206 signed them off and differ slightly from the mock.",
+  "Sections stay 34px apart (Courses canon); the mock draws 36."
+ ],
+ "decisions_where_brief_and_mock_are_silent": [
+  "A down movement on the #1 chip (not drawn in the mock): red on a dark red-tinted plate, mirroring the green chip.",
+  "A place shot opens in the viewer with the place name as its kicker (\"Food & drink\"), the short course name as title and no hole detail.",
+  "A retired tour is never named in \"Tour pro \u00b7 {tour}\" (shared retirement rule); the line reads \"Tour pro\".",
+  "A business row in Pros & coaches shows its category and the tick.",
+  "The week label reads week_start as written (no time-zone shift).",
+  "PlayedCard still accepts the retired size prop and playedCardBox its two-argument form, ignored, so the frozen checks that pass them still compile."
+ ],
+ "typecheck": {
+  "command": "oj typecheck -b --noEmit (the project command; tsc is not used here)",
+  "exit": 0
+ },
+ "focused": {
+  "files": 28,
+  "checks": 592,
+  "passed": 551,
+  "failed": 41,
+  "who_to_follow_rail_untouched_and_passing": [
+   "brief20WhoToFollow.test.tsx 4",
+   "followTilesB.test.tsx 22",
+   "wf2FeedRail.test.tsx 32",
+   "wfFixRail.test.tsx 6",
+   "kindRails.test.tsx 15",
+   "activeRing.test.tsx 28",
+   "glanceAccountRail153.test.tsx 22"
+  ],
+  "new_file": "src/test/brief222.test.tsx 114 passed"
+ },
+ "full_suite": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "checks": 3774,
+    "files": 300,
+    "failed": 32
+   },
+   {
+    "quarter": 2,
+    "checks": 3822,
+    "files": 300,
+    "failed": 1
+   },
+   {
+    "quarter": 3,
+    "checks": 4018,
+    "files": 300,
+    "failed": 1
+   },
+   {
+    "quarter": 4,
+    "checks": 3977,
+    "files": 299,
+    "failed": 12
+   }
+  ],
+  "checks": 15591,
+  "files": 1199,
+  "failed": 46,
+  "baseline": {
+   "checks": 15477,
+   "files": 1198,
+   "failed": 0
+  },
+  "reconciliation": "Added 114, all in src/test/brief222.test.tsx. Deleted 0, renamed 0, rewritten 0: no existing test file changed."
+ },
+ "failing": {
+  "src/test/brief206.test.tsx": [
+   "\u00a72 one card size at 390 wide a card is chartCardSize: 264\u00d7322",
+   "\u00a72 one card size at 430 wide a card is chartCardSize: 294\u00d7358",
+   "\u00a72 one card size at 320 wide a card is chartCardSize: 213\u00d7259",
+   "\u00a72 one card size the rail hands every card the measured size",
+   "\u00a72 one card size landscape or square media (200\u00d7100) gives a square card of the same height",
+   "\u00a72 one card size landscape or square media (100\u00d7100) gives a square card of the same height",
+   "\u00a72 one card size landscape or square media (96\u00d7100) gives a square card of the same height",
+   "\u00a72 one card size portrait media and the stock course image both give the portrait card",
+   "\u00a72 one card size the rail has a 10px gap and scroll-snap",
+   "\u00a72 the signed-off type, read from the stylesheet bottom block, name and place",
+   "\u00a72 the signed-off type, read from the stylesheet row, golfer and figures",
+   "\u00a74 states shell at 430: no head bars, five chip bars and two card bars at chartCardSize",
+   "\u00a74 states shell at 390: no head bars, five chip bars and two card bars at chartCardSize",
+   "\u00a74 states the Ten's pending shell carries the measured card size"
+  ],
+  "src/test/brief32ClbhouzTen.test.tsx": [
+   "Brief 32 chart rules uses seven cards and seven ticks and resets to one on cohort switch",
+   "Brief 32 chart rules consumes canonical heading roles without a week stamp",
+   "Brief 32 chart rules prints the requested seven-card hint",
+   "Brief 32 chart rules omits every movement pill for null first-week movements"
+  ],
+  "src/test/brief45TenOwnerScore.test.tsx": [
+   "Brief 45 owner score on Top 10 cards 6. the Courses chart card corner and the share card pills still render"
+  ],
+  "src/test/coursesPageV5Sections.test.tsx": [
+   "V5 \u00a72 shell row draws two card bars at the clbhouz Ten card size, radius 20, 10px apart, with no sub line"
+  ],
+  "src/test/coursesPhotoTopScrims.test.tsx": [
+   "Courses photo top scrims LatestHolesSection mounts its top layer before its figure and keeps the bottom",
+   "Courses photo top scrims an eleven-second video retains course and member/date text beside its shared player",
+   "Courses photo top scrims Latest holes video uses an isolated media-0 scrim-1 text-2 stack"
+  ],
+  "src/test/coursesRailsUnlimited.test.tsx": [
+   "'holes' unlimited rail requests the first page with its page size and no cursor",
+   "'holes' unlimited rail the rail sentinel requests the last raw row cursor and ignores repeated callbacks",
+   "'holes' unlimited rail stops after a short second page",
+   "'holes' unlimited rail first-page minimum prevents observation and further requests",
+   "loaded holes run and refresh opens every loaded row in order and selects the tapped second-page shot",
+   "loaded holes run and refresh does not page or refetch while fullscreen is open and resumes after closing",
+   "loaded holes run and refresh admin hole-tag predicate invalidation refetches the active infinite holes rail"
+  ],
+  "src/test/coursesTab118.test.tsx": [
+   "Brief 118 section, colour and locale wiring uses Head86 on every section except the headless Picked for you block",
+   "Brief 118 section, colour and locale wiring keeps See all as a native Head86 meta button and cohort as meta"
+  ],
+  "src/test/coursesWholePageHold.test.tsx": [
+   "holds the list and all sections together until the list is ready, preserving the list outside section bleed"
+  ],
+  "src/test/brief207.test.tsx": [
+   "\u00a72 one paint per card a card still pending stays portrait, then takes its shape from the settled pick"
+  ],
+  "src/test/brief70TenMedia.test.tsx": [
+   "Brief 70 owner media on Top 10 cards the Courses chart card passes no media"
+  ],
+  "src/test/guestStage22.test.tsx": [
+   "Guest Stage 2.2 \u2014 conversion refetches guest-skipped queries get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion"
+  ],
+  "src/test/latestHolesSection.test.tsx": [
+   "BRIEF_COURSES_LATEST_HOLES three cards retain RPC order and the specified query contract",
+   "BRIEF_COURSES_LATEST_HOLES the kicker reads \"Through members' eyes\""
+  ],
+  "src/test/portraitReviewCards80A.test.tsx": [
+   "80A portrait review cards portrait card: the rating is the Rated figure beside the golfer",
+   "80A portrait review cards landscape card: a square card with the same Rated figure"
+  ],
+  "src/test/railTileShapes.test.tsx": [
+   "region member media 4032 x 3024 uses 358 by 358",
+   "region member media 1080 x 1920 uses 294 by 358",
+   "region member media null x null uses 294 by 358",
+   "region fallback without member media stays 294 by 358",
+   "region card widens once on deferred media settlement and never on image load",
+   "region video width uses the media row geometry, not its poster"
+  ]
+ },
+ "proposed_test_edits": {
+  "diff": ".lovable/reviews/brief222/proposed-test-edits.diff",
+  "note": ".lovable/reviews/brief222-stop.md",
+  "checks": 46,
+  "files": 14,
+  "renamed": 19,
+  "deleted": 0,
+  "verified_in_scratch": "14 files 229/229, typecheck exit 0"
+ },
+ "existing_test_files_changed": [],
+ "seen_in_browser": "Signed out at 430 and 375 wide against live data: the Ten band, Latest shots with place cards, both people rails; no sideways overflow. Not tried signed in or on a phone."
+}
