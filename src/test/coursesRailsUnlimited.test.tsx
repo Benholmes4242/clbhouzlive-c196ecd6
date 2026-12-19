@@ -18,7 +18,7 @@ vi.mock('@/components/courses/browse/PageLoadGate', async original => ({ ...awai
 
 type Row = LatestHoleMedia | LatestCourseMedia;
 const kinds = [
-  { kind: 'holes', name: 'get_latest_hole_media', size: 20, width: 220, skeleton: '.latest-hole-skeleton-card', Section: LatestHolesSection },
+  { kind: 'holes', name: 'get_latest_course_shots', size: 20, width: 220, skeleton: '.latest-hole-skeleton-card', Section: LatestHolesSection },
   { kind: 'courses', name: 'get_latest_course_media', size: 10, width: LATEST_COURSE_W, skeleton: '.latest-course-skeleton-card', Section: LatestCoursesSection },
 ] as const;
 type Kind = typeof kinds[number];

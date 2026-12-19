@@ -265,6 +265,20 @@ describe('7.2 the clbhouz Ten as a chart', () => {
     expect(container.querySelector('[data-ten-glow], [data-ten-one-photo], .ten222-veil, .ten222-one-shade')).toBeNull();
     expect(container.querySelector('[data-clb-ten]')?.getAttribute('data-ten-band')).toBe('flat');
   });
+  // Ruling 6 (19 Dec 2026): the #1 card's shade is the mock's own gradient, not the existing Ten fade.
+  it('the #1 shade is the mock\'s gradient with a photo, and is absent with no photo', async () => {
+    charts(chart(5, {}, { 0: { thumbnail_image: 'https://example.test/one.jpg' } }));
+    const withPhoto = await mount();
+    const shades = withPhoto.container.querySelectorAll('[data-ten-one] .ten222-one-shade');
+    expect(shades).toHaveLength(1);
+    const rules = src('src/components/courses/browse/clbhouzTenBand.css').split('\n').filter(line => line.startsWith('.ten222-one-shade'));
+    expect(rules).toEqual(['.ten222-one-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 34%, rgba(0,0,0,.55) 64%, rgba(0,0,0,.85)); }']);
+    withPhoto.unmount();
+    charts(chart(5));
+    const noPhoto = await mount();
+    expect(noPhoto.container.querySelector('[data-ten-one]')).not.toBeNull();
+    expect(noPhoto.container.querySelector('.ten222-one-shade')).toBeNull();
+  });
   it('a #1 thumbnail draws the blurred layer and the card photo; a thumbnail that fails to load removes both', async () => {
     charts(chart(5, {}, { 0: { thumbnail_image: 'https://example.test/one.jpg' }, 2: { thumbnail_image: 'https://example.test/three.jpg' } }));
     const { container } = await mount();

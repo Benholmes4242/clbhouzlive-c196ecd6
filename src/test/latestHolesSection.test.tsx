@@ -73,10 +73,10 @@ describe('BRIEF_COURSES_LATEST_HOLES', () => {
   });
   it('three cards retain RPC order and the specified query contract', () => {
     mountRail(); expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Hole 4, Course first, Par 3, 182 yards, Thomas Holmes · Jun 2025', 'Hole 4, Course second, Par 3, 182 yards, Thomas Holmes · Jun 2025', 'Hole 4, Course third, Par 3, 182 yards, Thomas Holmes · Jun 2025']);
-    expect(f.rpc).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['gam_rpc', 'get_latest_hole_media', 'infinite', expect.anything(), false], staleTime: 60_000 }));
+    expect(f.rpc).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['gam_rpc', 'get_latest_course_shots', 'infinite', expect.anything(), false], staleTime: 60_000 }));
     const options = f.rpc.mock.calls[0][0];
     const request = options.queryFn({ pageParam: undefined });
-    expect(f.holeRpc).toHaveBeenCalledWith('get_latest_hole_media', { p_limit: 20 });
+    expect(f.holeRpc).toHaveBeenCalledWith('get_latest_course_shots', { p_limit: 20 });
     return request;
   });
   it('two shots from one course render as two cards', () => {
@@ -123,7 +123,7 @@ describe('BRIEF_COURSES_LATEST_HOLES', () => {
   });
   it('video duration formats longer than one minute', () => { f.latest[0] = latest('first', { media_type: 'video', duration_seconds: 75 }); mountRail(); expect(screen.getByText('1:15')).toBeInTheDocument(); });
   it('the kicker reads "Through members\' eyes"', () => {
-    const view = mountRail(); expect(view.container.querySelector('[data-ov48-head] .ov48-kicker')).toHaveTextContent('Through members’ eyes'); expect(screen.getByText('Latest holes')).toBeInTheDocument();
+    const view = mountRail(); expect(view.container.querySelector('[data-ov48-head] .ov48-kicker')).toHaveTextContent('Through members’ eyes'); expect(screen.getByText('Latest shots')).toBeInTheDocument();
   });
   /* H1 replaces the five Option A tile tests with Ben's explicit approval. */
   it('the hole numbers live in the corner figure rather than an amber kicker', () => {

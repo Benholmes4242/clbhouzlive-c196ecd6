@@ -67,7 +67,7 @@ describe('Brief 70 owner media on Top 10 cards', () => {
   });
   it('the Courses chart card passes no media', () => {
     const src = readFileSync('src/components/courses/browse/ClbhouzTenSection.tsx', 'utf8');
-    expect(src).toContain('<TenRailCard');
+    expect(src).not.toContain('<TenRailCard');
     expect(src).not.toMatch(/media=/);
   });
 });

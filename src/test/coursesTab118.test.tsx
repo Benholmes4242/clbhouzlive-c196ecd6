@@ -262,15 +262,17 @@ describe('Brief 118 switcher and hero', () => {
 
 describe('Brief 118 section, colour and locale wiring', () => {
   // Brief 206 §1.1: Picked for you has no head; the other sections keep Head86.
-  it('uses Head86 on every section except the headless Picked for you block', () => {
+  it('uses Head86 on every section except the headless Picked for you block and the Ten\'s own band head', () => {
     const who = source('src/components/courses/browse/WhoPlayingSection.tsx');
     expect(who).not.toContain('<Head86');
     expect(who).not.toContain('data-ct118-lead');
-    for (const file of ['ClbhouzTenSection.tsx', 'LatestHolesSection.tsx', 'LatestReviewsSection.tsx']) expect(source(`src/components/courses/browse/${file}`)).toContain('<Head86');
+    for (const file of ['LatestHolesSection.tsx', 'LatestReviewsSection.tsx', 'CoursesPeopleRail.tsx']) expect(source(`src/components/courses/browse/${file}`)).toContain('<Head86');
+    // Brief 222 §2: the Ten's eyebrow sits on its own line above the title-and-switch row, so it draws its own head.
+    expect(source('src/components/courses/browse/ClbhouzTenSection.tsx')).toContain('<div className="ten222-head" data-ov48-head>');
   });
-  it('keeps See all as a native Head86 meta button and cohort as meta', () => {
+  it('keeps See all as a native Head86 meta button and the cohort switch beside the Ten\'s title', () => {
     expect(source('src/components/courses/browse/RegionRails.tsx')).toContain('className="ct118-head-button" data-rail-see-all');
-    expect(source('src/components/courses/browse/ClbhouzTenSection.tsx')).toContain('meta={cohortSwitch}');
+    expect(source('src/components/courses/browse/ClbhouzTenSection.tsx')).toContain('<h2 className="ten222-title">{tenTitle(cohort)}</h2>{cohortSwitch}</div>');
   });
   it('uses local 34px shells with visible-line-safe head bones', () => {
     const shells = source('src/components/courses/browse/sectionShells.tsx');

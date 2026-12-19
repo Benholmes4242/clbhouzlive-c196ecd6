@@ -95,7 +95,7 @@ describe('Brief 45 owner score on Top 10 cards', () => {
   it('6. the Courses chart card corner and the share card pills still render', () => {
     const chart = mount(<TenRailCard rank={1} courseId="c1" name="Course 1" imageUrl={null} place="Fife" figures={[]} ariaLabel="#1" onClick={() => {}} corner={<span className="clb-ten-movement" data-movement="up">▲3</span>} />);
     expect(chart.container.querySelector('.clb-ten-movement')).toHaveTextContent('▲3');
-    expect(readFileSync('src/components/courses/browse/ClbhouzTenSection.tsx', 'utf8')).toContain('corner={movementLabel(row)');
+    expect(readFileSync('src/components/courses/browse/ClbhouzTenSection.tsx', 'utf8')).toContain('data-ten-chip data-movement={one.movement}>{oneMove}</span>');
     chart.unmount();
     const share = render(<TopTenShareCard format="story" courses={[{ position:1, name:'A', region:'Kent', sub_country:'England', country:'GB', thumbnail_image:null, rating:9.4 }]} identity={{ displayName:'Thomas', avatarUrl:null, handicapIndex:null, rounds:1, rated:1 }} showHandicap={false} showHeroPhoto photos={[null]} />);
     expect(share.container.querySelector('[data-share-pill]')).toHaveTextContent('9.4');

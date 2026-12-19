@@ -44,13 +44,13 @@ describe('80A portrait review cards', () => {
   };
   it('portrait card: the rating is the Rated figure beside the golfer', () => {
     const { container } = mount();
-    expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '294px', height: '358px' });
+    expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '220px', height: '293px' });
     rated(container);
   });
   it('landscape card: a square card with the same Rated figure', async () => {
     f.near = true; f.media = [image(300, 200)];
     const { container } = mount();
-    await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '358px', height: '358px' }));
+    await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '293px', height: '293px' }));
     rated(container);
   });
   it('Thomas Holmes with PRO keeps the full row on a portrait card', () => {

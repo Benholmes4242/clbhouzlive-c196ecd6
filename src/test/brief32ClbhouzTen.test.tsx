@@ -29,24 +29,26 @@ describe('Brief 32 chart rules', () => {
  });
  it('renders no section below the Everyone threshold', () => { state.everyone = chart(2); const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>); expect(container.querySelector('[data-clb-ten]')).toBeNull(); });
  it('renders no toggle at four voters and the toggle at five', () => { state.everyone = chart(7, 4); const view = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>); expect(screen.queryByRole('button', { name: 'Pros' })).toBeNull(); state.everyone = chart(7, 5); view.rerender(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>); expect(screen.getByRole('button', { name: 'Pros' })).toBeInTheDocument(); });
- it('uses seven cards and seven ticks and resets to one on cohort switch', () => {
+ it('draws #1 and rows 2 to 5 with no ticks, and the Pros board on cohort switch', () => {
   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
-  expect(container.querySelectorAll('.clb-ten-card')).toHaveLength(7); expect(container.querySelectorAll('.clb-ten-tick')).toHaveLength(7);
-  fireEvent.click(screen.getByRole('button', { name: 'Pros' })); expect(container.querySelectorAll('.clb-ten-card')).toHaveLength(3); expect(screen.getByRole('button', { name: 'Go to card 1' })).toHaveAttribute('aria-current', 'true');
+  expect(container.querySelectorAll('[data-ten-one]')).toHaveLength(1); expect(container.querySelectorAll('[data-ten-row]')).toHaveLength(4); expect(container.querySelectorAll('.clb-ten-card, .clb-ten-tick')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Pros' })); expect(container.querySelectorAll('[data-ten-one]')).toHaveLength(1); expect(container.querySelectorAll('[data-ten-row]')).toHaveLength(2); expect(screen.getByRole('button', { name: 'Pros' })).toHaveAttribute('aria-pressed', 'true');
  });
- it('consumes canonical heading roles without a week stamp', () => {
+ it('carries the band head with the week as day and month, never the raw date', () => {
   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
-  const eyebrow = container.querySelector('[data-ov48-head] .ov48-kicker'); const title = container.querySelector('[data-ov48-head] .cp86-title');
+  const eyebrow = container.querySelector('[data-ov48-head] [data-ten-eyebrow]'); const title = container.querySelector('[data-ov48-head] h2.ten222-title');
   expect(eyebrow).not.toBeNull(); expect(title).not.toBeNull();
+  expect(eyebrow?.textContent).toContain('23 NOV');
   expect(container.textContent).not.toContain('2026-11-23');
  });
  it('marks exactly the requested course in the reusable sheet', () => {
   render(<MemoryRouter><ClbhouzTenSheet open cohort="everyone" highlightCourseId="course-3" onOpenChange={() => {}} /></MemoryRouter>);
   expect(document.querySelectorAll('[data-highlight=true]')).toHaveLength(1); expect(document.querySelector('[data-highlight=true]')).toHaveTextContent('Course 3');
  });
- it('prints the requested seven-card hint', () => {
-  render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
-  expect(screen.getByText('Swipe for 2 to 7')).toBeInTheDocument();
+ it('prints the voters line where the swipe hint was', () => {
+  const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
+  expect(screen.queryByText('Swipe for 2 to 7')).toBeNull();
+  expect(container.querySelector('[data-ten-voters]')).toHaveTextContent('20 golfers voted this week');
  });
  it('binds up and down movement pills to the signed-off colors', () => {
   const data = chart();
@@ -63,7 +65,7 @@ describe('Brief 32 chart rules', () => {
  });
  it('omits every movement pill for null first-week movements', () => {
   const { container } = render(<MemoryRouter><ClbhouzTenSection /></MemoryRouter>);
-  expect(container.querySelectorAll('.clb-ten-card')).toHaveLength(7);
-  expect(container.querySelectorAll('.clb-ten-movement')).toHaveLength(0);
+  expect(container.querySelectorAll('[data-ten-one], [data-ten-row]')).toHaveLength(5);
+  expect(container.querySelectorAll('.clb-ten-movement, [data-ten-chip], [data-ten-move]')).toHaveLength(0);
  });
 });

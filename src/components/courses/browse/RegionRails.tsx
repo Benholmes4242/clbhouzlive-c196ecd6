@@ -56,12 +56,7 @@ const cardStyle: React.CSSProperties = { flex: 'none', borderRadius: 20, overflo
 /** Brief 222 §1: every card is 293 tall; portrait media 220 wide, landscape or square media 293 wide.
  *  The clbhouz Ten's card size no longer feeds these rails. */
 type CardMediaBox = { width?: number | null; height?: number | null } | null;
-export function playedCardBox(media: CardMediaBox): { width: number; height: number; wide: boolean };
-/** Retired two-argument form (Brief 206 passed the Ten's measured size first). The size is ignored;
- *  it stays accepted only until the frozen tests that still call it are updated under approval. */
-export function playedCardBox(retiredSize: { width: number; height: number }, media: CardMediaBox): { width: number; height: number; wide: boolean };
-export function playedCardBox(...args: [CardMediaBox] | [{ width: number; height: number }, CardMediaBox]): { width: number; height: number; wide: boolean } {
-  const media = args.length === 2 ? args[1] : args[0];
+export function playedCardBox(media: CardMediaBox): { width: number; height: number; wide: boolean } {
   const wide = !!media && isWideMedia(media.width, media.height);
   return { width: wide ? PLAYED_CARD_W_WIDE : PLAYED_CARD_W, height: PLAYED_CARD_H, wide };
 }
@@ -138,8 +133,8 @@ function MemberVideo({ children }: { children: React.ReactNode }) {
  * change or a newer item never swaps it; pill, golfer and figures stay live.
  */
 export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, eager = false, priority = false }: { group: CourseGroup; course: PlayedCourse; onOpen: () => void; autoplayGroup: string; homeCountry?: string | null;
-  /** Retired by Brief 222 and ignored: cards no longer take the Ten's measured size. Accepted only
-   *  until the frozen tests that still pass it are updated under approval. */
+  /** Retired by Brief 222 and ignored: cards no longer take the Ten's measured size. Kept by ruling
+   *  (19 Dec 2026) because brief206.test.tsx still passes it after the approved edits. */
   size?: { width: number; height: number };
   /** Brief 207 §4.2: the first two cards of a rail load their member image eagerly. */
   eager?: boolean;

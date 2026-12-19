@@ -19,6 +19,8 @@ vi.mock('@/components/courses/browse/ClbhouzTenSection', async () => ({ ClbhouzT
 vi.mock('@/components/courses/browse/HardestSection', async () => ({ HardestSection: await section('hardest') }));
 vi.mock('@/components/courses/browse/LatestHolesSection', async () => ({ LatestHolesSection: await section('latestHoles') }));
 vi.mock('@/components/courses/browse/LatestReviewsSection', () => ({ LatestReviewsSection: () => null }));
+// Brief 222 §4: the two people rails join the gate with their own ids.
+vi.mock('@/components/courses/browse/CoursesPeopleRail', async () => { const Pros = await section('prosRail'); const Businesses = await section('businessRail'); return { CoursesPeopleRail: ({ kind }: { kind: string }) => (kind === 'pros' ? <Pros /> : <Businesses />) }; });
 import CoursesBrowsePage from '@/components/courses/CoursesBrowsePage';
 // The page's own reads (the reviews pool's author rounds) need a query client.
 const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -33,7 +35,7 @@ it('holds the list and all sections together until the list is ready, preserving
   expect(screen.queryByTestId('courses-shell')).toBeNull();
   expect(screen.queryByTestId('latestCourses')).toBeNull();
   for (const id of ['whoPlaying', 'latestHoles', 'list']) expect(screen.getByTestId(id)).not.toBeVisible();
-  f.ready = Object.fromEntries(['whoPlaying', 'clbhouzTen', 'latestHoles', 'latestReviews', 'figures'].map(id => [id, true]));
+  f.ready = Object.fromEntries(['whoPlaying', 'clbhouzTen', 'latestHoles', 'prosRail', 'businessRail', 'latestReviews', 'figures'].map(id => [id, true]));
   view.rerender(tree());
   expect(screen.getByTestId('list')).not.toBeVisible();
   f.ready.list = true; view.rerender(tree());

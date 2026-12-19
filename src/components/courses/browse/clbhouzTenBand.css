@@ -11,7 +11,7 @@
 .ten222-title { margin:5px 0 0; max-width:220px; min-width:0; font-size:21px; font-weight:700; letter-spacing:-.035em; line-height:1.05; color:var(--ten-ink); }
 .ten222-one { position:relative; display:block; width:100%; height:250px; margin:0; padding:0; border:0; font:inherit; border-radius:20px; overflow:hidden; background:var(--ten-switch); color:var(--ten-photo-ink); text-align:left; white-space:normal; cursor:pointer; }
 .ten222-one-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 40%; }
-.ten222-one-shade { position:absolute; inset:0; background:var(--ten-fade); }
+.ten222-one-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 34%, rgba(0,0,0,.55) 64%, rgba(0,0,0,.85)); }
 .ten222-one-rank { position:absolute; left:18px; top:10px; font-size:84px; font-weight:700; letter-spacing:-.05em; line-height:1; text-shadow:0 2px 14px rgba(0,0,0,.3); }
 .ten222-chip { position:absolute; right:14px; top:14px; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:700; line-height:normal; }
 .ten222-chip[data-movement=up] { background:rgba(16,40,30,.78); color:var(--ten-up); }

@@ -89,17 +89,17 @@ describe('Guest Stage 2.2 — conversion refetches guest-skipped queries', () =>
     await waitFor(() => expect(calls('get_feats_window')).toBe(2));
   });
 
-  it('get_latest_course_media and get_latest_hole_media fire for a guest, and again after conversion', async () => {
+  it('get_latest_course_media and get_latest_course_shots fire for a guest, and again after conversion', async () => {
     const c = client();
     render(<><LatestCoursesSection /><LatestHolesSection /></>, { wrapper: wrap(c) });
     await waitFor(() => {
       expect(calls('get_latest_course_media')).toBe(1);
-      expect(calls('get_latest_hole_media')).toBe(1);
+      expect(calls('get_latest_course_shots')).toBe(1);
     });
     act(() => h.convert());
     await waitFor(() => {
       expect(calls('get_latest_course_media')).toBe(2);
-      expect(calls('get_latest_hole_media')).toBe(2);
+      expect(calls('get_latest_course_shots')).toBe(2);
     });
   });
 

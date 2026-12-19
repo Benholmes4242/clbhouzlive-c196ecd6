@@ -220,13 +220,13 @@ describe('§2 one paint per card', () => {
     expect(container.querySelector('[data-rail-card] img[src="' + STOCK + '"]')).toBeNull();
   });
   it('a card still pending stays portrait, then takes its shape from the settled pick', async () => {
-    const { container } = render(wrap(card(group(), { size: { width: 294, height: 358 } })));
+    const { container } = render(wrap(card(group())));
     const el = container.querySelector('[data-rail-card]') as HTMLElement;
-    expect(el.style.width).toBe('294px');
+    expect(el.style.width).toBe('220px');
     await answer(ok([{ ...photo('https://media/wide.jpg'), width: 1600, height: 900 }]));
     await waitFor(() => expect(el).toHaveAttribute('data-card-shape', 'square'));
-    expect(el.style.width).toBe('358px');
-    expect(el.style.height).toBe('358px');
+    expect(el.style.width).toBe('293px');
+    expect(el.style.height).toBe('293px');
   });
 });
 
