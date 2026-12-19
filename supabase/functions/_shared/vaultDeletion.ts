@@ -20,7 +20,15 @@
  * No Deno or network imports: the checks run this file directly.
  */
 
-export type DeletionSource = "disconnect" | "delete-handicap-data" | "delete-account";
+/**
+ * connect-rollback: a password stored during a connect that was not saved.
+ * connect-swap:     the old password after a member signed in again.
+ * admin:            removed by hand in the database (Ben's ruling, 19 Dec 2026);
+ *                   written by the statement Ben runs, never by this code.
+ */
+export type DeletionSource =
+  | "disconnect" | "delete-handicap-data" | "delete-account"
+  | "connect-rollback" | "connect-swap" | "admin";
 
 /** Tries per cycle, inline or background. */
 export const VAULT_DELETE_ATTEMPTS = 3;

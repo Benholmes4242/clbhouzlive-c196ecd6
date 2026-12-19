@@ -1,12 +1,14 @@
-# Security rulings of 19 Dec 2026 (evening)
-- [x] Sync alert at 3, park at 10 failures or seven days; the two ruled messages; 19 new checks.
-- [ ] Ben runs PK-0 (is the parked status accepted by the connections table), then DG-0, DP-1, DG-1 with his predicate.
-- [ ] Ben runs RD-2; each dead function is then dropped (zero dependants) or kept, revoked and guarded. Report which fell each way.
-- [ ] Ben runs RD-1 so the nearby_golfers rewrite can be drafted against the live definition.
-- [ ] Ben runs NF-2 then NF-3; then delete the friend-content-recompute endpoint.
-- [ ] Ben runs OR-1 before any orphaned vault entry is removed.
-- [ ] Part 5: Ben creates the side table and copies ids (VS-1); then switch the seven server functions; then Ben drops the column.
-- [ ] Log access: nothing readable from here; needs its own fix.
+# Security rulings of 19 Dec 2026
+- [x] Sync alert at 3, park at 10 failures or seven days; the two ruled messages.
+- [x] Every password-removal path reads the answer; connect's clean-ups are recorded for retry.
+- [x] Findings recorded in .lovable/reports/security-19dec/report.md (logs absent; whs_friend_matches load-bearing).
+- [ ] Ben runs VD-0 and PK-0 (do the two tables accept the new source and status words).
+- [ ] Ben runs the six drops, the two revokes, the search_path pin, DP-1, DG-1.
+- [ ] Ben pastes the definitions of get_relationship_statuses, get_top100_friends_snapshot, nearby_golfers and user_is_conversation_participant (key-literal guard on) so the caller tests and the rewrite can be written.
+- [ ] Ben runs NF-2 then NF-3; then delete the friend-content-recompute endpoint in the same change.
+- [ ] Part 5: VS-1 side table, switch the seven server functions, encrypt passport_id and membership_number, then the view grant.
+- [ ] "Sync now" in the still-trying state: kept, unanswered.
+- [ ] Log access needs its own fix.
 
 # Brief 223 — complete
 - [x] Rulings applied: 15,649 checks / 1,200 files / 0 failing / 0 uncaught errors.

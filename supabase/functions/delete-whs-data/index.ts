@@ -48,10 +48,19 @@ Deno.serve(async (req) => {
   const admin = adminClient();
 
   // All connections this user has ever had (in case there are orphans)
-  const { data: allConns } = await admin
+  const { data: allConns, error: connsErr } = await admin
     .from("whs_connections")
     .select("id, vault_secret_id")
     .eq("user_id", user.id);
+
+  // Ben's ruling, 19 Dec 2026: a read that fails is not "no connection". An
+  // unread connection is an unrecorded password, so stop before anything goes.
+  if (connsErr) {
+    console.error(JSON.stringify({ event: "whs_connection_read_failed", caller: "delete-whs-data", user_id: user.id, detail: String(connsErr.message ?? "").slice(0, 200) }));
+    return new Response(JSON.stringify({ ok: false, error: "delete_failed" }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
   // Ben's ruling, 16 Dec 2026. Each stored password is recorded for deletion
   // BEFORE its connection row is removed, so one that will not delete can

@@ -48,13 +48,23 @@ Deno.serve(async (req) => {
 
   const admin = adminClient();
 
-  const { data: conn } = await admin
+  const { data: conn, error: connErr } = await admin
     .from("whs_connections")
     .select("id, vault_secret_id")
     .eq("user_id", user.id)
     .eq("provider", "england_golf")
     .is("deleted_at", null)
     .maybeSingle();
+
+
+  // Ben's ruling, 19 Dec 2026: a read that fails is not "no connection". An
+  // unread connection is an unrecorded password, so stop before anything goes.
+  if (connErr) {
+    console.error(JSON.stringify({ event: "whs_connection_read_failed", caller: "disconnect-whs", user_id: user.id, detail: String(connErr.message ?? "").slice(0, 200) }));
+    return new Response(JSON.stringify({ ok: false, error: "disconnect_failed" }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
   if (!conn) {
     return new Response(JSON.stringify({ ok: true, message: "Already disconnected" }), {

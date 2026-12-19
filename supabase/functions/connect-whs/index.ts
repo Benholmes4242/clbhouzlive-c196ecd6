@@ -24,6 +24,7 @@ import {
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds, coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
 import { readConsentRecord, linkConsentRecord } from "../_shared/whsConsent.ts";
+import { recordPasswordDeletion } from "../_shared/vaultDeletion.ts";
 import { consentRowRefusal } from "../_shared/whsConsentRules.ts";
 
 // =============================================================================
@@ -576,7 +577,7 @@ Deno.serve(async (req) => {
         .eq("id", existing.id)
         .eq("user_id", user.id);
       if (swapErr) {
-        await deleteVaultSecret(admin, vaultSecretId, "connect-whs:swap-rollback");
+        if (!(await deleteVaultSecret(admin, vaultSecretId, "connect-whs:swap-rollback"))) await recordPasswordDeletion(admin, { vaultSecretId, userId: user.id, source: "connect-rollback" });
         unsavedSecretId = null;
         return await fail(
           "internal_error",
@@ -587,7 +588,7 @@ Deno.serve(async (req) => {
       }
       unsavedSecretId = null;
       if (existing.vault_secret_id) {
-        await deleteVaultSecret(admin, existing.vault_secret_id as string, "connect-whs:swap-old");
+        if (!(await deleteVaultSecret(admin, existing.vault_secret_id as string, "connect-whs:swap-old"))) await recordPasswordDeletion(admin, { vaultSecretId: existing.vault_secret_id as string, userId: user.id, source: "connect-swap" });
       }
       const ms = Date.now() - startedAt;
       await finishAttempt(admin, attemptId, { outcome: "success", connection_id: existing.id, duration_ms: ms });
@@ -654,7 +655,7 @@ Deno.serve(async (req) => {
       // stored: destroy it through the vault's own delete (three tries, logged
       // by id if it will not go). The vault schema is not reachable as a table
       // from here, so a table delete would do nothing and say nothing.
-      await deleteVaultSecret(admin, vaultSecretId, "connect-whs:save-rollback");
+      if (!(await deleteVaultSecret(admin, vaultSecretId, "connect-whs:save-rollback"))) await recordPasswordDeletion(admin, { vaultSecretId, userId: user.id, source: "connect-rollback" });
       unsavedSecretId = null;
       return await fail(
         "internal_error",
@@ -683,7 +684,7 @@ Deno.serve(async (req) => {
         } else {
           await admin.from("whs_connections").delete().eq("id", connection.id).eq("user_id", user.id);
         }
-        await deleteVaultSecret(admin, vaultSecretId, "connect-whs:consent-rollback");
+        if (!(await deleteVaultSecret(admin, vaultSecretId, "connect-whs:consent-rollback"))) await recordPasswordDeletion(admin, { vaultSecretId, userId: user.id, source: "connect-rollback" });
         return await fail(
           "internal_error",
           "Something went wrong on our side. Please try again in a moment.",
@@ -791,7 +792,7 @@ Deno.serve(async (req) => {
     // shape of the silent 18:35-18:40 failures.
     const c = classify(err);
     if (unsavedSecretId) {
-      try { await deleteVaultSecret(admin, unsavedSecretId, "connect-whs:unhandled-rollback"); } catch (_e) { /* logged by id inside */ }
+      try { if (!(await deleteVaultSecret(admin, unsavedSecretId, "connect-whs:unhandled-rollback"))) await recordPasswordDeletion(admin, { vaultSecretId: unsavedSecretId, userId: null, source: "connect-rollback" }); } catch (_e) { /* logged by id inside */ }
     }
     return await fail("internal_error", "Something went wrong connecting to England Golf", 500, `unhandled ${c.kind}: ${c.detail}`);
   }
