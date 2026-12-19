@@ -1,0 +1,231 @@
+{
+  "brief": 223,
+  "status": "STOP: exact proposed test diff awaits approval; final quarter running",
+  "baseline": {
+    "checks": 15592,
+    "files": 1199,
+    "failed": 0
+  },
+  "expected_inventory": {
+    "checks": 15647,
+    "files": 1200
+  },
+  "files_changed": [
+    "src/components/courses/browse/CoursesPeopleRail.tsx",
+    "src/components/courses/browse/LatestHolesSection.tsx",
+    "src/components/courses/browse/clbhouzTenBand.css",
+    "src/components/courses/browse/coursesPeopleRail.css",
+    "src/components/courses/browse/latestHoles.css",
+    "src/features/find-people/FollowTile.tsx",
+    "src/features/find-people/follow-tiles.css",
+    "src/features/guest/GuestGateHost.tsx",
+    "src/features/guest/guestCopy.ts",
+    "src/features/guest/guestGateStore.ts",
+    "src/test/brief223.test.tsx"
+  ],
+  "existing_tests_changed": [],
+  "reconciliation": {
+    "added_checks": 55,
+    "added_file": "src/test/brief223.test.tsx",
+    "deleted_checks": 0,
+    "renamed_checks": 0,
+    "rewritten_existing_checks": 0,
+    "proposed_only": {
+      "rewritten_checks": 18,
+      "renames": 3,
+      "deleted_checks": 0,
+      "diff": ".lovable/reviews/brief223/proposed-test-edits.diff"
+    }
+  },
+  "focused": {
+    "command": "bunx vitest run (covering-file list, --maxWorkers=2, dot/json reporters)",
+    "checks": 692,
+    "passed": 674,
+    "failed": 18,
+    "files": 36,
+    "new_file_passed": 55,
+    "failures": [
+      {
+        "name": "7.3 Latest shots place clubhouse renders its own icon and the label CLUBHOUSE",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place food_drink renders its own icon and the label FOOD & DRINK",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place practice renders its own icon and the label PRACTICE",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place pro_shop renders its own icon and the label PRO SHOP",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place views renders its own icon and the label VIEWS",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place golfers renders its own icon and the label GOLFERS",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place conditions renders its own icon and the label CONDITIONS",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place stay renders its own icon and the label STAY",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots place other renders its own icon and the label AROUND THE CLUB",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'getAttribute')\n    at /dev-server/src/test/brief222.test.tsx:403:19\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots an unknown place (car_park) renders AROUND THE CLUB with the \"other\" icon",
+        "messages": [
+          "AssertionError: expected 'PAR 3 \u00b7 182 YDS' to be 'AROUND THE CLUB' // Object.is equality\n    at /dev-server/src/test/brief222.test.tsx:420:69\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots an unknown place () renders AROUND THE CLUB with the \"other\" icon",
+        "messages": [
+          "AssertionError: expected 'PAR 3 \u00b7 182 YDS' to be 'AROUND THE CLUB' // Object.is equality\n    at /dev-server/src/test/brief222.test.tsx:420:69\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.3 Latest shots an unknown place (null) renders AROUND THE CLUB with the \"other\" icon",
+        "messages": [
+          "AssertionError: expected 'PAR 3 \u00b7 182 YDS' to be 'AROUND THE CLUB' // Object.is equality\n    at /dev-server/src/test/brief222.test.tsx:420:69\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.4 Pros & coaches and Clubs & businesses each kind calls get_courses_people_rail with its kind and a limit of 30",
+        "messages": [
+          "AssertionError: expected [ { p_kind: 'pros', \u2026(3) } ] to deeply equal [ { p_kind: 'pros', p_limit: 30 } ]\n    at /dev-server/src/test/brief222.test.tsx:489:48\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at listOnTimeout (node:internal/timers:644:9)\n    at processTimers (node:internal/timers:618:7)\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.4 Pros & coaches and Clubs & businesses Follow becomes Following and back, and the card neither moves nor leaves",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'textContent')\n    at /dev-server/src/test/brief222.test.tsx:596:12\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at listOnTimeout (node:internal/timers:644:9)\n    at processTimers (node:internal/timers:618:7)\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.4 Pros & coaches and Clubs & businesses a follow that fails puts the button back",
+        "messages": [
+          "Error: Unable to fire a \"click\" event - please provide a DOM element.\n    at createEvent (/persist/node_modules/@testing-library/dom/dist/events.js:27:11)\n    at createEvent.<computed> [as click] (/persist/node_modules/@testing-library/dom/dist/events.js:106:38)\n    at fireEvent.<computed> [as click] (/persist/node_modules/@testing-library/dom/dist/events.js:110:68)\n    at fireEvent.click (/persist/node_modules/@testing-library/react/dist/fire-event.js:15:52)\n    at /dev-server/src/test/brief222.test.tsx:614:39\n    at /persist/node_modules/@testing-library/react/dist/act-compat.js:47:24\n    at act (/persist/node_modules/react/cjs/react.development.js:2512:16)\n    at Proxy.act (/persist/node_modules/@testing-library/react/dist/act-compat.js:46:25)\n    at /dev-server/src/test/brief222.test.tsx:614:11\n    at runNextTicks (node:internal/process/task_queues:65:5)"
+        ]
+      },
+      {
+        "name": "7.4 Pros & coaches and Clubs & businesses a row with is_following true starts as Following",
+        "messages": [
+          "TypeError: Cannot read properties of null (reading 'textContent')\n    at map (/dev-server/src/test/brief222.test.tsx:619:56)\n    at Array.map (<anonymous>)\n    at /dev-server/src/test/brief222.test.tsx:619:29\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at listOnTimeout (node:internal/timers:644:9)\n    at processTimers (node:internal/timers:618:7)\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      },
+      {
+        "name": "7.4 Pros & coaches and Clubs & businesses a business follow names the business as the target",
+        "messages": [
+          "Error: Unable to fire a \"click\" event - please provide a DOM element.\n    at createEvent (/persist/node_modules/@testing-library/dom/dist/events.js:27:11)\n    at createEvent.<computed> [as click] (/persist/node_modules/@testing-library/dom/dist/events.js:106:38)\n    at fireEvent.<computed> [as click] (/persist/node_modules/@testing-library/dom/dist/events.js:110:68)\n    at fireEvent.click (/persist/node_modules/@testing-library/react/dist/fire-event.js:15:52)\n    at /dev-server/src/test/brief222.test.tsx:623:39\n    at /persist/node_modules/@testing-library/react/dist/act-compat.js:47:24\n    at act (/persist/node_modules/react/cjs/react.development.js:2512:16)\n    at Proxy.act (/persist/node_modules/@testing-library/react/dist/act-compat.js:46:25)\n    at /dev-server/src/test/brief222.test.tsx:623:11\n    at runNextTicks (node:internal/process/task_queues:65:5)"
+        ]
+      },
+      {
+        "name": "7.4 Pros & coaches and Clubs & businesses signed out, Follow opens the guest follow card and makes no follow call",
+        "messages": [
+          "Error: Unable to fire a \"click\" event - please provide a DOM element.\n    at createEvent (/persist/node_modules/@testing-library/dom/dist/events.js:27:11)\n    at createEvent.<computed> [as click] (/persist/node_modules/@testing-library/dom/dist/events.js:106:38)\n    at fireEvent.<computed> [as click] (/persist/node_modules/@testing-library/dom/dist/events.js:110:68)\n    at fireEvent.click (/persist/node_modules/@testing-library/react/dist/fire-event.js:15:52)\n    at /dev-server/src/test/brief222.test.tsx:629:39\n    at /persist/node_modules/@testing-library/react/dist/act-compat.js:47:24\n    at act (/persist/node_modules/react/cjs/react.development.js:2512:16)\n    at Proxy.act (/persist/node_modules/@testing-library/react/dist/act-compat.js:46:25)\n    at /dev-server/src/test/brief222.test.tsx:629:11\n    at file:///persist/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+        ]
+      }
+    ]
+  },
+  "full_suite": {
+    "command": "env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=dot --reporter=json",
+    "quarters": [
+      {
+        "quarter": 1,
+        "checks": 3774,
+        "passed": 3774,
+        "failed": 0,
+        "files": 300,
+        "runner_exit": 0,
+        "uncaught_errors": 0
+      },
+      {
+        "quarter": 2,
+        "checks": 3822,
+        "passed": 3822,
+        "failed": 0,
+        "files": 300,
+        "runner_exit": 0,
+        "uncaught_errors": 0
+      },
+      {
+        "quarter": 3,
+        "checks": 4019,
+        "passed": 4001,
+        "failed": 18,
+        "files": 300,
+        "runner_exit": 1,
+        "uncaught_errors": 0,
+        "failures": "Exactly the same 18 known failures as the focused run, all in brief222.test.tsx"
+      }
+    ],
+    "final_totals": null
+  },
+  "canon_versus_mock": [
+    "The plus and place chip reuse canonical glass-chip material, not separately recreated mock glass.",
+    "Card names, reasons and place typography retain the shared feed-card canon.",
+    "Press feedback is opacity only; no size change."
+  ],
+  "pending_rulings": [
+    "Approve exact proposed older-check diff with three renames.",
+    "Mock starts fade 1500ms after tap; brief says 250ms widening then a 1.5s hold. Implementation follows mock timing pending confirmation.",
+    "Shared FollowTile and stylesheet have opt-in showcase mode, wider than CoursesPeopleRail-only wording; feed rendering remains checked unchanged.",
+    "Long place name can overlap the left video chip on a narrow card; no shortening introduced."
+  ],
+  "visual_verification": {
+    "viewport": "430px wide, signed out",
+    "measured": [
+      "Both exact mask gradients applied.",
+      "Place chips are 24px high, inset 16px.",
+      "Plus is 30x30px, inset 10px; cards 186x300px; bottom gap 14px; no bottom Follow button or horizontal overflow."
+    ],
+    "not_verified": [
+      "Guest card opening: automated browser has no guest session.",
+      "Signed-in follow animation, failure and switching acting account: tests only.",
+      "Place video: tests only; none present in live page data."
+    ]
+  },
+  "database_isolation": {
+    "new_checks": "Data client mocked in brief223.test.tsx. No new check intentionally reaches the live service.",
+    "whole_suite": "Cannot certify no live requests. Existing suite-isolation issues were deferred by Brief 222 ruling 4; no guard, setup or config modified here.",
+    "sql": "No SQL or database tool run."
+  },
+  "independent_review": {
+    "status": "clean",
+    "functional_findings": 0,
+    "limits": "RPC implementation not present; Ben states server inputs already deployed. Lint reported unchanged production lines; other auxiliary analyses unfinished."
+  },
+  "typecheck": {
+    "source": "/tmp/observability/build-errors.log",
+    "latest_entry": "2026-12-19T11:20:51Z",
+    "result": "build OK"
+  }
+}
