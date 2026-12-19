@@ -2,6 +2,20 @@
 
 No existing test file has been changed. The 18 failures below are all in `src/test/brief222.test.tsx` and pin presentation or inputs changed by this brief. Exact proposed edits remain unapplied in `brief223/proposed-test-edits.diff`. Three names would change; no check would be deleted.
 
+## Full-suite results
+
+`env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=dot --reporter=json`
+
+| Quarter | Passed | Checks | Files | Failed | Uncaught errors |
+|---|---:|---:|---:|---:|---:|
+| 1 | 3774 | 3774 | 300 | 0 | 0 |
+| 2 | 3822 | 3822 | 300 | 0 | 0 |
+| 3 | 4001 | 4019 | 300 | 18 | 0 |
+| 4 | 4032 | 4032 | 300 | 0 | 0 |
+| Total | 15,629 | 15,647 | 1,200 | 18 | 0 |
+
+Baseline 15,592 / 1,199: +55 checks and +1 file, all from brief223.test.tsx. No existing check rewritten, renamed or deleted. Each quarter committed separately before the next. All failures match the focused list below. Latest build check: build OK.
+
 ## Focused results
 
 `bunx vitest run` over the covering files: 674 passed / 692 checks / 36 files / 18 failed. The new Brief 223 file passes all 55 checks. The scratch-copy proposal passes all 115 Brief 222 checks, but is not an approved or applied change.

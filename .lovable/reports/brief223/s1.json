@@ -1,6 +1,6 @@
 {
   "brief": 223,
-  "status": "STOP: exact proposed test diff awaits approval; final quarter running",
+  "status": "STOP: 18 known Brief 222 checks await exact proposed diff approval; all four quarters complete",
   "baseline": {
     "checks": 15592,
     "files": 1199,
@@ -35,7 +35,16 @@
       "renames": 3,
       "deleted_checks": 0,
       "diff": ".lovable/reviews/brief223/proposed-test-edits.diff"
-    }
+    },
+    "before": {
+      "checks": 15592,
+      "files": 1199
+    },
+    "after": {
+      "checks": 15647,
+      "files": 1200
+    },
+    "by_name": "Compared all four Brief 222c shard inventories with Brief 223: all 1199 existing files retain identical check-name multisets; sole new file is brief223.test.tsx with 55 checks."
   },
   "focused": {
     "command": "bunx vitest run (covering-file list, --maxWorkers=2, dot/json reporters)",
@@ -183,11 +192,26 @@
         "failed": 18,
         "files": 300,
         "runner_exit": 1,
-        "uncaught_errors": 0,
-        "failures": "Exactly the same 18 known failures as the focused run, all in brief222.test.tsx"
+        "uncaught_errors": 0
+      },
+      {
+        "quarter": 4,
+        "checks": 4032,
+        "passed": 4032,
+        "failed": 0,
+        "files": 300,
+        "runner_exit": 0,
+        "uncaught_errors": 0
       }
     ],
-    "final_totals": null
+    "final_totals": {
+      "checks": 15647,
+      "passed": 15629,
+      "failed": 18,
+      "files": 1200,
+      "uncaught_errors": 0
+    },
+    "inventory": "1200 unique files; no duplicate file across quarters; exactly the same 18 failures as focused run."
   },
   "canon_versus_mock": [
     "The plus and place chip reuse canonical glass-chip material, not separately recreated mock glass.",
@@ -225,7 +249,7 @@
   },
   "typecheck": {
     "source": "/tmp/observability/build-errors.log",
-    "latest_entry": "2026-12-19T11:20:51Z",
+    "latest_entry": "2026-12-19T11:23:51Z",
     "result": "build OK"
   }
 }

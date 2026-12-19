@@ -1,6 +1,7 @@
 # Brief 223 — awaiting test approval
 - [x] Courses follow-ups built; 55 new checks pass; no existing checks changed.
-- [ ] Finish four-quarter evidence and report; known 18 Brief 222 failures await exact diff approval.
+- [x] Four quarters and report: 15,629 passed / 15,647 checks / 1,200 files / 18 known failures / 0 uncaught errors.
+- [ ] Ben: approve exact proposed Brief 222 test diff; no existing checks changed.
 - [ ] Ben: rule on hold timing, shared card opt-in and long place/video chip overlap; signed-in device verification unavailable here.
 
 # Brief 222 — complete
