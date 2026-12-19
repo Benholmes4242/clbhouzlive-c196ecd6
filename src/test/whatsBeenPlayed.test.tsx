@@ -15,6 +15,7 @@ vi.mock('@/components/courses/browse/usePlayedTile', () => ({ usePlayedTile: () 
 vi.mock('@/hooks/useCourseMediaCounts', () => ({ useCourseMediaCounts: () => ({ data: { photos: f.counts, videos: 0, total: f.counts } }) }));
 vi.mock('@/features/pro-verification/InlineProMemberName', () => ({ InlineProMemberName: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
 vi.mock('@/components/ui/SquircleAvatar', () => ({ SquircleAvatar: () => <span data-face="" /> }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async () => ({ data: [], error: null }), from: () => { const q: any = new Proxy({}, { get: (_target, key) => key === 'then' ? (resolve: any) => Promise.resolve({ data: [], error: null }).then(resolve) : () => q }); return q; } } }));
 import {
   bestLately, buildAreaTabs, buildRails, dayLabel, interleaveTilePhotos, railHeading, railShowsSeeAll, seenKey, toParText, hardestHoleFromRanks,
   type HomePlace, type PlacedCourse,
