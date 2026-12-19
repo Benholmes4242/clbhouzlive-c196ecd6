@@ -1,6 +1,6 @@
 {
  "brief": "222 \u2014 Courses page: smaller course cards, the clbhouz Ten as a chart, Latest shots, Pros & coaches, Clubs & businesses",
- "status": "STOPPED for approval of test edits: 46 existing checks pin what the brief changes. No existing test file changed.",
+ "status": "STOPPED: 0 failing checks, but quarter 3 ends with one uncaught error from an existing check file that needs a one-line approved edit.",
  "nothing_run_against_database": true,
  "files_changed": {
   "new": [
@@ -191,6 +191,70 @@
   "deleted": 0,
   "verified_in_scratch": "14 files 229/229, typecheck exit 0"
  },
- "existing_test_files_changed": [],
- "seen_in_browser": "Signed out at 430 and 375 wide against live data: the Ten band, Latest shots with place cards, both people rails; no sideways overflow. Not tried signed in or on a phone."
+ "existing_test_files_changed": "Only the approved diff, applied verbatim (14 files).",
+ "seen_in_browser": "Signed out at 430 and 375 wide against live data: the Ten band, Latest shots with place cards, both people rails; no sideways overflow. Not tried signed in or on a phone.",
+ "rulings_19_dec": {
+  "1_diff": "Applied verbatim with patch -p1: 46 edits in 14 files, 19 renames. No other existing test file changed.",
+  "2_falling_chip": "Already as ruled: rgba(40,16,16,.78) with var(--ten-down).",
+  "4_size_input": {
+   "removed": "The two-argument form of playedCardBox and its overloads.",
+   "kept": "The ignored size input on PlayedCard, because src/test/brief206.test.tsx still passes it after the approved diff.",
+   "checks_still_passing_it": [
+    "landscape or square media (200\u00d7100 / 100\u00d7100 / 96\u00d7100) gives a square card of the same height (3 checks, a real size)",
+    "portrait media and the stock course image both give the portrait card (a real size)",
+    "review leads: 8.5 /10 over RATED on the portrait / square card (2 checks, a real size)",
+    "every other check that mounts a card through the file's mountCard helper (line 66), which passes size={undefined}"
+   ]
+  },
+  "6_shade": ".ten222-one-shade is linear-gradient(180deg, rgba(0,0,0,0) 34%, rgba(0,0,0,.55) 64%, rgba(0,0,0,.85)); one check added to brief222.test.tsx.",
+  "7_typecheck": "npx tsc --noEmit -p tsconfig.app.json ran out of memory in the sandbox and gave no verdict. The project command against the same file, oj typecheck --noEmit -p tsconfig.app.json, exit 0.",
+  "7_focused": "brief222.test.tsx plus the 14 edited files: 344 of 344 in 15 files."
+ },
+ "final_suite": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "checks": 3774,
+    "passed": 3774,
+    "files": 300,
+    "failed": 0
+   },
+   {
+    "quarter": 2,
+    "checks": 3822,
+    "passed": 3822,
+    "files": 300,
+    "failed": 0
+   },
+   {
+    "quarter": 3,
+    "checks": 4019,
+    "passed": 4019,
+    "files": 300,
+    "failed": 0
+   },
+   {
+    "quarter": 4,
+    "checks": 3977,
+    "passed": 3977,
+    "files": 299,
+    "failed": 0
+   }
+  ],
+  "checks": 15592,
+  "passed": 15592,
+  "files": 1199,
+  "failed": 0,
+  "uncaught_errors": 1,
+  "against": "15,591 / 1,199 / 46: 46 now pass through the approved diff; 1 check added (the shade check in brief222.test.tsx); none deleted.",
+  "quarter_results": ".lovable/reports/brief222b/shard1.json to shard4.json"
+ },
+ "stop": {
+  "file": "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+  "check": "the page gate opens once the remaining sections report ready",
+  "error": "Error: useNavigate() may be used only in the context of a <Router> component. at PeopleCard src/components/courses/browse/CoursesPeopleRail.tsx:87:20",
+  "cause": "The file stands in for every Courses section but not the two new rails and mounts the page with no router. Its 3 checks pass; the error is raised outside them. The file does not stand in for the data client either, so the rails read real rows while it runs.",
+  "present_since": "The first Brief 222 run; the JSON output does not record uncaught errors, so it was not seen then.",
+  "proposed": ".lovable/reviews/brief222/proposed-test-edit-2.diff (one stand-in line; verified: 3 of 3, no uncaught error; not applied)"
+ }
 }
