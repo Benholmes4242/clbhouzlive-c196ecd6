@@ -1,6 +1,6 @@
 {
   "brief": "222 \u2014 Courses page: smaller course cards, the clbhouz Ten as a chart, Latest shots, Pros & coaches, Clubs & businesses",
-  "status": "STOPPED: quarter 3 passes all checks with 0 uncaught errors, but the request guard blocked 418 live-database access attempts. No further quarters run.",
+  "status": "COMPLETE: 15,592 checks / 1,199 files / 0 failing / 0 uncaught errors",
   "nothing_run_against_database": "No database tool or SQL statement run. The guarded focused run and quarter 3 intercepted database requests before network access. Quarter 3 attempted 418 real database requests, including analytics writes. Previous unguarded full-suite runs remain uncertified.",
   "files_changed": {
     "new": [
@@ -250,42 +250,6 @@
     "quarter_results": ".lovable/reports/brief222b/shard1.json to shard4.json",
     "status": "HISTORICAL: last complete run before ruling 3, not a new whole-suite verdict. The uncaught error below is from that earlier run."
   },
-  "stop": {
-    "reason": "LIVE DATABASE REQUEST BLOCKED BY AUDIT",
-    "quarter": 3,
-    "test_files_confirmed_by_log_context": [
-      "src/test/tourOverviewPicksTeeLine.test.tsx",
-      "src/test/reviewComposerChrome.test.tsx"
-    ],
-    "blocked_database_attempts": 418,
-    "source_origins": {
-      "at queryFn (/dev-server/src/components/courses/useCourseRecordHolders.ts:78:35)": 5,
-      "at queryFn (/dev-server/src/hooks/played/usePlayedCourses.ts:25:31)": 3,
-      "at flush (/dev-server/src/features/amateur-ranking/amateurMembersCache.ts:40:31)": 114,
-      "at flush (/dev-server/src/features/pro-verification/verifiedMembersCache.ts:40:31)": 84,
-      "at flush (/dev-server/src/features/pro-verification/proMembersCache.ts:46:29)": 73,
-      "at load (/dev-server/src/features/tourhub/_shared/retiredPlayers.ts:20:27)": 12,
-      "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTournamentWeekFacts.ts:22:31)": 2,
-      "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchFeatured.ts:24:31)": 11,
-      "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchCoaching.ts:15:31)": 11,
-      "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchBusinesses.ts:16:31)": 11,
-      "at Object.track (/dev-server/src/utils/analyticsEvents.ts:90:7)": 39,
-      "at flush (/dev-server/src/features/pro-verification/verifiedBusinessesCache.ts:40:31)": 3,
-      "at /dev-server/src/hooks/useProfileForm.ts:116:34": 14,
-      "at queryFn (/dev-server/src/features/explore-magazine/useFeaturedRound.ts:48:24)": 4,
-      "at queryFn (/dev-server/src/features/tourhub/hooks/useTournamentPick.ts:20:31)": 6,
-      "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTournamentCourseHoles.ts:5:231)": 6,
-      "at queryFn (/dev-server/src/features/tourhub/hooks/useBatchCourseImages.ts:354:44)": 4,
-      "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTeeTimesAll.ts:34:31)": 2,
-      "at queryFn (/dev-server/src/features/tourhub/leaderboard/useTournamentMeta.ts:70:31)": 2,
-      "at queryFn (/dev-server/src/hooks/useProfileData.ts:32:16)": 4,
-      "at fetchCourseTeeSets (/dev-server/src/features/courses/hooks/useCourseTeeSets.ts:77:27)": 4,
-      "at queryFn (/dev-server/src/hooks/useCourseTop100Standing.ts:34:31)": 4
-    },
-    "attribution_limit": "The guard recorded worker ids 1/2 rather than test filenames. Console contexts confirm these two further files; silent attempts have source stacks but are not all attributed to individual test files. No exhaustive test-file list or whole-suite isolation certification is claimed.",
-    "edited": false,
-    "further_quarters": "Held under the STOP rule; no further tests edited."
-  },
   "ruling_2": {
     "approved_patch": ".lovable/reviews/brief222/proposed-test-edit-2.diff applied verbatim",
     "verbatim_verification": {
@@ -491,5 +455,57 @@
     "no_new_whole_suite_verdict": true,
     "stand_in_retained": "All 18 checks in the file pass, including the two specified checks; no revert required.",
     "static_mount_audit": "All actual CoursesBrowsePage / WhoPlayingSection mounts now stub the client or both rails. This narrower audit is not whole-suite isolation."
+  },
+  "ruling_4": {
+    "guard_removed": true,
+    "guard_note": "The temporary live-request guard existed only in the sandbox temporary folder and has been deleted. A search finds nothing from it in src/, the test setup or the config. Quarters 1, 2 and 4 ran with no guard.",
+    "audit_file": ".lovable/reviews/suite-isolation-audit.md",
+    "audit_summary": "22 source call sites (21 reads, 1 analytics write at src/utils/analyticsEvents.ts:90), two confirmed check files (tourOverviewPicksTeeLine, reviewComposerChrome), blocked requests per quarter: Q3 418; Q1, Q2, Q4 not measured. Not fixed in this brief; no file edited for it.",
+    "command": "bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=dot --reporter=json (Vitest v3.2.4); quarter 3 is the committed ruling-3 run",
+    "quarters": {
+      "1": {
+        "checks": 3774,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0,
+        "runner_exit": 0,
+        "result": ".lovable/reports/brief222c/shard1.json"
+      },
+      "2": {
+        "checks": 3822,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0,
+        "runner_exit": 0,
+        "result": ".lovable/reports/brief222c/shard2.json"
+      },
+      "3": {
+        "checks": 4019,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0,
+        "runner_exit": 0,
+        "result": ".lovable/reports/brief222c/shard3.json",
+        "note": "stands from ruling 3 (run under the guard)"
+      },
+      "4": {
+        "checks": 3977,
+        "files": 299,
+        "failed": 0,
+        "uncaught_errors": 0,
+        "runner_exit": 0,
+        "result": ".lovable/reports/brief222c/shard4.json"
+      }
+    },
+    "final_totals": {
+      "passed": 15592,
+      "checks": 15592,
+      "files": 1199,
+      "failed": 0
+    },
+    "uncaught errors": 0,
+    "reconciliation": "Against 15,477 / 1,198 / 0 before Brief 222: +115 checks, all in the new src/test/brief222.test.tsx (114 at build, 1 shade check from ruling 6). None deleted. 19 renamed and 27 rewritten under the first approved diff. Unchanged against the last run (15,592 / 1,199).",
+    "existing_test_changes": "Only the two approved diffs (proposed-test-edits.diff across 14 files, proposed-test-edit-2.diff in coursesBrowseHighestRatedRemoval.test.tsx) plus the one whatsBeenPlayed.test.tsx stand-in line, each applied verbatim. Checked with git diff from the build commit 3d4dfbe71a: 15 existing check files plus whatsBeenPlayed (1 line added) and the new brief222.test.tsx; no test setup or config file changed.",
+    "live_database_reads": "Not zero. Ordinary runs still make the requests listed in the audit file; ruled out of scope for this brief."
   }
 }
