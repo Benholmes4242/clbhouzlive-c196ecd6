@@ -26923,7 +26923,12 @@ export type Database = {
         Returns: Json
       }
       get_courses_people_rail: {
-        Args: { p_kind: string; p_limit?: number }
+        Args: {
+          p_actor_id?: string
+          p_actor_type?: string
+          p_kind: string
+          p_limit?: number
+        }
         Returns: {
           actor_id: string
           actor_type: string
@@ -31512,6 +31517,7 @@ export type Database = {
       }
       is_mobile_device: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_panel_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_test_run_ua: { Args: { p_ua: string }; Returns: boolean }
       is_thread_member: { Args: { _thread_id: string }; Returns: boolean }
       is_user_blocked: {
         Args: { p_blocked_id: string; p_blocker_id: string }
