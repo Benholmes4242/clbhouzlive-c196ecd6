@@ -4,6 +4,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalSecret } from '../_shared/internalAuth.ts';
 const VALID_MOODS = [
   "foryou", "weekend", "friends", "hidden", "bucket", "hero_feature",
   "watch_of_week", "clip_of_week", "video_of_week",
@@ -35,6 +36,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+
+  // Internal only (Ben's ruling, 19 Dec 2026). Nothing in the app calls this:
+  // its two callers are scheduled database jobs, which send the internal
+  // secret. It writes with full access and spends on a model, so a caller
+  // holding only the app's public key is refused before anything is read.
+  const refused = requireInternalSecret(req, corsHeaders);
+  if (refused) return refused;
 
   try {
     const body = (await req.json()) as RequestBody;

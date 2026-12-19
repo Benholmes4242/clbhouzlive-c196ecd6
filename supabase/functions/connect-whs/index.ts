@@ -357,6 +357,11 @@ Deno.serve(async (req) => {
     return errResponse({ ok: false, error_code: errorCode, message }, status);
   };
 
+  // A password stored in the vault that no connection row holds yet. Set when
+  // it is stored, cleared once a connection holds it or it has been destroyed,
+  // so an unexpected throw in between cannot leave it behind.
+  let unsavedSecretId: string | null = null;
+
   try {
     // 2. Parse request body
     let body: ConnectRequest;
@@ -551,6 +556,8 @@ Deno.serve(async (req) => {
       );
     }
 
+    unsavedSecretId = vaultSecretId;
+
     // 6b. Signing in again: point the live connection at the new password,
     //     clear the failure state so the next sweep picks it up, then destroy
     //     the old password. Nothing else about the connection changes and no
@@ -570,6 +577,7 @@ Deno.serve(async (req) => {
         .eq("user_id", user.id);
       if (swapErr) {
         await deleteVaultSecret(admin, vaultSecretId, "connect-whs:swap-rollback");
+        unsavedSecretId = null;
         return await fail(
           "internal_error",
           "Couldn't save your new sign-in. Please try again.",
@@ -577,6 +585,7 @@ Deno.serve(async (req) => {
           `credential swap failed: ${swapErr.message}`,
         );
       }
+      unsavedSecretId = null;
       if (existing.vault_secret_id) {
         await deleteVaultSecret(admin, existing.vault_secret_id as string, "connect-whs:swap-old");
       }
@@ -641,8 +650,12 @@ Deno.serve(async (req) => {
     }
 
     if (insertErr || !connection) {
-      // Best-effort: try to remove the orphaned vault secret
-      await admin.from("vault.secrets").delete().eq("id", vaultSecretId);
+      // The connection was not saved, so nothing refers to the password just
+      // stored: destroy it through the vault's own delete (three tries, logged
+      // by id if it will not go). The vault schema is not reachable as a table
+      // from here, so a table delete would do nothing and say nothing.
+      await deleteVaultSecret(admin, vaultSecretId, "connect-whs:save-rollback");
+      unsavedSecretId = null;
       return await fail(
         "internal_error",
         `Couldn't save the connection: ${insertErr?.message ?? "unknown"}`,
@@ -650,6 +663,8 @@ Deno.serve(async (req) => {
         `connection ${softDeleted ? "revive" : "insert"} failed: ${insertErr?.message ?? "no row returned"}`,
       );
     }
+
+    unsavedSecretId = null;
 
     // 7b. Tie the recorded consent to this connection. A connection never
     //     stands without its record: if the link fails, the connection is put
@@ -775,6 +790,9 @@ Deno.serve(async (req) => {
     // Nothing may escape the handler unlogged — an unhandled throw was the exact
     // shape of the silent 18:35-18:40 failures.
     const c = classify(err);
+    if (unsavedSecretId) {
+      try { await deleteVaultSecret(admin, unsavedSecretId, "connect-whs:unhandled-rollback"); } catch (_e) { /* logged by id inside */ }
+    }
     return await fail("internal_error", "Something went wrong connecting to England Golf", 500, `unhandled ${c.kind}: ${c.detail}`);
   }
 });
