@@ -1,6 +1,6 @@
 {
   "brief": 223,
-  "status": "STOP: 18 known Brief 222 checks await exact proposed diff approval; all four quarters complete",
+  "status": "COMPLETE: rulings applied; 15,649 / 1,200 / 0 failing / 0 uncaught errors",
   "baseline": {
     "checks": 15592,
     "files": 1199,
@@ -23,7 +23,9 @@
     "src/features/guest/guestGateStore.ts",
     "src/test/brief223.test.tsx"
   ],
-  "existing_tests_changed": [],
+  "existing_tests_changed": [
+    "src/test/brief222.test.tsx (approved diff, verbatim)"
+  ],
   "reconciliation": {
     "added_checks": 55,
     "added_file": "src/test/brief223.test.tsx",
@@ -205,9 +207,9 @@
       }
     ],
     "final_totals": {
-      "checks": 15647,
-      "passed": 15629,
-      "failed": 18,
+      "checks": 15649,
+      "passed": 15649,
+      "failed": 0,
       "files": 1200,
       "uncaught_errors": 0
     },
@@ -251,5 +253,66 @@
     "source": "/tmp/observability/build-errors.log",
     "latest_entry": "2026-12-19T11:23:51Z",
     "result": "build OK"
+  },
+  "rulings": {
+    "approved_diff": ".lovable/reviews/brief223/proposed-test-edits.diff applied verbatim to src/test/brief222.test.tsx (reverse-applying it restores the previous file byte for byte): 18 checks rewritten, 3 of them renamed, 0 deleted.",
+    "only_existing_test_change": "Confirmed: src/test/brief222.test.tsx via the approved diff is the only existing test file changed. brief223.test.tsx (this brief's own file) gained the two ruled place-chip checks.",
+    "plus_timing": "Unchanged, follows the mock: 350ms fade starts 1.5s after the tap, 250ms widen inside that window.",
+    "place_chip": "With the video chip the place chip sits at top 48, right 16 (.latest-hole-place[data-with-video]); without video top 16, right 16.",
+    "typecheck": "oj typecheck --noEmit -p tsconfig.app.json, exit 0",
+    "named_files": "brief223.test.tsx + brief222.test.tsx: 172 passed / 172",
+    "quarters_folder": ".lovable/reports/brief223b/ (shard1..4.json, one commit each)",
+    "quarters": [
+      {
+        "quarter": 1,
+        "checks": 3774,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0
+      },
+      {
+        "quarter": 2,
+        "checks": 3822,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0
+      },
+      {
+        "quarter": 3,
+        "checks": 4019,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0
+      },
+      {
+        "quarter": 4,
+        "checks": 4034,
+        "files": 300,
+        "failed": 0,
+        "uncaught_errors": 0
+      }
+    ],
+    "reconciliation_against_15647_1200": {
+      "added": [
+        "6.2 place chips on Latest shots a place photo card puts the place chip at top 16",
+        "6.2 place chips on Latest shots a place video card puts the place chip at top 48 and the video chip at top 16",
+        "7.4 Pros & coaches and Clubs & businesses + becomes Following, and the card neither moves nor leaves",
+        "7.4 Pros & coaches and Clubs & businesses a row with is_following true starts with no button",
+        "7.4 Pros & coaches and Clubs & businesses signed out, + opens the guest follow card and makes no follow call"
+      ],
+      "removed_names": [
+        "7.4 Pros & coaches and Clubs & businesses Follow becomes Following and back, and the card neither moves nor leaves",
+        "7.4 Pros & coaches and Clubs & businesses a row with is_following true starts as Following",
+        "7.4 Pros & coaches and Clubs & businesses signed out, Follow opens the guest follow card and makes no follow call"
+      ],
+      "note": "Removed names are the three approved renames; their new names appear under added alongside the two ruled checks."
+    },
+    "files_changed": [
+      "src/components/courses/browse/LatestHolesSection.tsx",
+      "src/components/courses/browse/latestHoles.css",
+      "src/test/brief222.test.tsx",
+      "src/test/brief223.test.tsx"
+    ],
+    "not_verified": "No place video card exists in live data; the top-48 row is covered by checks only."
   }
 }
