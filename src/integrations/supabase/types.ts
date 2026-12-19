@@ -26922,6 +26922,27 @@ export type Database = {
         Args: { p_min_rounds?: number }
         Returns: Json
       }
+      get_courses_people_rail: {
+        Args: { p_kind: string; p_limit?: number }
+        Returns: {
+          actor_id: string
+          actor_type: string
+          avatar_url: string
+          category: string
+          club_name: string
+          cover_url: string
+          handle: string
+          is_following: boolean
+          is_verified: boolean
+          last_active_at: string
+          name: string
+          place_nation: string
+          place_region: string
+          pro_kind: string
+          pro_tour: string
+          tier: number
+        }[]
+      }
       get_courses_standout_rounds: {
         Args: { p_days?: number; p_limit?: number; p_per_member?: number }
         Returns: {
@@ -27868,6 +27889,34 @@ export type Database = {
           latest_member_name: string
           media_count: number
           tiles: Json
+        }[]
+      }
+      get_latest_course_shots: {
+        Args: { p_before_at?: string; p_before_id?: string; p_limit?: number }
+        Returns: {
+          added_at: string
+          course_id: string
+          course_name: string
+          created_at: string
+          credit_actor_id: string
+          credit_actor_type: string
+          credit_is_verified: boolean
+          duration_seconds: number
+          exif_captured_at: string
+          hole_no: number
+          id: string
+          kind: string
+          media_type: string
+          media_url: string
+          member_avatar_url: string
+          member_id: string
+          member_name: string
+          par: number
+          place: string
+          poster_url: string
+          source_post_id: string
+          stream_id: string
+          yards: number
         }[]
       }
       get_latest_hole_media: {
