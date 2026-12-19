@@ -47,12 +47,13 @@ export interface DeriveSheetStateInput {
  * EVERY FAILURE VALUE THE SYNC WRITERS SET on whs_connections.last_sync_status,
  * matched exactly — never a pattern. Writers: sync-whs-due markFailure
  * (auth_failed | rate_limited | transient_error | unknown_error), its unhandled
- * catch (timeout | failed), sync-whs-one (auth_failed). Healthy values are ok,
+ * catch (timeout | failed), sync-whs-one (auth_failed), the worker's stop
+ * (parked). Healthy values are ok,
  * partial and null (connect-whs). A value not in this set is not failing by
  * status; last_sync_error still marks it.
  */
 export const FAILING_SYNC_STATUSES: ReadonlySet<string> = new Set([
-  'auth_failed', 'rate_limited', 'transient_error', 'unknown_error', 'timeout', 'failed',
+  'auth_failed', 'rate_limited', 'transient_error', 'unknown_error', 'timeout', 'failed', 'parked',
 ]);
 
 export function isSyncFailing(c: SheetConnectionLike): boolean {

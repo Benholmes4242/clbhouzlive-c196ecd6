@@ -170,6 +170,8 @@ Deno.serve(async (req) => {
       .select("id, user_id, passport_id, membership_number, vault_secret_id, consecutive_failures, initial_sync_complete")
       .is("deleted_at", null)
       .lt("consecutive_failures", MAX_CONSECUTIVE_FAILURES)
+      // Parked connections wait for the member (_shared/whsSyncParking.ts).
+      .or("last_sync_status.is.null,last_sync_status.neq.parked")
       .order("last_attempted_at", { ascending: true, nullsFirst: true })
       .order("last_synced_at", { ascending: true, nullsFirst: true })
       .limit(BATCH_SIZE);

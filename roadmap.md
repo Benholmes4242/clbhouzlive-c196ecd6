@@ -1,10 +1,12 @@
-# Security brief of 19 Dec 2026 — waiting on Ben
-- [ ] Ben runs DG-0 (count vs 252), then DP-1 and DG-1 (default privileges, nightly guard).
-- [ ] Ben runs NF-2; on a clean result NF-3, then delete the friend-content-recompute endpoint (code and deployed).
-- [ ] Ben runs RD-1 and RD-2 (guarded definitions and dependants) so the per-function fixes, nearby_golfers rewrite and two policy fixes can be written.
-- [ ] Ben runs OR-1 (the four 28 October vault entries).
-- [ ] Rulings needed: suite check for new functions (statements never reach the repo), alert and park thresholds, wording for a parked connection, source of the "five attempts in 406 ms" figure, nearby_golfers cap and precision.
-- [ ] Log reconnaissance: the log reader returned nothing from here; Ben runs the two log queries in the dashboard.
+# Security rulings of 19 Dec 2026 (evening)
+- [x] Sync alert at 3, park at 10 failures or seven days; the two ruled messages; 19 new checks.
+- [ ] Ben runs PK-0 (is the parked status accepted by the connections table), then DG-0, DP-1, DG-1 with his predicate.
+- [ ] Ben runs RD-2; each dead function is then dropped (zero dependants) or kept, revoked and guarded. Report which fell each way.
+- [ ] Ben runs RD-1 so the nearby_golfers rewrite can be drafted against the live definition.
+- [ ] Ben runs NF-2 then NF-3; then delete the friend-content-recompute endpoint.
+- [ ] Ben runs OR-1 before any orphaned vault entry is removed.
+- [ ] Part 5: Ben creates the side table and copies ids (VS-1); then switch the seven server functions; then Ben drops the column.
+- [ ] Log access: nothing readable from here; needs its own fix.
 
 # Brief 223 — complete
 - [x] Rulings applied: 15,649 checks / 1,200 files / 0 failing / 0 uncaught errors.

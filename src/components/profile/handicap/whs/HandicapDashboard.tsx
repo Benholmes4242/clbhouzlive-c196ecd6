@@ -6,7 +6,7 @@ import './profileHandicap106.css';
 import { useHandicapTrend, useCounters, useAllScores, useHandicapHistory } from '@/lib/whs/hooks';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { WhsConnection } from '@/lib/whs/types';
-import { getSyncHealth } from '@/lib/whs/syncHealth';
+import { getSyncHealth, SYNC_PARKED_COPY } from '@/lib/whs/syncHealth';
 
 // Brief 106: existing shared score/history caches feed the section projections.
 // Order: Index · What's next · Rounds that count · Strokes · Records · provenance.
@@ -79,7 +79,8 @@ export const HandicapDashboard: React.FC<Props> = ({ connection, userId, isOwnPr
     });
   }, [readOnly, currentHandicap, roundsCounting]);
 
-  const showReauthBanner = !readOnly && reauthRequired;
+  const parked = syncHealth.kind === 'parked';
+  const showReauthBanner = !readOnly && (reauthRequired || parked);
 
   return (
     /* SNAGS_01 §B: NO LOCAL NUMBER. HandicapPage already pays the shared
@@ -88,7 +89,7 @@ export const HandicapDashboard: React.FC<Props> = ({ connection, userId, isOwnPr
        edge — so this page-level 32 was a second, hero-sized clearance stacked
        on top of it. Removed; the shared constant is the only owner. */
     <div className="ph106-root">
-      {showReauthBanner && <div className="ph106-reauth"><b>{COPY106.reconnectTitle}</b><p>{reauthCopy(connection.last_synced_at)}</p><Button type="button" variant="ghost" className="ph106-white-button" onClick={() => navigate('/manage/handicap')}>Reconnect</Button></div>}
+      {showReauthBanner && <div className="ph106-reauth">{parked ? <p data-sync-parked>{SYNC_PARKED_COPY}</p> : <><b>{COPY106.reconnectTitle}</b><p>{reauthCopy(connection.last_synced_at)}</p></>}<Button type="button" variant="ghost" className="ph106-white-button" onClick={() => navigate('/manage/handicap')}>Reconnect</Button></div>}
       <div className={showReauthBanner ? 'ph106-faded' : undefined}>
       <IndexSection connection={connection} rounds={lastFive} scores={scores ?? []} currentHandicap={currentHandicap}/>
       <WhatsNextSection scores={scores ?? []} currentHandicap={currentHandicap}/>

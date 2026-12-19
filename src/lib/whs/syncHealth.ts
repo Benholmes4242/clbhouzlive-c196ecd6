@@ -15,6 +15,19 @@ import type { WhsConnection } from './types';
 
 export const STALE_MS = 48 * 3600_000;
 
+/**
+ * Written by the sync worker when it stops trying (10 failures in a row, or
+ * seven days without a successful sync). Same word as
+ * supabase/functions/_shared/whsSyncParking.ts PARKED_STATUS.
+ */
+export const PARKED_STATUS = 'parked';
+
+/** Ben's wording, 19 Dec 2026. Neither line says the password was wrong. */
+export const SYNC_TROUBLE_COPY =
+  "We're having trouble reaching England Golf for your handicap. We'll keep trying.";
+export const SYNC_PARKED_COPY =
+  "We've stopped trying to sync your handicap after repeated failures at England Golf. Reconnect to start it again.";
+
 /** consecutive_failures threshold for the auth variant. */
 export const AUTH_FAILURE_THRESHOLD = 2;
 
@@ -27,7 +40,9 @@ export type SyncHealthKind =
   /** VARIANT A - England Golf is rejecting the stored credentials. Actionable. */
   | 'reauth_auth'
   /** VARIANT B - we cannot reach England Golf. NOT actionable. */
-  | 'reauth_unreachable';
+  | 'reauth_unreachable'
+  /** We have stopped trying. Actionable: reconnect starts it again. */
+  | 'parked';
 
 export interface SyncHealth {
   kind: SyncHealthKind;
@@ -73,6 +88,12 @@ export function getSyncHealth(
   const detail = truncateDetail(connection.last_sync_error);
 
   const base = { daysSinceSync, lastSyncedAt, detail };
+
+  // Parked: shown at once, whatever the age. Checked first because the
+  // worker overwrites the failing status with this one.
+  if (status === PARKED_STATUS) {
+    return { ...base, kind: 'parked', needsAttention: true, actionable: true };
+  }
 
   // VARIANT A - status is the only branch. Re-entering the password can help.
   if (status === 'auth_failed' && failures >= AUTH_FAILURE_THRESHOLD) {

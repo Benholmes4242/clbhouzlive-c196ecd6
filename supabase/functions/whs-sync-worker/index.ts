@@ -14,6 +14,7 @@ import { syncOneConnection, computeNextSyncAfter, type ConnectionRow } from "./s
 import { preAuthTokenProblem } from "../_shared/eg-preauth-guard.ts";
 import { notifyRoundsReleased } from "../_shared/whsRoundsReleased.ts";
 import { retryPendingPasswordDeletions } from "../_shared/vaultDeletion.ts";
+import { afterSyncFailure, isParked } from "../_shared/whsSyncParking.ts";
 
 const OVERALL_BUDGET_MS = 90_000;
 
@@ -60,12 +61,12 @@ Deno.serve(async (req) => {
 
     const { data: connData, error: connErr } = await admin
       .from("whs_connections")
-      .select("id, user_id, passport_id, membership_number, vault_secret_id, consecutive_failures, initial_sync_complete, deleted_at")
+      .select("id, user_id, passport_id, membership_number, vault_secret_id, consecutive_failures, initial_sync_complete, deleted_at, last_sync_status")
       .in("id", rows.map((r) => r.connection_id));
     if (connErr) throw new Error(`connections read failed: ${connErr.message}`);
     const conns = new Map((connData ?? []).map((c: any) => [c.id as string, c]));
 
-    let ok = 0, failed = 0, preauth = 0, historyFetches = 0, latestFetches = 0, notified = 0;
+    let ok = 0, failed = 0, preauth = 0, parked = 0, historyFetches = 0, latestFetches = 0, notified = 0;
     const markRow = async (row: QueueRow, patch: Record<string, unknown>): Promise<boolean> => {
       const { error } = await admin.from("whs_sync_queue").update(patch).eq("id", row.id).eq("claim_token", claimToken);
       if (error) {
@@ -85,8 +86,15 @@ Deno.serve(async (req) => {
 
     await promisePool(rows, cfg.concurrency, async (row) => {
       if (Date.now() - startedAt > OVERALL_BUDGET_MS) return; // stays claimed; reclaimed after stale_after
-      const conn = conns.get(row.connection_id) as (ConnectionRow & { deleted_at: string | null }) | undefined;
+      const conn = conns.get(row.connection_id) as (ConnectionRow & { deleted_at: string | null; last_sync_status: string | null }) | undefined;
       if (!conn || conn.deleted_at) {
+        await markRow(row, { completed_at: new Date().toISOString(), rounds_new: 0, last_error: null });
+        return;
+      }
+      // Parked (_shared/whsSyncParking.ts): no request to England Golf until
+      // the member reconnects. The row is closed so the run can finish.
+      if (isParked(conn.last_sync_status)) {
+        parked++;
         await markRow(row, { completed_at: new Date().toISOString(), rounds_new: 0, last_error: null });
         return;
       }
@@ -124,6 +132,7 @@ Deno.serve(async (req) => {
         } else {
           // syncOneConnection already applied consecutive_failures/next_sync_after.
           await fail(row, `${r.status}: ${r.error ?? ""}`);
+          await afterSyncFailure(admin, conn.id);
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -136,11 +145,12 @@ Deno.serve(async (req) => {
           next_sync_after: computeNextSyncAfter("unknown_error", failures),
         }).eq("id", conn.id);
         await fail(row, `${timedOut ? "timeout" : "failed"}: ${message}`);
+        await afterSyncFailure(admin, conn.id);
       }
     });
 
     // historyFetches (300-score pages) are several times the cost of latestFetches (30).
-    const summary = { claimed: rows.length, toClaim, runTotal: pace.total, runDone: pace.done, succeeded: ok, failed, preauth, historyFetches, latestFetches, notified, releaseOnArrival, durationMs: Date.now() - startedAt };
+    const summary = { claimed: rows.length, toClaim, runTotal: pace.total, runDone: pace.done, succeeded: ok, failed, preauth, parked, historyFetches, latestFetches, notified, releaseOnArrival, durationMs: Date.now() - startedAt };
     console.log(JSON.stringify({ fn: "whs-sync-worker", ...summary }));
     return Response.json({ ok: true, ...summary });
   } catch (err) {

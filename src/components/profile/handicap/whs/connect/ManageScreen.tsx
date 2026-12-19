@@ -5,7 +5,7 @@ import { formatDate, formatRelative } from '@/i18n/format';
 import type { WhsConnection, WhsLastRound } from '@/lib/whs/types';
 import { callSyncWhsOne } from '@/lib/whs/api';
 import { useLastRound } from '@/lib/whs/hooks';
-import { getSyncHealth } from '@/lib/whs/syncHealth';
+import { getSyncHealth, SYNC_PARKED_COPY, SYNC_TROUBLE_COPY } from '@/lib/whs/syncHealth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { handicapTabRoute } from '@/lib/handicap/handicapTabRoute';
 import { INK, MUTE, BORDER, GOOD, BAD, DIM, AMBER, CAPTION, NUM, FONT } from './designTokens';
@@ -295,7 +295,31 @@ export const ManageScreen: React.FC<Props> = ({
 
   /* ── Panel 1: the two reauth variants ─────────────────────────────────── */
   const reauthPanel =
-    health.kind === 'reauth_auth' ? (
+    health.kind === 'parked' ? (
+      /* PARKED - we have stopped trying. Reconnect starts it again. The copy
+         never says the password was wrong: we do not know that it was. */
+      <Panel
+        kicker="Sync stopped"
+        aside={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Dot color={BAD} />
+            <span>Action needed</span>
+          </div>
+        }
+      >
+        <div style={TITLE}>
+          {health.daysSinceSync === null
+            ? 'Nothing new yet'
+            : `Nothing new for ${health.daysSinceSync} days`}
+        </div>
+        <div data-sync-parked style={{ fontSize: 12.5, lineHeight: 1.52, color: MUTE, marginTop: 10 }}>
+          {SYNC_PARKED_COPY}
+        </div>
+        <div style={{ height: 1, background: BORDER, margin: '14px 0 12px' }} />
+        <SecondaryButton onClick={onReconnect}>Reconnect</SecondaryButton>
+        {contactSupport('England Golf sync has stopped')}
+      </Panel>
+    ) : health.kind === 'reauth_auth' ? (
       /* VARIANT A - the fix is the password, not a retry. No Sync now here. */
       <Panel
         kicker="Sync paused"
@@ -324,9 +348,9 @@ export const ManageScreen: React.FC<Props> = ({
     ) : (
       /* VARIANT B - nothing to FIX, something to RE-TRY. health.actionable is
          false here; branch on health.kind only, never last_sync_error.
-         DELIBERATELY NO "Checked … every 6 hours." sync line here: the body's
-         "We have not been able to reach England Golf since {date}" already
-         states the last-checked fact with a real date. Do not add it back. */
+         The body is Ben's wording of 19 Dec 2026 (SYNC_TROUBLE_COPY): it says
+         England Golf is hard to reach and never that the password was wrong.
+         No "Checked … every 6 hours." sync line here; the title carries the age. */
       <Panel
         kicker="Sync paused"
         aside={
@@ -342,9 +366,7 @@ export const ManageScreen: React.FC<Props> = ({
             : `Nothing new for ${health.daysSinceSync} days`}
         </div>
         <div style={{ fontSize: 12.5, lineHeight: 1.52, color: MUTE, marginTop: 10 }}>
-          We have not been able to reach England Golf since{' '}
-          {lastSyncedAt ? formatDate(lastSyncedAt, 'medium') : 'recently'}. Your index and rounds
-          are safe — we will keep trying, and this usually clears on its own.
+          {SYNC_TROUBLE_COPY}
         </div>
         {health.detail ? <div style={{ ...CAPTION, marginTop: 10 }}>{health.detail}</div> : null}
         <div style={{ height: 1, background: BORDER, margin: '14px 0 12px' }} />
