@@ -2,8 +2,9 @@
 - [x] Apply the approved data-client stand-in only; all other lines in whatsBeenPlayed.test.tsx unchanged.
 - [x] The file passes 18 / 18 with 0 uncaught errors and 0 live database attempts under the temporary request guard.
 - [x] Read every actual CoursesBrowsePage / WhoPlayingSection test mount; each now stubs the data client or both people rails.
-- [ ] Run quarter 3, then four sequential quarters; commit each result before the next starts.
-- [ ] Update s1.json with final totals, full error/read audit and exact approved-edit verification.
+- [x] Quarter 3 passes 4,019 / 300 / 0 failing / 0 uncaught errors; result committed separately.
+- [ ] STOP: guard blocked 418 database requests. Further quarters await approval; two additional test files confirmed, remaining test-file attribution incomplete. No additional test edited.
+- [x] Update s1.json with quarter 3 totals, the failed isolation audit and exact approved-edit verification; no new full-suite verdict claimed.
 
 # Briefs 219 and 220 — current stops
 - [x] Brief 219 implemented; four quarters: 15,414 / 1,195 / 1 failing; +22 checks in brief219 only.

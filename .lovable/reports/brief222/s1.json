@@ -1,7 +1,7 @@
 {
   "brief": "222 \u2014 Courses page: smaller course cards, the clbhouz Ten as a chart, Latest shots, Pros & coaches, Clubs & businesses",
-  "status": "STOPPED: another test mounts WhoPlayingSection without a data-client or media-reader stand-in; quarter 3 held to prevent a live database read.",
-  "nothing_run_against_database": "No database tool, statement or known live database read was executed this request. Previous full-suite runs are not certified database-isolated.",
+  "status": "STOPPED: quarter 3 passes all checks with 0 uncaught errors, but the request guard blocked 418 live-database access attempts. No further quarters run.",
+  "nothing_run_against_database": "No database tool or SQL statement run. The guarded focused run and quarter 3 intercepted database requests before network access. Quarter 3 attempted 418 real database requests, including analytics writes. Previous unguarded full-suite runs remain uncertified.",
   "files_changed": {
     "new": [
       "src/components/courses/browse/clbhouzTenBand.css",
@@ -191,7 +191,7 @@
     "deleted": 0,
     "verified_in_scratch": "14 files 229/229, typecheck exit 0"
   },
-  "existing_test_files_changed": "Only the two approved diffs, applied verbatim. Reconstructed from commit 3d4dfbe71a and byte-compared: 15 existing files match. No other existing test changed.",
+  "existing_test_files_changed": "Only the two approved diffs, applied verbatim, plus the one approved data-client stand-in in whatsBeenPlayed.test.tsx. All other lines in that file match its pre-ruling version. No assertion or test name changed in ruling 3; no test added or deleted.",
   "seen_in_browser": "Signed out at 430 and 375 wide against live data: the Ten band, Latest shots with place cards, both people rails; no sideways overflow. Not tried signed in or on a phone.",
   "rulings_19_dec": {
     "1_diff": "Applied verbatim with patch -p1: 46 edits in 14 files, 19 renames. No other existing test file changed.",
@@ -247,15 +247,44 @@
     "failed": 0,
     "uncaught_errors": 1,
     "against": "15,591 / 1,199 / 46: 46 now pass through the approved diff; 1 check added (the shade check in brief222.test.tsx); none deleted.",
-    "quarter_results": ".lovable/reports/brief222b/shard1.json to shard4.json"
+    "quarter_results": ".lovable/reports/brief222b/shard1.json to shard4.json",
+    "status": "HISTORICAL: last complete run before ruling 3, not a new whole-suite verdict. The uncaught error below is from that earlier run."
   },
   "stop": {
-    "file": "src/test/whatsBeenPlayed.test.tsx",
-    "line": 130,
-    "reason": "Static isolation audit found a real WhoPlayingSection mount with no stub of the data client or media-reader hooks. Not run; no new runner error was produced.",
-    "read_path": "WhoPlayingSection -> usePrefetchCardMedia/cardMediaQueryOptions -> supabase.rpc(get_course_media_v2)",
+    "reason": "LIVE DATABASE REQUEST BLOCKED BY AUDIT",
     "quarter": 3,
-    "edited": false
+    "test_files_confirmed_by_log_context": [
+      "src/test/tourOverviewPicksTeeLine.test.tsx",
+      "src/test/reviewComposerChrome.test.tsx"
+    ],
+    "blocked_database_attempts": 418,
+    "source_origins": {
+      "at queryFn (/dev-server/src/components/courses/useCourseRecordHolders.ts:78:35)": 5,
+      "at queryFn (/dev-server/src/hooks/played/usePlayedCourses.ts:25:31)": 3,
+      "at flush (/dev-server/src/features/amateur-ranking/amateurMembersCache.ts:40:31)": 114,
+      "at flush (/dev-server/src/features/pro-verification/verifiedMembersCache.ts:40:31)": 84,
+      "at flush (/dev-server/src/features/pro-verification/proMembersCache.ts:46:29)": 73,
+      "at load (/dev-server/src/features/tourhub/_shared/retiredPlayers.ts:20:27)": 12,
+      "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTournamentWeekFacts.ts:22:31)": 2,
+      "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchFeatured.ts:24:31)": 11,
+      "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchCoaching.ts:15:31)": 11,
+      "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchBusinesses.ts:16:31)": 11,
+      "at Object.track (/dev-server/src/utils/analyticsEvents.ts:90:7)": 39,
+      "at flush (/dev-server/src/features/pro-verification/verifiedBusinessesCache.ts:40:31)": 3,
+      "at /dev-server/src/hooks/useProfileForm.ts:116:34": 14,
+      "at queryFn (/dev-server/src/features/explore-magazine/useFeaturedRound.ts:48:24)": 4,
+      "at queryFn (/dev-server/src/features/tourhub/hooks/useTournamentPick.ts:20:31)": 6,
+      "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTournamentCourseHoles.ts:5:231)": 6,
+      "at queryFn (/dev-server/src/features/tourhub/hooks/useBatchCourseImages.ts:354:44)": 4,
+      "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTeeTimesAll.ts:34:31)": 2,
+      "at queryFn (/dev-server/src/features/tourhub/leaderboard/useTournamentMeta.ts:70:31)": 2,
+      "at queryFn (/dev-server/src/hooks/useProfileData.ts:32:16)": 4,
+      "at fetchCourseTeeSets (/dev-server/src/features/courses/hooks/useCourseTeeSets.ts:77:27)": 4,
+      "at queryFn (/dev-server/src/hooks/useCourseTop100Standing.ts:34:31)": 4
+    },
+    "attribution_limit": "The guard recorded worker ids 1/2 rather than test filenames. Console contexts confirm these two further files; silent attempts have source stacks but are not all attributed to individual test files. No exhaustive test-file list or whole-suite isolation certification is claimed.",
+    "edited": false,
+    "further_quarters": "Held under the STOP rule; no further tests edited."
   },
   "ruling_2": {
     "approved_patch": ".lovable/reviews/brief222/proposed-test-edit-2.diff applied verbatim",
@@ -388,5 +417,79 @@
     "no_global_certification": "Cannot confirm whole-suite uncaught errors: 0 or no live reads. Last full-suite run remains 15,592 passed / 1,199 files / 0 failed checks / 1 uncaught error. The approved isolated file now has uncaught errors: 0.",
     "inventory": "Before and after: 15,592 checks / 1,199 files. This request adds, deletes, renames and rewrites no assertion. It adds only the approved section stand-in.",
     "next_required": "Approval for a data-client stand-in in whatsBeenPlayed.test.tsx before rerunning quarter 3."
+  },
+  "ruling_3": {
+    "approved_stand_in": {
+      "file": "src/test/whatsBeenPlayed.test.tsx",
+      "line": "vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async () => ({ data: [], error: null }), from: () => { const q: any = new Proxy({}, { get: (_target, key) => key === 'then' ? (resolve: any) => Promise.resolve({ data: [], error: null }).then(resolve) : () => q }); return q; } } }));",
+      "all_other_lines_unchanged": true
+    },
+    "verbatim_verification": {
+      "two_approved_diffs_verbatim": true,
+      "approved_diff_files": [
+        "src/test/brief206.test.tsx",
+        "src/test/brief207.test.tsx",
+        "src/test/brief32ClbhouzTen.test.tsx",
+        "src/test/brief45TenOwnerScore.test.tsx",
+        "src/test/brief70TenMedia.test.tsx",
+        "src/test/coursesBrowseHighestRatedRemoval.test.tsx",
+        "src/test/coursesPageV5Sections.test.tsx",
+        "src/test/coursesPhotoTopScrims.test.tsx",
+        "src/test/coursesRailsUnlimited.test.tsx",
+        "src/test/coursesTab118.test.tsx",
+        "src/test/coursesWholePageHold.test.tsx",
+        "src/test/guestStage22.test.tsx",
+        "src/test/latestHolesSection.test.tsx",
+        "src/test/portraitReviewCards80A.test.tsx",
+        "src/test/railTileShapes.test.tsx"
+      ],
+      "single_stand_in": {
+        "file": "src/test/whatsBeenPlayed.test.tsx",
+        "line": "vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async () => ({ data: [], error: null }), from: () => { const q: any = new Proxy({}, { get: (_target, key) => key === 'then' ? (resolve: any) => Promise.resolve({ data: [], error: null }).then(resolve) : () => q }); return q; } } }));",
+        "all_other_lines_unchanged": true
+      },
+      "only_other_test_change": "brief222.test.tsx: the previously approved #1 shade check",
+      "checks_before": 15592,
+      "files_before": 1199,
+      "added_this_request": 0,
+      "deleted_this_request": 0,
+      "renamed_this_request": 0,
+      "assertions_rewritten_this_request": 0
+    },
+    "focused": {
+      "passed": 18,
+      "files": 1,
+      "failed": 0,
+      "uncaught_errors": 0,
+      "blocked_database_attempts": 0
+    },
+    "quarter_3": {
+      "command": "Quarter 3 via Vitest v3.2.4; DB_AUDIT_LOG=/tmp/b222d/q3-audit.jsonl NODE_OPTIONS=--require=/tmp/b222d/no-live-db.cjs; JSON output /tmp/b222d/q3.json. Full original command was not retained in the audit files.",
+      "passed": 4019,
+      "checks": 4019,
+      "files": 300,
+      "failed": 0,
+      "exit": 0,
+      "uncaught_errors": 0,
+      "blocked_database_attempts": 418,
+      "result": ".lovable/reports/brief222c/shard3.json",
+      "database_isolation": "FAILED: attempted accesses caught before network dispatch",
+      "uncaught errors": 0
+    },
+    "inventory_before": {
+      "checks": 15592,
+      "files": 1199
+    },
+    "inventory_after": {
+      "checks": 15592,
+      "files": 1199
+    },
+    "added": 0,
+    "deleted": 0,
+    "renamed": 0,
+    "rewritten_assertions": 0,
+    "no_new_whole_suite_verdict": true,
+    "stand_in_retained": "All 18 checks in the file pass, including the two specified checks; no revert required.",
+    "static_mount_audit": "All actual CoursesBrowsePage / WhoPlayingSection mounts now stub the client or both rails. This narrower audit is not whole-suite isolation."
   }
 }

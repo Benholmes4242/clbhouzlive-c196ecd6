@@ -1,0 +1,34 @@
+{
+  "quarter": 3,
+  "blocked_database_attempts": 418,
+  "uncaught_errors": 0,
+  "confirmed_test_files": [
+    "src/test/tourOverviewPicksTeeLine.test.tsx",
+    "src/test/reviewComposerChrome.test.tsx"
+  ],
+  "source_origins": {
+    "at queryFn (/dev-server/src/components/courses/useCourseRecordHolders.ts:78:35)": 5,
+    "at queryFn (/dev-server/src/hooks/played/usePlayedCourses.ts:25:31)": 3,
+    "at flush (/dev-server/src/features/amateur-ranking/amateurMembersCache.ts:40:31)": 114,
+    "at flush (/dev-server/src/features/pro-verification/verifiedMembersCache.ts:40:31)": 84,
+    "at flush (/dev-server/src/features/pro-verification/proMembersCache.ts:46:29)": 73,
+    "at load (/dev-server/src/features/tourhub/_shared/retiredPlayers.ts:20:27)": 12,
+    "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTournamentWeekFacts.ts:22:31)": 2,
+    "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchFeatured.ts:24:31)": 11,
+    "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchCoaching.ts:15:31)": 11,
+    "at queryFn (/dev-server/src/features/explore-magazine/watch/useWatchBusinesses.ts:16:31)": 11,
+    "at Object.track (/dev-server/src/utils/analyticsEvents.ts:90:7)": 39,
+    "at flush (/dev-server/src/features/pro-verification/verifiedBusinessesCache.ts:40:31)": 3,
+    "at /dev-server/src/hooks/useProfileForm.ts:116:34": 14,
+    "at queryFn (/dev-server/src/features/explore-magazine/useFeaturedRound.ts:48:24)": 4,
+    "at queryFn (/dev-server/src/features/tourhub/hooks/useTournamentPick.ts:20:31)": 6,
+    "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTournamentCourseHoles.ts:5:231)": 6,
+    "at queryFn (/dev-server/src/features/tourhub/hooks/useBatchCourseImages.ts:354:44)": 4,
+    "at queryFn (/dev-server/src/features/tourhub/tournament-v2/data/useTeeTimesAll.ts:34:31)": 2,
+    "at queryFn (/dev-server/src/features/tourhub/leaderboard/useTournamentMeta.ts:70:31)": 2,
+    "at queryFn (/dev-server/src/hooks/useProfileData.ts:32:16)": 4,
+    "at fetchCourseTeeSets (/dev-server/src/features/courses/hooks/useCourseTeeSets.ts:77:27)": 4,
+    "at queryFn (/dev-server/src/hooks/useCourseTop100Standing.ts:34:31)": 4
+  },
+  "attribution_limit": "The guard recorded worker ids 1/2 rather than test filenames. Console contexts confirm these two further files; silent attempts have source stacks but are not all attributed to individual test files. No exhaustive test-file list or whole-suite isolation certification is claimed."
+}
