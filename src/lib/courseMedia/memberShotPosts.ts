@@ -12,6 +12,7 @@ import { holeOrdinal } from './holeWalk';
 import { shareCourseName } from '@/lib/courses/shareCourseName';
 import { mapRowToFeedPost } from '@/components/media-system/utils/feedMapper';
 import type { LatestCourseMedia } from '@/components/courses/browse/LatestCoursesSection';
+import { placeShotLabel } from './placeShotLabel';
 
 export interface MemberShotRow {
   id: string;
@@ -35,12 +36,16 @@ export interface MemberShotRow {
   credit_actor_type?: 'business' | 'personal' | null;
   credit_actor_id?: string | null;
   credit_is_verified?: boolean | null;
-  hole_no?: number;
+  /* Null on a place shot (get_latest_course_shots). */
+  hole_no?: number | null;
   par?: number | null;
   yards?: number | null;
   /* Carried from every tag path; the viewer acts on it only once the
      viewer's batch read confirms the post. */
   source_post_id?: string | null;
+  /* get_latest_course_shots only: 'hole' | 'place', and the place id on a place shot. */
+  kind?: string | null;
+  place?: string | null;
 }
 
 
@@ -131,19 +136,23 @@ export function holeShotsToFeedPosts(rows: readonly MemberShotRow[], courseName 
     `${courseName} · The ${holeOrdinal(holeNo)}`, thumbnail, holeShotItems(rows, courseName, holeNo));
 }
 
+/** The one place presentation: the place's name as the kicker, the short course name as the
+ * title and no hole detail, so a place shot is never captioned as a hole. */
+function asPlaceShot<T extends { item: MediaItem }>(shot: T, label: string, courseName: string): T {
+  return { ...shot, item: { ...shot.item, memberShot: { ...shot.item.memberShot,
+    kicker: label, title: shortCoursePart(courseName), detail: undefined,
+    credit: shot.item.memberShot?.credit ?? '', memberName: shot.item.memberShot?.memberName ?? '',
+    avatarUrl: shot.item.memberShot?.avatarUrl ?? null,
+    sourcePostId: shot.item.memberShot?.sourcePostId ?? null,
+  } } };
+}
+
 /** Place rows arrive with contributor identity resolved by the public-profile
  * read. One place is one ready-only sideways run, never a real post. */
 export function placeShotsToFeedPosts(rows: readonly MemberShotRow[], courseName: string,
   courseId: string, place: string, label: string): FeedPost[] {
   const ordered = [...rows].sort((a, b) => Date.parse(b.added_at ?? '') - Date.parse(a.added_at ?? ''));
-  const shots = holeShotItems(ordered, courseName, 0).map(shot => ({
-    ...shot, item: { ...shot.item, memberShot: { ...shot.item.memberShot,
-      kicker: label, title: shortCoursePart(courseName), detail: undefined,
-      credit: shot.item.memberShot?.credit ?? '', memberName: shot.item.memberShot?.memberName ?? '',
-      avatarUrl: shot.item.memberShot?.avatarUrl ?? null,
-      sourcePostId: shot.item.memberShot?.sourcePostId ?? null,
-    } },
-  }));
+  const shots = holeShotItems(ordered, courseName, 0).map(shot => asPlaceShot(shot, label, courseName));
   return syntheticPost(`shots:place:${courseId}:${place}`, courseId, courseName, label, null, shots);
 }
 
@@ -153,10 +162,14 @@ export function latestHolesToFeedPosts(rows: readonly MemberShotRow[]): FeedPost
     holeShotItems(rows, '', 0, true));
 }
 
-/** One full-screen page per ready shot in the loaded rail snapshot, RPC order. */
+/** One full-screen page per ready shot in the loaded rail snapshot, RPC order.
+ * Brief 222 §3: a place shot (kind 'place') takes the place presentation above. */
 export function latestHoleRowsToFeedPosts(rows: readonly MemberShotRow[]): FeedPost[] {
-  return rows.flatMap(row => syntheticPost(`shots:latest-hole:${row.id}`, '', '', 'Latest holes', null,
-    holeShotItems([row], '', 0, true)));
+  return rows.flatMap(row => {
+    const shots = holeShotItems([row], '', 0, true);
+    return syntheticPost(`shots:latest-hole:${row.id}`, '', '', 'Latest holes', null,
+      row.kind === 'place' ? shots.map(shot => asPlaceShot(shot, placeShotLabel(row.place), row.course_name ?? '')) : shots);
+  });
 }
 
 /** Rail placeholders use the gallery mapper and ready filter; full reads only

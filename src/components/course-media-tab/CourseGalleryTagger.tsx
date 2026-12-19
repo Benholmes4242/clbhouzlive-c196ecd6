@@ -44,7 +44,7 @@ export function CourseGalleryTagger({ courseId, shot, holes, onClose, onSaved }:
       cache.invalidateQueries({ queryKey: ['course-gallery', courseId] }),
       cache.invalidateQueries({ queryKey: ['course-media-feed', courseId] }),
       cache.invalidateQueries({ queryKey: ['hole-media', courseId] }),
-      cache.invalidateQueries({ predicate: q => q.queryKey.includes('get_latest_hole_media') }),
+      cache.invalidateQueries({ predicate: q => q.queryKey.includes('get_latest_hole_media') || q.queryKey.includes('get_latest_course_shots') }),
     ]);
   };
   const currentHole = tag.hole?.hole_no ?? null;

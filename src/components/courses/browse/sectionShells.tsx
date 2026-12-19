@@ -26,7 +26,7 @@ import {
 } from './SectionHead';
 import { RAIL_BLEED } from './format';
 import { PLAYED_CARD_GROUND, RAIL_CARD_GAP, RAIL_ROW_TOP } from './RegionRails';
-import { useChartCardSize } from './useChartCardSize';
+import { PLAYED_CARD_H, PLAYED_CARD_W, PLAYED_CARD_W_WIDE } from './railTileHeights';
 import { ClbhouzTenPendingShell } from './ClbhouzTenPendingShell';
 import { REGION_GAP, REGION_TILE_H, REGION_TILES_NO_LEAD } from './ByRegionSection';
 import { PHOTO_FIGURE_GAP } from './PhotoFigureCard';
@@ -81,18 +81,18 @@ export const WHO_SHELL_CHIPS = [81, 62, 88, 62, 82] as const;
 /**
  * Picked for you (Brief 206): no head bars. One chip-bar row whose top edge
  * sits 16px under the Courses / Top 100 switch (played206-lead), then 14px
- * down two card bars at the clbhouz Ten's card size, measured on the shell's
- * own section the way the settled section measures.
+ * down two card bars. Brief 222 §1: the bars are the rail's two card shapes,
+ * a 293 square then a 220 portrait, both 293 tall (the signed-off loading tab).
  */
+export const WHO_SHELL_CARDS = [PLAYED_CARD_W_WIDE, PLAYED_CARD_W] as const;
 export function WhoPlayingShell() {
-  const [measureRef, size] = useChartCardSize<HTMLElement>();
   return (
-    <section ref={measureRef} aria-hidden className="ct118-section played206-lead" data-who-shell="" style={{ overflow: 'hidden' }}>
+    <section aria-hidden className="ct118-section played206-lead" data-who-shell="" style={{ overflow: 'hidden' }}>
       <div data-who-shell-pills="" style={{ display: 'flex', gap: 8, padding: '0 16px', overflow: 'hidden' }}>
         {WHO_SHELL_CHIPS.map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: 34, borderRadius: 17 }} />)}
       </div>
       <div data-who-shell-rail="" style={{ display: 'flex', gap: RAIL_CARD_GAP, overflow: 'hidden', marginTop: RAIL_ROW_TOP, padding: '0 16px' }}>
-        {[0, 1].map((i) => <Bar key={i} style={{ flex: 'none', width: size.width, height: size.height, borderRadius: 20, backgroundColor: PLAYED_CARD_GROUND }} />)}
+        {WHO_SHELL_CARDS.map((width, i) => <Bar key={i} style={{ flex: 'none', width, height: PLAYED_CARD_H, borderRadius: 20, backgroundColor: PLAYED_CARD_GROUND }} />)}
       </div>
     </section>
   );
@@ -101,8 +101,7 @@ export function WhoPlayingShell() {
 /** Brief 206 §4.3: signed out, the clbhouz Ten leads the page, so the page
  *  fallback shows the Ten's OWN pending shell (one markup, owned by the Ten). */
 export function ClbhouzTenShell() {
-  const [measureRef, size] = useChartCardSize<HTMLElement>();
-  return <ClbhouzTenPendingShell sectionRef={measureRef} size={size} />;
+  return <ClbhouzTenPendingShell />;
 }
 
 /**

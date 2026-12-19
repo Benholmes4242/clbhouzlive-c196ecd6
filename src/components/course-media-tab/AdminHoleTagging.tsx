@@ -48,7 +48,7 @@ export function AdminHoleTagging({ courseId, knownHoles }: { courseId: string; k
       cache.invalidateQueries({ queryKey: ['hole-photo-tags', courseId] }),
       cache.invalidateQueries({ queryKey: ['course-place-media', courseId] }),
       cache.invalidateQueries({ queryKey: ['admin-untagged-course-media', courseId] }),
-      cache.invalidateQueries({ predicate: q => q.queryKey.includes('get_latest_hole_media') }),
+      cache.invalidateQueries({ predicate: q => q.queryKey.includes('get_latest_hole_media') || q.queryKey.includes('get_latest_course_shots') }),
       ...(hole == null ? [] : [cache.invalidateQueries({ queryKey: ['hole-media', courseId, hole] })]),
     ]);
   };

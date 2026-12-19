@@ -1,57 +1,85 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { TenRailCard } from '@/components/topTen/TenRailCard';
-import { Head86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { sizedImageSrc } from '@/utils/imageSrc';
 import { useSectionReady } from './PageLoadGate';
 import { useClbhouzTenChart } from './useClbhouzTenChart';
 import { ClbhouzTenSheet } from './ClbhouzTenSheet';
-import { chartCardSize, chartVisible, prosEligible, movementLabel, chartPlace, type ChartCohort } from './clbhouzTenRules';
+import { BAND_ROWS, chartVisible, prosEligible, movementLabel, chartPlace, tenEyebrow, tenTitle, votersLine, type ChartCohort, type ChartRow } from './clbhouzTenRules';
 import { ClbhouzTenPendingShell } from './ClbhouzTenPendingShell';
 import '@/styles/clbhouz-ten.css';
 import './coursesTab118.css';
+import './clbhouzTenBand.css';
 
 /** Brief 32: Everyone admits the section; the eagerly qualified Pros read settles before the page gate.
- * Geometry is shared with the shell. ResizeObserver measures the actual BLEED container, not the viewport.
- * Brief 118 changes only the Head86 presentation and cohort-switch placement. */
+ * Brief 222 §2: the section is a chart band, not a rail: #1 as one full-width card, ranks 2 to 5
+ * as rows, the week in the eyebrow and the voters line in the foot. Data, the cohort switch,
+ * prosEligible, chartVisible and the Full chart sheet are unchanged; a tap on #1 or a row opens
+ * the course exactly as a Ten card did. The band's photo layer exists only while #1 has a
+ * thumbnail that loads; without one the band is the plain canvas. */
 export function ClbhouzTenSection() {
   const [cohort, setCohort] = useState<ChartCohort>('everyone');
-  const [active, setActive] = useState(0);
   const [sheet, setSheet] = useState(false);
-  const container = useRef<HTMLElement>(null);
-  const rail = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(() => chartCardSize(document.documentElement.clientWidth));
+  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const everyone = useClbhouzTenChart('everyone');
   const needsPros = !everyone.isError && (everyone.data?.pros_voters ?? 0) >= 5 && chartVisible(everyone.data);
   const pros = useClbhouzTenChart('pros', 10, needsPros);
   const pending = everyone.isPending || (needsPros && pros.isPending);
   useSectionReady('clbhouzTen', !pending);
   const show = !everyone.isError && chartVisible(everyone.data);
-  useLayoutEffect(() => {
-    const element = container.current;
-    if (!element) return;
-    const measure = () => { const width = element.getBoundingClientRect().width; if (width > 32) setSize(chartCardSize(width)); };
-    measure(); const observer = new ResizeObserver(measure); observer.observe(element);
-    return () => observer.disconnect();
-  }, [pending, show]);
-  const rows = (cohort === 'everyone' ? everyone : pros).data?.rows.slice(0, 10) ?? [];
-  const styles = { '--ten-card-w': `${size.width}px`, '--ten-card-h': `${size.height}px` } as CSSProperties;
-  const scrollTo = (index: number, smooth = true) => rail.current?.scrollTo({ left: index * (size.width + 10), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   const navigate = useNavigate();
   if (!pending && !show) return null;
-  if (pending) return <ClbhouzTenPendingShell sectionRef={container} size={size} />;
+  if (pending) return <ClbhouzTenPendingShell />;
+  const chart = (cohort === 'everyone' ? everyone : pros).data;
+  const rows = chart?.rows.slice(0, BAND_ROWS) ?? [];
+  const one = rows[0];
+  if (!one) return null;
+  const picture = (row: ChartRow) => (row.thumbnail_image && !failed.has(row.thumbnail_image) ? row.thumbnail_image : null);
+  const fail = (url: string) => setFailed(prev => new Set(prev).add(url));
+  const open = (row: ChartRow) => navigate(`/courses/${row.course_id}`);
+  const onePhoto = picture(one);
+  const oneMove = movementLabel(one);
+  const voters = cohort === 'everyone' ? chart?.everyone_voters ?? 0 : chart?.pros_voters ?? 0;
   const cohortSwitch = !pros.isError && prosEligible(everyone.data, pros.data) ? (
-    <span className="clb-ten-switch" aria-label="Chart cohort">{(['everyone', 'pros'] as const).map(option => <Button variant="ghost" key={option} className="clb-ten-option" aria-pressed={cohort === option} onClick={() => { setCohort(option); setActive(0); scrollTo(0, false); }}>{option === 'everyone' ? 'Everyone' : 'Pros'}</Button>)}</span>
+    <span className="clb-ten-switch" aria-label="Chart cohort">{(['everyone', 'pros'] as const).map(option => <Button variant="ghost" key={option} className="clb-ten-option" aria-pressed={cohort === option} onClick={() => setCohort(option)}>{option === 'everyone' ? 'Everyone' : 'Pros'}</Button>)}</span>
   ) : null;
-  return <section ref={container} className="clb-ten ct118-section" style={styles} data-clb-ten>
-    <Head86 kicker="The clbhouz ten" title="The courses in golfers’ top tens" meta={cohortSwitch} />
-    <div className="clb-ten-rail" ref={rail} onScroll={event => setActive(Math.max(0, Math.min(rows.length - 1, Math.round(event.currentTarget.scrollLeft / (size.width + 10)))))}>
-      {rows.map(row => <TenRailCard key={row.course_id} rank={row.rank} courseId={row.course_id} name={row.name} imageUrl={row.thumbnail_image} place={chartPlace(row)} ariaLabel={`${row.rank}. ${row.name}`} onClick={() => navigate(`/courses/${row.course_id}`)}
-        corner={movementLabel(row) !== null && <span className="clb-ten-movement" data-movement={row.movement}>{movementLabel(row)}</span>}
-        figures={[{ label: 'Points', value: row.points }, { label: 'Tens', value: row.tens }]} story={row.story} />)}
+  return <section className="clb-ten ten222 ct118-section" data-clb-ten data-ten-band={onePhoto ? 'photo' : 'flat'}>
+    {onePhoto ? <><div className="ten222-glow" data-ten-glow aria-hidden="true" style={{ backgroundImage: `url("${sizedImageSrc(onePhoto, 480)}")` }} /><div className="ten222-veil" aria-hidden="true" /></> : null}
+    <div className="ten222-in">
+      <div className="ten222-head" data-ov48-head>
+        <span className="ten222-kicker" data-ten-eyebrow>{tenEyebrow(chart?.week_start)}</span>
+        <div className="ten222-title-row"><h2 className="ten222-title">{tenTitle(cohort)}</h2>{cohortSwitch}</div>
+      </div>
+      <button type="button" className="ten222-one" data-ten-one data-ten-rank={one.rank} aria-label={`${one.rank}. ${one.name}`} onClick={() => open(one)}>
+        {onePhoto ? <><img className="ten222-one-photo" data-ten-one-photo src={sizedImageSrc(onePhoto, 480)} alt="" decoding="async" onError={() => fail(onePhoto)} /><span className="ten222-one-shade" /></> : null}
+        <span className="ten222-one-rank">{one.rank}</span>
+        {oneMove !== null && <span className="ten222-chip" data-ten-chip data-movement={one.movement}>{oneMove}</span>}
+        <span className="ten222-one-foot">
+          <span className="ten222-one-name">{one.name}</span>
+          <span className="ten222-one-place" style={{ display: 'block' }}>{chartPlace(one)}</span>
+          <span className="ten222-rule" style={{ display: 'block' }} />
+          <span className="ten222-figs">
+            <span className="ten222-fig"><b>{one.points}</b><small>Points</small></span>
+            <span className="ten222-fig"><b>{one.tens}</b><small>Tens</small></span>
+            {one.story ? <span className="ten222-story" data-ten-story>{one.story}</span> : null}
+          </span>
+        </span>
+      </button>
+      <div className="ten222-list">
+        {rows.slice(1).map(row => {
+          const thumb = picture(row);
+          const move = movementLabel(row, true);
+          return <button type="button" key={row.course_id} className="ten222-row" data-ten-row data-ten-rank={row.rank} aria-label={`${row.rank}. ${row.name}`} onClick={() => open(row)}>
+            <span className="ten222-rank">{row.rank}</span>
+            <span className="ten222-thumb" data-ten-thumb={thumb ? 'photo' : 'empty'}>{thumb ? <img src={sizedImageSrc(thumb, 46)} alt="" loading="lazy" decoding="async" onError={() => fail(thumb)} /> : null}</span>
+            <span className="ten222-mid"><span className="ten222-name">{row.name}</span><span className="ten222-place">{chartPlace(row)}</span></span>
+            <span className="ten222-points"><b>{row.points}</b><small>Points</small></span>
+            <span className="ten222-move">{move !== null && <span className="ten222-mv" data-ten-move data-movement={row.movement}>{move}</span>}</span>
+          </button>;
+        })}
+      </div>
+      <div className="ten222-foot"><span data-ten-voters>{votersLine(cohort, voters)}</span><button type="button" className="ten222-full" onClick={() => setSheet(true)}>Full chart ›</button></div>
     </div>
-    <div className="clb-ten-ticks">{rows.map((row, index) => <Button variant="ghost" key={row.course_id} className="clb-ten-tick" aria-label={`Go to card ${index + 1}`} aria-current={active === index} onClick={() => scrollTo(index)} />)}</div>
-    <div className="clb-ten-hint"><span>Swipe for 2 to {rows.length}</span><Button variant="ghost" className="clb-ten-full" onClick={() => setSheet(true)}>Full chart ›</Button></div>
     <ClbhouzTenSheet cohort={cohort} open={sheet} onOpenChange={setSheet} />
   </section>;
 }

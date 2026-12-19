@@ -17,7 +17,6 @@ import { CardPicturePins, RegionRails } from './RegionRails';
 import { useQueries } from '@tanstack/react-query';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { cardMediaQueryOptions, usePrefetchCardMedia } from './useNewestCourseMedia';
-import { useChartCardSize } from './useChartCardSize';
 import { PlayedTileSheet } from './PlayedTileSheet';
 
 /**
@@ -42,7 +41,9 @@ import { PlayedTileSheet } from './PlayedTileSheet';
  * remount. The head is gone (the For you chip says it); a chip with nothing
  * picked shows a line and never borrows the Abroad rail. Lower-rail snapshot,
  * held order and exclusion rules are untouched; only where that rail renders
- * moved. Both rails take the Ten's card size, measured on the Picked section.
+ * moved. Brief 222: both rails draw 293-tall cards (220 wide, or 293 for
+ * landscape media) and no longer take the Ten's card size; the page's `between`
+ * slot now also carries Pros & coaches after Latest shots.
  *
  * Brief 207: as soon as the rails are known the section asks for every card's
  * media rows (Picked for you, then Further afield; a chip change asks for the
@@ -173,7 +174,6 @@ export function WhoPlayingSection({ between = null }: { between?: ReactNode } = 
     if (featured.length === 0) return [];
     return [{ key: 'featured', kind: 'featured', nations: [], kicker: 'FOR YOU', title: 'Picked for you', courseIds: featured.map((g) => g.courseId), playedTotal: featured.length, activity: featured.reduce((n, g) => n + g.activity, 0) }];
   }, [groups, selectedArea, layoutSeen, signals]);
-  const [measureRef, cardSize] = useChartCardSize<HTMLElement>();
 
   // Brief 21 E / Brief 78 §2: one owner for every seen write — the sheet. Courses
   // opened this session are remembered; nothing is written until every activity
@@ -227,16 +227,16 @@ export function WhoPlayingSection({ between = null }: { between?: ReactNode } = 
 
   const homeCountry = nationOf(played.home);
   const lead = !ready ? <WhoPlayingShell /> : settledRails ? (
-    <section ref={measureRef} data-whats-been-played="" className="ct118-section played206-lead" style={{ overflow: 'hidden' }}>
+    <section data-whats-been-played="" className="ct118-section played206-lead" style={{ overflow: 'hidden' }}>
       <RailChips options={options} value={selectedTab} onChange={(next) => { if (next === selectedTab) return; setLayoutSeen(readSeen(userId)); setSelectedTab(next); }} ariaLabel="Recently played areas" size="tile" className="played79-pills" style={{ padding: '0 16px' }} />
       {featuredRails.length > 0
-        ? <RegionRails rails={featuredRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} size={cardSize} priorityFirst />
+        ? <RegionRails rails={featuredRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} hideFeaturedHeading seen={seen} onOpen={setSheetId} priorityFirst />
         : <p data-played-empty="" className="played206-none">{emptyChipLine(selectedArea?.label ?? null)}</p>}
     </section>
   ) : null;
   const furtherAfield = settledRails && lowerRails.length > 0 ? (
     <section data-further-afield="" className="ct118-section" style={{ overflow: 'hidden' }}>
-      <RegionRails rails={lowerRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} seen={seen} onOpen={setSheetId} size={cardSize} flush />
+      <RegionRails rails={lowerRails} groups={groups} courseMap={courseMap} homeCountry={homeCountry} seen={seen} onOpen={setSheetId} flush />
     </section>
   ) : null;
   const sheet = settledRails && sheetGroup && courseMap?.get(sheetGroup.courseId) ? (

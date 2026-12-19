@@ -20,6 +20,9 @@
  * choosing media → cover → none. FollowTileImage owns URL failure fallback;
  * shared photo fade and squircle avatars retain their canonical owners.
  *
+ * Brief 222: the card's markup lives in FollowTile, shared unchanged with the
+ * Courses page's people rails; this file keeps the feed's data, session and follow rules.
+ *
  * KindRail (Pros to follow above post 10, Creators to follow above post 21)
  * shares RailBody/RailCardView and the HIDDEN set; a qualifying kind rail's
  * people leave the general rail so no one appears twice.
@@ -31,13 +34,10 @@ import { ProOrVerifiedMark } from '@/features/pro-verification/ProOrVerifiedMark
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { X, Play } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { FollowTile } from './FollowTile';
 import { useSuggestionCoversQuery } from './useSuggestionCovers';
 import { useFollowTileMedia, type FollowTileMedia } from './useFollowTileMedia';
 import { useFollowTileSource } from './FollowTileImage';
-import { PhotoBandFade } from '@/features/tourhub/components/overview-v3/HybridHeroBands/photoBandMaterial';
-import { PAGE_CANVAS } from '@/lib/tokens/surfaces';
 import './follow-tiles.css';
 import './suggestion-covers.css';
 
@@ -585,29 +585,20 @@ function RailCardView({
     fallback={isPerson ? getInitialsFromName(name) : businessInitials(name)} hairlineRing />
   </ActiveAvatarDoor>;
   return (
-    <div role="button" tabIndex={0} className="follow-tile" data-follow-tile-source={!sourcesSettled ? 'pending' : source?.media ? 'media' : source ? 'cover' : 'none'}
-      onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') open(); }}
-      style={{ flex: 'none', width: closing ? 0 : 186, height: 300, boxSizing: 'border-box', borderRadius: 18,
-        marginRight: closing ? -10 : 0, opacity: closing ? 0 : 1, overflow: 'hidden', position: 'relative',
-        cursor: 'pointer', scrollSnapAlign: 'start',
-        transition: `width ${DISMISS_MS}ms ease, opacity ${DISMISS_MS}ms ease, margin ${DISMISS_MS}ms ease` }}>
-      {source && <><img className="follow-tile-image" src={source.url} alt="" loading="lazy" decoding="async" onError={fail} /><PhotoBandFade canvas={PAGE_CANVAS} /></>}
-      <Button variant={null} size={null} className="follow-tile-dismiss" type="button"
-        aria-label={t('findPeople.rail.hide', { name, defaultValue: `Hide ${name}` })}
-        onClick={(e) => { e.stopPropagation(); onDismiss(); }}><X size={14} strokeWidth={2.6} /></Button>
-      {source?.media?.media_type === 'video' && <span data-follow-tile-play className="follow-tile-play" aria-hidden><Play size={13} fill="currentColor" strokeWidth={0} /></span>}
-      {!source && <div data-follow-tile-avatar="large" className="follow-tile-avatar follow-tile-avatar-large">{avatar(84)}</div>}
-      <div className="follow-tile-bottom">
-        {source && <div data-follow-tile-avatar="small" className="follow-tile-avatar follow-tile-avatar-small">{avatar(34)}</div>}
-        <div className="follow-tile-name"><span>{name}</span><ProOrVerifiedMark userId={isPerson ? card.person.user_id : null} verified={verified} name={typeof name === "string" ? name : undefined} /></div>
-        <div className="follow-tile-reason">{reason ? t(reason.key, { ...reason.vars, defaultValue: reason.def }) : ''}</div>
-        <div data-testid="rail-slot" className="follow-tile-stat">{when ? <span data-testid="rail-when">{when}</span> : figures ? <span data-testid="rail-figures">{figures}</span> : null}</div>
-        <Button type="button" variant={null} size={null} onClick={onFollow} disabled={pending} className="follow-tile-follow"
-          style={{ opacity: pending ? 0.7 : 1, ...(followed ? { background: A.INK, color: A.CANVAS, border: `1px solid ${A.INK}` } : {}) }}>
-          {followed ? t('findPeople.following', { defaultValue: 'Following' }) : t('findPeople.follow', { defaultValue: 'Follow' })}
-        </Button>
-      </div>
-    </div>
+    <FollowTile
+      name={name}
+      mark={<ProOrVerifiedMark userId={isPerson ? card.person.user_id : null} verified={verified} name={typeof name === "string" ? name : undefined} />}
+      reason={reason ? t(reason.key, { ...reason.vars, defaultValue: reason.def }) : ''}
+      stat={when ? <span data-testid="rail-when">{when}</span> : figures ? <span data-testid="rail-figures">{figures}</span> : null}
+      avatar={avatar}
+      source={source}
+      sourcesSettled={sourcesSettled}
+      onImageError={fail}
+      onOpen={open}
+      closing={closing}
+      dismiss={{ label: t('findPeople.rail.hide', { name, defaultValue: `Hide ${name}` }), onDismiss }}
+      follow={{ label: followed ? t('findPeople.following', { defaultValue: 'Following' }) : t('findPeople.follow', { defaultValue: 'Follow' }), followed, pending, onClick: onFollow }}
+    />
   );
 }
 

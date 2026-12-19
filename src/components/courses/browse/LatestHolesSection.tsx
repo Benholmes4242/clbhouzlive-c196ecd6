@@ -20,6 +20,10 @@ import { dedupeRailRows, useRailPagination } from './useRailPagination';
 import { LATEST_HOLE_W, LATEST_HOLE_H } from './railTileHeights';
 import './latestHoles.css';
 import { sizedImageSrc } from '@/utils/imageSrc';
+import { COURSE_PLACES } from '@/lib/courseMedia/places';
+import { placeShotLabel } from '@/lib/courseMedia/placeShotLabel';
+
+const OTHER_PLACE = COURSE_PLACES[COURSE_PLACES.length - 1];
 
 /** The RPC owns newest-first ordering, up to two shots per course and public eligibility.
  * Cursor pages have no total cap; created_at/id belong to the last raw row, not the deduped cards.
@@ -34,16 +38,28 @@ import { sizedImageSrc } from '@/utils/imageSrc';
  * one full-screen page per shot, vertical like the Clubhouse feed, landing on the
  * tapped shot. The ?tab=media&hole=&shot= deep link in CourseMediaTabNew is
  * unchanged.
+ * Brief 222 §3 (Latest shots): the rail reads get_latest_course_shots, which returns
+ * get_latest_hole_media's columns plus kind and place, hole and place shots together under
+ * the same cursor and the same two-per-course rule. A hole card is unchanged; a place card
+ * holds the place's own icon (COURSE_PLACES) where the number sits and its name where
+ * PAR · YDS sits, and opens in the viewer as a place shot, never as hole 0. The gate id,
+ * the three-card rule, autoplay and openedFrom keep their Latest holes values.
  */
 export { LATEST_HOLE_W, LATEST_HOLE_H };
 export const LATEST_HOLE_PAGE_SIZE = 20;
+export const LATEST_SHOTS_RPC = 'get_latest_course_shots';
 const holesViewerOpen = () => useFullscreenFeedStore.getState().isOpen;
 
 export interface LatestHoleMedia {
   id: string;
   course_id: string;
   course_name: string;
-  hole_no: number;
+  /** Null on a place shot. */
+  hole_no: number | null;
+  /** 'hole' | 'place'; absent reads as a hole. */
+  kind?: string | null;
+  /** The place id on a place shot; null for holes. */
+  place?: string | null;
   media_type: 'image' | 'video';
   media_url: string;
   poster_url: string | null;
@@ -69,9 +85,12 @@ function LatestHoleCard({ row, onOpen }: {
   const seconds = Math.round(row.duration_seconds ?? 0);
   const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const courseName = shortCoursePart(row.course_name);
-  const aria = [`Hole ${row.hole_no}`, courseName,
+  const isPlace = row.kind === 'place';
+  const placeName = placeShotLabel(row.place);
+  const PlaceIcon = (COURSE_PLACES.find(entry => entry.id === row.place) ?? OTHER_PLACE).icon;
+  const aria = (isPlace ? [placeName, courseName, credit] : [`Hole ${row.hole_no}`, courseName,
     row.par != null ? `Par ${row.par}` : null,
-    row.yards != null ? `${row.yards} yards` : null, credit].filter(Boolean).join(', ');
+    row.yards != null ? `${row.yards} yards` : null, credit]).filter(Boolean).join(', ');
   return (
     <button type="button" className="latest-hole-card" aria-label={aria}
       style={{ width: LATEST_HOLE_W, height: LATEST_HOLE_H, background: A.PANEL, opacity: 1, isolation: 'isolate' }}
@@ -83,10 +102,13 @@ function LatestHoleCard({ row, onOpen }: {
       </div>
       <div className="latest-hole-scrim latest-hole-bottom" style={{ background: 'var(--latest-hole-bottom-scrim)', zIndex: 1 }} />
       <div className="latest-hole-scrim latest-hole-corner" style={{ background: 'var(--latest-hole-corner-scrim)', zIndex: 1 }} />
-      <div className="latest-hole-figure" style={{ zIndex: 2 }}>
+      {isPlace ? <div className="latest-hole-figure" data-shot-place={row.place ?? 'other'} style={{ zIndex: 2 }}>
+        <div className="latest-hole-place-icon"><PlaceIcon size={26} strokeWidth={2} color="#FFFFFF" aria-hidden="true" /></div>
+        <div className="latest-hole-label">{placeName.toUpperCase()}</div>
+      </div> : <div className="latest-hole-figure" style={{ zIndex: 2 }}>
         <div className="latest-hole-number">{row.hole_no}</div>
         {row.par != null && <div className="latest-hole-label">PAR {row.par}{row.yards != null && <>{' \u00B7 '}{row.yards} YDS</>}</div>}
-      </div>
+      </div>}
       <div className="latest-hole-name" style={{ zIndex: 2 }}>
         <div className="latest-hole-course">{courseName}</div>
         {credit && <div className="latest-hole-credit">{credit}</div>}
@@ -105,12 +127,12 @@ export function LatestHolesSection() {
   const isGuest = useIsGuest();
   const { user, loading: sessionLoading } = useSupabaseSession();
   const { data, isLoading, isFetched, isError, hasNextPage, isFetching, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
-    queryKey: ['gam_rpc', 'get_latest_hole_media', 'infinite', user?.id, isGuest],
+    queryKey: ['gam_rpc', LATEST_SHOTS_RPC, 'infinite', user?.id, isGuest],
     initialPageParam: undefined as { at: string; id: string } | undefined,
     queryFn: async ({ pageParam }) => {
       const args = { p_limit: LATEST_HOLE_PAGE_SIZE, ...(pageParam ? { p_before_at: pageParam.at, p_before_id: pageParam.id } : {}) };
       // RPC cursor arguments are already deployed; generated client types may lag that contract.
-      const { data, error } = await (supabase.rpc as unknown as (name: string, args: Record<string, unknown>) => Promise<{ data: LatestHoleMedia[] | null; error: unknown }>)('get_latest_hole_media', args);
+      const { data, error } = await (supabase.rpc as unknown as (name: string, args: Record<string, unknown>) => Promise<{ data: LatestHoleMedia[] | null; error: unknown }>)(LATEST_SHOTS_RPC, args);
       if (error) throw error;
       return data ?? [];
     },
@@ -145,7 +167,7 @@ export function LatestHolesSection() {
   if (!ready || isLoading) return <LatestHolesShell />;
   if (!visible) return null;
   return <section className="ct118-section">
-    <Head86 kicker="Through members’ eyes" title="Latest holes" />
+    <Head86 kicker="Through members’ eyes" title="Latest shots" />
     <div ref={railRef} className="scrollbar-hide" style={{ ...RAIL_BLEED, marginLeft: 0, marginRight: 0, gap: LATEST_HOLE_GAP, marginTop: 14, willChange: 'transform' }}>
       {rows.map(row => <LatestHoleCard key={row.id} row={row} onOpen={onOpen} />)}
       {isFetchingNextPage && <LatestHoleSkeletonCard />}

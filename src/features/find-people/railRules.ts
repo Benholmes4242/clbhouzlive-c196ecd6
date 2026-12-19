@@ -130,7 +130,7 @@ export function railBusinessReason(b: BusinessSuggestion, categoryLabel: string)
  * The Find people page's categoryOf, moved here (WF2 §5) so the page and the
  * rail share one category label. No copy change on the page.
  */
-export function businessCategoryLabel(b: BusinessSuggestion): string {
+export function businessCategoryLabel(b: Pick<BusinessSuggestion, 'category'>): string {
   return b.category === 'Golf Club'
     ? 'Golf club'
     : businessCategoryWord(b.category, (_key, fallback) => fallback);

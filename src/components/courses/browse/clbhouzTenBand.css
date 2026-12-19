@@ -1,0 +1,52 @@
+/* Brief 222 §2: the clbhouz Ten as a chart band. Type and geometry are the signed-off
+   courses_page_build_mock.html; movement green and red stay the app's own --ten-up /
+   --ten-down (canon over the mock's hexes), and the cohort switch is the existing one. */
+.clb-ten.ten222 { position:relative; overflow:hidden; padding:28px 16px 22px; color:var(--ten-ink); font-variant-numeric:tabular-nums; }
+.ten222-glow { position:absolute; inset:-60px; background-size:cover; background-position:center; filter:blur(40px) saturate(1.15); opacity:.5; pointer-events:none; }
+.ten222-veil { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,10,12,.3), rgba(10,10,12,.72) 42%, var(--ten-surface) 96%); pointer-events:none; }
+.ten222-in { position:relative; z-index:1; }
+.ten222-head { padding:0 4px 14px; }
+.ten222-kicker { display:block; font-size:11px; font-weight:700; letter-spacing:.16em; line-height:1; text-transform:uppercase; color:var(--ten-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ten222-title-row { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.ten222-title { margin:5px 0 0; max-width:220px; min-width:0; font-size:21px; font-weight:700; letter-spacing:-.035em; line-height:1.05; color:var(--ten-ink); }
+.ten222-one { position:relative; display:block; width:100%; height:250px; margin:0; padding:0; border:0; font:inherit; border-radius:20px; overflow:hidden; background:var(--ten-switch); color:var(--ten-photo-ink); text-align:left; white-space:normal; cursor:pointer; }
+.ten222-one-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 40%; }
+.ten222-one-shade { position:absolute; inset:0; background:var(--ten-fade); }
+.ten222-one-rank { position:absolute; left:18px; top:10px; font-size:84px; font-weight:700; letter-spacing:-.05em; line-height:1; text-shadow:0 2px 14px rgba(0,0,0,.3); }
+.ten222-chip { position:absolute; right:14px; top:14px; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:700; line-height:normal; }
+.ten222-chip[data-movement=up] { background:rgba(16,40,30,.78); color:var(--ten-up); }
+.ten222-chip[data-movement=down] { background:rgba(40,16,16,.78); color:var(--ten-down); }
+.ten222-chip[data-movement=same], .ten222-chip[data-movement=new], .ten222-chip[data-movement=re] { background:rgba(28,28,32,.7); color:#FFFFFF; letter-spacing:.08em; font-size:11px; }
+.ten222-one-foot { position:absolute; left:20px; right:20px; bottom:18px; }
+.ten222-one-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.08; }
+.ten222-one-place { margin-top:4px; font-size:14px; color:rgba(255,255,255,.78); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ten222-rule { height:1px; margin:10px 0; background:rgba(255,255,255,.22); }
+.ten222-figs { display:flex; align-items:center; gap:8px; }
+.ten222-fig { flex:none; margin-right:10px; }
+.ten222-fig b { display:block; font-size:20px; font-weight:700; line-height:1.2; }
+.ten222-fig small, .ten222-points small { display:block; font-size:9px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.66); }
+.ten222-story { flex:1; min-width:0; margin-left:auto; text-align:right; font-size:12px; color:rgba(255,255,255,.82); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ten222-list { margin-top:4px; }
+.ten222-row { display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:12px 4px; border:0; font:inherit; border-bottom:1px solid rgba(255,255,255,.08); border-radius:0; background:transparent; color:var(--ten-ink); text-align:left; white-space:normal; cursor:pointer; }
+.ten222-rank { flex:none; width:24px; font-size:22px; font-weight:700; letter-spacing:-.04em; text-align:center; }
+.ten222-thumb { flex:none; width:46px; height:46px; border-radius:12px; overflow:hidden; background:#1D1D22; }
+.ten222-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+.ten222-mid { flex:1; min-width:0; }
+.ten222-name { display:block; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ten222-place { display:block; margin-top:2px; font-size:12.5px; color:rgba(255,255,255,.56); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ten222-points { flex:none; text-align:right; }
+.ten222-points b { display:block; font-size:17px; font-weight:700; line-height:1.2; }
+.ten222-move { flex:none; width:34px; text-align:right; }
+.ten222-mv { font-size:12px; font-weight:700; }
+.ten222-mv[data-movement=up] { color:var(--ten-up); }
+.ten222-mv[data-movement=down] { color:var(--ten-down); }
+.ten222-mv[data-movement=same] { color:rgba(255,255,255,.4); }
+.ten222-mv[data-movement=new], .ten222-mv[data-movement=re] { font-size:9.5px; letter-spacing:.1em; color:#FFFFFF; padding:3px 5px; border-radius:5px; background:#26262B; }
+.ten222-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 4px 0; font-size:13px; color:rgba(255,255,255,.56); }
+.ten222-foot > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ten222-full { flex:none; margin:0; padding:0; border:0; background:transparent; font-family:inherit; cursor:pointer; font-size:15px; font-weight:600; line-height:1.2; color:#FFFFFF; }
+.ten222-one:active, .ten222-row:active, .ten222-full:active { opacity:.7; }
+/* Pending shell: the band's shape, no glow. */
+.ten222-shell-one { height:250px; border-radius:20px; background:var(--ten-switch); }
+.ten222-shell-row { display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid rgba(255,255,255,.08); }
+.ten222-shell-thumb { flex:none; width:46px; height:46px; border-radius:12px; }
