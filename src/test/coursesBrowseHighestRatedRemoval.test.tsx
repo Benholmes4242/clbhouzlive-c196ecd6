@@ -34,6 +34,8 @@ vi.mock('@/components/courses/browse/ClbhouzTenSection', async () => ({ ClbhouzT
 vi.mock('@/components/courses/browse/HardestSection', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/components/courses/browse/HardestSection')>()), HardestSection: await readySection('hardest') }));
 vi.mock('@/components/courses/browse/LatestHolesSection', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/components/courses/browse/LatestHolesSection')>()), LatestHolesSection: await readySection('latestHoles') }));
 vi.mock('@/components/courses/browse/LatestReviewsSection', () => ({ LatestReviewsSection: () => null }));
+// Brief 222 §4: the two people rails are stubbed like every other section, each reporting its own gate id.
+vi.mock('@/components/courses/browse/CoursesPeopleRail', async () => { const Pros = await readySection('prosRail'); const Businesses = await readySection('businessRail'); return { CoursesPeopleRail: ({ kind }: { kind: string }) => (kind === 'pros' ? <Pros /> : <Businesses />) }; });
 
 import CoursesBrowsePage from '@/components/courses/CoursesBrowsePage';
 

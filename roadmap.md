@@ -1,3 +1,9 @@
+# Brief 222 — ruling 2
+- [x] Apply the approved second diff verbatim; verify both diffs across all 15 existing files.
+- [x] Isolated file: 3 passed / 1 file / 0 failed; uncaught errors: 0.
+- [ ] STOP: whatsBeenPlayed.test.tsx:130 mounts WhoPlayingSection without a data-client/media-reader stand-in; waits on Ben's approval before quarter 3 can run safely.
+- [ ] Whole-suite zero-uncaught-error and no-live-read certification waits on resolving this audit blocker. Last totals remain 15,592 / 1,199 / 0 failed checks, with 1 previous uncaught error.
+
 # Briefs 219 and 220 — current stops
 - [x] Brief 219 implemented; four quarters: 15,414 / 1,195 / 1 failing; +22 checks in brief219 only.
 - [ ] Ben: approve the exact Brief 219 proposed test diff and resolve its outstanding rulings.
