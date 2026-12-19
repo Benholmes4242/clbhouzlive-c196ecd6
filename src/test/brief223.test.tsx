@@ -161,6 +161,29 @@ describe('6.2 place chips on Latest shots', () => {
     expect(card.querySelector('.glass-chip.latest-hole-video')?.textContent).toBe('1:12');
     expect(card.querySelector('.glass-chip.latest-hole-place span')?.textContent).toBe('PRACTICE');
   });
+  it('a place video card puts the place chip at top 48 and the video chip at top 16', async () => {
+    f.rpc[LATEST_SHOTS_RPC] = [placeShot('1', 'other', { media_type: 'video', duration_seconds: 72, poster_url: '/poster.jpg' }), shot('2'), shot('3')];
+    const { container } = await mount();
+    const card = container.querySelector('.latest-hole-card') as HTMLElement;
+    const chip = card.querySelector('.latest-hole-place') as HTMLElement;
+    expect(card.querySelector('.latest-hole-video')).not.toBeNull();
+    expect(chip.hasAttribute('data-with-video')).toBe(true);
+    expect(chip.style.top).toBe('');
+    const css = src('src/components/courses/browse/latestHoles.css');
+    expect(ruleFor(css, '.latest-hole-place[data-with-video]')).toEqual(['.latest-hole-place[data-with-video] { top: 48px; }']);
+    expect(ruleFor(css, '.latest-hole-place')[0]).toContain('right: 16px;');
+    expect(ruleFor(css, '.latest-hole-video')[0]).toContain('top: 16px; left: 16px;');
+  });
+  it('a place photo card puts the place chip at top 16', async () => {
+    f.rpc[LATEST_SHOTS_RPC] = [placeShot('1', 'other'), shot('2'), shot('3')];
+    const { container } = await mount();
+    const card = container.querySelector('.latest-hole-card') as HTMLElement;
+    const chip = card.querySelector('.latest-hole-place') as HTMLElement;
+    expect(card.querySelector('.latest-hole-video')).toBeNull();
+    expect(chip.hasAttribute('data-with-video')).toBe(false);
+    expect(chip.style.top).toBe('');
+    expect(ruleFor(src('src/components/courses/browse/latestHoles.css'), '.latest-hole-place')[0]).toContain('top: 16px; right: 16px;');
+  });
   it('a hole card is unchanged: number, PAR · YDS label, no place chip', async () => {
     f.rpc[LATEST_SHOTS_RPC] = [shot('1', { hole_no: 12, par: 5, yards: 458 }), placeShot('2', 'clubhouse'), shot('3')];
     const { container } = await mount();

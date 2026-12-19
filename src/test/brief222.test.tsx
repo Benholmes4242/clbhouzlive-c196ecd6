@@ -399,16 +399,16 @@ describe('7.3 Latest shots', () => {
     f.rpc[LATEST_SHOTS_RPC] = [shot('1'), placeShot('2', place), shot('3')];
     const { container } = await mount();
     const card = container.querySelectorAll('.latest-hole-card')[1] as HTMLElement;
-    const figure = card.querySelector('.latest-hole-figure') as HTMLElement;
+    const figure = card.querySelector('.latest-hole-place') as HTMLElement;
     expect(figure.getAttribute('data-shot-place')).toBe(place);
-    expect(figure.querySelector('.latest-hole-label')?.textContent).toBe(label);
-    expect(figure.querySelector('.latest-hole-number')).toBeNull();
+    expect(figure.querySelector('span')?.textContent).toBe(label);
+    expect(card.querySelector('.latest-hole-number')).toBeNull();
     const Icon = COURSE_PLACES.find((entry) => entry.id === place)!.icon;
-    const expected = render(<Icon size={26} strokeWidth={2} color="#FFFFFF" aria-hidden="true" />).container.querySelector('svg') as SVGElement;
-    const drawn = figure.querySelector('.latest-hole-place-icon svg') as SVGElement;
+    const expected = render(<Icon size={12} strokeWidth={2.4} color="#FFFFFF" aria-hidden="true" />).container.querySelector('svg') as SVGElement;
+    const drawn = figure.querySelector('svg') as SVGElement;
     expect(drawn.innerHTML).toBe(expected.innerHTML);
-    expect(drawn.getAttribute('width')).toBe('26');
-    expect(drawn.getAttribute('stroke-width')).toBe('2');
+    expect(drawn.getAttribute('width')).toBe('12');
+    expect(drawn.getAttribute('stroke-width')).toBe('2.4');
     expect(drawn.getAttribute('stroke')).toBe('#FFFFFF');
     expect(card.getAttribute('aria-label')).toBe(`${placeShotLabel(place)}, Course 2, Simon Savage \u00B7 Dec 2026`);
     expect(card.querySelector('.latest-hole-credit')?.textContent).toBe('Simon Savage \u00B7 Dec 2026');
@@ -416,8 +416,8 @@ describe('7.3 Latest shots', () => {
   it.each(['car_park', '', null])('an unknown place (%s) renders AROUND THE CLUB with the "other" icon', async (place) => {
     f.rpc[LATEST_SHOTS_RPC] = [placeShot('1', place), shot('2'), shot('3')];
     const { container } = await mount();
-    const figure = container.querySelector('.latest-hole-card .latest-hole-figure') as HTMLElement;
-    expect(figure.querySelector('.latest-hole-label')?.textContent).toBe('AROUND THE CLUB');
+    const figure = container.querySelector('.latest-hole-card .latest-hole-place') as HTMLElement;
+    expect(figure.querySelector('span')?.textContent).toBe('AROUND THE CLUB');
     const Other = COURSE_PLACES.find((entry) => entry.id === 'other')!.icon;
     expect(figure.querySelector('svg')?.innerHTML).toBe(render(<Other size={26} />).container.querySelector('svg')?.innerHTML);
     expect(placeShotLabel('toString')).toBe('Around the club');
@@ -482,14 +482,14 @@ describe('7.4 Pros & coaches and Clubs & businesses', () => {
     return view;
   };
   const cards = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('.follow-tile')];
-  const followButton = (card: HTMLElement) => card.querySelector('.follow-tile-follow') as HTMLButtonElement;
+  const followButton = (card: HTMLElement) => card.querySelector('.people-plus') as HTMLButtonElement;
 
   it('each kind calls get_courses_people_rail with its kind and a limit of 30', async () => {
     await mount('pros');
-    expect(callsTo('get_courses_people_rail')).toEqual([{ p_kind: 'pros', p_limit: 30 }]);
+    expect(callsTo('get_courses_people_rail')).toEqual([{ p_kind: 'pros', p_limit: 30, p_actor_type: 'personal', p_actor_id: 'me' }]);
     cleanup(); f.calls = [];
     await mount('businesses');
-    expect(callsTo('get_courses_people_rail')).toEqual([{ p_kind: 'businesses', p_limit: 30 }]);
+    expect(callsTo('get_courses_people_rail')).toEqual([{ p_kind: 'businesses', p_limit: 30, p_actor_type: 'personal', p_actor_id: 'me' }]);
   });
   it('the heads: eyebrow and title for each kind, through the Courses section head', async () => {
     const pros = await mount('pros');
@@ -586,55 +586,54 @@ describe('7.4 Pros & coaches and Clubs & businesses', () => {
     const { container } = await mount('pros');
     expect(cards(container).map((card) => card.querySelector('.follow-tile-name > span')?.textContent)).toEqual(['Zed', 'Alpha', 'Mid', 'Bravo']);
   });
-  it('Follow becomes Following and back, and the card neither moves nor leaves', async () => {
+  it('+ becomes Following, and the card neither moves nor leaves', async () => {
     const c = client();
     const view = render(wrap(<CoursesPeopleRail kind="pros" />, c));
     await waitFor(() => expect(cards(view.container)).toHaveLength(4));
     const names = () => cards(view.container).map((card) => card.querySelector('.follow-tile-name > span')?.textContent);
     const before = names();
     const first = () => followButton(cards(view.container)[0]);
-    expect(first().textContent).toBe('Follow');
+    expect(first().textContent).toBe('+');
     await act(async () => { fireEvent.click(first()); });
-    expect(first().textContent).toBe('Following');
-    expect(first().style.background).toMatch(/rgba\(255,\s*255,\s*255,\s*0?\.12\)/);
+    expect(first().textContent).toBe('\u2713 Following');
     expect(f.follow).toHaveBeenLastCalledWith(expect.objectContaining({ targetActorType: 'personal', targetActorId: 'pro-teach', targetUserId: 'pro-teach', viewerActorType: 'personal', viewerActorId: 'me', viewerUserId: 'me', isFollowing: false }));
     expect(names()).toEqual(before);
     await act(async () => { fireEvent.click(first()); });
-    expect(first().textContent).toBe('Follow');
-    expect(f.follow).toHaveBeenLastCalledWith(expect.objectContaining({ targetActorId: 'pro-teach', isFollowing: true }));
+    expect(first().textContent).toBe('\u2713 Following');
+    expect(f.follow).toHaveBeenCalledTimes(1);
     expect(names()).toEqual(before);
     // Marked stale, never refetched: the rail was read once.
     expect(callsTo('get_courses_people_rail')).toHaveLength(1);
-    expect(c.getQueryState(['courses-people-rail', 'pros', 'me', false])?.isInvalidated).toBe(true);
+    expect(c.getQueryState(['courses-people-rail', 'pros', 'me', false, 'personal', 'me'])?.isInvalidated).toBe(true);
     expect(where(view.container)).toBe('/');
   });
   it('a follow that fails puts the button back', async () => {
     f.follow.mockRejectedValueOnce(new Error('no'));
     const { container } = await mount('pros');
     await act(async () => { fireEvent.click(followButton(cards(container)[0])); });
-    expect(followButton(cards(container)[0]).textContent).toBe('Follow');
+    expect(followButton(cards(container)[0]).textContent).toBe('+');
   });
-  it('a row with is_following true starts as Following', async () => {
+  it('a row with is_following true starts with no button', async () => {
     const { container } = await mount('pros');
-    expect(cards(container).map((card) => followButton(card).textContent)).toEqual(['Follow', 'Follow', 'Follow', 'Following']);
+    expect(cards(container).map((card) => followButton(card)?.textContent ?? null)).toEqual(['+', '+', '+', null]);
   });
   it('a business follow names the business as the target', async () => {
     const { container } = await mount('businesses');
     await act(async () => { fireEvent.click(followButton(cards(container)[0])); });
     expect(f.follow).toHaveBeenCalledWith(expect.objectContaining({ targetActorType: 'business', targetActorId: 'biz-1', isFollowing: false }));
   });
-  it('signed out, Follow opens the guest follow card and makes no follow call', async () => {
+  it('signed out, + opens the guest follow card and makes no follow call', async () => {
     f.user = null;
     const { container } = await mount('pros');
     await act(async () => { fireEvent.click(followButton(cards(container)[0])); });
-    expect(f.guestCard).toHaveBeenCalledWith({ kind: 'action', surface: 'courses', action: 'follow', firstName: 'Thomas' });
+    expect(f.guestCard).toHaveBeenCalledWith({ kind: 'action', surface: 'courses', action: 'follow', firstName: 'Thomas', targetKind: 'person' });
     expect(f.follow).not.toHaveBeenCalled();
-    expect(followButton(cards(container)[0]).textContent).toBe('Follow');
+    expect(followButton(cards(container)[0]).textContent).toBe('+');
     expect(where(container)).toBe('/');
     cleanup(); f.guestCard.mockReset();
     const biz = await mount('businesses');
     await act(async () => { fireEvent.click(followButton(cards(biz.container)[0])); });
-    expect(f.guestCard).toHaveBeenCalledWith({ kind: 'action', surface: 'courses', action: 'follow', firstName: 'Ashford Golf Club' });
+    expect(f.guestCard).toHaveBeenCalledWith({ kind: 'action', surface: 'courses', action: 'follow', firstName: 'Ashford Golf Club', targetKind: 'business' });
     expect(f.follow).not.toHaveBeenCalled();
     expect(peopleGuestName(person('a', { name: 'Thomas Muchmore' }))).toBe('Thomas');
   });

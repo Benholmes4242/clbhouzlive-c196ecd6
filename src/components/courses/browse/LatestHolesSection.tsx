@@ -102,7 +102,7 @@ function LatestHoleCard({ row, onOpen }: {
       </div>
       <div className="latest-hole-scrim latest-hole-bottom" style={{ background: 'var(--latest-hole-bottom-scrim)', zIndex: 1 }} />
       <div className="latest-hole-scrim latest-hole-corner" style={{ background: 'var(--latest-hole-corner-scrim)', zIndex: 1 }} />
-      {isPlace ? <span className="glass-chip latest-hole-place" data-shot-place={row.place ?? 'other'} style={{ zIndex: 2 }}>
+      {isPlace ? <span className="glass-chip latest-hole-place" data-shot-place={row.place ?? 'other'} data-with-video={row.media_type === 'video' ? '' : undefined} style={{ zIndex: 2 }}>
         <PlaceIcon size={12} strokeWidth={2.4} color="#FFFFFF" aria-hidden="true" />
         <span>{placeName.toUpperCase()}</span>
       </span> : <div className="latest-hole-figure" style={{ zIndex: 2 }}>
