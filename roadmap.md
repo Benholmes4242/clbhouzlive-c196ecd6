@@ -1,3 +1,8 @@
+# Brief 223 — awaiting test approval
+- [x] Courses follow-ups built; 55 new checks pass; no existing checks changed.
+- [ ] Finish four-quarter evidence and report; known 18 Brief 222 failures await exact diff approval.
+- [ ] Ben: rule on hold timing, shared card opt-in and long place/video chip overlap; signed-in device verification unavailable here.
+
 # Brief 222 — complete
 - [x] Rulings 1 to 4 applied: 15,592 checks / 1,199 files / 0 failing / 0 uncaught errors.
 - [ ] Suite isolation (live database requests from checks): waits on a separate brief; input is .lovable/reviews/suite-isolation-audit.md.
