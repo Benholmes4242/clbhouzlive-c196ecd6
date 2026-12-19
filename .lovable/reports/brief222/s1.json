@@ -378,7 +378,7 @@
     "blocked_file": "src/test/whatsBeenPlayed.test.tsx",
     "evidence": [
       "src/test/whatsBeenPlayed.test.tsx:130 mounts the real WhoPlayingSection; lines 136-137 supply nonempty course rows; its mocks at lines 9-17 cover neither the data client nor the newest-course-media reader.",
-      "src/components/courses/browse/WhoPlayingSection.tsx:213 calls usePrefetchCardMedia for rail course ids; line 216 uses cardMediaQueryOptions for the first two cards.",
+      "src/components/courses/browse/WhoPlayingSection.tsx:214 calls usePrefetchCardMedia for rail course ids; line 217 uses cardMediaQueryOptions for the first two cards.",
       "src/components/courses/browse/useNewestCourseMedia.ts:127 invokes get_course_media_v2 on the real client."
     ],
     "affected_checks": [
