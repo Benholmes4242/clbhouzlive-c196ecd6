@@ -1,3 +1,11 @@
+# Security brief of 19 Dec 2026 — waiting on Ben
+- [ ] Ben runs DG-0 (count vs 252), then DP-1 and DG-1 (default privileges, nightly guard).
+- [ ] Ben runs NF-2; on a clean result NF-3, then delete the friend-content-recompute endpoint (code and deployed).
+- [ ] Ben runs RD-1 and RD-2 (guarded definitions and dependants) so the per-function fixes, nearby_golfers rewrite and two policy fixes can be written.
+- [ ] Ben runs OR-1 (the four 28 October vault entries).
+- [ ] Rulings needed: suite check for new functions (statements never reach the repo), alert and park thresholds, wording for a parked connection, source of the "five attempts in 406 ms" figure, nearby_golfers cap and precision.
+- [ ] Log reconnaissance: the log reader returned nothing from here; Ben runs the two log queries in the dashboard.
+
 # Brief 223 — complete
 - [x] Rulings applied: 15,649 checks / 1,200 files / 0 failing / 0 uncaught errors.
 - [ ] Signed-in + animation and a place video card not yet seen on a device.
