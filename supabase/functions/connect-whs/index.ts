@@ -56,7 +56,7 @@ function classify(err: unknown): { kind: string; status: number | null; detail: 
   return { kind: "unknown_error", status: null, detail: String(err) };
 }
 
-import { membershipShape, withOneAuthRetry, type MembershipShape } from "./attemptRules.ts";
+import { membershipShape, withSessionLadder, type MembershipShape } from "./attemptRules.ts";
 
 // =============================================================================
 // Request / response shapes
@@ -253,11 +253,18 @@ function errResponse(error: ConnectError, status = 400): Response {
 async function recordAttempt(
   admin: SupabaseClient,
   userId: string,
+  retry?: { of: string; rung: number },
 ): Promise<string | null> {
   try {
+    // A retry row names the member's own attempt it belongs to and the rung it
+    // ran on, so a retry is never mistaken for a fresh tap. A member's own tap
+    // is written exactly as before.
+    const row = retry
+      ? { user_id: userId, provider: "england_golf", outcome: "started", retry_of: retry.of, rung: retry.rung, ladder: "session" }
+      : { user_id: userId, provider: "england_golf", outcome: "started" };
     const { data, error } = await admin
       .from("whs_connect_attempts")
-      .insert({ user_id: userId, provider: "england_golf", outcome: "started" })
+      .insert(row)
       .select("id")
       .single();
     if (error) throw error;
@@ -323,7 +330,12 @@ Deno.serve(async (req) => {
 
 
   const admin = adminClient();
-  const attemptId = await recordAttempt(admin, user.id);
+  // The member's own attempt. While an in-session retry is running, attemptId
+  // points at that retry's row and attemptStartedAt at when it began.
+  const tapAttemptId = await recordAttempt(admin, user.id);
+  let attemptId = tapAttemptId;
+  let attemptStartedAt = startedAt;
+  let sessionRetries = 0;
 
   /**
    * The single failure exit. Logs the OUTCOME line at error level and writes the
@@ -351,9 +363,11 @@ Deno.serve(async (req) => {
     await finishAttempt(admin, attemptId, {
       outcome: "failure",
       error_code: errorCode,
-      failure_reason: reason,
+      failure_reason: sessionRetries > 0 && attemptId === tapAttemptId
+        ? `${reason} (after ${sessionRetries} in-session retries)`
+        : reason,
       eg_status: egStatus,
-      duration_ms: ms,
+      duration_ms: Date.now() - attemptStartedAt,
     });
     return errResponse({ ok: false, error_code: errorCode, message }, status);
   };
@@ -442,13 +456,33 @@ Deno.serve(async (req) => {
     let egToken: string;
     let passportId: number;
     try {
-      // One retry on a transient/5xx auth failure only; never on 401/403 and
-      // never after this step, because later steps write data.
-      const auth = await withOneAuthRetry(
+      // In-session ladder: a transient/5xx sign-in failure is tried again after
+      // 2s, 5s, 15s and 25s while the member watches. Never on 401/403 (a
+      // refusal stops it at once) and never after this step, because later
+      // steps write data. Each retry gets its own attempt row.
+      const auth = await withSessionLadder(
         () => egAuth(body.membership_number, body.password),
         classify,
-        (firstStatus) =>
-          logLine("warn", runId, "eg_auth_retry", { user_id: user.id, first_status: firstStatus }),
+        {
+          onRetry: async (rung, c) => {
+            sessionRetries = rung;
+            logLine("warn", runId, "eg_auth_retry", { user_id: user.id, rung, status: c.status, kind: c.kind });
+            if (!tapAttemptId) return;
+            const next = await recordAttempt(admin, user.id, { of: tapAttemptId, rung });
+            // No retry row (the columns are not there yet): keep writing to the
+            // row already open, as one attempt, exactly as before.
+            if (!next) return;
+            await finishAttempt(admin, attemptId, {
+              outcome: "failure",
+              error_code: "eg_unavailable",
+              failure_reason: `eg ${c.kind}: ${c.detail ?? ""}`,
+              eg_status: c.status,
+              duration_ms: Date.now() - attemptStartedAt,
+            });
+            attemptId = next;
+            attemptStartedAt = Date.now();
+          },
+        },
       );
       egToken = auth.token;
       passportId = auth.decoded.passportId;
@@ -591,7 +625,7 @@ Deno.serve(async (req) => {
         if (!(await deleteVaultSecret(admin, existing.vault_secret_id as string, "connect-whs:swap-old"))) await recordPasswordDeletion(admin, { vaultSecretId: existing.vault_secret_id as string, userId: user.id, source: "connect-swap" });
       }
       const ms = Date.now() - startedAt;
-      await finishAttempt(admin, attemptId, { outcome: "success", connection_id: existing.id, duration_ms: ms });
+      await finishAttempt(admin, attemptId, { outcome: "success", connection_id: existing.id, duration_ms: Date.now() - attemptStartedAt });
       logLine("info", runId, "outcome", { ok: true, user_id: user.id, connection_id: existing.id, signed_in_again: true, ms });
       const again: ConnectSuccess = {
         ok: true,
@@ -774,7 +808,7 @@ Deno.serve(async (req) => {
     await finishAttempt(admin, attemptId, {
       outcome: "success",
       connection_id: connection.id,
-      duration_ms: ms,
+      duration_ms: Date.now() - attemptStartedAt,
     });
     // OUTCOME line — final statement of the run.
     logLine("info", runId, "outcome", {

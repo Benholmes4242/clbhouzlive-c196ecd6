@@ -50,3 +50,50 @@ export async function withOneAuthRetry<T>(
     return await attempt();
   }
 }
+
+// =============================================================================
+// In-session ladder (connect-flow brief, 20 Dec 2026). While the member watches,
+// a 5xx from England Golf's sign-in is tried again after 2s, 5s, 15s and 25s
+// (about 47 seconds of waiting in all). It stops at once on success and on any
+// refusal of the member's details, and never starts a rung past the deadline so
+// a run of slow timeouts cannot hold the request open indefinitely.
+// The background rungs live in _shared/whsConnectLadder.ts.
+// =============================================================================
+
+export const SESSION_LADDER_GAPS_MS = [2_000, 5_000, 15_000, 25_000] as const;
+/** No rung starts later than this after the member's original attempt. */
+export const SESSION_LADDER_DEADLINE_MS = 70_000;
+
+export interface SessionLadderHooks {
+  /** Called before each wait, with the rung about to run (1-based) and the failure that caused it. */
+  onRetry: (rung: number, failure: { kind: string; status: number | null; detail?: string }) => void | Promise<void>;
+}
+
+/**
+ * Runs `attempt`, then up to four more times on the session ladder. The last
+ * failure is rethrown as-is, so the caller's own classification still applies.
+ */
+export async function withSessionLadder<T>(
+  attempt: () => Promise<T>,
+  classify: (err: unknown) => { kind: string; status: number | null; detail?: string },
+  hooks: SessionLadderHooks,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  now: () => number = Date.now,
+): Promise<T> {
+  const startedAt = now();
+  let rung = 0;
+  for (;;) {
+    try {
+      return await attempt();
+    } catch (err) {
+      const c = classify(err);
+      if (!shouldRetryEgAuth(c.kind, c.status)) throw err;
+      const gap = SESSION_LADDER_GAPS_MS[rung];
+      if (gap === undefined) throw err;
+      if (now() - startedAt + gap > SESSION_LADDER_DEADLINE_MS) throw err;
+      rung += 1;
+      await hooks.onRetry(rung, c);
+      await sleep(gap);
+    }
+  }
+}
