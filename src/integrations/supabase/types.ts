@@ -23706,6 +23706,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      champions_hidden_from_viewer: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       change_username: { Args: { p_username: string }; Returns: Json }
       check_and_award_badges: {
         Args: { user_id_param: string }
@@ -30523,6 +30527,7 @@ export type Database = {
         Args: { p_actor_ids: string[]; p_post_id: string; p_since: string }
         Returns: boolean
       }
+      post_readable: { Args: { p_post_id: string }; Returns: boolean }
       post_visible_to_member: {
         Args: { p_member: string; p_post_id: string }
         Returns: boolean
