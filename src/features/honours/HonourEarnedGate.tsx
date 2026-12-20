@@ -94,7 +94,7 @@ export const HonourEarnedGate: React.FC = () => {
 
   /* Status first, best tier first, then honours. Honours wait for the status
      read to settle, so a slow status read can never be overtaken. */
-  const statusSettled = !unseenStatus.isPending;
+  const statusSettled = !unseenStatus.isPending && !unseenStatus.isFetching;
   const queue = React.useMemo(
     () => {
       const status: Moment[] = statusBestFirst(unseenStatus.data ?? []).map((event) => ({ type: 'status', key: `status:${event.id}`, event }));

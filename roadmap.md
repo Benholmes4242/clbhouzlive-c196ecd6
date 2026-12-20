@@ -1,8 +1,11 @@
-# Brief 227 — authorised verification restart
+# Brief 227 — review corrections, final verification
 - [x] Status marks, sheets, owner next-line states and notification paths written; all 73 new focused checks pass; mock-data browser checks at 390/320px completed.
 - [x] Quarters 1–3 preserved in separate commits: 3,785 + 3,849 + 4,144 checks; quarter 3 has two failures in profile106.test.tsx:99 and :102, both "No QueryClient set, use QueryClientProvider to set one".
 - [x] Ben authorised the test setup correction: real QueryClientProvider per mount and an isolated status-read response; existing assertions and all 52 cases stay unchanged.
-- [ ] After authorisation, correct only that setup and restart the full suite from quarter 1; quarter 4 has not run. Independent review, final reconciliation and deployment remain pending.
+- [x] Approved setup-only restart: 15,858 checks / 1,205 files / 0 failing; all four quarters committed separately. Deployment of process-push-queue and gam-notifications-dispatcher succeeded.
+- [x] Independent review found status-refresh ordering and competing tab scrolling; both corrected. Three new regressions pass; honours/profile focused run 222/222, existing assertions untouched.
+- [ ] Run final four sequential quarters after the review corrections, preserving each JSON before the next; expected 15,861 checks / 1,205 files. Finish report and reconciliation.
+- [ ] Hero no-jump requirement remains unmet: canonical hero grows 19.90625px at 390px and 34.078125px at 320px; reported rather than silently changing hero geometry.
 - [ ] Live signed-in status reads, mark-seen and push delivery remain unverified.
 
 # Brief 225 — Honours Phase 2

@@ -419,7 +419,10 @@ const ProfilePageV2Content: React.FC = () => {
   const tabBarRef = useRef<HTMLElement>(null);
   // Another member's ?tab=handicap redirects to compare and never renders the tab.
   const mountTabParam = useRef(searchParams.get('tab'));
-  useDeepLinkTabScroll(tabBarRef, initialTab, !authLoading && !!profile?.id, !(initialTab === 'handicap' && !isSelf),
+  // Status-card arrival owns scrolling for this mount, even after its param is consumed.
+  const statusScrollOwnsArrival = useRef(searchParams.get('status') === 'next');
+  if (searchParams.get('status') === 'next') statusScrollOwnsArrival.current = true;
+  useDeepLinkTabScroll(tabBarRef, initialTab, !authLoading && !!profile?.id, !statusScrollOwnsArrival.current && !(initialTab === 'handicap' && !isSelf),
     mountTabParam.current, defaultProfileTab({ isCreator, isTourPro }));
 
   // The URL is the source of the tab. A navigation to /profile?tab=handicap

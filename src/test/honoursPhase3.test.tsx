@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useDeepLinkTabScroll } from '@/hooks/useDeepLinkTabScroll';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 
@@ -425,6 +426,27 @@ describe('Brief 227 §5 Your next line', () => {
     expect(effect).toContain("card.scrollIntoView({ block: 'start', behavior: 'smooth' })");
     expect(effect).toContain("next.delete('status')");
   });
+  it('status arrival retains exclusive scrolling after its parameter is consumed, while ordinary tab arrivals still scroll', async () => {
+    const page = read('src/pages/ProfilePageV2.tsx');
+    expect(page).toContain("const statusScrollOwnsArrival = useRef(searchParams.get('status') === 'next')");
+    expect(page).toContain("if (searchParams.get('status') === 'next') statusScrollOwnsArrival.current = true");
+    expect(page).toContain('!statusScrollOwnsArrival.current && !(initialTab');
+    const scroll = vi.fn();
+    function Arrival({ statusNext }: { statusNext: boolean }) {
+      const ref = React.useRef<HTMLElement>(null);
+      const owns = React.useRef(statusNext);
+      if (statusNext) owns.current = true;
+      useDeepLinkTabScroll(ref, 'handicap', true, !owns.current, 'handicap', 'overview');
+      return <section ref={(el) => { ref.current = el; if (el) el.scrollIntoView = scroll; }} />;
+    }
+    const view = render(<Arrival statusNext />);
+    view.rerender(<Arrival statusNext={false} />);
+    await act(async () => { await new Promise(requestAnimationFrame); });
+    expect(scroll).not.toHaveBeenCalled();
+    view.unmount();
+    render(<Arrival statusNext={false} />);
+    await waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' }));
+  });
 });
 
 describe('Brief 227 §6 the earned moment', () => {
@@ -487,6 +509,24 @@ describe('Brief 227 §6 the earned moment', () => {
     mount(<HonourEarnedGate />);
     await waitFor(() => expect(q('[data-honour-earned]')).not.toBeNull());
     expect(q('[data-status-earned]')).toBeNull();
+  });
+  it.each([false, true])('a cached resume waits for the status refresh before honours (status fails: %s)', async (fails) => {
+    h.answers.get_unseen_status = [];
+    h.answers.get_unseen_honours = [];
+    const view = mount(<HonourEarnedGate />);
+    await waitFor(() => expect(view.client.getQueryState(statusKeys.unseen)?.fetchStatus).toBe('idle'));
+    await waitFor(() => expect(view.client.getQueryData(['honours-unseen'])).toEqual([]));
+    let release: (v: unknown) => void = () => {};
+    h.answers.get_unseen_status = new Promise((resolve) => { release = resolve; });
+    h.answers.get_unseen_honours = [honour(9, 'gold')];
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await waitFor(() => expect(view.client.getQueryData(['honours-unseen'])).toEqual([honour(9, 'gold')]));
+    expect(view.client.getQueryState(statusKeys.unseen)?.fetchStatus).toBe('fetching');
+    expect(q('[data-honour-earned]')).toBeNull();
+    expect(seen()).toEqual([]);
+    await act(async () => { release(fails ? { data: null, error: { message: 'offline' } } : { data: [status(5, 'top1')], error: null }); });
+    await waitFor(() => expect(seen()).toEqual([[fails ? 9 : 5]]));
+    expect(q(fails ? '[data-honour-earned]' : '[data-status-earned]')).not.toBeNull();
   });
   it('waits while something else is open, and marks nothing seen until it shows', async () => {
     const blocker = document.createElement('div');
