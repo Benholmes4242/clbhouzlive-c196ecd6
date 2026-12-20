@@ -20508,7 +20508,7 @@ export type Database = {
         Row: {
           basis: string
           connection_ended_at: string | null
-          connection_id: string
+          connection_id: string | null
           consented_at: string
           documents_shown: Json | null
           id: string
@@ -20522,7 +20522,7 @@ export type Database = {
         Insert: {
           basis: string
           connection_ended_at?: string | null
-          connection_id: string
+          connection_id?: string | null
           consented_at: string
           documents_shown?: Json | null
           id?: string
@@ -20535,7 +20535,7 @@ export type Database = {
         Update: {
           basis?: string
           connection_ended_at?: string | null
-          connection_id?: string
+          connection_id?: string | null
           consented_at?: string
           documents_shown?: Json | null
           id?: string
@@ -23717,6 +23717,7 @@ export type Database = {
           newly_awarded_badges: Json
         }[]
       }
+      check_email_exists: { Args: { lookup_email: string }; Returns: boolean }
       check_expiring_admin_access: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -25050,6 +25051,10 @@ export type Database = {
           why_ai: string
         }[]
       }
+      get_cloudflare_secrets: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_club_course_analytics: {
         Args: { p_golf_course_id: string }
         Returns: {
@@ -25139,6 +25144,35 @@ export type Database = {
       get_connect_intro_band: {
         Args: { p_course_id: string; p_hcp: number }
         Returns: Json
+      }
+      get_continue_watching: {
+        Args: { p_format?: string; p_limit?: number; p_user_id: string }
+        Returns: {
+          comment_count: number
+          creator_avatar_url: string
+          creator_display_name: string
+          creator_is_verified: boolean
+          creator_username: string
+          display_order: number
+          duration_seconds: number
+          height: number
+          last_interaction_at: string
+          like_count: number
+          media_id: string
+          media_type: string
+          media_url: string
+          post_content: string
+          post_created_at: string
+          post_id: string
+          post_tags: Json
+          post_user_id: string
+          poster_url: string
+          progress_seconds: number
+          share_count: number
+          stream_id: string
+          total_seconds: number
+          width: number
+        }[]
       }
       get_conversation_detail: {
         Args: { p_conversation_id: string }
@@ -29154,6 +29188,19 @@ export type Database = {
           unique_mentioners_count: number
         }[]
       }
+      get_user_passport: {
+        Args: { p_user_id: string }
+        Returns: {
+          avg_rating_given: number
+          countries_played: number
+          courses_played: number
+          first_play_year: number
+          friends_courses_to_try: number
+          reviews_written: number
+          top_100_played: number
+          wishlist_count: number
+        }[]
+      }
       get_user_played_courses: {
         Args: { p_limit?: number; p_user_id: string }
         Returns: {
@@ -29988,6 +30035,14 @@ export type Database = {
         Returns: boolean
       }
       immutable_date_trunc_minute: { Args: { ts: string }; Returns: string }
+      increment_rate_limit: {
+        Args: {
+          p_user_id: string
+          p_window_start: string
+          p_window_type: string
+        }
+        Returns: undefined
+      }
       insert_leaderboard_milestones: {
         Args: { milestones: Json }
         Returns: {
@@ -32065,6 +32120,19 @@ export type Database = {
               pars: number
             }[]
           }
+      track_profile_analytics_event: {
+        Args: {
+          p_action_type?: string
+          p_content_id?: string
+          p_event_type: string
+          p_metadata?: Json
+          p_profile_id: string
+          p_profile_type: string
+          p_source?: string
+          p_user_id?: string
+        }
+        Returns: string
+      }
       transfer_business_ownership: {
         Args: { p_business_id: string; p_new_owner_user_id: string }
         Returns: Json
