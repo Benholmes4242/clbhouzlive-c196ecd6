@@ -133,6 +133,7 @@ import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
 import { parseHonourParam } from '@/features/honours/honourRules';
 import { useMemberStatus } from '@/features/honours/useStatus';
+import { useStatusHeroReady } from '@/features/honours/useStatusHeroReady';
 import { StatusLine } from '@/features/status/StatusLine';
 import { StatusSheet } from '@/features/status/StatusSheet';
 import { STATUS_NEXT_LINK, holdsTier } from '@/features/status/statusRules';
@@ -233,14 +234,15 @@ const ProfilePageV2Content: React.FC = () => {
   
   const { t } = useTranslation('profile');
   const { data: profile, isLoading: profileLoading, isError: profileError, refetch: refetchProfile } = useUserProfile(profileUserId);
+  // Start beside the profile read, not after its payload or pro classification.
+  const memberStatus = useMemberStatus(profileUserId);
   const memberCoach = useMemberCoach(profile?.id, user?.id);
   // HB5: ProfileCoverBand renders the real big name; HeroShell is not mounted.
   // Keep full-name observation page-owned and reuse HB4 without changing it.
   const heroNameRef = useRef<HTMLHeadingElement>(null);
   const displayName = profile?.display_name || 'Golfer';
   const personalRoot = location.pathname === '/profile' || (location.pathname !== '/profile/quest' && /^\/profile\/[^/]+$/.test(location.pathname));
-  const heroReady = !!user && !!profile?.id && !authLoading && !isResolvingId && !profileLoading && !resolveError && !profileError && !isProfileDeleted && !profileNotFound;
-  useIslandBackName(personalRoot && heroReady ? displayName : null, heroNameRef);
+  const profileReady = !!user && !!profile?.id && !authLoading && !isResolvingId && !profileLoading && !resolveError && !profileError && !isProfileDeleted && !profileNotFound;
   const { data: postsCount = 0, isFetched: postsCountFetched, isError: postsCountError } = usePersonalPostsCount(profileUserId);
   /* RATED — non-mock `course_ratings` rows for the member. The `= 0` default was
      a confident zero on a failed read; the count is now unknown until fetched,
@@ -422,8 +424,6 @@ const ProfilePageV2Content: React.FC = () => {
   // Status-card arrival owns scrolling for this mount, even after its param is consumed.
   const statusScrollOwnsArrival = useRef(searchParams.get('status') === 'next');
   if (searchParams.get('status') === 'next') statusScrollOwnsArrival.current = true;
-  useDeepLinkTabScroll(tabBarRef, initialTab, !authLoading && !!profile?.id, !statusScrollOwnsArrival.current && !(initialTab === 'handicap' && !isSelf),
-    mountTabParam.current, defaultProfileTab({ isCreator, isTourPro }));
 
   // The URL is the source of the tab. A navigation to /profile?tab=handicap
   // while the profile is already mounted (the hero index cell, the /handicap
@@ -442,15 +442,6 @@ const ProfilePageV2Content: React.FC = () => {
      scrollHeight === clientHeight, which would report "no overflow" and hide
      READ LESS, trapping the reader. ResizeObserver re-evaluates on rotation
      and width changes. +1 absorbs sub-pixel rounding. */
-  useLayoutEffect(() => {
-    const el = bioRef.current;
-    if (!el || bioExpanded) return;
-    const measure = () => setBioOverflows(el.scrollHeight > el.clientHeight + 1);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [profile?.bio, bioExpanded]);
 
   const [activeMiniNav, setActiveMiniNav] = useState('posts');
   const [isAvatarLightboxOpen, setIsAvatarLightboxOpen] = useState(false);
@@ -469,11 +460,30 @@ const ProfilePageV2Content: React.FC = () => {
 
   const profileTypeInfo = getProfileType(profile?.user_type);
   const { isPersonal } = profileTypeInfo;
-  // Brief 227: the status line on golfer heroes only (never pros or businesses). The page owns
-  // the read; nothing renders while it loads, when it fails, or when no tier is held.
+  // Ben's first-paint ruling: the status choice freezes with the hero, or after
+  // 800ms from profileReady without it. Late results wait for the next visit.
   const statusShown = isPersonal && !profilePros.isLoading && !proMember && !!profile?.id;
-  const memberStatus = useMemberStatus(statusShown ? profile?.id : null);
-  const heldStatus = statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null;
+  const statusHero = useStatusHeroReady({
+    userId: profileUserId, profileReady,
+    eligibilityReady: !isPersonal || !profilePros.isLoading,
+    eligible: statusShown,
+    statusSettled: memberStatus.isFetched && !memberStatus.isFetching,
+    status: statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null,
+  });
+  const heroReady = profileReady && statusHero.ready;
+  const heldStatus = statusHero.status;
+  useIslandBackName(personalRoot && heroReady ? displayName : null, heroNameRef);
+  useDeepLinkTabScroll(tabBarRef, initialTab, heroReady, !statusScrollOwnsArrival.current && !(initialTab === 'handicap' && !isSelf),
+    mountTabParam.current, defaultProfileTab({ isCreator, isTourPro }));
+  useLayoutEffect(() => {
+    const el = bioRef.current;
+    if (!el || bioExpanded) return;
+    const measure = () => setBioOverflows(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [profile?.bio, bioExpanded, heroReady]);
   const [statusSheetOpen, setStatusSheetOpen] = useState(false);
   // `?status=next` on your own profile opens the Handicap tab scrolled to Your next line.
   useEffect(() => {
@@ -947,7 +957,7 @@ const ProfilePageV2Content: React.FC = () => {
     }
   }, [user, authLoading, navigate]);
 
-  if (authLoading || (!!routeUsername && isResolvingId) || profileLoading) {
+  if (authLoading || (!!routeUsername && isResolvingId) || profileLoading || (profileReady && !heroReady)) {
     return <ProfileSkeleton />;
   }
 

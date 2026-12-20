@@ -171,7 +171,8 @@ describe('Brief 227 §3 the hero line', () => {
   it('the profile page gates it: golfers only, nothing while loading or with no tier, the same for owner and visitor', () => {
     const page = read('src/pages/ProfilePageV2.tsx');
     expect(page).toContain('const statusShown = isPersonal && !profilePros.isLoading && !proMember && !!profile?.id;');
-    expect(page).toContain('const heldStatus = statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null;');
+    expect(page).toContain('status: statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null,');
+    expect(page).toContain('const heldStatus = statusHero.status;');
     expect(page).toMatch(/statusLine=\{heldStatus \? <StatusLine status=\{heldStatus\}[\s\S]{0,260}: undefined\}/);
     expect(page).toContain("analyticsEvents.track('status_line_tap', { own: isSelf, tier: heldStatus.tier })");
     /* The hero never reads status itself, and the business hero never receives the line. */
