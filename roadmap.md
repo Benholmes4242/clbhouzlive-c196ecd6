@@ -1,8 +1,9 @@
 # Admin alert delivery — highest priority
-- [ ] STOP: sheetTopV5.test.tsx:7 bans visible “Alerts”; Ben chooses System notices or a scoped exception. No further tests or deployment.
+- [x] Ben chose “System notices”; update the visible labels and rerun the unchanged vocabulary test. No test exception authorised.
+- [x] Email destination confirmed: support@clbhouz.co.uk. Delivery remains inactive.
 - [x] Full-admin read-only list and severity policy written; 36 focused checks pass; browser example-data render/error/retry pass. Email and push are NOT wired.
 - [ ] Admin list is the durable record; every alert also emails Ben; push only urgent security guard, sync/connect and credential-deletion failures. Inspect current storage and delivery, then wire without unverified stored values.
-- [ ] Delivery waits on Ben’s email destination, existing alert types/constraints, verified recipients and delivery tracking. Shared callerAuth.ts:48 has a pre-existing Deno getClaims type error; deployment held.
+- [ ] Delivery waits on existing alert types/constraints, verified recipients and delivery tracking. Shared callerAuth.ts:48 has a pre-existing Deno getClaims type error; deployment held.
 - [x] Connect first-tap quarter 2 saved separately: 3,944 passed / 1 failed / 303 files; quarters 3–4 not run.
 - [x] Connect first-tap quarter 1: 3,839 tests / 303 files / 0 failures; save and commit before quarter 2.
 

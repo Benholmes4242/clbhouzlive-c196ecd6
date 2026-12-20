@@ -67,7 +67,7 @@ security guard findings, sync/connect failures and credential deletion failures.
 A read-only full-admin endpoint and list are written; neither email nor push
 is wired, and no alert delivery or new stored value has been deployed. Type
 classification is provisional until Ben supplies the existing type list.
-No existing alert producers were changed. Email destination is awaiting Ben.
+No existing alert producers were changed. Ben confirmed support@clbhouz.co.uk at 20:46 UTC; delivery is not activated.
 
 The new endpoint uses admin_is_full through requireAdmin and omits metadata.
 Deployment is held: Deno reports callerAuth.ts:48 "Property 'getClaims' does not
@@ -97,10 +97,24 @@ src/test/sheetTopV5.test.tsx:7 — retained account vocabulary rules > no
 user-facing string in src says "Alerts". AssertionError: expected
 'src/features/admin/AdminShell.tsx:36:…' to be '' // Object.is equality.
 Received new 'Alerts' labels in AdminShell.tsx:36 and AdminDrawer.tsx:39.
-Ben is asked to choose System notices or explicitly authorise a scoped exception.
+Resolved at 20:46 UTC: Ben chose System notices. The header, drawer label and section accessible name now agree; the existing vocabulary test is unchanged.
 
 Focused command: env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run
 src/test/adminAlertRules.test.ts src/test/connectFirstTap.test.ts
 src/features/admin/AdminShell.test.tsx src/test/adminHealthRoleLoading.test.tsx
 --maxWorkers=2 — 36 passed / 4 files. App build log reports build OK.
 No deployment, publishing, SQL execution or migration.
+
+
+## 20:46 naming and email confirmation
+
+Confirmed recipient: support@clbhouz.co.uk. Confirmed visible name: System notices.
+No existing test was edited and no new test added for this label-only follow-up.
+Command: env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run
+src/test/sheetTopV5.test.tsx src/test/adminAlertRules.test.ts
+src/features/admin/AdminShell.test.tsx --maxWorkers=2
+Result: 15 passed / 3 files, including the previously failing vocabulary rule.
+Latest app build: build OK. Full-suite baseline remains 16,038 / 1,209 / 0;
+no complete new full-suite result. Earlier quarter-two failure is preserved,
+not replaced or claimed as a pass. Existing server auth-helper type blocker
+and missing verified delivery/storage details still hold deployment.

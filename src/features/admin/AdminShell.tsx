@@ -33,7 +33,7 @@ const SECTION_TITLES: Record<string, string> = {
   content:    'Content',
   analytics:  'Analytics',
   health:     'Health',
-  alerts:     'Alerts',
+  alerts:     'System notices',
   settings:   'Settings',
 };
 

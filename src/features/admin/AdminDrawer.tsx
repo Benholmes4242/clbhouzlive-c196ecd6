@@ -36,7 +36,7 @@ const GROUPS: { label: string; rows: NavItem[] }[] = [
   ] },
   { label: 'System', rows: [
     { to: '/admin-v2/health', label: 'Health', icon: Activity },
-    { to: '/admin-v2/alerts', label: 'Alerts', icon: Activity, requireFull: true },
+    { to: '/admin-v2/alerts', label: 'System notices', icon: Activity, requireFull: true },
     { to: '/admin-v2/settings', label: 'Settings', icon: Settings, everyRole: true },
   ] },
 ];
