@@ -8,9 +8,12 @@
 // function that self-validates MUST do it fail-closed, on every path, before it
 // touches any data.
 //
-// getClaims() verifies the token against the project's published keys rather
-// than round-tripping to the auth server, so it works under both the legacy
-// shared secret and asymmetric signing keys.
+// The token is checked with auth.getUser(jwt): the auth server answers, so it
+// works under the legacy shared secret and asymmetric signing keys alike, and it
+// exists on every client version this project pins. getClaims() does NOT exist
+// on the version imported below (auth-js 2.65.0): calling it threw, the catch
+// returned null, and every signed-in caller was refused (found 20 Dec 2026).
+// Never switch back without bumping the import and proving the method exists.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { isInternalOrServiceRole } from "./internalAuth.ts";
@@ -19,7 +22,7 @@ export interface Caller {
   id: string;
   email?: string;
   jwt: string;
-  /** True for a guest (anonymous) session, read from the is_anonymous claim. */
+  /** True for a guest (anonymous) session, read from the user's is_anonymous flag. */
   isAnonymous?: boolean;
 }
 
@@ -45,14 +48,15 @@ export async function resolveCaller(req: Request): Promise<Caller | null> {
   );
 
   try {
-    const { data, error } = await client.auth.getClaims(jwt);
-    const sub = data?.claims?.sub as string | undefined;
+    const { data, error } = await client.auth.getUser(jwt);
+    const user = data?.user as { id?: string; email?: string; is_anonymous?: boolean } | null | undefined;
+    const sub = user?.id;
     if (error || !sub) return null;
     return {
       id: sub,
-      email: (data?.claims?.email as string | undefined) ?? undefined,
+      email: user?.email ?? undefined,
       jwt,
-      isAnonymous: (data?.claims as Record<string, unknown> | undefined)?.is_anonymous === true,
+      isAnonymous: user?.is_anonymous === true,
     };
   } catch (_) {
     return null;

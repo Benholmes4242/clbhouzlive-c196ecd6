@@ -37,6 +37,9 @@ interface Props {
   immersive?: boolean;
   /** Embedded in /welcome setup: the host owns the sides and the ground. */
   setupEmbedded?: boolean;
+  /** True only when the background retries are in play: adds Ben's one line
+   * beneath the sentence. Off by default; nothing passes it yet. */
+  backgroundRetry?: boolean;
 }
 
 /** Shown when the permission could not be recorded. An existing flow message, not consent wording. */
@@ -62,7 +65,7 @@ const DocumentSheet: React.FC<{ slug: string | null; title: string; onClose: () 
   );
 };
 
-export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive = false, setupEmbedded = false }) => {
+export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive = false, setupEmbedded = false, backgroundRetry = false }) => {
   const [tickedAt, setTickedAt] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const [open, setOpen] = useState<{ slug: string; title: string } | null>(null);
@@ -134,6 +137,10 @@ export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive 
           </span>
           <span className="consent-m-label">{CONSENT_COPY.statement}</span>
         </label>
+
+        {backgroundRetry ? (
+          <p className="consent-m-links" data-consent-background-retry>{CONSENT_COPY.backgroundRetry}</p>
+        ) : null}
 
         <p className="consent-m-links" data-consent-links>
           {links.before}{link(links.first)}{links.between}{link(links.second)}{links.after}

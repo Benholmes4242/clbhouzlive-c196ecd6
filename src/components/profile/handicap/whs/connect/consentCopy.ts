@@ -28,6 +28,9 @@ export const CONSENT_COPY = {
     ' and have connected their own handicap. Everyone else is discarded the moment it reaches us.',
   ],
   statement: CONSENT_STATEMENT,
+  /** Ben, 20 Dec 2026. One line beneath the sentence, shown ONLY when the
+   * background retries are in play. The signed-off text above does not change. */
+  backgroundRetry: "If England Golf is slow to respond we'll hold your details securely while we keep trying, and remove them if it doesn't connect.",
   /** Links line: text, then a linked title, alternating. */
   links: {
     before: 'Read the ',
