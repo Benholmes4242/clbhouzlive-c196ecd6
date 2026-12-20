@@ -2,11 +2,11 @@
 
 ## Suite
 
-Command: `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/q227-approved/shardN.json`, N = 1, 2, 3, 4, sequentially. Every JSON was committed alone before the next quarter started.
+Command: `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/q227-final/shardN.json`, N = 1, 2, 3, 4, sequentially. Every JSON was committed alone before the next quarter started. The after-setup directory preserves the earlier 15,858-check passing run before review corrections.
 
-Before (Brief 226): **15,785 checks / 1,204 files / 0 failing**. After: **15,858 checks / 1,205 files / 0 failing**. Quarters: 3,785 + 3,849 + 4,144 + 4,080. All 15,858 assertion results passed; no unhandled-error section was found in the four logs. Build entry 20 Dec 15:56:55 UTC: `build OK`.
+Before (Brief 226): **15,785 checks / 1,204 files / 0 failing**. Final after review corrections: **15,861 checks / 1,205 files / 0 failing**. Quarters: 3,785 + 3,849 + 4,144 + 4,083. All 15,861 assertion results passed; no unhandled-error section was found in the four logs. Build entry 20 Dec 16:14:50 UTC: `build OK`.
 
-Count delta +73 = 73 new honoursPhase3 cases + 3 routing parity cases + 1 generated status-folder weight check − 4 authorised weekly digest cases. File delta +1 = honoursPhase3.test.tsx. No existing case renamed. profile106 stays 52 cases; all test bodies are byte-for-byte unchanged after its authorised setup correction.
+Count delta +76 = 76 new honoursPhase3 cases + 3 routing parity cases + 1 generated status-folder weight check − 4 authorised weekly digest cases. File delta +1 = honoursPhase3.test.tsx. No existing case renamed. profile106 stays 52 cases; all test bodies are byte-for-byte unchanged after its authorised setup correction. All 1,204 previous files remain in the final suite; only the four named files below change counts.
 
 ## Changed test inventory
 
@@ -18,7 +18,7 @@ Count delta +73 = 73 new honoursPhase3 cases + 3 routing parity cases + 1 genera
 
 - Added: `notifRoute parity with activityLinks 'friend_status_top1' resolves identically in both routers`
 
-### src/test/honoursPhase3.test.tsx (0 → 73)
+### src/test/honoursPhase3.test.tsx (0 → 76)
 
 - Added: `Brief 227 §2 the status plate top1 is the gold plate reading 1%`
 
@@ -180,6 +180,8 @@ Count delta +73 = 73 new honoursPhase3 cases + 3 routing parity cases + 1 genera
 
 ## Setup-only correction
 
+Other authorised existing assertion edit: honoursPhase1.test.tsx, `the gamification category holds exactly the six types, under its new name`, retains its name and its full `.toEqual` object, adding only `status_earned`, `status_risk`, `friend_status_top1` to the existing seven-element `types` list. Reason: Brief 227 §7/§10 explicitly adds them to this category. No other category assertion or case count changed; the old "six types" case name was deliberately not silently renamed.
+
 Ben authorised a fresh real QueryClientProvider per mount in profile106.test.tsx plus an isolated null get_member_status response. No app code was changed for the test failure. The focused command `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run src/test/profile106.test.tsx --maxWorkers=2` passed 52/52. The full restarted quarter 3 also passed all 52. Historical failed evidence remains in s3.json and stop.md.
 
 ## Hero height and signed-off rulings
@@ -212,7 +214,7 @@ No SQL, migration or publication. Live signed-in status reads, mark-seen persist
 
 The independent review found two medium issues: cached resume could deliver an honour while status was still refetching, and the profile tab settling hook could override the status-card destination. HonourEarnedGate now waits for both initial pending and active fetching to finish before selecting an honour; a failed status read still releases honours, and existing displayed sheets are not interrupted. ProfilePageV2 retains status-card scroll ownership for that mount, including after consuming the status parameter; ordinary tab arrivals retain their existing hook and user-input cancellation.
 
-Three new regressions (no existing case edited): `a cached resume waits for the status refresh before honours (status fails: false)`, the same case with `true`, and `status arrival retains exclusive scrolling after its parameter is consumed, while ordinary tab arrivals still scroll`. Focused honoursPhase3 (76), honoursPhase2 (94) and profile106 (52): 222/222 passed. Expected final suite total is 15,861 / 1,205, pending a fresh four-quarter run. The 15,858 total above verifies the pre-review-correction code, not this final code. Latest build entry 16:01:01 UTC says `build OK`.
+Three new regressions (no existing case edited): `a cached resume waits for the status refresh before honours (status fails: false)`, the same case with `true`, and `status arrival retains exclusive scrolling after its parameter is consumed, while ordinary tab arrivals still scroll`. Focused honoursPhase3 (76), honoursPhase2 (94) and profile106 (52): 222/222 passed. Final fresh four-quarter run after both fixes: 15,861 / 1,205, all passed. Latest build entry 16:14:50 UTC says `build OK`. The review's two retained findings are corrected; it listed no unreviewed files. No second review was required.
 
 ## Files added, changed or deleted (against Brief 226)
 
@@ -297,3 +299,5 @@ Three new regressions (no existing case edited): `a cached resume waits for the 
 - M: `supabase/functions/gam-notifications-dispatcher/index.ts`
 
 - Added: `.lovable/reports/brief227/report.md` (this report).
+
+- Added: `.lovable/reports/brief227/final/s1.json`, `s2.json`, `s3.json`, `s4.json`, separately committed final verification evidence.
