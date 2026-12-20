@@ -160,3 +160,7 @@ export const CONNECT_SUCCESS_PUSH = {
   title: "clbhouz",
   body: "Your handicap is connected. Your rounds are on their way in.",
 } as const;
+
+// The stored per-rung labels live in whsConnectRungs.ts, which connect-whs
+// reads on its own so that nothing in this file is wired into a function yet.
+export { LADDER_BACKGROUND, LADDER_IN_SESSION, RUNG_LABELS, ladderOf, rungLabel } from "./whsConnectRungs.ts";

@@ -1,3 +1,12 @@
+# Five rulings, 21:41 — in progress
+- [x] Sign-in helper history traced from the repository: five functions carried the faulty check before today (three since 19 Aug, one since 30 Oct, one since 11 Dec); 34 gained it today from 18:04. Reported to Ben.
+- [x] No type constraint tonight. Edge list (11) kept; Ben's eight database-written types listed apart as inferred; all three audiences recorded. Ben: paste the nine writer bodies tomorrow (statement in chat).
+- [x] Consent record holds the text read from the screen; the server accepts only the sentence, or the sentence plus Ben's extra line.
+- [x] Retry rows write retry_of / ladder / rung with Ben's labels; a tap opens a 'pending' row, 'started' once details arrive. Ben: run the three-column alter before connect-whs is deployed.
+- [ ] Full suite, each part committed before the next starts.
+- [ ] Housekeeping: delete echo-intelligence-v2, function and endpoint together (retired Echo; its sign-in call cannot work on its pinned client).
+- [ ] Not deployed: connect-whs, whs-record-consent. Email and push for System notices still not wired.
+
 # Admin alert delivery — highest priority
 - [x] Ben chose “System notices”; update the visible labels and rerun the unchanged vocabulary test. No test exception authorised.
 - [x] Email destination confirmed: support@clbhouz.co.uk. Delivery remains inactive.
@@ -6,7 +15,7 @@
 - [x] Ben's results (21:17): admin_notifications has a primary key only; one type ever written (verification_request, audience all, 36 rows). List shows every audience; permitted types in one list (ALERT_TYPES).
 - [x] Shared sign-in helper: getClaims did not exist on the pinned client and refused every signed-in caller. Now getUser(jwt); 39 functions redeployed 21:23; public-key callers still get 401. Signed-in success NOT verified from here.
 - [x] Consent line for background retries added, off until they run. Connect wording settled in the 21:00 reply.
-- [ ] Ben: run the database-writers listing, then the type check constraint (sent in chat). Email and push still not wired.
+- [x] Superseded 21:41: the type constraint sent earlier is withdrawn (it named eleven types; database functions write eight more). Do not run it.
 - [x] Reported to Ben: echo-intelligence-v2 pins a client without getClaims too (Echo is retired); connect retry rows name three columns that do not exist (connect-whs/index.ts:267, pinned by connectLadder.test.ts:107).
 - [x] Connect first-tap quarter 2 saved separately: 3,944 passed / 1 failed / 303 files; quarters 3–4 not run.
 - [x] Connect first-tap quarter 1: 3,839 tests / 303 files / 0 failures; save and commit before quarter 2.
@@ -23,7 +32,7 @@
 - [x] Background gate corrected to the ruled twelve-hour end with a regression (connectReply2100.test.ts, 7 checks): the 12-hour rung is scheduled on or before the cap and never after it.
 - [ ] Ben: supply the pending-connect store/attempt-column definitions and current consent-table definition/error; no SQL run or migration written.
 - [x] Ben supplied all consent/pending/success/terminal/token-gap wording; constants and disabled consent addition written. Existing legally operative consent text remains unchanged.
-- [ ] Ben: confirm whether the background addition must be included in the consent record, and authorise changing the invalid retry insert plus its protecting assertion.
+- [x] Ben ruled 21:41: record the extra line when shown; change the retry insert and its assertion.
 - [ ] Background execution, cancellation, concurrency, vault cleanup, both-screen pending presentation, success push, existing-connection action guard and live checks remain unfinished. No deployment or publishing.
 
 # Brief 228 — every server function checks who is calling

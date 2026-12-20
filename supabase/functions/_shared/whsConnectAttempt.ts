@@ -11,11 +11,12 @@
 // fails; connect-whs takes the same row over (adoptConnectAttempt) and writes
 // the final outcome on it, so one tap is one row.
 //
-// Stored values: only ones the table already holds. outcome is 'started' or
-// 'failure' here, error_code is one connect-whs already writes, and the step
-// reached is carried in failure_reason as plain text. Nothing here adds a value
-// a constraint could refuse. Every write is best effort: recording an attempt
-// never blocks or fails the member's request.
+// Stored values: outcome is 'pending' from the tap until the member's details
+// reach connect-whs (Ben, 20 Dec 2026, 21:41; the column has no check
+// constraint), then 'started', then the final outcome. error_code is one
+// connect-whs already writes, and the step reached is carried in
+// failure_reason as plain text. Every write is best effort: recording an
+// attempt never blocks or fails the member's request.
 // The two callers load the database client from different places, so the
 // helpers ask only for what they use.
 // deno-lint-ignore no-explicit-any
@@ -30,6 +31,11 @@ export const ATTEMPT_ADOPT_WINDOW_MS = 60 * 60 * 1000;
 /** What a row reads while the member is on the details screen. */
 export const STAGE_AWAITING_DETAILS = "step: permission recorded, details not yet submitted";
 
+/** A tap that has not yet reached the connect step. */
+export const ATTEMPT_PENDING = "pending";
+/** The connect step has the member's details and is working. */
+export const ATTEMPT_STARTED = "started";
+
 const log = (event: string, detail: unknown) =>
   console.error(JSON.stringify({ fn: "connect-attempt", event, detail: String(detail).slice(0, 300) }));
 
@@ -38,7 +44,7 @@ export async function startConnectAttempt(admin: SupabaseClient, userId: string)
   try {
     const { data, error } = await admin
       .from("whs_connect_attempts")
-      .insert({ user_id: userId, provider: "england_golf", outcome: "started" })
+      .insert({ user_id: userId, provider: "england_golf", outcome: ATTEMPT_PENDING })
       .select("id")
       .single();
     if (error || !data) throw new Error(error?.message ?? "no row returned");
@@ -55,6 +61,19 @@ export async function noteAttemptAwaitingDetails(admin: SupabaseClient, attemptI
   try {
     const { error } = await admin.from("whs_connect_attempts")
       .update({ failure_reason: STAGE_AWAITING_DETAILS })
+      .eq("id", attemptId);
+    if (error) throw new Error(error.message);
+  } catch (err) {
+    log("attempt_stage_failed", err);
+  }
+}
+
+/** The member's details reached the connect step: the row moves on from pending. */
+export async function noteAttemptReachedDetails(admin: SupabaseClient, attemptId: string | null): Promise<void> {
+  if (!attemptId) return;
+  try {
+    const { error } = await admin.from("whs_connect_attempts")
+      .update({ outcome: ATTEMPT_STARTED, failure_reason: null })
       .eq("id", attemptId);
     if (error) throw new Error(error.message);
   } catch (err) {
@@ -108,7 +127,7 @@ export async function adoptConnectAttempt(
       .maybeSingle();
     if (error || !data) return null;
     const row = data as { id: string; user_id: string; outcome: string; finished_at: string | null; created_at: string };
-    if (row.user_id !== userId || row.outcome !== "started" || row.finished_at !== null) return null;
+    if (row.user_id !== userId || (row.outcome !== ATTEMPT_PENDING && row.outcome !== ATTEMPT_STARTED) || row.finished_at !== null) return null;
     const at = Date.parse(row.created_at);
     if (!Number.isFinite(at) || at < nowMs - ATTEMPT_ADOPT_WINDOW_MS) return null;
     return row.id;

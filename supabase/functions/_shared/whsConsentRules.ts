@@ -23,6 +23,20 @@ export const CONSENT_BASIS_VERBAL = "verbal, obtained before connection";
 export const CONSENT_STATEMENT =
   "I'm giving clbhouz permission to sign in to England Golf as me and keep my handicap up to date.";
 
+/** Ben, 20 Dec 2026. One line under the sentence, on screen ONLY when the
+ *  background retries are in play. Ben's wording, exact. */
+export const CONSENT_BACKGROUND_RETRY_LINE =
+  "If England Golf is slow to respond we'll hold your details securely while we keep trying, and remove them if it doesn't connect.";
+
+/** What the member was shown beside and under the tick box, as one text: the
+ *  sentence alone, or the sentence and the extra line on its own line. The app
+ *  builds this from what it rendered; the server accepts exactly these two and
+ *  records the one it was sent, so the record never says more or less than the
+ *  screen did (Ben, 20 Dec 2026, 21:41). */
+export function consentStatementShown(backgroundLineShown: boolean): string {
+  return backgroundLineShown ? `${CONSENT_STATEMENT}\n${CONSENT_BACKGROUND_RETRY_LINE}` : CONSENT_STATEMENT;
+}
+
 /** A tick older than this must be given again, and a recorded consent older
  *  than this can no longer be used to start a new connection. */
 export const CONSENT_MAX_AGE_MS = 60 * 60 * 1000;
@@ -47,7 +61,10 @@ export function checkConsent(raw: unknown, live: LiveConsentDocument[], nowMs: n
   if (raw == null || typeof raw !== "object") return no("no consent sent");
   const c = raw as { ticked_at?: unknown; statement?: unknown };
 
-  if (c.statement !== CONSENT_STATEMENT) return no("consent sentence is not the signed-off sentence");
+  if (c.statement !== consentStatementShown(false) && c.statement !== consentStatementShown(true)) {
+    return no("consent sentence is not the signed-off sentence");
+  }
+  const statementShown = c.statement as string;
 
   if (typeof c.ticked_at !== "string") return no("tick time missing");
   const ticked = Date.parse(c.ticked_at);
@@ -64,7 +81,7 @@ export function checkConsent(raw: unknown, live: LiveConsentDocument[], nowMs: n
     shown.push({ slug, version_id: current.version_id });
   }
 
-  return { ok: true, record: { ticked_at: new Date(ticked).toISOString(), documents_shown: shown, statement_shown: CONSENT_STATEMENT } };
+  return { ok: true, record: { ticked_at: new Date(ticked).toISOString(), documents_shown: shown, statement_shown: statementShown } };
 }
 
 /** A stored consent row, as connect-whs reads it back. */

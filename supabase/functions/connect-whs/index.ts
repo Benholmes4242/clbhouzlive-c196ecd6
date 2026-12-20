@@ -24,7 +24,8 @@ import {
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds, coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
 import { readConsentRecord, linkConsentRecord, findPendingConsent } from "../_shared/whsConsent.ts";
-import { adoptConnectAttempt } from "../_shared/whsConnectAttempt.ts";
+import { adoptConnectAttempt, noteAttemptReachedDetails } from "../_shared/whsConnectAttempt.ts";
+import { ladderOf, rungLabel } from "../_shared/whsConnectRungs.ts";
 import { recordPasswordDeletion } from "../_shared/vaultDeletion.ts";
 import { consentRowRefusal } from "../_shared/whsConsentRules.ts";
 
@@ -264,7 +265,7 @@ async function recordAttempt(
     // ran on, so a retry is never mistaken for a fresh tap. A member's own tap
     // is written exactly as before.
     const row = retry
-      ? { user_id: userId, provider: "england_golf", outcome: "started", retry_of: retry.of, rung: retry.rung, ladder: "session" }
+      ? { user_id: userId, provider: "england_golf", outcome: "started", retry_of: retry.of, ladder: ladderOf(retry.rung), rung: rungLabel(retry.rung) }
       : { user_id: userId, provider: "england_golf", outcome: "started" };
     const { data, error } = await admin
       .from("whs_connect_attempts")
@@ -343,6 +344,9 @@ Deno.serve(async (req) => {
   let sentAttemptId: unknown = null;
   try { sentAttemptId = (JSON.parse(rawBody ?? "") as { attempt_id?: unknown })?.attempt_id ?? null; } catch { /* reported at step 2 */ }
   const adoptedAttemptId = await adoptConnectAttempt(admin, user.id, sentAttemptId, Date.now());
+  // The row opened at tap time reads 'pending' until the member's details
+  // arrive here; from this point it reads 'started', like a row written here.
+  if (adoptedAttemptId) await noteAttemptReachedDetails(admin, adoptedAttemptId);
   const tapAttemptId = adoptedAttemptId ?? await recordAttempt(admin, user.id);
   let attemptId = tapAttemptId;
   let attemptStartedAt = startedAt;
@@ -488,8 +492,8 @@ Deno.serve(async (req) => {
             logLine("warn", runId, "eg_auth_retry", { user_id: user.id, rung, status: c.status, kind: c.kind });
             if (!tapAttemptId) return;
             const next = await recordAttempt(admin, user.id, { of: tapAttemptId, rung });
-            // No retry row (the columns are not there yet): keep writing to the
-            // row already open, as one attempt, exactly as before.
+            // The retry row could not be written (logged as attempt_insert_failed):
+            // keep writing to the row already open rather than lose the attempt.
             if (!next) return;
             await finishAttempt(admin, attemptId, {
               outcome: "failure",

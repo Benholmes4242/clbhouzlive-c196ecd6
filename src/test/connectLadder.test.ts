@@ -104,7 +104,7 @@ describe('in-session ladder', () => {
     const src = readFileSync('supabase/functions/connect-whs/index.ts', 'utf8');
     expect(src).toContain('withSessionLadder(');
     expect(src).not.toContain('withOneAuthRetry');
-    expect(src).toMatch(/retry_of: retry\.of, rung: retry\.rung, ladder: "session"/);
+    expect(src).toMatch(/retry_of: retry\.of, ladder: ladderOf\(retry\.rung\), rung: rungLabel\(retry\.rung\)/);
     // A member's own tap is written without the retry marks.
     expect(src).toMatch(/: \{ user_id: userId, provider: "england_golf", outcome: "started" \};/);
   });

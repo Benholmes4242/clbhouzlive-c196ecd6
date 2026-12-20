@@ -18,7 +18,7 @@
  * is Ben's and legally operative. Press feedback is opacity only (the app-wide
  * rule: nothing changes size when touched).
  */
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useLegalDocument } from '@/hooks/useLegalDocuments';
@@ -70,6 +70,9 @@ export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive 
   const [recording, setRecording] = useState(false);
   const [open, setOpen] = useState<{ slug: string; title: string } | null>(null);
 
+  const statementRef = useRef<HTMLSpanElement>(null);
+  const extraLineRef = useRef<HTMLParagraphElement>(null);
+
   const ticked = tickedAt !== null;
   const { links } = CONSENT_COPY;
 
@@ -77,7 +80,13 @@ export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive 
     if (!tickedAt || recording) return;
     setRecording(true);
     try {
-      const consent = await recordConsent(tickedAt, CONSENT_COPY.statement);
+      // The record holds what was on screen, read from the screen itself: the
+      // sentence, and the extra line only when it was rendered. The server
+      // refuses anything but the signed-off wording, so an edit here fails
+      // loudly instead of drifting from the record.
+      const shown = [statementRef.current?.textContent, extraLineRef.current?.textContent]
+        .filter((t): t is string => typeof t === 'string' && t.length > 0).join('\n');
+      const consent = await recordConsent(tickedAt, shown);
       onConsent(consent);
     } catch {
       toast.error(RECORD_FAILED);
@@ -135,11 +144,11 @@ export const ConsentScreen: React.FC<Props> = ({ onConsent, onNotNow, immersive 
               <svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4.6L4.3 8 11 1.2" stroke="#000" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
             ) : null}
           </span>
-          <span className="consent-m-label">{CONSENT_COPY.statement}</span>
+          <span className="consent-m-label" data-consent-statement ref={statementRef}>{CONSENT_COPY.statement}</span>
         </label>
 
         {backgroundRetry ? (
-          <p className="consent-m-links" data-consent-background-retry>{CONSENT_COPY.backgroundRetry}</p>
+          <p className="consent-m-links" data-consent-background-retry ref={extraLineRef}>{CONSENT_COPY.backgroundRetry}</p>
         ) : null}
 
         <p className="consent-m-links" data-consent-links>

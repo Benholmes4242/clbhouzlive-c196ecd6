@@ -9,7 +9,7 @@
  * The sentence beside the tick box is the one the server records and the only
  * one it accepts, so it is read from the shared rules, not typed again here.
  */
-import { CONSENT_STATEMENT } from '../../../../../../supabase/functions/_shared/whsConsentRules';
+import { CONSENT_BACKGROUND_RETRY_LINE, CONSENT_STATEMENT } from '../../../../../../supabase/functions/_shared/whsConsentRules';
 
 export const CONSENT_COPY = {
   /** Two lines, hard break between them. */
@@ -30,7 +30,7 @@ export const CONSENT_COPY = {
   statement: CONSENT_STATEMENT,
   /** Ben, 20 Dec 2026. One line beneath the sentence, shown ONLY when the
    * background retries are in play. The signed-off text above does not change. */
-  backgroundRetry: "If England Golf is slow to respond we'll hold your details securely while we keep trying, and remove them if it doesn't connect.",
+  backgroundRetry: CONSENT_BACKGROUND_RETRY_LINE,
   /** Links line: text, then a linked title, alternating. */
   links: {
     before: 'Read the ',

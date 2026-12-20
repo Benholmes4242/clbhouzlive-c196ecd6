@@ -45,11 +45,11 @@ const ID = '11111111-2222-3333-4444-555555555555';
 const NOW = Date.parse('2026-12-20T21:00:00Z');
 
 describe('the attempt row opened on the first tap', () => {
-  it('writes a started row for the member with only values the table already holds', async () => {
+  it('writes a pending row for the member at tap time', async () => {
     const { db, calls } = fakeDb();
     expect(await startConnectAttempt(db, 'member-1')).toBe('new-row');
     expect(calls[0].table).toBe('whs_connect_attempts');
-    expect(calls[0].value).toEqual({ user_id: 'member-1', provider: 'england_golf', outcome: 'started' });
+    expect(calls[0].value).toEqual({ user_id: 'member-1', provider: 'england_golf', outcome: 'pending' });
   });
 
   it('returns null rather than throwing when the row cannot be written', async () => {
@@ -86,7 +86,7 @@ describe('the attempt row opened on the first tap', () => {
 });
 
 describe('carrying the row on into the connect step', () => {
-  const open = { id: ID, user_id: 'member-1', outcome: 'started', finished_at: null, created_at: new Date(NOW - 60_000).toISOString() };
+  const open = { id: ID, user_id: 'member-1', outcome: 'pending', finished_at: null, created_at: new Date(NOW - 60_000).toISOString() };
 
   it("carries on the member's own open, recent row", async () => {
     expect(await adoptConnectAttempt(fakeDb({ rows: [open] }).db, 'member-1', ID, NOW)).toBe(ID);
