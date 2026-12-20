@@ -1,3 +1,12 @@
+# Connect-flow retry brief — release held
+- [x] In-session retries written; 19 new checks and 81 focused checks passed. Full suite: 16,038 tests / 1,209 files / 0 failures, against 16,019 / 1,208. No existing tests changed.
+- [x] Four passing quarter records recovered and committed separately after the run; they were not committed between quarters as required. Report: .lovable/reports/connect-ladder/report.md.
+- [ ] Ben: resolve original-attempt offsets versus 47-second waits, and fourteen total attempts versus fourteen listed retries.
+- [ ] Before release: correct the unwired background gate's 14.4-hour allowance to the ruled twelve-hour end and add a regression; reconcile it with the final-rung ruling.
+- [ ] Ben: supply the pending-connect store/attempt-column definitions and current consent-table definition/error; no SQL run or migration written.
+- [ ] Ben: exact consent addition, short/long pending wording, success push, terminal wording and token-gap wording. Existing legally operative consent text remains unchanged.
+- [ ] Background execution, cancellation, concurrency, vault cleanup, both-screen pending presentation, success push, existing-connection action guard and live checks remain unfinished. No deployment or publishing.
+
 # Brief 228 — every server function checks who is calling
 - [x] Steps 1 to 6 built with Ben's four rulings; 81 functions deployed; no SQL, no migration, no existing test edited.
 - [x] Full suite 16,019 / 1,208 / 0 failing (+143 new checks in two new files); quarters committed separately; report in .lovable/reports/brief228/report.md.
