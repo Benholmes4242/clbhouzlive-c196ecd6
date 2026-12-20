@@ -159,49 +159,6 @@ export type Database = {
         }
         Relationships: []
       }
-      achievements: {
-        Row: {
-          category: string
-          code: string
-          created_at: string | null
-          description: string
-          icon_key: string | null
-          id: string
-          is_active: boolean | null
-          name: string
-          points: number | null
-          sort_order: number | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          category: string
-          code: string
-          created_at?: string | null
-          description: string
-          icon_key?: string | null
-          id?: string
-          is_active?: boolean | null
-          name: string
-          points?: number | null
-          sort_order?: number | null
-          updated_at?: string | null
-        }
-        Update: {
-          category?: string
-          code?: string
-          created_at?: string | null
-          description?: string
-          icon_key?: string | null
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          points?: number | null
-          sort_order?: number | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       admin_action_requests: {
         Row: {
           action_type: string
@@ -1019,52 +976,6 @@ export type Database = {
         }
         Relationships: []
       }
-      badges: {
-        Row: {
-          category: Database["public"]["Enums"]["badge_category"]
-          created_at: string | null
-          criteria_type: string
-          criteria_value: number
-          description: string
-          display_name: string
-          emoji: string
-          id: string
-          is_active: boolean | null
-          name: string
-          tier: Database["public"]["Enums"]["badge_tier"]
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          category: Database["public"]["Enums"]["badge_category"]
-          created_at?: string | null
-          criteria_type: string
-          criteria_value: number
-          description: string
-          display_name: string
-          emoji: string
-          id?: string
-          is_active?: boolean | null
-          name: string
-          tier: Database["public"]["Enums"]["badge_tier"]
-          updated_at?: string | null
-        }
-        Update: {
-          category?: Database["public"]["Enums"]["badge_category"]
-          created_at?: string | null
-          criteria_type?: string
-          criteria_value?: number
-          description?: string
-          display_name?: string
-          emoji?: string
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          tier?: Database["public"]["Enums"]["badge_tier"]
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       beta_waitlist: {
         Row: {
           created_at: string
@@ -1172,13 +1083,6 @@ export type Database = {
             foreignKeyName: "business_access_requests_decided_by_fkey"
             columns: ["decided_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "business_access_requests_decided_by_fkey"
-            columns: ["decided_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -1209,13 +1113,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "business_access_requests_requester_user_profile_id_fkey"
-            columns: ["requester_user_profile_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "business_access_requests_requester_user_profile_id_fkey"
@@ -1707,13 +1604,6 @@ export type Database = {
             foreignKeyName: "business_follows_follower_id_fkey"
             columns: ["follower_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "business_follows_follower_id_fkey"
-            columns: ["follower_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -1797,13 +1687,6 @@ export type Database = {
             foreignKeyName: "business_invites_invitee_user_id_fkey"
             columns: ["invitee_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "business_invites_invitee_user_id_fkey"
-            columns: ["invitee_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -1878,13 +1761,6 @@ export type Database = {
             foreignKeyName: "business_members_user_profile_id_fkey"
             columns: ["user_profile_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "business_members_user_profile_id_fkey"
-            columns: ["user_profile_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -1944,13 +1820,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "business_profile_events_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "business_profile_events_business_id_fkey"
@@ -2039,13 +1908,6 @@ export type Database = {
             foreignKeyName: "business_profile_people_invited_by_fkey"
             columns: ["invited_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "business_profile_people_invited_by_fkey"
-            columns: ["invited_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -2081,13 +1943,6 @@ export type Database = {
             foreignKeyName: "business_profile_people_responded_by_fkey"
             columns: ["responded_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "business_profile_people_responded_by_fkey"
-            columns: ["responded_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -2118,13 +1973,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "business_profile_people_user_profile_id_fkey"
-            columns: ["user_profile_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "business_profile_people_user_profile_id_fkey"
@@ -2259,13 +2107,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "business_team_members_user_profile_id_fkey"
-            columns: ["user_profile_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "business_team_members_user_profile_id_fkey"
@@ -2558,13 +2399,6 @@ export type Database = {
             foreignKeyName: "challenges_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "challenges_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -2640,13 +2474,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "championship_dispatches_subject_user_id_fkey"
-            columns: ["subject_user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "championship_dispatches_subject_user_id_fkey"
@@ -2850,13 +2677,6 @@ export type Database = {
             foreignKeyName: "club_page_requests_requester_user_profile_id_fkey"
             columns: ["requester_user_profile_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "club_page_requests_requester_user_profile_id_fkey"
-            columns: ["requester_user_profile_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -3048,13 +2868,6 @@ export type Database = {
             foreignKeyName: "coach_links_coach_user_id_fkey"
             columns: ["coach_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "coach_links_coach_user_id_fkey"
-            columns: ["coach_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -3085,13 +2898,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "coach_links_ended_by_fkey"
-            columns: ["ended_by"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "coach_links_ended_by_fkey"
@@ -3139,13 +2945,6 @@ export type Database = {
             foreignKeyName: "coach_links_responded_by_fkey"
             columns: ["responded_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "coach_links_responded_by_fkey"
-            columns: ["responded_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -3176,13 +2975,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "coach_links_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "coach_links_user_id_fkey"
@@ -3696,49 +3488,6 @@ export type Database = {
           },
         ]
       }
-      combination_achievements: {
-        Row: {
-          achievement_type: string
-          badge_image_key: string | null
-          created_at: string | null
-          criteria_json: Json | null
-          description: string
-          id: string
-          is_active: boolean | null
-          name: string
-          sort_order: number | null
-          target_value: number
-          tier_name: string
-        }
-        ComputedFields: never
-        Insert: {
-          achievement_type: string
-          badge_image_key?: string | null
-          created_at?: string | null
-          criteria_json?: Json | null
-          description: string
-          id: string
-          is_active?: boolean | null
-          name: string
-          sort_order?: number | null
-          target_value: number
-          tier_name: string
-        }
-        Update: {
-          achievement_type?: string
-          badge_image_key?: string | null
-          created_at?: string | null
-          criteria_json?: Json | null
-          description?: string
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          sort_order?: number | null
-          target_value?: number
-          tier_name?: string
-        }
-        Relationships: []
-      }
       comment_likes_v2: {
         Row: {
           actor_id: string
@@ -3970,115 +3719,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      cosmetic_loadouts: {
-        Row: {
-          equipped_post_frame: string | null
-          equipped_profile_ring: string | null
-          equipped_reaction_pack: string | null
-          equipped_theme: string | null
-          equipped_title: string | null
-          updated_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          equipped_post_frame?: string | null
-          equipped_profile_ring?: string | null
-          equipped_reaction_pack?: string | null
-          equipped_theme?: string | null
-          equipped_title?: string | null
-          updated_at?: string | null
-          user_id: string
-        }
-        Update: {
-          equipped_post_frame?: string | null
-          equipped_profile_ring?: string | null
-          equipped_reaction_pack?: string | null
-          equipped_theme?: string | null
-          equipped_title?: string | null
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "cosmetic_loadouts_equipped_post_frame_fkey"
-            columns: ["equipped_post_frame"]
-            isOneToOne: false
-            referencedRelation: "season_shop_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_equipped_profile_ring_fkey"
-            columns: ["equipped_profile_ring"]
-            isOneToOne: false
-            referencedRelation: "season_shop_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_equipped_reaction_pack_fkey"
-            columns: ["equipped_reaction_pack"]
-            isOneToOne: false
-            referencedRelation: "season_shop_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_equipped_theme_fkey"
-            columns: ["equipped_theme"]
-            isOneToOne: false
-            referencedRelation: "season_shop_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_equipped_title_fkey"
-            columns: ["equipped_title"]
-            isOneToOne: false
-            referencedRelation: "season_shop_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cosmetic_loadouts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-        ]
       }
       country_flags: {
         Row: {
@@ -4946,13 +4586,6 @@ export type Database = {
             foreignKeyName: "course_played_ticks_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "course_played_ticks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -5196,13 +4829,6 @@ export type Database = {
             foreignKeyName: "course_ratings_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "course_ratings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -5260,13 +4886,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "course_request_followers_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "course_request_followers_user_id_fkey"
@@ -5396,13 +5015,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "course_requests_home_club_for_user_id_fkey"
-            columns: ["home_club_for_user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "course_requests_home_club_for_user_id_fkey"
@@ -7093,13 +6705,6 @@ export type Database = {
             foreignKeyName: "follows_follower_user_fk"
             columns: ["follower_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "follows_follower_user_fk"
-            columns: ["follower_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -7224,70 +6829,6 @@ export type Database = {
         }
         Relationships: []
       }
-      gam_badge_catalogue: {
-        Row: {
-          category: string
-          color_token: string
-          counter_metric: string | null
-          counter_tiers: Json | null
-          created_at: string
-          description: string
-          display_order: number
-          icon_name: string
-          id: string
-          is_active: boolean
-          kind: string
-          rarity: string
-          season_end: string | null
-          season_start: string | null
-          threshold_field: string | null
-          threshold_op: string | null
-          threshold_value: number | null
-          title: string
-        }
-        ComputedFields: never
-        Insert: {
-          category: string
-          color_token?: string
-          counter_metric?: string | null
-          counter_tiers?: Json | null
-          created_at?: string
-          description: string
-          display_order?: number
-          icon_name: string
-          id: string
-          is_active?: boolean
-          kind: string
-          rarity: string
-          season_end?: string | null
-          season_start?: string | null
-          threshold_field?: string | null
-          threshold_op?: string | null
-          threshold_value?: number | null
-          title: string
-        }
-        Update: {
-          category?: string
-          color_token?: string
-          counter_metric?: string | null
-          counter_tiers?: Json | null
-          created_at?: string
-          description?: string
-          display_order?: number
-          icon_name?: string
-          id?: string
-          is_active?: boolean
-          kind?: string
-          rarity?: string
-          season_end?: string | null
-          season_start?: string | null
-          threshold_field?: string | null
-          threshold_op?: string | null
-          threshold_value?: number | null
-          title?: string
-        }
-        Relationships: []
-      }
       gam_course_legends: {
         Row: {
           attained_at: string
@@ -7371,13 +6912,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_course_legends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "gam_course_legends_user_id_fkey"
@@ -7491,13 +7025,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_evaluation_queue_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "gam_evaluation_queue_user_id_fkey"
@@ -7719,13 +7246,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_notification_outbox_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "gam_notification_outbox_user_id_fkey"
@@ -8023,13 +7543,6 @@ export type Database = {
             foreignKeyName: "gam_round_stats_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "gam_round_stats_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -8069,259 +7582,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      gam_streaks: {
-        Row: {
-          best_count: number
-          best_ended_at: string | null
-          best_started_at: string | null
-          current_count: number
-          current_started_at: string | null
-          freeze_credits: number
-          freeze_refill_at: string | null
-          is_active: boolean
-          last_freeze_used_at: string | null
-          last_updated_round_id: string | null
-          streak_type: string
-          unit: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          best_count?: number
-          best_ended_at?: string | null
-          best_started_at?: string | null
-          current_count?: number
-          current_started_at?: string | null
-          freeze_credits?: number
-          freeze_refill_at?: string | null
-          is_active?: boolean
-          last_freeze_used_at?: string | null
-          last_updated_round_id?: string | null
-          streak_type: string
-          unit: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          best_count?: number
-          best_ended_at?: string | null
-          best_started_at?: string | null
-          current_count?: number
-          current_started_at?: string | null
-          freeze_credits?: number
-          freeze_refill_at?: string | null
-          is_active?: boolean
-          last_freeze_used_at?: string | null
-          last_updated_round_id?: string | null
-          streak_type?: string
-          unit?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gam_streaks_last_updated_round_id_fkey"
-            columns: ["last_updated_round_id"]
-            isOneToOne: false
-            referencedRelation: "whs_friend_course_bests"
-            referencedColumns: ["best_score_id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_last_updated_round_id_fkey"
-            columns: ["last_updated_round_id"]
-            isOneToOne: false
-            referencedRelation: "whs_scores"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      gam_user_badges: {
-        Row: {
-          badge_id: string
-          counter_tier: number | null
-          counter_value: number | null
-          created_at: string
-          earned_at: string
-          first_seen_at: string | null
-          id: string
-          is_visible: boolean
-          seen_by_user: boolean
-          trigger_whs_score_id: string | null
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          badge_id: string
-          counter_tier?: number | null
-          counter_value?: number | null
-          created_at?: string
-          earned_at?: string
-          first_seen_at?: string | null
-          id?: string
-          is_visible?: boolean
-          seen_by_user?: boolean
-          trigger_whs_score_id?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          badge_id?: string
-          counter_tier?: number | null
-          counter_value?: number | null
-          created_at?: string
-          earned_at?: string
-          first_seen_at?: string | null
-          id?: string
-          is_visible?: boolean
-          seen_by_user?: boolean
-          trigger_whs_score_id?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gam_user_badges_badge_id_fkey"
-            columns: ["badge_id"]
-            isOneToOne: false
-            referencedRelation: "gam_badge_catalogue"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_trigger_whs_score_id_fkey"
-            columns: ["trigger_whs_score_id"]
-            isOneToOne: false
-            referencedRelation: "whs_friend_course_bests"
-            referencedColumns: ["best_score_id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_trigger_whs_score_id_fkey"
-            columns: ["trigger_whs_score_id"]
-            isOneToOne: false
-            referencedRelation: "whs_scores"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gam_user_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      gam_user_level_events: {
-        Row: {
-          created_at: string
-          id: string
-          kind: string
-          label: string
-          level: number
-          medals: number
-          seen_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          kind: string
-          label: string
-          level: number
-          medals: number
-          seen_at?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          kind?: string
-          label?: string
-          level?: number
-          medals?: number
-          seen_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
       }
       gam_user_milestones: {
         Row: {
@@ -8356,13 +7616,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_user_milestones_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "gam_user_milestones_user_id_fkey"
@@ -8423,13 +7676,6 @@ export type Database = {
             foreignKeyName: "generic_invite_codes_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "generic_invite_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -8483,13 +7729,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "generic_invite_sends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "generic_invite_sends_user_id_fkey"
@@ -9132,13 +8371,6 @@ export type Database = {
             foreignKeyName: "honour_events_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "honour_events_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -9189,13 +8421,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "honour_exclusions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "honour_exclusions_user_id_fkey"
@@ -9322,13 +8547,6 @@ export type Database = {
             foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
             columns: ["inviter_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -9359,13 +8577,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "invite_link_joins_joined_user_id_fkey"
@@ -9814,13 +9025,6 @@ export type Database = {
             foreignKeyName: "member_honours_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "member_honours_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -9945,13 +9149,6 @@ export type Database = {
             foreignKeyName: "member_invites_inviter_user_id_fkey"
             columns: ["inviter_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "member_invites_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -9982,13 +9179,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "member_invites_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "member_invites_joined_user_id_fkey"
@@ -10022,6 +9212,9 @@ export type Database = {
       }
       member_status: {
         Row: {
+          at_risk: boolean
+          at_risk_since: string | null
+          at_risk_tier: string | null
           idx: number
           line_top1: number
           line_top10: number
@@ -10036,6 +9229,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          at_risk?: boolean
+          at_risk_since?: string | null
+          at_risk_tier?: string | null
           idx: number
           line_top1: number
           line_top10: number
@@ -10049,6 +9245,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          at_risk?: boolean
+          at_risk_since?: string | null
+          at_risk_tier?: string | null
           idx?: number
           line_top1?: number
           line_top10?: number
@@ -10068,13 +9267,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "member_status_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "member_status_user_id_fkey"
@@ -10533,13 +9725,6 @@ export type Database = {
             foreignKeyName: "notifications_actor_fk"
             columns: ["actor_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "notifications_actor_fk"
-            columns: ["actor_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -10570,13 +9755,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "notifications_user_fk"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "notifications_user_fk"
@@ -10702,13 +9880,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "owgr_event_course_map_matched_by_fkey"
-            columns: ["matched_by"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "owgr_event_course_map_matched_by_fkey"
@@ -11981,13 +11152,6 @@ export type Database = {
             foreignKeyName: "post_video_credits_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "post_video_credits_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -12352,20 +11516,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "posts_achievement_id_fkey"
-            columns: ["achievement_id"]
-            isOneToOne: false
-            referencedRelation: "achievements"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "posts_achievement_id_fkey"
-            columns: ["achievement_id"]
-            isOneToOne: false
-            referencedRelation: "user_achievements_view"
-            referencedColumns: ["achievement_id"]
-          },
-          {
             foreignKeyName: "posts_attached_score_id_fkey"
             columns: ["attached_score_id"]
             isOneToOne: false
@@ -12413,13 +11563,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "posts_user_profile_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "posts_user_profile_id_fkey"
@@ -12644,13 +11787,6 @@ export type Database = {
             foreignKeyName: "pro_bag_items_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "pro_bag_items_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -12753,13 +11889,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "pro_career_moments_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "pro_career_moments_user_id_fkey"
@@ -12925,13 +12054,6 @@ export type Database = {
             foreignKeyName: "pro_events_course_par_set_by_fkey"
             columns: ["course_par_set_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "pro_events_course_par_set_by_fkey"
-            columns: ["course_par_set_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -12962,13 +12084,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "pro_events_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "pro_events_user_id_fkey"
@@ -13048,13 +12163,6 @@ export type Database = {
             foreignKeyName: "pro_partners_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "pro_partners_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -13112,13 +12220,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "pro_question_useful_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "pro_question_useful_user_id_fkey"
@@ -13197,13 +12298,6 @@ export type Database = {
             foreignKeyName: "pro_questions_asker_id_fkey"
             columns: ["asker_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "pro_questions_asker_id_fkey"
-            columns: ["asker_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -13234,13 +12328,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "pro_questions_pro_id_fkey"
-            columns: ["pro_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "pro_questions_pro_id_fkey"
@@ -13301,13 +12388,6 @@ export type Database = {
             foreignKeyName: "pro_score_watchers_pro_id_fkey"
             columns: ["pro_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "pro_score_watchers_pro_id_fkey"
-            columns: ["pro_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -13338,13 +12418,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "pro_score_watchers_watcher_id_fkey"
-            columns: ["watcher_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "pro_score_watchers_watcher_id_fkey"
@@ -13414,13 +12487,6 @@ export type Database = {
             foreignKeyName: "pro_world_rank_history_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "pro_world_rank_history_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -13483,13 +12549,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "pro_world_rank_sources_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "pro_world_rank_sources_user_id_fkey"
@@ -13806,13 +12865,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "push_notification_queue_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "push_notification_queue_user_id_fkey"
@@ -14169,13 +13221,6 @@ export type Database = {
             foreignKeyName: "rivals_rival_user_id_fkey"
             columns: ["rival_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rivals_rival_user_id_fkey"
-            columns: ["rival_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -14206,13 +13251,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "rivals_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "rivals_user_id_fkey"
@@ -14375,13 +13413,6 @@ export type Database = {
             foreignKeyName: "season_badges_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "season_badges_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -14436,22 +13467,8 @@ export type Database = {
             foreignKeyName: "season_pass_tiers_season_id_fkey"
             columns: ["season_id"]
             isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "season_pass_tiers_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
             referencedRelation: "seasons"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "season_pass_tiers_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
           },
           {
             foreignKeyName: "season_pass_tiers_user_id_fkey"
@@ -14459,13 +13476,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "season_pass_tiers_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "season_pass_tiers_user_id_fkey"
@@ -14565,13 +13575,6 @@ export type Database = {
             foreignKeyName: "season_podium_archive_first_place_user_id_fkey"
             columns: ["first_place_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "season_podium_archive_first_place_user_id_fkey"
-            columns: ["first_place_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -14614,13 +13617,6 @@ export type Database = {
             foreignKeyName: "season_podium_archive_second_place_user_id_fkey"
             columns: ["second_place_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "season_podium_archive_second_place_user_id_fkey"
-            columns: ["second_place_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -14656,13 +13652,6 @@ export type Database = {
             foreignKeyName: "season_podium_archive_third_place_user_id_fkey"
             columns: ["third_place_user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "season_podium_archive_third_place_user_id_fkey"
-            columns: ["third_place_user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -14686,133 +13675,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      season_rewards: {
-        Row: {
-          badge_icon: string | null
-          created_at: string | null
-          id: string
-          label: string
-          max_rank: number
-          min_rank: number
-          season_id: string
-          tier: string
-        }
-        ComputedFields: never
-        Insert: {
-          badge_icon?: string | null
-          created_at?: string | null
-          id?: string
-          label: string
-          max_rank: number
-          min_rank: number
-          season_id: string
-          tier: string
-        }
-        Update: {
-          badge_icon?: string | null
-          created_at?: string | null
-          id?: string
-          label?: string
-          max_rank?: number
-          min_rank?: number
-          season_id?: string
-          tier?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "season_rewards_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "season_rewards_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "seasons"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "season_rewards_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
-          },
-        ]
-      }
-      season_shop_items: {
-        Row: {
-          category: string | null
-          cost: number
-          created_at: string | null
-          description: string | null
-          icon_url: string | null
-          id: string
-          is_active: boolean | null
-          is_premium_only: boolean | null
-          name: string
-          preview_url: string | null
-          rarity: string | null
-          season_id: string | null
-          sort_order: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          category?: string | null
-          cost?: number
-          created_at?: string | null
-          description?: string | null
-          icon_url?: string | null
-          id?: string
-          is_active?: boolean | null
-          is_premium_only?: boolean | null
-          name: string
-          preview_url?: string | null
-          rarity?: string | null
-          season_id?: string | null
-          sort_order?: number | null
-        }
-        Update: {
-          category?: string | null
-          cost?: number
-          created_at?: string | null
-          description?: string | null
-          icon_url?: string | null
-          id?: string
-          is_active?: boolean | null
-          is_premium_only?: boolean | null
-          name?: string
-          preview_url?: string | null
-          rarity?: string | null
-          season_id?: string | null
-          sort_order?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "season_shop_items_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "season_shop_items_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "seasons"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "season_shop_items_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
           },
         ]
       }
@@ -14847,22 +13709,8 @@ export type Database = {
             foreignKeyName: "season_wrap_cards_season_id_fkey"
             columns: ["season_id"]
             isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "season_wrap_cards_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
             referencedRelation: "seasons"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "season_wrap_cards_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
           },
           {
             foreignKeyName: "season_wrap_cards_user_id_fkey"
@@ -14870,13 +13718,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "season_wrap_cards_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "season_wrap_cards_user_id_fkey"
@@ -16663,13 +15504,6 @@ export type Database = {
             foreignKeyName: "streaks_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "streaks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -17368,13 +16202,6 @@ export type Database = {
             foreignKeyName: "top_ten_current_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "top_ten_current_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -17440,13 +16267,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "top_ten_feed_state_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "top_ten_feed_state_user_id_fkey"
@@ -17529,13 +16349,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "top_ten_posts_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "top_ten_posts_owner_id_fkey"
@@ -17647,13 +16460,6 @@ export type Database = {
             foreignKeyName: "top_ten_reactions_reactor_id_profiles_fkey"
             columns: ["reactor_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "top_ten_reactions_reactor_id_profiles_fkey"
-            columns: ["reactor_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -17684,13 +16490,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "top_ten_reactions_target_user_id_profiles_fkey"
-            columns: ["target_user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "top_ten_reactions_target_user_id_profiles_fkey"
@@ -18310,13 +17109,6 @@ export type Database = {
             foreignKeyName: "tour_tee_alerts_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "tour_tee_alerts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -18738,121 +17530,6 @@ export type Database = {
         }
         Relationships: []
       }
-      user_achievements: {
-        Row: {
-          achievement_id: string
-          achievement_type: string | null
-          id: string
-          source_context: Json | null
-          unlocked_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          achievement_id: string
-          achievement_type?: string | null
-          id?: string
-          source_context?: Json | null
-          unlocked_at?: string | null
-          user_id: string
-        }
-        Update: {
-          achievement_id?: string
-          achievement_type?: string | null
-          id?: string
-          source_context?: Json | null
-          unlocked_at?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_achievements_achievement_id_fkey"
-            columns: ["achievement_id"]
-            isOneToOne: false
-            referencedRelation: "achievements"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_achievements_achievement_id_fkey"
-            columns: ["achievement_id"]
-            isOneToOne: false
-            referencedRelation: "user_achievements_view"
-            referencedColumns: ["achievement_id"]
-          },
-        ]
-      }
-      user_badge_pins: {
-        Row: {
-          badge_id: string
-          created_at: string
-          id: string
-          pinned_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          badge_id: string
-          created_at?: string
-          id?: string
-          pinned_at?: string
-          user_id: string
-        }
-        Update: {
-          badge_id?: string
-          created_at?: string
-          id?: string
-          pinned_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_badge_pins_badge_id_fkey"
-            columns: ["badge_id"]
-            isOneToOne: false
-            referencedRelation: "badges"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_badges: {
-        Row: {
-          badge_id: string
-          created_at: string | null
-          earned_at: string | null
-          id: string
-          is_notified: boolean | null
-          progress_value: number | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          badge_id: string
-          created_at?: string | null
-          earned_at?: string | null
-          id?: string
-          is_notified?: boolean | null
-          progress_value?: number | null
-          user_id: string
-        }
-        Update: {
-          badge_id?: string
-          created_at?: string | null
-          earned_at?: string | null
-          id?: string
-          is_notified?: boolean | null
-          progress_value?: number | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_badges_badge_id_fkey"
-            columns: ["badge_id"]
-            isOneToOne: false
-            referencedRelation: "badges"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       user_bag: {
         Row: {
           brand: string
@@ -18895,13 +17572,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_bag_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_bag_user_id_fkey"
@@ -19000,13 +17670,6 @@ export type Database = {
             foreignKeyName: "user_challenge_progress_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_challenge_progress_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -19083,78 +17746,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "round_post_like_count_drift"
             referencedColumns: ["post_id"]
-          },
-        ]
-      }
-      user_cosmetic_unlocks: {
-        Row: {
-          id: string
-          item_id: string | null
-          unlocked_at: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          id?: string
-          item_id?: string | null
-          unlocked_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          id?: string
-          item_id?: string | null
-          unlocked_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_cosmetic_unlocks_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "season_shop_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_cosmetic_unlocks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_cosmetic_unlocks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_cosmetic_unlocks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_cosmetic_unlocks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_cosmetic_unlocks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_cosmetic_unlocks_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -19259,13 +17850,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_course_tracker_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_course_tracker_user_id_fkey"
@@ -19455,13 +18039,6 @@ export type Database = {
             foreignKeyName: "user_exploration_stats_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_exploration_stats_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -19548,13 +18125,6 @@ export type Database = {
             foreignKeyName: "user_follows_follower_fk"
             columns: ["follower_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_follows_follower_fk"
-            columns: ["follower_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -19585,13 +18155,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_follows_following_fk"
-            columns: ["following_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_follows_following_fk"
@@ -19661,13 +18224,6 @@ export type Database = {
             foreignKeyName: "user_friends_friend_fk"
             columns: ["friend_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_friends_friend_fk"
-            columns: ["friend_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -19698,13 +18254,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_friends_user_fk"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_friends_user_fk"
@@ -19782,13 +18331,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_hall_of_fame_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_hall_of_fame_user_id_fkey"
@@ -19874,13 +18416,6 @@ export type Database = {
             foreignKeyName: "user_handicap_history_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_handicap_history_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -19951,13 +18486,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_home_clubs_user_profile_id_fkey"
-            columns: ["user_profile_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_home_clubs_user_profile_id_fkey"
@@ -20698,13 +19226,6 @@ export type Database = {
             foreignKeyName: "user_rank_snapshots_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_rank_snapshots_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -20856,13 +19377,6 @@ export type Database = {
             foreignKeyName: "user_rivals_rival_id_fkey"
             columns: ["rival_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_rivals_rival_id_fkey"
-            columns: ["rival_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -20893,13 +19407,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_rivals_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_rivals_user_id_fkey"
@@ -20988,13 +19495,6 @@ export type Database = {
             foreignKeyName: "user_season_currency_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_season_currency_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -21058,22 +19558,8 @@ export type Database = {
             foreignKeyName: "user_season_results_season_id_fkey"
             columns: ["season_id"]
             isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "user_season_results_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
             referencedRelation: "seasons"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_season_results_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
           },
         ]
       }
@@ -21152,13 +19638,6 @@ export type Database = {
             foreignKeyName: "user_season_stats_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_season_stats_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -21207,64 +19686,10 @@ export type Database = {
             foreignKeyName: "user_seen_season_recaps_season_id_fkey"
             columns: ["season_id"]
             isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "user_seen_season_recaps_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
             referencedRelation: "seasons"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "user_seen_season_recaps_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
-          },
         ]
-      }
-      user_streaks: {
-        Row: {
-          created_at: string
-          current_streak_months: number
-          current_streak_start: string | null
-          id: string
-          last_activity_month: string | null
-          longest_streak_end: string | null
-          longest_streak_months: number
-          longest_streak_start: string | null
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          current_streak_months?: number
-          current_streak_start?: string | null
-          id?: string
-          last_activity_month?: string | null
-          longest_streak_end?: string | null
-          longest_streak_months?: number
-          longest_streak_start?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          current_streak_months?: number
-          current_streak_start?: string | null
-          id?: string
-          last_activity_month?: string | null
-          longest_streak_end?: string | null
-          longest_streak_months?: number
-          longest_streak_start?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
       }
       user_suggestion_dismissals: {
         Row: {
@@ -21445,13 +19870,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "user_top10_exclusions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_top10_exclusions_user_id_fkey"
@@ -21805,22 +20223,8 @@ export type Database = {
             foreignKeyName: "weekly_challenge_ladder_season_id_fkey"
             columns: ["season_id"]
             isOneToOne: false
-            referencedRelation: "season_leaderboard_view"
-            referencedColumns: ["season_id"]
-          },
-          {
-            foreignKeyName: "weekly_challenge_ladder_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
             referencedRelation: "seasons"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "weekly_challenge_ladder_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "user_season_xp_view"
-            referencedColumns: ["season_id"]
           },
           {
             foreignKeyName: "weekly_challenge_ladder_user_id_fkey"
@@ -21828,13 +20232,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "weekly_challenge_ladder_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "weekly_challenge_ladder_user_id_fkey"
@@ -21899,13 +20296,6 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "welcome_messages_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "welcome_messages_user_id_fkey"
@@ -23192,13 +21582,6 @@ export type Database = {
             foreignKeyName: "whs_to_golf_course_map_reviewed_by_fkey"
             columns: ["reviewed_by"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "whs_to_golf_course_map_reviewed_by_fkey"
-            columns: ["reviewed_by"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -23368,13 +21751,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "business_profile_events_business_id_fkey"
-            columns: ["business_profile_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "business_profile_events_business_id_fkey"
@@ -23601,13 +21977,6 @@ export type Database = {
             foreignKeyName: "gam_course_legends_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "gam_course_legends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -23633,24 +22002,6 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
-      }
-      gam_friend_handicap_leaderboard_view: {
-        Row: {
-          badges_earned: number | null
-          eg_app_connected: boolean | null
-          eg_handicap_index: number | null
-          home_club: string | null
-          legend_titles: number | null
-          lifetime_birdies: number | null
-          lifetime_eagles: number | null
-          lifetime_holes_in_one: number | null
-          lifetime_rounds: number | null
-          lifetime_sub_80s: number | null
-          profile_photo_url: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Relationships: []
       }
       gam_rivalry_results_flat_view: {
         Row: {
@@ -23709,13 +22060,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_round_stats_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "gam_round_stats_user_id_fkey"
@@ -23804,13 +22148,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "gam_course_legends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "gam_course_legends_user_id_fkey"
@@ -24063,13 +22400,6 @@ export type Database = {
             foreignKeyName: "posts_user_profile_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "posts_user_profile_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -24119,13 +22449,6 @@ export type Database = {
             foreignKeyName: "posts_user_profile_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "posts_user_profile_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "public_golfer_blurbs"
             referencedColumns: ["user_id"]
           },
@@ -24165,18 +22488,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      season_leaderboard_view: {
-        Row: {
-          season_id: string | null
-          season_name: string | null
-          season_rank: number | null
-          season_slug: string | null
-          total_xp: number | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Relationships: []
       }
       sr_tournament_course_resolution: {
         Row: {
@@ -24226,24 +22537,6 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
-      user_achievements_view: {
-        Row: {
-          achievement_id: string | null
-          category: string | null
-          code: string | null
-          description: string | null
-          icon_key: string | null
-          is_unlocked: boolean | null
-          name: string | null
-          points: number | null
-          sort_order: number | null
-          source_context: Json | null
-          unlocked_at: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
       user_course_activity: {
         Row: {
           course_id: string | null
@@ -24263,17 +22556,6 @@ export type Database = {
         Row: {
           u1: string | null
           u2: string | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
-      user_season_xp_view: {
-        Row: {
-          season_id: string | null
-          season_name: string | null
-          season_slug: string | null
-          total_xp: number | null
-          user_id: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -24348,13 +22630,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "featured_creators"
             referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "course_ratings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "gam_friend_handicap_leaderboard_view"
-            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "course_ratings_user_id_fkey"
@@ -25856,6 +24131,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      emit_status_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       enablelongtransactions: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -25863,10 +24142,6 @@ export type Database = {
       ensure_round_post: { Args: { p_whs_score_id: string }; Returns: string }
       ensure_user_season_stats: { Args: { p_user_id: string }; Returns: string }
       equals: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
-      evaluate_user_top100_badges: {
-        Args: { p_user_id: string }
-        Returns: undefined
-      }
       expire_pings: { Args: Record<PropertyKey, never>; Returns: undefined }
       explore_courses_by_rating: {
         Args: {
@@ -25967,17 +24242,10 @@ export type Database = {
         Args: { p_business_id: string; p_reason?: string; p_state: string }
         Returns: undefined
       }
+      fmt_index: { Args: { p: number }; Returns: string }
       friend_content_nightly: {
         Args: Record<PropertyKey, never>
         Returns: Json
-      }
-      gam_badge_population_share: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          badge_id: string
-          denominator: number
-          holders: number
-        }[]
       }
       gam_delta_index_guard: { Args: { p_move: number }; Returns: number }
       gam_legend_category_label: {
@@ -25985,7 +24253,6 @@ export type Database = {
         Returns: string
       }
       gam_lock_for_eval: { Args: { p_whs_score_id: string }; Returns: boolean }
-      gam_mark_badge_seen: { Args: { p_badge_id: string }; Returns: undefined }
       gam_requeue_scores: { Args: { p_score_ids: string[] }; Returns: number }
       gam_reset_user: {
         Args: { p_user_id: string }
@@ -28060,16 +26327,6 @@ export type Database = {
           post_id: string
         }[]
       }
-      get_friends_who_earned_badge: {
-        Args: { p_badge_id: string; p_limit?: number; p_viewer_user_id: string }
-        Returns: {
-          earned_at: string
-          friend_avatar_url: string
-          friend_name: string
-          friend_tier: number
-          friend_user_id: string
-        }[]
-      }
       get_friends_who_held_legend: {
         Args: {
           p_category: string
@@ -28086,7 +26343,6 @@ export type Database = {
           value: number
         }[]
       }
-      get_gam_launch_payload: { Args: { p_user_id: string }; Returns: Json }
       get_global_country_breakdown: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {
@@ -28108,14 +26364,6 @@ export type Database = {
           media_id: string
           post_id: string
           poster_url: string
-        }[]
-      }
-      get_global_medal_rank: {
-        Args: { p_user_id: string }
-        Returns: {
-          global_rank: number
-          medals: number
-          total_players: number
         }[]
       }
       get_handicap_cuts:
@@ -28579,6 +26827,7 @@ export type Database = {
           value: number
         }[]
       }
+      get_member_status: { Args: { p_user_id: string }; Returns: Json }
       get_message_badge_count: { Args: { p_user_id: string }; Returns: number }
       get_my_coach: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_coach_requests: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -28885,22 +27134,6 @@ export type Database = {
           rounds: number
           thirds: Json
           worst_courses: Json
-        }[]
-      }
-      get_my_streaks: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          best_count: number
-          best_ended_at: string
-          best_started_at: string
-          current_count: number
-          current_started_at: string
-          freeze_credits: number
-          freeze_refill_at: string
-          is_active: boolean
-          recent_activity_days: number[]
-          streak_type: string
-          unit: string
         }[]
       }
       get_my_suspension_status: {
@@ -30801,28 +29034,7 @@ export type Database = {
         Returns: number
       }
       get_unseen_honours: { Args: Record<PropertyKey, never>; Returns: Json }
-      get_user_achievements_for_viewer: {
-        Args: { p_user_id: string }
-        Returns: {
-          badge_id: string
-          category: string
-          color_token: string
-          counter_metric: string
-          counter_tier: number
-          counter_tiers: Json
-          counter_value: number
-          description: string
-          display_order: number
-          earned_at: string
-          first_seen_at: string
-          icon_name: string
-          is_earned: boolean
-          kind: string
-          rarity: string
-          seen_by_user: boolean
-          title: string
-        }[]
-      }
+      get_unseen_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_user_business_ids: {
         Args: { p_user_profile_id: string }
         Returns: string[]
@@ -30868,19 +29080,6 @@ export type Database = {
           season_id: string
           season_name: string
           zone_type: string
-        }[]
-      }
-      get_user_combination_achievements: {
-        Args: { p_user_id: string }
-        Returns: {
-          achievement_id: string
-          achievement_name: string
-          current_progress: number
-          description: string
-          is_earned: boolean
-          progress_details: Json
-          target_value: number
-          tier_name: string
         }[]
       }
       get_user_course_anchored_content: {
@@ -30944,7 +29143,6 @@ export type Database = {
           top_10_positions: number
         }[]
       }
-      get_user_medal_count: { Args: { p_user_id: string }; Returns: number }
       get_user_mention_signals_30d: {
         Args: { p_since: string; p_user_id: string }
         Returns: {
@@ -30987,43 +29185,6 @@ export type Database = {
       get_user_position_change: {
         Args: { p_days_back?: number; p_user_id: string }
         Returns: number
-      }
-      get_user_recent_achievements: {
-        Args: { limit_param?: number; user_id_param: string }
-        Returns: {
-          achievement_data: Json
-          achievement_type: string
-          created_at: string
-          id: string
-        }[]
-      }
-      get_user_streak_achievements: {
-        Args: { p_user_id: string }
-        Returns: {
-          achievement_id: string
-          achievement_name: string
-          current_progress: number
-          earned_at: string
-          is_earned: boolean
-          threshold_months: number
-          tier_name: string
-        }[]
-      }
-      get_user_streaks: {
-        Args: { p_user_id: string }
-        Returns: {
-          best_count: number
-          best_ended_at: string
-          best_started_at: string
-          current_count: number
-          current_started_at: string
-          freeze_credits: number
-          freeze_refill_at: string
-          is_active: boolean
-          recent_activity_days: number[]
-          streak_type: string
-          unit: string
-        }[]
       }
       get_user_tier_unlocks: {
         Args: { p_user_id: string }
@@ -31147,13 +29308,6 @@ export type Database = {
           already_joined: boolean
           show_count: boolean
           total: number
-        }[]
-      }
-      get_wall_medals: {
-        Args: { p_user_ids: string[] }
-        Returns: {
-          medals: number
-          user_id: string
         }[]
       }
       get_watch_businesses: {
@@ -31926,10 +30080,6 @@ export type Database = {
           status: string
         }[]
       }
-      log_user_achievement: {
-        Args: { p_event: string; p_metadata: Json; p_user_id: string }
-        Returns: undefined
-      }
       longtransactionsenabled: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -32325,6 +30475,7 @@ export type Database = {
         Returns: undefined
       }
       notify_video_credits: { Args: { p_post_id: string }; Returns: undefined }
+      ordinal: { Args: { p: number }; Returns: string }
       ordinal_en: { Args: { n: number }; Returns: string }
       owgr_auto_match: { Args: { p_id: string }; Returns: string }
       owgr_country_matches: {
@@ -33694,6 +31845,9 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      status_pct: { Args: { p_tier: string }; Returns: string }
+      status_pool_label: { Args: { p_pool: string }; Returns: string }
+      status_tier_rank: { Args: { p_tier: string }; Returns: number }
       stop_coach: { Args: Record<PropertyKey, never>; Returns: undefined }
       submit_course_review_v2: {
         Args: {
