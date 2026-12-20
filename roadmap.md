@@ -613,3 +613,12 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - [ ] Then D1, D3, M1.
 - [ ] Phase 5 (not started): six unreviewed map rows holding 168 rounds; "Tournament Course" is one row standing in for many courses; where an admin would see them.
 - [ ] Standing list: Ben to rule which items come off and which get a dedicated pass (proposal sent in chat).
+
+## Brief 224 — Honours Phase 1, Stage A (20 Dec 2026)
+- [x] Old achievement system removed from the app, the evaluator, the dispatcher and the daily editorial; 25 new checks; build OK.
+- [x] Four quarters, each committed: 15,694 / 1,202, 15 failing (all pin what the brief changes).
+- [ ] Waits on Ben: approve `.lovable/reviews/brief224/proposed-test-edits.diff` (15 failing checks in 5 files; scratch run 136/136 with it).
+- [ ] Waits on Ben: daily editorial block 2 (Sunday all-time 'top100') kept; brief names block 1 but also the all-time call.
+- [ ] Waits on Ben: outbox status for retired rows (`bundled` used; no `skipped` status exists).
+- [ ] Waits on Ben: should the crown fold count `record_count` rather than rows.
+- [ ] After approval: drop the two optional fields from TheirFormSection's props type.
