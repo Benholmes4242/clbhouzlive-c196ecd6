@@ -619,5 +619,5 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - [x] Four quarters, each committed: 15,694 / 1,202, 15 failing (all pin what the brief changes).
 - [x] Brief 224b: approved test diff applied verbatim; optional friend-sheet fields removed; Sunday all-time top100 editorial and seven unused achievement files deleted; crown figures count records while threshold stays two rows.
 - [x] Project typecheck passes; six affected files pass 165/165; independent review clean. Tour Hub recap untouched; global/courses/handicap editorial paths preserved.
-- [ ] Finish quarters 2–4 and reconcile reports (quarter 1: 3,777/301, clean, committed separately).
+- [x] All quarters committed separately: 3,777/301 + 3,852/301 + 4,051/301 + 4,008/299 = 15,688/1,202, zero failures and uncaught errors. Delta from 15,694: four authorised additions, ten approved parity deletions, one approved rename; no test files added/deleted.
 - [ ] Separate Deno check: 13 pre-existing Supabase-client inference errors remain in daily-editorial-generation; frozen retained blocks not changed to suppress them.

@@ -6,7 +6,9 @@ Approved test diff byte-compared against a scratch application to 248e41ca67: al
 
 ## Verification
 
-Required project command: `oj typecheck -b --noEmit`, exit 0. Focused six-file run: 165 checks passed. Independent review: clean, zero findings. Quarters 1–3: 3,777/301, 3,852/301 and 4,051/301, zero failures and no uncaught errors; each report committed before starting the next quarter. Quarter 4 pending.
+Required project command: `oj typecheck -b --noEmit`, exit 0. Focused six-file run: 165 checks passed. Independent review: clean, zero findings. Quarters 1–4: 3,777/301, 3,852/301, 4,051/301 and 4,008/299, zero failures and no uncaught errors; each report committed separately before the next quarter. Final total: 15,688 passed / 15,688 checks / 1,202 files / 0 failing / 0 uncaught.
+
+Suite command (N = 1, 2, 3, 4): `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile.json=/tmp/q224b/shardN.json`.
 
 No running-app check or live editorial execution was attempted. Whole-suite isolation from live database requests is not established; the pre-existing isolation audit remains outside this brief.
 
@@ -16,7 +18,7 @@ Four Tour recap files (useSeasonRecap, OverviewHero, OverviewHybridRecap, Season
 
 ## Test reconciliation
 
-Before: 15,694 checks / 1,202 files / 15 failing / 0 uncaught. Expected after: 15,688 / 1,202. Delta: ten approved generated parity assertions deleted, four new assertions in honoursPhase1.test.tsx (three record-count cases plus the extended deleted-import guard). No test file deleted.
+Before: 15,694 checks / 1,202 files / 15 failing / 0 uncaught. Verified after: 15,688 / 1,202 / 0 failing / 0 uncaught. Delta: ten approved generated parity assertions deleted, four new assertions in honoursPhase1.test.tsx (three record-count cases plus the extended deleted-import guard). No test file deleted.
 
 Added in honoursPhase1.test.tsx:
 - "a legend_earned row with record_count 3 plus a legend_lost row reads 4 crown changes, took 3 and lost 1 (Brief 224b)" — ruled record-weighted heading and second line.
@@ -63,7 +65,7 @@ Rewritten assertions (approved diff): "friend sheet: no badges or streaks text" 
 - `src/test/removeBadges1.test.tsx`
 - `supabase/functions/daily-editorial-generation/index.ts`
 
-Reporting files: roadmap.md and .lovable/reports/brief224b/s1.json; each shard JSON is committed separately.
+Reporting files: roadmap.md, .lovable/reports/brief224b/s1.json, .lovable/reports/brief224b/report.md and .lovable/reports/brief224b/shard1.json through shard4.json; each shard JSON is committed separately.
 
 ## Separate Deno check: unresolved
 

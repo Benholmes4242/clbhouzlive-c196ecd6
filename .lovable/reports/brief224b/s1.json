@@ -12,7 +12,7 @@
     "failing": 0,
     "uncaught": 0
   },
-  "status": "quarters_in_progress",
+  "status": "requested_checks_pass_extra_deno_check_unresolved",
   "typecheck": {
     "command": "oj typecheck -b --noEmit",
     "exit": 0
@@ -62,19 +62,80 @@
       "quarter": 1,
       "checks": 3777,
       "files": 301,
-      "failing": 0
+      "failing": 0,
+      "uncaught": 0
     },
     {
       "quarter": 2,
       "checks": 3852,
       "files": 301,
-      "failing": 0
+      "failing": 0,
+      "uncaught": 0
     },
     {
       "quarter": 3,
       "checks": 4051,
       "files": 301,
-      "failing": 0
+      "failing": 0,
+      "uncaught": 0
+    },
+    {
+      "quarter": 4,
+      "checks": 4008,
+      "files": 299,
+      "failing": 0,
+      "uncaught": 0
     }
-  ]
+  ],
+  "final": {
+    "checks": 15688,
+    "files": 1202,
+    "passed": 15688,
+    "failing": 0,
+    "uncaught": 0
+  },
+  "name_reconciliation": [
+    {
+      "file": "src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts",
+      "added_names": [],
+      "removed_names": [
+        "notifRoute parity with activityLinks 'rival_played' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'streak_broken' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'streak_at_risk' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'streak_freeze_applied' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'level_up' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'level_near' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'status_at_risk' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'status_reclaimed' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'badge_earned' resolves identically in both routers",
+        "notifRoute parity with activityLinks 'rival_played without a course id' is inert on the client and falls back on push"
+      ]
+    },
+    {
+      "file": "src/test/honoursPhase1.test.tsx",
+      "added_names": [
+        "Brief 224 (c) crown changes from one round fold into one row a legend_earned row with record_count 3 plus a legend_lost row reads 4 crown changes, took 3 and lost 1 (Brief 224b)",
+        "Brief 224 (c) crown changes from one round fold into one row a missing or zero record_count counts as 1 (Brief 224b)",
+        "Brief 224 (c) crown changes from one round fold into one row a lone row with record_count 3 is not folded (Brief 224b)",
+        "Brief 224 (g) nothing imports the removed folders no file under src imports a hook deleted by Brief 224b, and the Tour Hub season recap is still there"
+      ],
+      "removed_names": []
+    },
+    {
+      "file": "src/test/removeBadges1.test.tsx",
+      "added_names": [
+        "REMOVE_BADGES_1 activity: badge_earned and streak rows are dropped and do not count as unread"
+      ],
+      "removed_names": [
+        "REMOVE_BADGES_1 activity: badge_earned rows are dropped and do not count as unread"
+      ]
+    }
+  ],
+  "test_command": "env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile.json=/tmp/q224b/shardN.json",
+  "delta": {
+    "added": 4,
+    "deleted": 10,
+    "renamed": 1,
+    "test_files_added_or_deleted": 0
+  }
 }
