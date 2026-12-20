@@ -35,11 +35,11 @@ The background runner completed all four quarters but the expected project recor
 
 This does not satisfy the standing requirement to commit each quarter before starting the next. It is disclosed, not represented as compliant.
 
-## Stop: brief contradictions
+## Resolved timing and attempt-count rulings
 
-1. The brief says **“All times are measured from the member's original attempt, not from the previous retry.”** It also says **“IN SESSION ... 2s, 5s, 15s, 25s - about 47 seconds in total.”** Original-attempt offsets end at about 25 seconds; successive waits sum to 47 seconds. The current implementation follows successive waits (`attemptRules.ts:91–96`). Ben must choose; no deployment until resolved.
+1. Resolved by Ben at 20:26 UTC: session waits are 2/5/15/25 seconds, expressed as approximate elapsed retry times **2s, 7s, 22s, 47s** after the first try. The brief's original-attempt offset wording applies to background rungs only. The current implementation already follows those waits (`attemptRules.ts:91–96`); no logic or test rewrite is needed. Background offsets and ±20% jitter stay unchanged. Ben's authoritative recovery window is 47 seconds, not 25 seconds.
 
-2. The brief lists four in-session retries and ten background rungs, then says **“Fourteen attempts across twelve hours, then stop.”** Including the original tap gives fifteen attempts. The current modules number fourteen retries plus the original tap. Ben must choose whether the original tap counts toward fourteen; no rung is silently removed.
+2. Resolved by Ben at 20:27 UTC: **fourteen retries plus the original tap, fifteen attempts total**. Keep all four in-session and ten background rungs. The current modules already number retries that way; no rung is removed. References to fourteen attempts in the new test's descriptive text reflect the original brief, not the resolved total; no existing assertion was silently rewritten.
 
 ## Additional known unfinished defect
 

@@ -1,7 +1,8 @@
 # Connect-flow retry brief — release held
 - [x] In-session retries written; 19 new checks and 81 focused checks passed. Full suite: 16,038 tests / 1,209 files / 0 failures, against 16,019 / 1,208. No existing tests changed.
 - [x] Four passing quarter records recovered and committed separately after the run; they were not committed between quarters as required. Report: .lovable/reports/connect-ladder/report.md.
-- [ ] Ben: resolve original-attempt offsets versus 47-second waits, and fourteen total attempts versus fourteen listed retries.
+- [x] Ben ruled at 20:26 UTC: session waits 2/5/15/25 seconds, expressed as approximate elapsed retries at 2/7/22/47 seconds. Background offsets alone use the original attempt; current waits already match.
+- [x] Ben ruled at 20:27 UTC: fourteen retries plus the original tap, fifteen attempts total. Keep all four session and ten background rungs.
 - [ ] Before release: correct the unwired background gate's 14.4-hour allowance to the ruled twelve-hour end and add a regression; reconcile it with the final-rung ruling.
 - [ ] Ben: supply the pending-connect store/attempt-column definitions and current consent-table definition/error; no SQL run or migration written.
 - [ ] Ben: exact consent addition, short/long pending wording, success push, terminal wording and token-gap wording. Existing legally operative consent text remains unchanged.
