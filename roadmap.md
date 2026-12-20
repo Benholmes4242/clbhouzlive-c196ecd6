@@ -617,8 +617,7 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 ## Brief 224 — Honours Phase 1, Stage A (20 Dec 2026)
 - [x] Old achievement system removed from the app, the evaluator, the dispatcher and the daily editorial; 25 new checks; build OK.
 - [x] Four quarters, each committed: 15,694 / 1,202, 15 failing (all pin what the brief changes).
-- [ ] Waits on Ben: approve `.lovable/reviews/brief224/proposed-test-edits.diff` (15 failing checks in 5 files; scratch run 136/136 with it).
-- [ ] Waits on Ben: daily editorial block 2 (Sunday all-time 'top100') kept; brief names block 1 but also the all-time call.
-- [ ] Waits on Ben: outbox status for retired rows (`bundled` used; no `skipped` status exists).
-- [ ] Waits on Ben: should the crown fold count `record_count` rather than rows.
-- [ ] After approval: drop the two optional fields from TheirFormSection's props type.
+- [x] Brief 224b: approved test diff applied verbatim; optional friend-sheet fields removed; Sunday all-time top100 editorial and seven unused achievement files deleted; crown figures count records while threshold stays two rows.
+- [x] Project typecheck passes; six affected files pass 165/165; independent review clean. Tour Hub recap untouched; global/courses/handicap editorial paths preserved.
+- [ ] Finish quarters 2–4 and reconcile reports (quarter 1: 3,777/301, clean, committed separately).
+- [ ] Separate Deno check: 13 pre-existing Supabase-client inference errors remain in daily-editorial-generation; frozen retained blocks not changed to suppress them.

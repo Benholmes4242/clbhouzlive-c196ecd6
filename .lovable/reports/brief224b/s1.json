@@ -1,0 +1,54 @@
+{
+  "brief": "224b",
+  "baseline": {
+    "checks": 15694,
+    "files": 1202,
+    "failing": 15,
+    "uncaught": 0
+  },
+  "expected": {
+    "checks": 15688,
+    "files": 1202,
+    "failing": 0,
+    "uncaught": 0
+  },
+  "status": "quarters_in_progress",
+  "typecheck": {
+    "command": "oj typecheck -b --noEmit",
+    "exit": 0
+  },
+  "focused": {
+    "checks": 165,
+    "files": 6,
+    "failing": 0
+  },
+  "approved_diff": "Applied verbatim; byte-compared all six existing test/fixture paths against a scratch application to 248e41ca67. honoursPhase1.test.tsx separately changed as expressly authorised.",
+  "deleted_files": [
+    "src/config/achievementTaglines.ts",
+    "src/hooks/gam/useUnseenLevelUps.ts",
+    "src/hooks/gam/useUserAchievements.ts",
+    "src/hooks/useAchievementToasts.ts",
+    "src/hooks/useSeasonRecap.ts",
+    "src/hooks/useSeasonWrap.ts",
+    "src/hooks/useUserAchievements.ts"
+  ],
+  "changed_files": [
+    "src/components/friend-sheet/parts/TheirFormSection.tsx",
+    "src/features/activity-v2/activityFoldRules.ts",
+    "src/features/activity-v2/components/ActivityBurstRow.tsx",
+    "src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts",
+    "src/test/brief168.test.tsx",
+    "src/test/brief18EyebrowInk.test.tsx",
+    "src/test/fixtures/brief18EyebrowSites.json",
+    "src/test/g2fActivityHeader.test.tsx",
+    "src/test/honoursPhase1.test.tsx",
+    "src/test/removeBadges1.test.tsx",
+    "supabase/functions/daily-editorial-generation/index.ts"
+  ],
+  "review": "clean, zero findings",
+  "extra_deno_check": {
+    "exit": 1,
+    "errors": 13,
+    "note": "Existing Supabase-client inference errors; previous snapshot also failed (16 errors). Required project typecheck passes. Retained editorial blocks not changed."
+  }
+}
