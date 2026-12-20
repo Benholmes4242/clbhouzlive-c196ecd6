@@ -23,7 +23,8 @@ import {
   EgApiError,
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds, coerceHandicapIndex } from "../_shared/whs-fetch-core.ts";
-import { readConsentRecord, linkConsentRecord } from "../_shared/whsConsent.ts";
+import { readConsentRecord, linkConsentRecord, findPendingConsent } from "../_shared/whsConsent.ts";
+import { adoptConnectAttempt } from "../_shared/whsConnectAttempt.ts";
 import { recordPasswordDeletion } from "../_shared/vaultDeletion.ts";
 import { consentRowRefusal } from "../_shared/whsConsentRules.ts";
 
@@ -82,6 +83,9 @@ interface ConnectRequest {
   /** The consent row whs-record-consent wrote when Connect was tapped. Read
    *  back and checked here; never trusted as sent. Absent on "Sign in again". */
   consent_id?: unknown;
+  /** The attempt row whs-record-consent opened for the same tap. Carried on
+   *  here when it is the member's own and still open; otherwise ignored. */
+  attempt_id?: unknown;
 }
 
 interface ConnectSuccess {
@@ -332,7 +336,14 @@ Deno.serve(async (req) => {
   const admin = adminClient();
   // The member's own attempt. While an in-session retry is running, attemptId
   // points at that retry's row and attemptStartedAt at when it began.
-  const tapAttemptId = await recordAttempt(admin, user.id);
+  // The body is read once, here, so the row the permission step opened for
+  // this tap can be carried on rather than a second row written. An
+  // unreadable body is still reported as before, at step 2.
+  const rawBody = await req.text().catch(() => null);
+  let sentAttemptId: unknown = null;
+  try { sentAttemptId = (JSON.parse(rawBody ?? "") as { attempt_id?: unknown })?.attempt_id ?? null; } catch { /* reported at step 2 */ }
+  const adoptedAttemptId = await adoptConnectAttempt(admin, user.id, sentAttemptId, Date.now());
+  const tapAttemptId = adoptedAttemptId ?? await recordAttempt(admin, user.id);
   let attemptId = tapAttemptId;
   let attemptStartedAt = startedAt;
   let sessionRetries = 0;
@@ -381,7 +392,7 @@ Deno.serve(async (req) => {
     // 2. Parse request body
     let body: ConnectRequest;
     try {
-      body = await req.json();
+      body = JSON.parse(rawBody ?? "");
     } catch {
       return await fail("invalid_request", "Invalid JSON body", 400, "malformed json body");
     }
@@ -436,6 +447,8 @@ Deno.serve(async (req) => {
     //     connects as before. A request that DOES name a row is always held to
     //     the rules.
     let consentId: string | null = null;
+    // True when the row was found for the member rather than named by the app.
+    let consentFound = false;
     if (!existing) {
       const consentRequired = Deno.env.get("WHS_CONSENT_REQUIRED") === "1";
       if (body.consent_id != null) {
@@ -447,8 +460,14 @@ Deno.serve(async (req) => {
           return await fail("consent_required", "Please tick the box before connecting.", 400, `consent refused: ${refusal}`);
         }
         consentId = sentId;
-      } else if (consentRequired) {
-        return await fail("consent_required", "Please tick the box before connecting.", 400, "consent refused: none recorded");
+      } else {
+        // No row was named. If the member has one waiting (the app lost its id
+        // between the two screens), it is the one this connection is tied to.
+        consentId = await findPendingConsent(admin, user.id, Date.now());
+        consentFound = consentId !== null;
+        if (!consentId && consentRequired) {
+          return await fail("consent_required", "Please tick the box before connecting.", 400, "consent refused: none recorded");
+        }
       }
     }
 
@@ -708,7 +727,12 @@ Deno.serve(async (req) => {
     //     and a failed connection is a separate matter.
     if (consentId) {
       const consentErr = await linkConsentRecord(admin, consentId, user.id, connection.id);
-      if (consentErr) {
+      // A row the app did not name is tied on a best-effort basis while the
+      // record is not compulsory: the connection stands as it would have
+      // before, and the miss is logged.
+      if (consentErr && consentFound && Deno.env.get("WHS_CONSENT_REQUIRED") !== "1") {
+        logLine("error", runId, "consent_link_missed", { user_id: user.id, consent_id: consentId, detail: consentErr });
+      } else if (consentErr) {
         if (softDeleted) {
           await admin
             .from("whs_connections")

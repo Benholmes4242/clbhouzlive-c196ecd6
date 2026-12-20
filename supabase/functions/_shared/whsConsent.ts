@@ -11,6 +11,7 @@ import {
   type ConsentRecordInput,
   type LiveConsentDocument,
   type StoredConsentRow,
+  consentRowRefusal,
 } from "./whsConsentRules.ts";
 
 /** The published version of each consent document. Throws if the read fails. */
@@ -78,4 +79,26 @@ export async function linkConsentRecord(
   if (error) return error.message;
   if (!data || data.length !== 1) return "consent record was not linked";
   return null;
+}
+
+/**
+ * The member's own consent that is still waiting for a connection: given in the
+ * app, tied to nothing, not ended and recent enough to start one (the same test
+ * a named row has to pass). Used when a new connection is made and the request
+ * named no row, so a recorded consent is never left unlinked because the app
+ * lost its id between the two screens. Null when there is none.
+ */
+export async function findPendingConsent(admin: SupabaseClient, userId: string, nowMs: number): Promise<string | null> {
+  const { data, error } = await admin
+    .from("whs_connection_consents")
+    .select("id, user_id, basis, connection_id, connection_ended_at, consented_at")
+    .eq("user_id", userId)
+    .eq("basis", CONSENT_BASIS_IN_APP)
+    .is("connection_id", null)
+    .is("connection_ended_at", null)
+    .order("consented_at", { ascending: false })
+    .limit(1);
+  if (error || !data || data.length === 0) return null;
+  const row = data[0] as StoredConsentRow;
+  return consentRowRefusal(row, userId, nowMs) === null ? row.id : null;
 }

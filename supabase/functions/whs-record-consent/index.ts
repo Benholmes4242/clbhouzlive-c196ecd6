@@ -15,6 +15,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
 import { readLiveConsentDocuments, writeConsentRecord } from '../_shared/whsConsent.ts';
 import { checkConsent } from '../_shared/whsConsentRules.ts';
+import { failConnectAttempt, noteAttemptAwaitingDetails, startConnectAttempt } from '../_shared/whsConnectAttempt.ts';
 
 const Body = z.object({ ticked_at: z.string().min(1).max(40), statement: z.string().min(1).max(2000) });
 
@@ -37,30 +38,47 @@ Deno.serve(async (req) => {
   const { data: { user }, error } = await caller.auth.getUser(auth.slice(7));
   if (error || !user) return json({ ok: false, error_code: 'not_authenticated' }, 401);
 
-  let parsed;
-  try { parsed = Body.safeParse(await req.json()); } catch { return json({ ok: false, error_code: 'invalid_request' }, 400); }
-  if (!parsed.success) return json({ ok: false, error_code: 'invalid_request', fields: parsed.error.flatten().fieldErrors }, 400);
-
+  // The attempt row is opened here, the moment the member's tap is known to be
+  // theirs and before anything else can fail, so a failure in this step is
+  // counted. It is closed below if this step fails and handed to connect-whs
+  // if it passes. Recording it never blocks the consent write.
+  const startedAt = Date.now();
   const admin = createClient(url, service, { auth: { persistSession: false } });
+  const attemptId = await startConnectAttempt(admin, user.id);
+
+  let parsed;
+  try { parsed = Body.safeParse(await req.json()); } catch {
+    await failConnectAttempt(admin, attemptId, 'invalid_request', 'malformed json body', startedAt);
+    return json({ ok: false, error_code: 'invalid_request' }, 400);
+  }
+  if (!parsed.success) {
+    await failConnectAttempt(admin, attemptId, 'invalid_request', 'tick time or sentence missing', startedAt);
+    return json({ ok: false, error_code: 'invalid_request', fields: parsed.error.flatten().fieldErrors }, 400);
+  }
+
   let live;
   try {
     live = await readLiveConsentDocuments(admin);
   } catch (err) {
     console.error(JSON.stringify({ fn: 'whs-record-consent', event: 'documents_read_failed', detail: String(err).slice(0, 300) }));
+    await failConnectAttempt(admin, attemptId, 'internal_error', `documents read failed: ${String(err)}`, startedAt);
     return json({ ok: false, error_code: 'consent_documents_unavailable' }, 503);
   }
 
   const checked = checkConsent(parsed.data, live, Date.now());
   if (checked.ok === false) {
     console.error(JSON.stringify({ fn: 'whs-record-consent', event: 'refused', code: checked.code, reason: checked.reason }));
+    await failConnectAttempt(admin, attemptId, checked.code === 'consent_required' ? 'consent_required' : 'internal_error', `refused: ${checked.reason}`, startedAt);
     return json({ ok: false, error_code: checked.code }, checked.code === 'consent_documents_unavailable' ? 503 : 400);
   }
 
   const written = await writeConsentRecord(admin, user.id, checked.record);
   if ('error' in written) {
     console.error(JSON.stringify({ fn: 'whs-record-consent', event: 'write_failed', detail: written.error.slice(0, 300) }));
+    await failConnectAttempt(admin, attemptId, 'internal_error', `consent write failed: ${written.error}`, startedAt);
     return json({ ok: false, error_code: 'internal_error' }, 500);
   }
-  console.log(JSON.stringify({ fn: 'whs-record-consent', event: 'recorded', consent_id: written.id }));
-  return json({ ok: true, consent_id: written.id });
+  await noteAttemptAwaitingDetails(admin, attemptId);
+  console.log(JSON.stringify({ fn: 'whs-record-consent', event: 'recorded', consent_id: written.id, attempt_id: attemptId }));
+  return json(attemptId ? { ok: true, consent_id: written.id, attempt_id: attemptId } : { ok: true, consent_id: written.id });
 });

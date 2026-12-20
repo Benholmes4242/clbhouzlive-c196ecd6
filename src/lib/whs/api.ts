@@ -326,7 +326,12 @@ export async function fetchAllScores(connectionId: string): Promise<WhsScoreWith
 /** What the consent screen hands to the connect request: the id of the consent
  *  row written when Connect was tapped. The server reads the row back and
  *  checks it (supabase/functions/_shared/whsConsentRules.ts). */
-export interface ConnectConsent { consent_id: string }
+export interface ConnectConsent {
+  consent_id: string;
+  /** The attempt row the server opened for this tap on Connect. Sent back with
+   *  the details so the one tap stays one row; absent if it was not recorded. */
+  attempt_id?: string;
+}
 
 /** Record the member's consent at the moment Connect is tapped, before any
  *  connection is attempted. Throws when it could not be recorded, so the screen
@@ -338,9 +343,9 @@ export async function recordConsent(ticked_at: string, statement: string): Promi
     headers,
     body: JSON.stringify({ ticked_at, statement }),
   });
-  const body = (await res.json().catch(() => null)) as { ok?: boolean; consent_id?: string } | null;
+  const body = (await res.json().catch(() => null)) as { ok?: boolean; consent_id?: string; attempt_id?: string } | null;
   if (!res.ok || !body?.ok || typeof body.consent_id !== 'string') throw new Error('consent_not_recorded');
-  return { consent_id: body.consent_id };
+  return typeof body.attempt_id === 'string' ? { consent_id: body.consent_id, attempt_id: body.attempt_id } : { consent_id: body.consent_id };
 }
 
 export async function callConnectWhs(membership_number: string, password: string, consent?: ConnectConsent | null): Promise<ConnectWhsResponse> {
@@ -348,7 +353,9 @@ export async function callConnectWhs(membership_number: string, password: string
   const res = await fetch(`${SUPABASE_URL}/functions/v1/connect-whs`, {
     method: 'POST',
     headers,
-    body: JSON.stringify(consent?.consent_id ? { membership_number, password, consent_id: consent.consent_id } : { membership_number, password }),
+    body: JSON.stringify(consent?.consent_id
+      ? { membership_number, password, consent_id: consent.consent_id, ...(consent.attempt_id ? { attempt_id: consent.attempt_id } : {}) }
+      : { membership_number, password }),
   });
   try {
     /* A non-2xx (e.g. a 500 internal_error) still resolves here with its JSON
