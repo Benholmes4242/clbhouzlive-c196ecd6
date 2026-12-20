@@ -5,6 +5,7 @@ import { MUTE, DIM, FONT } from './designTokens';
 import { PrimaryButton, FooterBar, Action, Stage } from './Primitives';
 import { ConnectBand } from './ConnectBand';
 import { EyebrowHead } from './CountryScreen';
+import { CONNECT_MAINTENANCE } from '@/lib/whs/connectCopy';
 import './connect-seat.css';
 
 /** Derived from the server's error_code in WhsConnectScreen. Never from copy. */
@@ -160,11 +161,7 @@ export const EnglandGolfForm: React.FC<Props> = ({
 
         {refreshing ? (
           <div role="status" className="connect-error" data-connect-error="refreshing" style={{ margin: setupEmbedded ? '16px 0 0' : undefined }}>
-            <b>This one is ours</b>
-            <span>
-              Our connection to {bodyName} is being refreshed — this is on our side, not yours. Leave
-              your details exactly as they are and try again shortly.
-            </span>
+            <span>{CONNECT_MAINTENANCE}</span>
           </div>
         ) : null}
 

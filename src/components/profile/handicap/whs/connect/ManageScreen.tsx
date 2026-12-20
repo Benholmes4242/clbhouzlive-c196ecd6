@@ -6,6 +6,7 @@ import type { WhsConnection, WhsLastRound } from '@/lib/whs/types';
 import { callSyncWhsOne } from '@/lib/whs/api';
 import { useLastRound } from '@/lib/whs/hooks';
 import { getSyncHealth, SYNC_PARKED_COPY, SYNC_TROUBLE_COPY } from '@/lib/whs/syncHealth';
+import { CONNECT_MAINTENANCE } from '@/lib/whs/connectCopy';
 import { Skeleton } from '@/components/ui/skeleton';
 import { handicapTabRoute } from '@/lib/handicap/handicapTabRoute';
 import { INK, MUTE, BORDER, GOOD, BAD, DIM, AMBER, CAPTION, NUM, FONT } from './designTokens';
@@ -210,8 +211,7 @@ export const ManageScreen: React.FC<Props> = ({
         <div style={{ marginTop: 11, display: 'flex', alignItems: 'flex-start', gap: 7 }}>
           <Dot color={AMBER} style={{ marginTop: 4 }} />
           <span style={{ fontSize: 12, lineHeight: 1.5, color: MUTE }}>
-            Our connection to England Golf is being refreshed — this is on our side, not yours. Try
-            again shortly.
+            {CONNECT_MAINTENANCE}
           </span>
         </div>
       )}
@@ -340,7 +340,6 @@ export const ManageScreen: React.FC<Props> = ({
           password changed. Everything already imported is safe and still yours; new rounds just
           are not arriving.
         </div>
-        {health.detail ? <div style={{ ...CAPTION, marginTop: 10 }}>{health.detail}</div> : null}
         <div style={{ height: 1, background: BORDER, margin: '14px 0 12px' }} />
         <SecondaryButton onClick={onReconnect}>Sign in again</SecondaryButton>
         {contactSupport('England Golf is rejecting my sign-in details')}
@@ -368,7 +367,6 @@ export const ManageScreen: React.FC<Props> = ({
         <div style={{ fontSize: 12.5, lineHeight: 1.52, color: MUTE, marginTop: 10 }}>
           {SYNC_TROUBLE_COPY}
         </div>
-        {health.detail ? <div style={{ ...CAPTION, marginTop: 10 }}>{health.detail}</div> : null}
         {/* No Sync now here (Ben's ruling, 20 Dec 2026): the failure is at
             England Golf's end, so a manual retry only spends another sign-in
             attempt and changes nothing the member can see. */}

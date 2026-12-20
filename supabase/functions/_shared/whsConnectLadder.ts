@@ -38,17 +38,26 @@ export function rungOffsetMs(rung: number): number | null {
   return off === undefined ? null : off;
 }
 
+/** The moment the ladder ends: twelve hours from the original attempt, exactly. Never randomised. */
+export function ladderEndsAt(originalAttemptAt: number): number {
+  return originalAttemptAt + LADDER_LIFETIME_MS;
+}
+
 /**
- * When a background rung is due. `random` is a number in [0, 1). The jitter is
- * a fraction of the rung's own offset and the result never passes the twelve
- * hour end, so the ladder always finishes on time.
+ * When a background rung is due, or null when it is not to be scheduled.
+ * `random` is a number in [0, 1]. The plus or minus 20 percent applies to the
+ * rung's own offset. The twelve hour lifetime is an absolute cap and is never
+ * randomised: a rung whose randomised time would fall beyond it is not
+ * scheduled at all (Ben's rule, 20 Dec 2026), and the ladder ends at
+ * ladderEndsAt.
  */
 export function rungDueAt(originalAttemptAt: number, rung: number, random: number): number | null {
   const off = rungOffsetMs(rung);
   if (off === null) return null;
   const r = Math.min(Math.max(random, 0), 1);
   const jittered = off * (1 + (r * 2 - 1) * LADDER_JITTER);
-  return originalAttemptAt + Math.min(jittered, LADDER_LIFETIME_MS);
+  if (jittered > LADDER_LIFETIME_MS) return null;
+  return originalAttemptAt + jittered;
 }
 
 export type LadderStop =
@@ -95,7 +104,8 @@ export type RungGate =
 /**
  * Checked before every background attempt. A lapsed pre-auth token never
  * consumes a rung: the same rung is held until shortly after a fresh token is
- * expected. Twelve hours from the original attempt always ends the ladder.
+ * expected. Twelve hours from the original attempt always ends the ladder,
+ * to the millisecond.
  */
 export function gateBeforeRung(input: {
   now: number;
@@ -116,8 +126,9 @@ export function gateBeforeRung(input: {
     if (dueAt > end) return { action: "stop", reason: "expired" };
     return { action: "hold", dueAt };
   }
-  // The final rung may land exactly on the end; anything later has run out.
-  if (input.now > end + LADDER_LIFETIME_MS * LADDER_JITTER) return { action: "stop", reason: "expired" };
+  // A rung may land exactly on the end; anything later has run out. The end is
+  // never widened by the randomisation.
+  if (input.now > end) return { action: "stop", reason: "expired" };
   return { action: "run" };
 }
 
@@ -143,3 +154,9 @@ export function memberStateFor(input: { stop: LadderStop | null; pendingRung: nu
   if (rung === null || rung < FIRST_BACKGROUND_RUNG) return "connecting";
   return rung <= LAST_SHORT_RUNG ? "taking_longer" : "eg_trouble";
 }
+
+/** The success push (Ben's wording, 20 Dec 2026). Sent on success at any background rung. */
+export const CONNECT_SUCCESS_PUSH = {
+  title: "clbhouz",
+  body: "Your handicap is connected. Your rounds are on their way in.",
+} as const;

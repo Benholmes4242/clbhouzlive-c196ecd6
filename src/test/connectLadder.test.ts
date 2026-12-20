@@ -134,12 +134,17 @@ describe('background ladder', () => {
     for (let rung = FIRST_BACKGROUND_RUNG; rung <= LAST_RUNG; rung++) {
       const off = BACKGROUND_LADDER_OFFSETS_MS[rung - FIRST_BACKGROUND_RUNG];
       const lo = rungDueAt(T0, rung, 0)! - T0;
-      const hi = rungDueAt(T0, rung, 0.999999)! - T0;
+      const hi = rungDueAt(T0, rung, 0.999999);
       expect(lo).toBeCloseTo(off * 0.8, -1);
-      expect(hi).toBeLessThanOrEqual(Math.min(off * 1.2, LADDER_LIFETIME_MS));
-      expect(hi).toBeGreaterThanOrEqual(Math.min(off, LADDER_LIFETIME_MS));
+      if (off * 1.2 > LADDER_LIFETIME_MS) {
+        // Ben's rule, 20 Dec 2026: past the cap the rung is not scheduled at all.
+        expect(hi).toBeNull();
+      } else {
+        expect(hi! - T0).toBeLessThanOrEqual(off * 1.2);
+        expect(hi! - T0).toBeGreaterThanOrEqual(off);
+      }
     }
-    expect(rungDueAt(T0, 14, 1)! - T0).toBe(LADDER_LIFETIME_MS);
+    expect(rungDueAt(T0, 14, 1)).toBeNull();
     expect(rungDueAt(T0, 6, 0.1)).not.toBe(rungDueAt(T0, 6, 0.9));
   });
 

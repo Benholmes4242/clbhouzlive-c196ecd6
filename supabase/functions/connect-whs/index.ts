@@ -523,7 +523,7 @@ Deno.serve(async (req) => {
       if (c.kind === "preauth_expired") {
         return await fail(
           "eg_connection_refreshing",
-          "Our connection to England Golf is being refreshed. Please try again shortly.",
+          "We're doing some maintenance on the handicap connection. Please try again shortly.",
           503,
           `eg preauth expired: ${c.detail}`,
           c.status,
@@ -532,7 +532,7 @@ Deno.serve(async (req) => {
       if (c.kind === "auth_failed") {
         return await fail(
           "eg_auth_failed",
-          "England Golf rejected those credentials. Check your membership number and password.",
+          "England Golf didn't accept those details. Check your membership number and password, then try again.",
           401,
           `eg auth rejected: ${c.detail}`,
           c.status,

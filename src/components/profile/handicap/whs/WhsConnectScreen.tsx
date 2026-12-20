@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { callConnectWhs, type ConnectConsent } from '@/lib/whs/api';
+import { callConnectWhs, fetchWhsConnection, type ConnectConsent } from '@/lib/whs/api';
 import type { ConnectWhsSuccess } from '@/lib/whs/types';
 import { useSelectedCountry } from '@/lib/whs/useSelectedCountry';
 import { getCountryById, type WhsCountry } from '@/lib/whs/whsCountries';
@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useWhsConnection, whsKeys } from '@/lib/whs/hooks';
+import { CONNECT_DETAILS_REFUSED, CONNECT_MAINTENANCE } from '@/lib/whs/connectCopy';
 import { setWhsConnectImmersive } from '@/components/header/globalHeaderRules';
 import { applyRouteChrome } from '@/lib/routeChrome';
 import EmptyStateScreen from './connect/EmptyStateScreen';
@@ -50,10 +51,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_authenticated: 'Please sign in to clbhouz first, then try again.',
   invalid_request: 'Please fill in both your membership number and password.',
   already_connected: 'Your England Golf account is already linked. Pull down to refresh.',
-  eg_auth_failed:
-    "England Golf didn't recognise those details.",
-  eg_connection_refreshing:
-    'Our connection to England Golf is being refreshed. This is on our side, not yours. Try again shortly.',
+  eg_auth_failed: CONNECT_DETAILS_REFUSED,
+  eg_connection_refreshing: CONNECT_MAINTENANCE,
   eg_unavailable: 'England Golf is temporarily unreachable. Please try again in a few minutes.',
   internal_error: 'Something went wrong on our side. Please try again in a moment.',
   linked_elsewhere: 'This handicap is already linked to another clbhouz account.',
@@ -271,6 +270,23 @@ export const WhsConnectScreen: React.FC<Props> = ({
     setError(null);
     setErrorKind(null);
 
+    /* Already connected (Ben, 20 Dec 2026): a member with a live connection
+       never makes a fresh connect attempt and is shown no message. The row is
+       read fresh here because the cached one can predate a connection made on
+       another device. "Sign in again" is the same connection and is exempt.
+       A failed read changes nothing: the attempt goes ahead as before. */
+    if (!reauth && user?.id) {
+      let live: Awaited<ReturnType<typeof fetchWhsConnection>> | null = null;
+      try { live = await fetchWhsConnection(user.id); } catch { live = null; }
+      if (live) {
+        queryClient.setQueryData(whsKeys.connection(user.id), live);
+        succeededRef.current = true;
+        setSubmitting(false);
+        await onConnected();
+        return;
+      }
+    }
+
     // S3.1: credentials are passed to the API call and NOWHERE else. No event
     // prop ever carries membershipNumber, password, or anything derived.
     analyticsEvents.track('whs_connect_submitted', { country: country?.id ?? null });
@@ -304,7 +320,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
           return;
         }
         const linked = isLinkedElsewhere(code, data.message);
-        setError(linked ? ERROR_MESSAGES.linked_elsewhere : ERROR_MESSAGES[code] ?? data.message ?? ERROR_MESSAGES.internal_error);
+        setError(linked ? ERROR_MESSAGES.linked_elsewhere : ERROR_MESSAGES[code] ?? ERROR_MESSAGES.internal_error);
         setErrorKind(linked ? 'linked_elsewhere' : errorKindFor(code));
         // Categorised, never the raw message (S3.2).
         analyticsEvents.track('whs_connect_failed', {
