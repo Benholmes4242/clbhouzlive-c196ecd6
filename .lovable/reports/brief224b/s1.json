@@ -50,5 +50,25 @@
     "exit": 1,
     "errors": 13,
     "note": "Existing Supabase-client inference errors; previous snapshot also failed (16 errors). Required project typecheck passes. Retained editorial blocks not changed."
-  }
+  },
+  "preservation": {
+    "tour_recap": "No diff in overview-v3, including useSeasonRecap, OverviewHero, OverviewHybridRecap and SeasonRecapSections; imports remain.",
+    "editorials": "14 retained helpers and the global/courses/handicap handler blocks byte-identical against 248e41ca67. Their writeEditorial calls remain; no live execution attempted.",
+    "outbox": "bundled retained, no sent_at added, explanatory comment retained.",
+    "protected": "No database statements, migrations, deployments or changes to get_suggested_feed_v3/feed_config."
+  },
+  "quarters_completed": [
+    {
+      "quarter": 1,
+      "checks": 3777,
+      "files": 301,
+      "failing": 0
+    },
+    {
+      "quarter": 2,
+      "checks": 3852,
+      "files": 301,
+      "failing": 0
+    }
+  ]
 }
