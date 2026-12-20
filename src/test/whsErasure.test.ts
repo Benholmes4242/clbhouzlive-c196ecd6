@@ -91,7 +91,7 @@ describe('the fixed order (the ordering trap)', () => {
     const after = writes(db.ops.slice(conn + 1)).map((o) => o.table);
     expect(conn).toBeGreaterThan(0);
     expect(after).toEqual([]);
-    for (const t of ['posts', 'post_drafts', 'gam_course_legends', 'gam_user_badges', 'gam_streaks', 'gam_notification_outbox', 'friend_featured_round', 'course_hole_media']) {
+    for (const t of ['posts', 'post_drafts', 'gam_course_legends', 'gam_notification_outbox', 'friend_featured_round', 'course_hole_media']) {
       expect(idx(db.ops, (o) => o.table === t && o.op !== 'select'), t).toBeLessThan(conn);
     }
   });
@@ -154,16 +154,16 @@ describe('ruling 2: everything derived from the rounds', () => {
   it('records, badges, streaks, milestones, awards, bests and level go for this member only', async () => {
     const db = fakeDb();
     await eraseHandicapData(db, U, OPTS(db));
-    for (const t of ['gam_course_legends', 'gam_user_badges', 'gam_streaks', 'gam_user_milestones', 'gam_round_awards', 'gam_member_unit_bests', 'gam_user_level_events']) {
+    for (const t of ['gam_course_legends', 'gam_user_milestones', 'gam_round_awards', 'gam_member_unit_bests', 'gam_user_level_events']) {
       const dels = db.ops.filter((o) => o.table === t && o.op === 'delete');
       expect(dels.map((o) => o.filters), t).toEqual([[['eq', 'user_id', U]]]);
     }
   });
   it('one store that refuses never stops the rest, and the report names it', async () => {
-    const db = fakeDb({ failTables: ['gam_user_badges'] });
+    const db = fakeDb({ failTables: ['gam_user_milestones'] });
     const { report } = await eraseHandicapData(db, U, OPTS(db));
-    expect(report.gam_user_badges.error).toBe('gam_user_badges refused');
-    expect(db.ops.some((o) => o.table === 'gam_streaks' && o.op === 'delete')).toBe(true);
+    expect(report.gam_user_milestones.error).toBe('gam_user_milestones refused');
+    expect(db.ops.some((o) => o.table === 'gam_round_awards' && o.op === 'delete')).toBe(true);
     expect(db.ops.some((o) => o.table === 'whs_connections' && o.op === 'delete')).toBe(true);
   });
 });

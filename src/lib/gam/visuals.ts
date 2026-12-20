@@ -256,7 +256,7 @@ export function formatLegendGap(category: LegendCategory, gap: number): string {
 
 
 /**
- * Lucide icon per gam_badge_catalogue.icon_name. Canonical map for badge
+ * Lucide icon per badge icon name. Canonical map for badge
  * glyphs; do not build a second registry in a panel. 'season-medal' is not a
  * Lucide name and maps to Medal explicitly. Unmapped keys fall back to
  * BADGE_ICON_FALLBACK so a tile never renders without a glyph.

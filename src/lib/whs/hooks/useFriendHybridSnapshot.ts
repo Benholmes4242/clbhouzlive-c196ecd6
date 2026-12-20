@@ -1,7 +1,7 @@
 /**
  * useFriendHybridSnapshot — single-RPC fetch for the hybrid friend bottom sheet.
  *
- * Mirrors the get_gam_launch_payload pattern: one Postgres function call returns
+ * One-payload pattern: one Postgres function call returns
  * a jsonb payload containing profile, recent_post, social, handicap, and
  * synced_friends_count. Replaces ~10 concurrent React Query subscriptions.
  */

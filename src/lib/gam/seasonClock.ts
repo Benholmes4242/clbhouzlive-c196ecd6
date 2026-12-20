@@ -39,7 +39,7 @@ export function daysLeft(date: Date): number {
   return Math.max(0, Math.ceil((endDate.getTime() - date.getTime()) / 86_400_000));
 }
 
-/** Canonical badge id for a season (matches gam_badge_catalogue). */
+/** Canonical badge id for a season (matched the retired badge catalogue). */
 export function seasonId(year: number, quarter: number): string {
   return `season_${year}_q${quarter}`;
 }

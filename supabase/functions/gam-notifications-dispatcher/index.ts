@@ -2,16 +2,16 @@
 // Cron: every 1 minute. Applies quiet hours (21:00–07:00 local) and dedup bundling.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { badgeEarned, crownLost, crownTaken, legendLost, rivalPlayed, statusAtRisk, statusReclaimed, streakAtRisk } from "../_shared/pushCopy.ts";
+import { crownLost, crownTaken, legendLost } from "../_shared/pushCopy.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { isRetiredNotifType } from '../_shared/retiredNotifTypes.ts';
-export const FUNCTION_VERSION = '2026-12-20T11:30:00Z-v3-honours-phase1-retired';
+export const FUNCTION_VERSION = '2026-12-20T14:40:00Z-v4-honours-stage-b';
 
 /** Honours Phase 1 (Brief 224): an outbox row of a retired type is never
  * pushed. The outbox has no "skipped" status today (pending, sent, bundled),
  * so the row takes `bundled`, the existing never-sent status, with no sent_at.
- * The push templates below stay until Stage B (pushTitleLength tests them). */
+ * Their push templates and the badge preload went in Stage B (Brief 226). */
 export const RETIRED_OUTBOX_STATUS = 'bundled';
 
 const supabase = createClient(
@@ -128,11 +128,6 @@ async function runOnce() {
   }
 
 
-  // Pre-load badge catalogue for renders (cheap, small table)
-  const { data: badgeCatalogue } = await supabase
-    .from("gam_badge_catalogue").select("id,title,description");
-  const badgeMap = new Map<string, any>((badgeCatalogue ?? []).map((b: any) => [b.id, b]));
-
   for (const [userId, userRows] of byUser) {
     // Dedup within user: newest wins per dedup_key
     const byDedup = new Map<string, OutboxRow>();
@@ -181,7 +176,7 @@ async function runOnce() {
         continue;
       }
 
-      const rendered = renderPush(r, badgeMap);
+      const rendered = renderPush(r);
       if (!rendered) {
         await supabase
           .from("gam_notification_outbox")
@@ -281,27 +276,13 @@ const LEGEND_LABELS: Record<string, string> = {
 };
 const legendLabel = (c?: string) => (c && LEGEND_LABELS[c]) || "lowest gross";
 
-const STREAK_LABELS: Record<string, string> = {
-  round_played: "playing",
-  counter: "round",
-};
-// Returns "" for unknown so copy can degrade gracefully to "Your streak".
-const streakLabel = (s?: string) => (s && STREAK_LABELS[s]) || "";
-
 /** Small counts read as words in a sentence: "and three more awards". */
 const COUNT_WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const spellCount = (n: number) => (n >= 1 && n <= 10 ? COUNT_WORDS[n] : String(n));
 
-function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
+function renderPush(r: OutboxRow) {
   const p = r.template_payload ?? {};
   switch (r.notification_type) {
-    case "badge_earned": {
-      const b = badgeMap.get(p.badge_id);
-      return {
-        ...badgeEarned(b),
-        data: { route: "/handicap?gam=trophies", badge_id: p.badge_id },
-      };
-    }
     case "legend_lost": {
       const takerName = typeof p.taker_name === 'string' ? p.taker_name.trim() : '';
       const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
@@ -339,69 +320,6 @@ function renderPush(r: OutboxRow, badgeMap: Map<string, any>) {
         title: "🎖️ New award",
         body: `${lead}${more}`,
         data: { route: `/round/${p.whs_score_id}`, whs_score_id: p.whs_score_id },
-      };
-    }
-    case "streak_at_risk": {
-      const s = streakLabel(p.streak_type);
-      return {
-        ...streakAtRisk(s),
-        data: { route: "/handicap?gam=streaks", streak_type: p.streak_type },
-      };
-    }
-    case "streak_broken": {
-      const s = streakLabel(p.streak_type);
-      return {
-        title: `Streak broken at ${p.count}`,
-        body: s ? `Start a new ${s} streak today.` : `Start a new streak today.`,
-        data: { route: "/handicap?gam=streaks", streak_type: p.streak_type },
-      };
-    }
-    case "streak_freeze_applied": {
-      const s = streakLabel(p.streak_type);
-      return {
-        title: `❄️ Streak Freeze used`,
-        body: s
-          ? `Your ${s} streak (${p.count}) is preserved.`
-          : `Your streak (${p.count}) is preserved.`,
-        data: { route: "/handicap?gam=streaks", streak_type: p.streak_type },
-      };
-    }
-    case "rival_played": {
-      const rivalName = typeof p.rival_name === 'string' ? p.rival_name.trim() : '';
-      const courseName = typeof p.course_name === 'string' ? p.course_name.trim() : '';
-      return {
-        ...rivalPlayed(rivalName, courseName),
-        data: { route: `/handicap?compare=${p.rival_user_id}` },
-      };
-    }
-    case "status_at_risk": {
-      const b = badgeMap.get(p.badge_id);
-      const name = b?.title ?? "Your status";
-      return {
-        ...statusAtRisk(name, p.index, p.cutoff),
-        data: { route: "/handicap?gam=trophies", badge_id: p.badge_id },
-      };
-    }
-    case "status_reclaimed": {
-      const b = badgeMap.get(p.badge_id);
-      const name = b?.title ?? "Status";
-      return {
-        ...statusReclaimed(name, p.index),
-        data: { route: "/handicap?gam=trophies", badge_id: p.badge_id },
-      };
-    }
-    case "level_up":
-      return {
-        title: "New rank unlocked",
-        body: `You reached ${p.label}. ${p.medals} medals and climbing.`,
-        data: { route: "/handicap", level: p.level, label: p.label },
-      };
-    case "level_near": {
-      const gap = typeof p.gap === "number" ? p.gap : 1;
-      return {
-        title: "Almost there",
-        body: `${gap} medal${gap === 1 ? "" : "s"} from ${p.label}.`,
-        data: { route: "/handicap", level: p.level, label: p.label },
       };
     }
     case "crown_taken": {

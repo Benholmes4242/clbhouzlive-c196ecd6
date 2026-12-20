@@ -411,11 +411,7 @@ Deno.serve(async (req) => {
       .delete({ count: 'exact' }).eq('user_id', targetId));
     await bounded('pro_ai_analyses', async () => await admin.from('pro_ai_analyses')
       .delete({ count: 'exact' }).eq('user_id', targetId));
-    await bounded('gam_user_level_events', async () => await admin.from('gam_user_level_events')
-      .delete({ count: 'exact' }).eq('user_id', targetId));
     await bounded('leaderboard_highlights', async () => await admin.from('leaderboard_highlights')
-      .delete({ count: 'exact' }).eq('user_id', targetId));
-    await bounded('user_badges', async () => await admin.from('user_badges')
       .delete({ count: 'exact' }).eq('user_id', targetId));
     await bounded('user_followed_colleges', async () => await admin.from('user_followed_colleges')
       .delete({ count: 'exact' }).eq('user_id', targetId));
@@ -460,7 +456,6 @@ Deno.serve(async (req) => {
       ['course_shortlists','course_shortlists','user_id'],
       ['notification_preferences','notification_preferences','user_id'],
       ['notifications','notifications','user_id'],
-      ['cosmetic_loadouts','cosmetic_loadouts','user_id'],
       ['handicap_authority_waitlist','handicap_authority_waitlist','user_id'],
       ['reports_by_user','reports','reporter_id'],
       ['post_reports_by_user','post_reports','reporter_id'],

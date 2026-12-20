@@ -243,7 +243,7 @@ export async function eraseRoundDerived(db: Db, scope: ErasureScope, report: Era
   // rebuilt from the remaining rounds in rebuildCourseRecords, after step 3.
   await step(report, 'gam_course_legends', () => deleteEq(db, 'gam_course_legends', 'user_id', userId));
   await step(report, 'gam_course_legends_pre_purge', () => deleteEq(db, 'gam_course_legends_pre_purge', 'user_id', userId));
-  for (const table of ['gam_user_badges', 'gam_streaks', 'gam_user_milestones', 'gam_round_awards', 'gam_member_unit_bests', 'gam_user_level_events']) {
+  for (const table of ['gam_user_milestones', 'gam_round_awards', 'gam_member_unit_bests']) {
     await step(report, table, () => deleteEq(db, table, 'user_id', userId));
   }
   await step(report, 'gam_round_feat_rarity', () => deleteIn(db, 'gam_round_feat_rarity', 'whs_score_id', scoreIds));

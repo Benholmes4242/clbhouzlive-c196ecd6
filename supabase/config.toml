@@ -21,22 +21,10 @@ verify_jwt = false
 [functions.cleanup-open-to-play]
 verify_jwt = false
 
-[functions.process-ended-seasons]
-verify_jwt = false
-
-[functions.process-season-pass]
-verify_jwt = false
-
-[functions.refresh-season-shop]
-verify_jwt = false
-
 [functions.generate-weekly-challenges]
 verify_jwt = false
 
 [functions.reset-weekly-challenge-ladders]
-verify_jwt = false
-
-[functions.calculate-streaks]
 verify_jwt = false
 
 [functions.generate-season-wrap]
@@ -208,9 +196,6 @@ verify_jwt = false
 [functions.gam-notifications-dispatcher]
 verify_jwt = false
 
-
-[functions.gam-refresh-streaks-weekly]
-verify_jwt = false
 
 [functions.gam-backdate-replay]
 verify_jwt = false

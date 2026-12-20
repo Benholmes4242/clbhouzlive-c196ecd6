@@ -5,7 +5,6 @@ import { reminderCopy } from '../../supabase/functions/played-rating-reminders/s
 
 const COURSE = 'Royal County Down Golf Club (Championship)';
 const PERSON = 'Alexander Montgomery-Smithson';
-const BADGE = 'A'.repeat(40);
 
 const cases: [string, P.PushCopy, string[]][] = [
   ['digest crown under threat', P.digestCrownUnderThreat(COURSE), [COURSE]],
@@ -15,12 +14,7 @@ const cases: [string, P.PushCopy, string[]][] = [
   ['rate prompt', P.ratePrompt(COURSE), [COURSE]],
   ['rounds released', P.roundsReleased(3, COURSE), ['3 rounds', COURSE]],
   ['played reminder', reminderCopy(COURSE, new Date().toISOString(), new Date()), ['Royal County Down Golf Club']],
-  ['badge earned', P.badgeEarned({ title: BADGE, description: 'Described' }), [BADGE]],
   ['legend lost', P.legendLost(PERSON, COURSE, 'Lowest gross (all-time)'), [PERSON, COURSE]],
-  ['rival played', P.rivalPlayed(PERSON, COURSE), [PERSON, COURSE]],
-  ['streak at risk', P.streakAtRisk('playing'), ['playing']],
-  ['status at risk', P.statusAtRisk(BADGE, 12, 12), [BADGE]],
-  ['status reclaimed', P.statusReclaimed(BADGE, 12), [BADGE]],
   ['crown taken', P.crownTaken(COURSE), [COURSE]],
   ['crown lost', P.crownLost(PERSON, COURSE), [PERSON, COURSE]],
 ];
@@ -41,11 +35,5 @@ describe('push title length', () => {
   });
   it('unknown record category without course uses the course-record fallback', () => {
     expect(P.legendLost(PERSON, '', '').body).toBe('Someone took your lowest gross.');
-  });
-  it('rival played with name only keeps the full name in the body', () => {
-    expect(P.rivalPlayed(PERSON, '').body).toBe(`${PERSON} just posted a round. See how you compare.`);
-  });
-  it('rival played without a name uses the comparison fallback', () => {
-    expect(P.rivalPlayed('', '').body).toBe('See how you compare.');
   });
 });

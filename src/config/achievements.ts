@@ -8,7 +8,6 @@
  * ║                                                                                          ║
  * ║  Consumers:                                                                               ║
  * ║    • src/lib/top100Club.ts (CLUB_STEPS)                                                  ║
- * ║    • src/lib/achievementDefinitions.ts (MILESTONE_ACHIEVEMENTS)                          ║
  * ║    • src/lib/globalAchievementMilestoneSystem.ts (MILESTONE_THEMES)                      ║
  * ║    • src/components/quest/MilestoneLadder.tsx                                            ║
  * ║    • src/components/achievements/AchievementBadgeCard.tsx                                ║

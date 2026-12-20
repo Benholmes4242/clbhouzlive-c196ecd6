@@ -31,7 +31,7 @@ import { useIsGuest } from '@/features/guest/useIsGuest';
  *
  * FEAT CHIPS
  *   Derived from gam_round_stats columns (deterministic, always present) —
- *   NOT from gam_user_badges. Badges are a milestone mechanism and are sparse
+ *   NOT from the retired badge table. Badges were a milestone mechanism and are sparse
  *   by design, so a notable round (e.g. four birdies) often has no badge.
  *   The badge path (trigger_whs_score_id) remains the right foundation for a
  *   future "recent unlocks" surface (streaks, Founder, Course Legend), which

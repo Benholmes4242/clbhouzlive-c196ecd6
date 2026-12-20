@@ -75,7 +75,6 @@ import { openExternalUrl } from '@/utils/median/openExternalUrl';
 import { SiInstagram, SiX, SiTiktok, SiYoutube } from 'react-icons/si';
 
 
-import { useProfileAchievements } from '@/hooks/useProfileAchievements';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -137,7 +136,6 @@ import { defaultProfileTab, profileTabs, resolveProfileTab } from '@/lib/profile
 import { getPrimaryScrollElement } from '@/lib/getScrollParent';
 import '@/components/profile/overview/profile98.css';
 import { GolfJourneyProgress } from '@/components/profile/phase6';
-import ProfileAchievementsRail from '@/components/profile/ProfileAchievementsRail';
 import { AvatarLightbox } from '@/components/shared/AvatarLightbox';
 import { WelcomeCropper } from '@/features/onboarding/WelcomeCropper';
 import { ProfileTouchDebugProvider, useProfileTouchDebug } from '@/components/profile/debug/ProfileTouchDebugProvider';
@@ -249,7 +247,6 @@ const ProfilePageV2Content: React.FC = () => {
     isError: reviewsCountError,
   } = usePersonalReviewsCount(profileUserId);
   const reviewsCount = reviewsCountData ?? 0;
-  const { data: achievements, isLoading: achievementsLoading } = useProfileAchievements(profileUserId);
 
   // Two-flag model:
   //   isOwnAccount = the auth user owns this profile (drives personal-identity UI:
@@ -766,7 +763,6 @@ const ProfilePageV2Content: React.FC = () => {
     setSearchParams(tab === defaultTab ? {} : { tab }, { replace: true });
   };
 
-  const unlockedAchievements = achievements || [];
 
   const handleAvatarFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

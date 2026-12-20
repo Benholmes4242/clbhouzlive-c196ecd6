@@ -1,58 +1,9 @@
 // Badge catalogue
-export type BadgeCategory = 'scoring' | 'handicap' | 'consistency' | 'courses' | 'community' | 'seasonal' | 'travel';
 export type BadgeRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type BadgeKind = 'binary' | 'counter' | 'tiered' | 'streak';
 
-export interface BadgeDefinition {
-  badge_id: string;
-  title: string;
-  description: string;
-  category: BadgeCategory;
-  rarity: BadgeRarity;
-  icon_name: string;
-  color_token: string;
-  kind: BadgeKind;
-  counter_metric: string | null;
-  counter_tiers: number[] | null;
-}
-
-export interface UserBadge extends BadgeDefinition {
-  counter_value: number | null;
-  counter_tier: number | null;
-  earned_at: string | null;
-  first_seen_at?: string | null;
-  /** Owner has not yet acknowledged this badge (RPC returns TRUE when
-   *  no user row exists, so unearned badges default to "seen"). */
-  seen_by_user?: boolean | null;
-  is_earned: boolean;
-  display_order: number;
-}
-
 // Streaks
 export type StreakType = 'round_played' | 'no_up' | 'cutting' | 'counter' | 'sub_par' | 'sub_80' | 'birdie_round';
-export type StreakUnit = 'week' | 'round';
-
-export interface StreakRow {
-  streak_type: StreakType;
-  unit: StreakUnit;
-  current_count: number;
-  best_count: number;
-  is_active: boolean;
-  freeze_credits: number;
-  current_started_at: string | null;
-  best_started_at: string | null;
-  best_ended_at: string | null;
-  freeze_refill_at: string | null;
-  /**
-   * Per-streak supplementary signal returned by `get_my_streaks`.
-   * Currently populated ONLY for `streak_type = 'counter'`:
-   *   length-7 int array, oldest -> newest (index 6 = today),
-   *   each element = number of counter rounds posted that day.
-   * Null for every other streak type.
-   */
-  recent_activity_days: number[] | null;
-}
-
 
 // Course legends — 16 mixed categories + 2 women's-division gross records (L4)
 export type LegendCategory =
@@ -132,19 +83,4 @@ export interface NotificationRow {
   status: NotificationStatus;
   created_at: string;
   sent_at: string | null;
-}
-
-// Recent unlocks (synthesised in client)
-export type UnlockKind = 'badge' | 'streak_tier' | 'course_legend';
-
-export interface RecentUnlock {
-  kind: UnlockKind;
-  occurred_at: string;
-  icon: string;
-  title: string;
-  description: string;
-  rarity: BadgeRarity;
-  badge?: UserBadge;
-  streak?: StreakRow & { tier_just_hit: number };
-  legend?: { course_id: string; course_name: string; category: LegendCategory };
 }
