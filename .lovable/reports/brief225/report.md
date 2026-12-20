@@ -8,6 +8,8 @@ The golfer Overview section, honour detail sheets, earned moment, Activity rows 
 
 Baseline: Brief 224b, 15,688 checks / 1,202 files / 0 failing / 0 uncaught.
 
+Suite command (N = 1, 2, 3, 4): `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile.json=/tmp/q225/shardN.json`. Quarters 1–3: 3,777 / 3,852 / 4,128; each has 301 files and zero failures. Quarter 4 pending. The platform build entry after the final application edit reports build OK.
+
 Focused new file: 93/93 pass. The original focused four-file run passed 241/241 before the two review regression checks were added. The independent review found one medium sheet-stacking problem; fixed with a shared sheet-availability helper and two regression checks. No second independent review was run.
 
 The cold-start combination passes a browser example with real honour components and cached example responses at 390 and 320px: the detail sheet waits for the earned sheet; after Escape only the detail sheet remains; See your honours drops the pending detail intent. This did not sign in or read/write live member data. Temporary example files were removed.
@@ -76,7 +78,7 @@ Review regression names:
 - "an honour intent waits for an open modal and is cancelled if the intent is removed".
 - "a cold-start honour link never stacks detail over the earned moment".
 
-Reporting files: .lovable/reports/brief225/report.md, s1.json through s4.json; .lovable/reviews/brief225/mock-conflicts.md; roadmap.md. Each shard JSON is committed alone before the next shard starts.
+Reporting files: .lovable/reports/brief225/report.md, check-inventory.md, s1.json through s4.json; .lovable/reviews/brief225/mock-conflicts.md; roadmap.md. Each shard JSON is committed alone before the next shard starts.
 
 ## Not verified
 

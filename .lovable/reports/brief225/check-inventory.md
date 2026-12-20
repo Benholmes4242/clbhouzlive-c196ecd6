@@ -1,0 +1,97 @@
+# Brief 225 new check inventory
+
+93 cases in src/test/honoursPhase2.test.tsx; all pass in quarter 3.
+
+- Brief 225 §3 the six states of the Honours section (6) loading: eight tile shells in the grid, no count, nothing else
+- Brief 225 §3 the six states of the Honours section (1) yours, connected, earned: the grid, the count, then Closest next
+- Brief 225 §3 the six states of the Honours section (2) someone else's: the grid only, no closest next and no locked tile
+- Brief 225 §3 the six states of the Honours section (3) yours, connected, nothing earned: no grid, no count, the line, rows with no top hairline
+- Brief 225 §3 the six states of the Honours section (4) yours, not connected, nothing earned: four locked "?" tiles and the unlock card
+- Brief 225 §3 the six states of the Honours section (4) yours, not connected, with ratings or photos earned: the grid, then the unlock card
+- Brief 225 §3 the six states of the Honours section (5) someone else with nothing earned: the section is not rendered at all
+- Brief 225 §3 the six states of the Honours section (5) visible false: the section is not rendered at all
+- Brief 225 §3 the six states of the Honours section (5) a failed read: the section is not rendered at all
+- Brief 225 §3 the six states of the Honours section a read that throws never breaks the page
+- Brief 225 §3.1 tile order, labels and taps gold, then silver, then bronze, in the fixed order within a tier
+- Brief 225 §3.1 tile order, labels and taps the fixed order is the one in the brief
+- Brief 225 §3.1 tile order, labels and taps a tile shows the server's label and value at medal 60, and a tap opens its sheet
+- Brief 225 §3.1 tile order, labels and taps a closest-next row opens that honour and reports the tap
+- Brief 225 §3.2 closest next ranks by value over next_at, then the smaller gap, and takes three
+- Brief 225 §3.2 closest next a row with no value or no next rung is never a candidate
+- Brief 225 §3.2 closest next reads "{value} of {next_at} · {gap} to {next_tier}" and draws the locked medal in the next tone
+- Brief 225 §3.2 closest next nothing earned: fewer than three are filled with Courses played, Courses rated, Hole photos at their first threshold
+- Brief 225 §3.2 closest next a fill kind the read does not carry is left out rather than given a made-up threshold
+- Brief 225 §2 the medal size 30 draws its glyph at 42% (13)
+- Brief 225 §2 the medal size 34 draws its glyph at 42% (14)
+- Brief 225 §2 the medal size 40 draws its glyph at 42% (17)
+- Brief 225 §2 the medal size 60 draws its glyph at 42% (25)
+- Brief 225 §2 the medal size 88 draws its glyph at 42% (37)
+- Brief 225 §2 the medal size 104 draws its glyph at 42% (44)
+- Brief 225 §2 the medal gold takes its tone from the medal tokens
+- Brief 225 §2 the medal silver takes its tone from the medal tokens
+- Brief 225 §2 the medal bronze takes its tone from the medal tokens
+- Brief 225 §2 the medal locked adds the class and the 22px lock badge
+- Brief 225 §2 the medal every kind has its own glyph
+- Brief 225 §2 the medal the round-award medal is a different component and is not imported here
+- Brief 225 §4 sheet wording unit courses_played at 1 is "course"
+- Brief 225 §4 sheet wording unit courses_played at 64 is "courses"
+- Brief 225 §4 sheet wording unit crowns at 1 is "crown"
+- Brief 225 §4 sheet wording unit crowns at 12 is "crowns"
+- Brief 225 §4 sheet wording unit course_records at 1 is "record"
+- Brief 225 §4 sheet wording unit course_records at 5 is "records"
+- Brief 225 §4 sheet wording unit course_regular at 1 is "course"
+- Brief 225 §4 sheet wording unit top100 at 2 is "courses"
+- Brief 225 §4 sheet wording unit eagles at 1 is "eagle"
+- Brief 225 §4 sheet wording unit eagles at 7 is "eagles"
+- Brief 225 §4 sheet wording unit holes_in_one at 1 is "hole in one"
+- Brief 225 §4 sheet wording unit holes_in_one at 2 is "holes in one"
+- Brief 225 §4 sheet wording unit hole_photos at 1 is "photo"
+- Brief 225 §4 sheet wording unit albatrosses at 2 is "albatrosses"
+- Brief 225 §4 sheet wording the header sub per kind
+- Brief 225 §4 sheet wording a tier row reads its threshold with a singular unit at one
+- Brief 225 §4 sheet wording rarity: the percentage, gold wording, under 1%, and ten holders or fewer
+- Brief 225 §4 sheet wording the explainer, own and visitor
+- Brief 225 §4 sheet wording the list eyebrow, own and visitor
+- Brief 225 §4 sheet wording row subs and right figures for every kind
+- Brief 225 §4 sheet wording crown names, women included, and the plus sign on a negative best round
+- Brief 225 §4 sheet wording dates: "Mon YYYY" for a tier, "12 Dec" with the year only when it is not this year
+- Brief 225 §4 sheet wording the button: "See all {n} {unit}", courses for crowns, "See the list" for Top 100
+- Brief 225 §4 the sheet on screen yours: medal 88, title, sub, progress, tier rows with dates, rarity, list and See all
+- Brief 225 §4 the sheet on screen someone else's: no progress block, visitor wording, everything else the same
+- Brief 225 §4 the sheet on screen your own unearned honour reads "Not yet earned" with a locked medal
+- Brief 225 §4 the sheet on screen Course regular: reached tiers read "Held now"
+- Brief 225 §4 the sheet on screen Albatross shows the Gold row only
+- Brief 225 §4 the sheet on screen Crowns: the sub counts crowns and courses, rows join the crowns of a course
+- Brief 225 §4 the sheet on screen a hole photo row shows the photo itself
+- Brief 225 §4 the sheet on screen four items or fewer: no button
+- Brief 225 §4 the sheet on screen See all loads the full list in the same sheet, asking for 200
+- Brief 225 §4 the sheet on screen Top 100: "See the list" opens the Top 100 page on that list
+- Brief 225 §4 the sheet on screen a refused or failed read closes the sheet
+- Brief 225 §4.7 the deep link parses ?honour={kind} and ?honour=top100:{scope}, and refuses anything else
+- Brief 225 §4.7 the deep link an intent opens that sheet once the section has loaded, and is consumed once
+- Brief 225 §4.7 the deep link a visitor's profile never opens a sheet from the link
+- Brief 225 §4.7 the deep link an honour intent waits for an open modal and is cancelled if the intent is removed
+- Brief 225 §4.7 the deep link the profile page reads the link, passes it to golfer Overviews only, and scrolls to the section
+- Brief 225 §5 the earned moment title and body wording
+- Brief 225 §5 the earned moment best tier first, keeping the order sent within a tier
+- Brief 225 §5 the earned moment shows one sheet, the best first, marks it seen as it is shown, then the next
+- Brief 225 §5 the earned moment waits while another sheet or modal is open, and marks nothing until it shows
+- Brief 225 §5 the earned moment a cold-start honour link never stacks detail over the earned moment
+- Brief 225 §5 the earned moment Share hands the profile link and "{Tier} · {label} on clbhouz" to the share sheet
+- Brief 225 §5 the earned moment reads again on resume and when an honour link is followed
+- Brief 225 §5 the earned moment is mounted once in the app shell and keyed as the brief states
+- Brief 225 §6 the Activity row and its routes draws medal 40 in the tier tone with the kind glyph, the title and message as sent, the time on the right
+- Brief 225 §6 the Activity row and its routes resolves to the honour medal kind, never a crown tile
+- Brief 225 §6 the Activity row and its routes never folds into a crown burst
+- Brief 225 §6 the Activity row and its routes a plain kind routes the same in the app and on a push tap
+- Brief 225 §6 the Activity row and its routes a Top 100 list routes the same in the app and on a push tap
+- Brief 225 §6 the Activity row and its routes no kind routes the same in the app and on a push tap
+- Brief 225 §6 the Activity row and its routes the settings category gains honour_earned, with its new label and sub
+- Brief 225 §6 the Activity row and its routes the push dispatcher is untouched by this brief
+- Brief 225 guards over src/features/honours no threshold is hard-coded: no literal 25, 50, 75 or 100 beside a kind
+- Brief 225 guards over src/features/honours no amber anywhere
+- Brief 225 guards over src/features/honours every tappable is a Pressable, and nothing scales when pressed
+- Brief 225 guards over src/features/honours font weights are 400, 500, 600 or 700 only
+- Brief 225 guards over src/features/honours nothing can overflow at 320px: the grid columns shrink and every text cell is contained
+- Brief 225 guards over src/features/honours the tile and bar sizes are the mock's
+- Brief 225 guards over src/features/honours the analytics events are the eight in the brief
