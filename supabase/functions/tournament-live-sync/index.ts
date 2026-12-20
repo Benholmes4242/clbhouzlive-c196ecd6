@@ -658,7 +658,7 @@ async function syncTournament(
               console.log(`[LiveSync] Syncing scorecard round ${round} for ${tournament.name} (attempt ${attempts + 1}/3)`);
               const res = await fetch(syncUrl, {
                 method: 'POST',
-                headers: {
+                headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
                   'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
                   'Content-Type': 'application/json',
                 },
