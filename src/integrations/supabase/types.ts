@@ -9079,6 +9079,130 @@ export type Database = {
         }
         Relationships: []
       }
+      honour_events: {
+        Row: {
+          created_at: string
+          from_tier: string | null
+          id: number
+          kind: string
+          scope_key: string
+          silent: boolean
+          to_tier: string | null
+          user_id: string
+          value: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_tier?: string | null
+          id?: number
+          kind: string
+          scope_key?: string
+          silent?: boolean
+          to_tier?: string | null
+          user_id: string
+          value?: number | null
+        }
+        Update: {
+          created_at?: string
+          from_tier?: string | null
+          id?: number
+          kind?: string
+          scope_key?: string
+          silent?: boolean
+          to_tier?: string | null
+          user_id?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "honour_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "honour_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "honour_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "honour_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "honour_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "honour_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      honour_levels: {
+        Row: {
+          bronze: number | null
+          gold: number | null
+          kind: string
+          silver: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bronze?: number | null
+          gold?: number | null
+          kind: string
+          silver?: number | null
+          updated_at?: string
+        }
+        Update: {
+          bronze?: number | null
+          gold?: number | null
+          kind?: string
+          silver?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      honour_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
       invite_email_optouts: {
         Row: {
           created_at: string
@@ -9578,6 +9702,83 @@ export type Database = {
         }
         Relationships: []
       }
+      member_honours: {
+        Row: {
+          first_seen: string
+          kind: string
+          scope_key: string
+          tier: string | null
+          tier_since: string | null
+          updated_at: string
+          user_id: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          first_seen?: string
+          kind: string
+          scope_key?: string
+          tier?: string | null
+          tier_since?: string | null
+          updated_at?: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          first_seen?: string
+          kind?: string
+          scope_key?: string
+          tier?: string | null
+          tier_since?: string | null
+          updated_at?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "member_honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_honours_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       member_invite_sends: {
         Row: {
           contact_normalised: string
@@ -9746,6 +9947,92 @@ export type Database = {
             foreignKeyName: "member_invites_joined_user_id_fkey"
             columns: ["joined_user_id"]
             isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      member_status: {
+        Row: {
+          idx: number
+          line_top1: number
+          line_top10: number
+          line_top5: number
+          pool: string
+          pool_rank: number
+          pool_size: number
+          tier: string | null
+          tier_since: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          idx: number
+          line_top1: number
+          line_top10: number
+          line_top5: number
+          pool: string
+          pool_rank: number
+          pool_size: number
+          tier?: string | null
+          tier_since?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          idx?: number
+          line_top1?: number
+          line_top10?: number
+          line_top5?: number
+          pool?: string
+          pool_rank?: number
+          pool_size?: number
+          tier?: string | null
+          tier_since?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "member_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "gam_friend_handicap_leaderboard_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "user_top100_progress_view"
             referencedColumns: ["user_id"]
           },
@@ -32231,6 +32518,16 @@ export type Database = {
       refresh_legendary_leaders: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      refresh_member_honours: {
+        Args: { p_silent?: boolean }
+        Returns: {
+          bronze: number
+          gold: number
+          kind: string
+          members: number
+          silver: number
+        }[]
       }
       refresh_page_path_map: { Args: Record<PropertyKey, never>; Returns: Json }
       refresh_top_ten_current: { Args: { p_user: string }; Returns: undefined }
