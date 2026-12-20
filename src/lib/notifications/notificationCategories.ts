@@ -44,9 +44,10 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
       'club_pro_request', 'club_pro_approved', 'club_pro_declined', 'team_profile_accepted'] },
   /* Honours Phase 1 (Brief 224): the key stays 'gamification' so saved
      preferences still apply; levels, streaks, status and rivals are retired. */
-  { key: 'gamification', label: 'Crowns and records',
-    sub: 'Crowns, course records and rate-a-course prompts',
-    types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course'] },
+  /* Honours Phase 2 (Brief 225): a new honour tier joins this group. */
+  { key: 'gamification', label: 'Crowns, records and honours',
+    sub: 'Honours, crowns, course records and rate-a-course prompts',
+    types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course', 'honour_earned'] },
   { key: 'rounds',       label: 'Your rounds and handicap',
     sub: 'When your synced rounds or handicap arrive',
     types: ['rounds_released', 'handicap_country_live', 'handicap_authority_live'] },

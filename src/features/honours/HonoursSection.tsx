@@ -1,0 +1,154 @@
+/** Brief 225 §3 — Honours on a golfer's Overview, between Form and the Top 10.
+ *  Six states, from the signed-off mock: yours with honours, someone else's,
+ *  yours with none yet, yours not connected, nothing to show, and loading.
+ *  The read decides who sees what; this file never widens it. */
+import React from 'react';
+import Pressable from '@/components/ui/Pressable';
+import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
+import { analyticsEvents } from '@/utils/analyticsEvents';
+import { HonourMedal } from './HonourMedal';
+import { HonourSheet } from './HonourSheet';
+import { useMemberHonours } from './useHonours';
+import { closestLine, closestNext, barWidth, closestNextWithFill, earnedInOrder, honourKey, type ClosestRow, type HonourTarget } from './honourRules';
+import type { HonourRow } from './honourTypes';
+import './honours.css';
+
+/** Not connected and nothing earned: the four the mock shows, figure "?". */
+const LOCKED_TILES: Array<{ kind: string; label: string }> = [
+  { kind: 'course_records', label: 'Course records' },
+  { kind: 'courses_played', label: 'Courses played' },
+  { kind: 'eagles', label: 'Eagles' },
+  { kind: 'crowns', label: 'Crowns' },
+];
+const SHELLS = [0, 1, 2, 3, 4, 5, 6, 7];
+
+interface Props {
+  userId: string;
+  isSelf: boolean;
+  /** Opens the same connect flow the Handicap tab uses when unconnected. */
+  onConnect: () => void;
+  /** `?honour=` deep link, already parsed; consumed once the section is up. */
+  intent?: HonourTarget | null;
+  onIntentConsumed?: () => void;
+}
+
+const scopeOf = (row: { scope_key?: string | null }) => row.scope_key ?? '';
+
+const Grid: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="hon-grid" data-honours-grid>{children}</div>
+);
+
+const ClosestRows: React.FC<{ rows: ClosestRow[]; first: boolean; onOpen: (row: HonourRow) => void }> = ({ rows, first, onOpen }) => (
+  <div className={`hon-next${first ? '' : ' nofirst'}`} data-honours-closest>
+    {first && <span className="ov48-kicker">Closest next</span>}
+    {rows.map((c) => (
+      <Pressable as="button" key={honourKey(c.row)} className="hon-nrow" innerClassName="hon-nrow-in" innerStyle={{ display: 'flex' }}
+        data-honour-closest={honourKey(c.row)} aria-label={`${c.row.label}, ${closestLine(c)}`}
+        onPress={() => { void analyticsEvents.track('honour_closest_tap', { kind: c.row.kind, scope: scopeOf(c.row) }); onOpen(c.row); }}>
+        <HonourMedal kind={c.row.kind} tier={c.nextTier} size={34} locked />
+        <span className="hon-grow">
+          <b>{c.row.label}</b>
+          <span className="hon-nline">{closestLine(c)}</span>
+          <span className="hon-bar" aria-hidden="true"><i style={{ width: barWidth(c.value, c.nextAt) }} /></span>
+        </span>
+      </Pressable>
+    ))}
+  </div>
+);
+
+export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, intent, onIntentConsumed }) => {
+  const query = useMemberHonours(userId);
+  const [open, setOpen] = React.useState<{ kind: string; scope: string; seed?: HonourRow } | null>(null);
+  const data = query.data;
+
+  /* The deep link opens its sheet once the section has something to stand on. */
+  const intentKey = intent ? `${intent.kind}:${intent.scope}` : null;
+  React.useEffect(() => {
+    if (!intent || !isSelf || !data?.visible) return;
+    const seed = data.honours.find((row) => row.kind === intent.kind && scopeOf(row) === intent.scope);
+    setOpen({ kind: intent.kind, scope: intent.scope, seed });
+    onIntentConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intentKey, isSelf, data?.visible]);
+
+  if (query.isPending) {
+    return (
+      <Section86 testId="honours">
+        <div data-honours="loading" aria-hidden="true">
+          <Head86 kicker="Honours" title="" />
+          <div className="hon-sec"><Grid>{SHELLS.map((i) => (
+            <div className="hon-shell" key={i} data-honour-shell><span className="hon-sk sq" /><span className="hon-sk ln" /><span className="hon-sk ln2" /></div>
+          ))}</Grid></div>
+        </div>
+      </Section86>
+    );
+  }
+  if (!data || !data.visible) return null;
+
+  const own = isSelf && data.own !== false;
+  const earned = earnedInOrder(data.honours);
+  const connected = data.connected !== false;
+  /* Someone else with nothing earned: no section at all. */
+  if (!own && earned.length === 0) return null;
+
+  const openRow = (row: HonourRow) => setOpen({ kind: row.kind, scope: scopeOf(row), seed: row });
+  const tiles = earned.map((row) => (
+    <Pressable as="button" key={honourKey(row)} className="hon-tile" innerClassName="hon-tile-in" innerStyle={{ display: 'flex' }}
+      data-honour-tile={honourKey(row)} aria-label={`${row.label}, ${row.value}, ${row.tier}`}
+      onPress={() => { void analyticsEvents.track('honour_tile_tap', { kind: row.kind, scope: scopeOf(row), own }); openRow(row); }}>
+      <HonourMedal kind={row.kind} tier={row.tier} size={60} />
+      <b className="hon-fig">{row.value}</b>
+      <span className="hon-lab">{row.label}</span>
+    </Pressable>
+  ));
+
+  let state: 'earned' | 'visitor' | 'none' | 'unconnected';
+  let body: React.ReactNode;
+  if (!own) {
+    state = 'visitor';
+    body = <Grid>{tiles}</Grid>;
+  } else if (!connected) {
+    state = 'unconnected';
+    body = <>
+      <Grid>{earned.length > 0 ? tiles : LOCKED_TILES.map((tile) => (
+        <div className="hon-tile-in" key={tile.kind} data-honour-locked={tile.kind}>
+          <HonourMedal kind={tile.kind} tier={null} size={60} locked />
+          <b className="hon-fig">?</b>
+          <span className="hon-lab">{tile.label}</span>
+        </div>
+      ))}</Grid>
+      <div className="hon-unlock" data-honours-unlock>
+        <b>You've probably earned some already</b>
+        <p>Connect your handicap and we go through every round you've played: courses, eagles, holes in one, course records and crowns. Reviews and hole photos count straight away.</p>
+        <Pressable as="button" className="hon-btn solid wide" innerClassName="hon-btn-in" data-honours-connect
+          onPress={() => { void analyticsEvents.track('honour_connect_tap'); onConnect(); }}>Connect handicap</Pressable>
+      </div>
+    </>;
+  } else if (earned.length === 0) {
+    state = 'none';
+    const rows = closestNextWithFill(data.honours);
+    body = <>
+      <p className="hon-none" data-honours-none>None yet. These are the closest.</p>
+      {rows.length > 0 && <ClosestRows rows={rows} first={false} onOpen={openRow} />}
+    </>;
+  } else {
+    state = 'earned';
+    const rows = closestNext(data.honours);
+    body = <>
+      <Grid>{tiles}</Grid>
+      {rows.length > 0 && <ClosestRows rows={rows} first onOpen={openRow} />}
+    </>;
+  }
+
+  return (
+    <Section86 testId="honours">
+      <div data-honours={state}>
+        <Head86 kicker="Honours" title="" meta={earned.length > 0 ? <span className="hon-count" data-honours-count>{earned.length} earned</span> : undefined} />
+        <div className="hon-sec">{body}</div>
+      </div>
+      {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)} />}
+    </Section86>
+  );
+};
+
+export default HonoursSection;

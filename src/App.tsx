@@ -47,6 +47,7 @@ import { PAGE_CANVAS } from "@/lib/tokens/surfaces";
 import { GUEST_BROWSING_ENABLED } from '@/features/guest/guestConfig';
 import { signedOutOutcome, useGuestSessionBootstrap } from '@/features/guest/guestSession';
 import { GuestGateHost } from '@/features/guest/GuestGateHost';
+import { HonourEarnedGate } from '@/features/honours/HonourEarnedGate';
 import { GuestRouteGuard } from '@/features/guest/guestRoutes';
 import { GuestSessionHold } from '@/features/guest/GuestSessionHold';
 import { OnboardingGuard } from '@/features/onboarding/OnboardingGuard';
@@ -1208,6 +1209,8 @@ const AppInner: React.FC = () => {
                                         <DeletedAccountGate>
                                           <InAppNotificationsMount />
                                           <GenderPromptSheet />
+                                          {/* Brief 225: the earned-honour moment, where LevelUpGate used to sit. */}
+                                          <HonourEarnedGate />
 
 
 

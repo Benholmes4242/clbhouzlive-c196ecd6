@@ -1,4 +1,5 @@
-/** Brief 98 — golfer Overview: Form, the unchanged Top 10 rail, and Home club. */
+/** Brief 98 — golfer Overview: Form, the unchanged Top 10 rail, and Home club.
+ *  Brief 225 adds Honours between Form and the Top 10, on golfer profiles only. */
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import type { ProMember } from '@/features/pro-verification/proMembersCache';
@@ -22,6 +23,8 @@ import { fmtSigned } from '@/features/profile-sheet-v2/sheetState';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import './profile98.css';
 import { CoachingSection } from '@/features/coach/CoachingSection';
+import { HonoursSection } from '@/features/honours/HonoursSection';
+import type { HonourTarget } from '@/features/honours/honourRules';
 
 interface Props {
   userId: string;
@@ -48,6 +51,11 @@ interface Props {
   shareIdentity?: TopTenShareIdentity;
   onEditClubs: () => void;
   onSetHomeClub: () => void;
+  /** Brief 225: golfer profiles only. False while pro status is unknown, and for pros. */
+  showHonours?: boolean;
+  onConnectHandicap?: () => void;
+  honourIntent?: HonourTarget | null;
+  onHonourIntentConsumed?: () => void;
 }
 
 const windowMonths = (oldestMs: number) => Math.max(1, Math.round((Date.now() - oldestMs) / (86_400_000 * 30.4375)));
@@ -79,6 +87,7 @@ export const ProfileOverviewTab: React.FC<Props> = ({
   friendshipUpdating, onFriendAction, onOpenRound, onOpenHandicap, onManageTopTen,
   onAddCourse, initialCourseId, initialCommentId, initialParentCommentId,
   topTenVisibility, shareIdentity, onEditClubs, onSetHomeClub,
+  showHonours = false, onConnectHandicap, honourIntent, onHonourIntentConsumed,
 }) => {
   const { data: connection } = useWhsConnection(userId);
   const { data: trend } = useHandicapTrend(connection?.id);
@@ -157,6 +166,9 @@ export const ProfileOverviewTab: React.FC<Props> = ({
           </button>
         </div>
       </Section86>}
+
+      {showHonours && !proMember && <HonoursSection userId={userId} isSelf={isSelf} onConnect={onConnectHandicap ?? (() => {})}
+        intent={honourIntent} onIntentConsumed={onHonourIntentConsumed} />}
 
       <ProfileTopTenRail userId={userId} isOwnProfile={isSelf} onManage={onManageTopTen} onAddCourse={onAddCourse}
         initialCourseId={initialCourseId} initialCommentId={initialCommentId} initialParentCommentId={initialParentCommentId}

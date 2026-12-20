@@ -20,7 +20,7 @@ import { useProEvents } from '@/features/pro-profile/useProProfile';
 import { Button } from '@/components/ui/button';
 import { ProfileProNote } from '@/features/pro-verification/ProfileProNote';
 import { profileProTabs, showPendingProNote } from '@/features/pro-verification/profileProRules';
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { AnimatedNumber } from '@/components/ui/motion';
@@ -132,6 +132,7 @@ import { useMemberRoundTotal } from '@/hooks/profile/useMemberRoundTotal';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
+import { parseHonourParam } from '@/features/honours/honourRules';
 import { defaultProfileTab, profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
 import { getPrimaryScrollElement } from '@/lib/getScrollParent';
 import '@/components/profile/overview/profile98.css';
@@ -330,6 +331,28 @@ const ProfilePageV2Content: React.FC = () => {
       if (!section) return false;
       section.scrollIntoView({ block: 'start', behavior: 'smooth' });
       const next = new URLSearchParams(searchParams); next.delete('coaching');
+      setSearchParams(next, { replace: true });
+      return true;
+    };
+    if (reveal()) return;
+    const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [searchParams, setSearchParams]);
+  // Brief 225: `?honour={kind}` or `?honour=top100:{scope}` opens that honour's sheet on the
+  // Overview (the section consumes it); `?honours=1` scrolls to the section, like coaching above.
+  const honourIntent = useMemo(() => parseHonourParam(searchParams.get('honour')), [searchParams]);
+  const consumeHonourIntent = useCallback(() => {
+    const next = new URLSearchParams(searchParams); next.delete('honour');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+  useEffect(() => {
+    if (searchParams.get('honours') !== '1') return;
+    const reveal = () => {
+      const section = document.querySelector('[data-honours]');
+      if (!section) return false;
+      section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const next = new URLSearchParams(searchParams); next.delete('honours');
       setSearchParams(next, { replace: true });
       return true;
     };
@@ -983,6 +1006,10 @@ const ProfilePageV2Content: React.FC = () => {
           } : undefined}
           onEditClubs={() => navigate(editRoute)}
           onSetHomeClub={() => openHomeClubPicker({ keyboardSearch: true, appearance: 'editProfile' })}
+          showHonours={isPersonal && !profilePros.isLoading && !proMember}
+          onConnectHandicap={() => navigate('/manage/handicap')}
+          honourIntent={isSelf ? honourIntent : null}
+          onHonourIntentConsumed={consumeHonourIntent}
         /> : null;
       case 'videos':
         return isCreator && creator.data && profile?.id ? <ProfileVideosTab key={profile.id} userId={profile.id} viewerId={user?.id} summary={creator.data} /> : null;

@@ -64,6 +64,7 @@ const FIXTURES: Fixture[] = [
   { name: 'crown_taken', row: { notif_type: 'crown_taken', entity_type: 'course', entity_id: CID, data: { course_id: CID, category: 'gross' } } },
   { name: 'crown_lost', row: { notif_type: 'crown_lost', data: { course_id: CID } } },
   { name: 'legend_earned', row: { notif_type: 'legend_earned', data: { course_id: CID } } },
+  { name: 'honour_earned', row: { notif_type: 'honour_earned', data: { kind: 'top100', scope_key: 'gb-i', tier: 'bronze', value: 27, honour_event_id: 7 } } },
   { name: 'legend_lost', row: { notif_type: 'legend_lost', data: { course_id: CID } } },
   { name: 'course_record_beaten', row: { notif_type: 'course_record_beaten', data: { course_id: CID } } },
 

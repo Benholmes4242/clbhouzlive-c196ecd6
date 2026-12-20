@@ -164,6 +164,15 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
 
 
 
+  // --- honours (Brief 225) ----------------------------------------------
+  // A new tier opens your own profile with that honour's sheet open. Not a
+  // crown type: it never joins a crown burst.
+  if (type === 'honour_earned') {
+    const kind = data.kind;
+    if (!kind) return '/profile?tab=overview&honours=1';
+    return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
+  }
+
   // --- crown family -----------------------------------------------------
   if (
     type === 'crown_taken' || type === 'crown_lost' ||

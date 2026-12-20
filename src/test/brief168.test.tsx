@@ -119,7 +119,7 @@ describe('Brief 168 (2) notification switches', () => {
     expect(by('coaching')).toEqual({ key: 'coaching', label: 'Coaching', sub: 'Coach requests, invites and confirmations', types: ADDED.coaching });
     expect(by('uploads')).toEqual({ key: 'uploads', label: 'Your uploads', sub: "When a video is ready or couldn't be processed", types: ADDED.uploads });
     expect(by('news')).toEqual({ key: 'news', label: 'clbhouz news', sub: 'App updates and getting-started tips', types: ADDED.news });
-    expect(by('gamification')?.sub).toBe('Crowns, course records and rate-a-course prompts');
+    expect(by('gamification')?.sub).toBe('Honours, crowns, course records and rate-a-course prompts');
   });
   it('every added type sits in exactly its one category', () => {
     for (const [key, types] of Object.entries(ADDED)) for (const t of types) {

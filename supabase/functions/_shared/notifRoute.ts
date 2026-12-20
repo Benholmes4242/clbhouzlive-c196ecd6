@@ -107,6 +107,14 @@ export function routeForNotif(input: NotifRouteInput): string {
   // The dispatcher never pushes them; a stray tap lands on the Activity page.
   if (isRetiredNotifType(type)) return FALLBACK;
 
+  // --- honours (Brief 225) ----------------------------------------------
+  // Same deep link as the Activity row: your own profile, that honour's sheet.
+  if (type === 'honour_earned') {
+    const kind = data.kind as string | undefined;
+    if (!kind) return '/profile?tab=overview&honours=1';
+    return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
+  }
+
   // --- crown family -----------------------------------------------------
   if (
     type === 'crown_taken' || type === 'crown_lost' ||

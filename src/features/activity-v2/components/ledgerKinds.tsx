@@ -17,7 +17,8 @@ import { A } from '@/features/courses/components/holes/analytical/tokens';
 export type LeftVisualKind =
   | 'actor'              // actor_avatar_url or initials
   | 'stacked_likers'     // 2-avatar stagger for likes
-  | 'tile';              // tinted icon square
+  | 'tile'               // tinted icon square
+  | 'honour';            // the honour medal (Brief 225)
 
 export type RightElementKind =
   | 'none'
@@ -36,6 +37,8 @@ export interface KindSpec {
   };
   bold?: 'course_name' | 'club_name' | 'business_name' | 'achievement_name' | 'badge_title';
   isSystem?: boolean;
+  /** Brief 225: the medal an honour_earned row draws on its left. */
+  honour?: { kind: string; tier: 'bronze' | 'silver' | 'gold' };
 }
 
 /**
@@ -110,6 +113,8 @@ export const CROWN_NOTIF_TYPES = [
   'crown_lost',
 ] as const;
 
+export const HONOUR_NOTIF_TYPE = 'honour_earned';
+
 export function isCrownNotifType(t: string): boolean {
   return (CROWN_NOTIF_TYPES as readonly string[]).includes(t);
 }
@@ -122,8 +127,16 @@ export function resolveKind(row: {
   target_poster_url?: string | null;
   target_course_image?: string | null;
   target_review_rating?: number | null;
+  data?: unknown;
 }): KindSpec {
   const t = row.notif_type;
+  /* Brief 225: a new honour tier. The medal carries data.kind's glyph in
+     data.tier's tone; it is not a crown type and never folds into a burst. */
+  if (t === HONOUR_NOTIF_TYPE) {
+    const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { kind?: unknown; tier?: unknown };
+    const tier = d.tier === 'gold' || d.tier === 'silver' ? d.tier : 'bronze';
+    return { left: 'honour', right: 'none', isSystem: true, honour: { kind: typeof d.kind === 'string' ? d.kind : 'courses_played', tier } };
+  }
   if (t === 'team_profile_invite') return { left: 'actor', right: 'none', bold: 'business_name' };
   /* Brief 215: pro listing notices. LedgerRow draws the sentence, the business
      logo for the two the pro receives, and the request row's Approve / Decline. */
