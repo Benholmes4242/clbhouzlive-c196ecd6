@@ -74,7 +74,6 @@ export const DELEGATES: Record<string, string> = {
 };
 export const EXCLUDED: Record<string, string> = {
   "src/components/feed/FeedActionRail.tsx": "No visible member name; avatar and accessibility text only.",
-  "src/components/achievements/EliteGameCard.tsx": "displayName identifies an achievement tier, not a member.",
   "src/components/learn/LearnVideoCard.tsx": "no member id in source",
   "src/components/profile/hero/topTenShare/TopTenShareCard.tsx": "Share artwork excluded by brief.",
   "src/components/header/PostingAsMenu.tsx": "Own posting-as controls excluded by brief.",

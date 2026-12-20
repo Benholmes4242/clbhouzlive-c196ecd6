@@ -17,9 +17,8 @@ import {
   type ActivityFilterV2,
   type ActivityFeedRowV2,
 } from './hooks/useActivityFeedV2';
-import { useRecordsUnreadCount } from './hooks/useRecordsUnreadCount';
 import { markNotificationRead } from './markNotificationRead';
-import { GAME_NOTIF_TYPES, ACT } from './components/ledgerKinds';
+import { CROWN_NOTIF_TYPES, ACT } from './components/ledgerKinds';
 import { FeaturedMomentCard, pickFeaturedRow } from './components/FeaturedMomentCard';
 import { FriendRequestsRail } from './components/FriendRequestsRail';
 import { FIGURE } from '@/lib/tokens/type';
@@ -38,7 +37,6 @@ import { ActivityBurstRow } from './components/ActivityBurstRow';
 import { useCourseThumbnails } from '@/features/search-v2/hooks/useCourseThumbnails';
 import { DockBlur } from '@/features/tourhub/_shared/DockBlur';
 import { Z } from '@/config/zIndex';
-import { GAME_NOTIF_TYPES as GAME_TYPES_LIST } from './components/ledgerKinds';
 import { PageTitle } from '@/features/chrome-v2/PageTitle';
 import { IslandDock } from '@/features/chrome-v2/IslandDock';
 import { IslandBackCapsule } from '@/features/chrome-v2/IslandBackCapsule';
@@ -59,22 +57,14 @@ const AMBER_DEEP = ACT.AMBER_DEEP;
 const HAIR2 = ACT.HAIR;
 const PAGE = ACT.CANVAS;
 
-type ChipKey = 'all' | 'new' | 'mentions' | 'friends' | 'crowns';
+type ChipKey = 'all' | 'new' | 'mentions' | 'friends';
+/* Honours Phase 1 (Brief 224): the Records chip is gone. Crown rows arrive in
+   All, New and Friends from the server. */
 const CHIPS: { key: ChipKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'new', label: 'New' },
   { key: 'mentions', label: 'Mentions' },
   { key: 'friends', label: 'Friends' },
-  // Game family (level ups, crowns, streaks). Server-side these types are
-  // excluded from every other chip, so this is their only home in Activity.
-  //
-  // Label is Records, key is crowns. The key is the RPC's p_filter value and
-  // the ?filter=crowns deep link target — it is an API contract, not a
-  // display string. The family is thirteen types: level ups, tier
-  // near-misses, legends, crowns, three streak types, status changes, rivals
-  // and badges. 'Records' was chosen over 'Crowns' and 'Legends' because
-  // both of those name two of the thirteen.
-  { key: 'crowns', label: 'Records' },
 ];
 const chipToFilter = (c: ChipKey): ActivityFilterV2 =>
   c === 'all' ? null : (c as ActivityFilterV2);
@@ -85,7 +75,6 @@ const EMPTY_COPY: Record<ChipKey, { title: string; sub: string }> = {
   new: { title: 'All caught up', sub: 'Nothing new since your last visit.' },
   mentions: { title: 'No mentions yet', sub: 'When someone @-mentions you, it shows up here.' },
   friends: { title: 'No friend activity yet', sub: 'Follow people and their moves will appear here.' },
-  crowns: { title: 'No records yet', sub: 'Lowest gross scores, crowns, tiers and streaks land here as you play.' },
 };
 
 interface ChipProps {
@@ -214,8 +203,8 @@ export const ActivityPageV2: React.FC = () => {
   const recipientActorId = activeActor?.id ?? user?.id ?? '';
 
 
-  // ?filter=crowns deep link: the retired gam NotificationsSheet's entry
-  // points land here, so the initial chip honours the query param once.
+  // The initial chip honours ?filter= once. ?filter=crowns (old pushes and
+  // links may still carry it) names no chip any more, so it lands on All.
   const [searchParams] = useSearchParams();
   const initialChip: ChipKey = (() => {
     const f = searchParams.get('filter');
@@ -223,11 +212,6 @@ export const ActivityPageV2: React.FC = () => {
   })();
   const [chip, setChip] = useState<ChipKey>(initialChip);
 
-  // Records chip count — separate head query, see useRecordsUnreadCount (§2.1).
-  const { data: recordsUnread = 0 } = useRecordsUnreadCount(
-    recipientActorType,
-    recipientActorId,
-  );
   /**
    * ONE PREDICATE FOR "NEW" (BRIEF_ACTIVITY_NEW_TAB_AND_LIKE_COUNTS §1.3).
    *
@@ -264,12 +248,6 @@ export const ActivityPageV2: React.FC = () => {
   // realtime-triggered mid-visit refetch returns them with is_read=true.
   const visitUnreadIds = useRef<Set<string>>(new Set());
 
-  // Records read-scope (§3.1). A REF, not state: it must not re-render and must
-  // not reset on a mid-visit refetch. It resets on unmount — one visit.
-  const visitedRecordsRef = useRef(false);
-  useEffect(() => {
-    if (chip === 'crowns') visitedRecordsRef.current = true;
-  }, [chip]);
   useEffect(() => {
     for (const r of allRows) {
       if (!r.is_read) visitUnreadIds.current.add(r.notif_id);
@@ -280,7 +258,7 @@ export const ActivityPageV2: React.FC = () => {
   /* Brief 157 §3/§4: ONE thumbnail read per page for every course on screen
      (review rows, bursts and game rows that name a course). */
   const courseIds = useMemo(() => {
-    const game = new Set<string>(GAME_TYPES_LIST);
+    const game = new Set<string>(CROWN_NOTIF_TYPES);
     return allRows.map((r) => {
       if (r.notif_type === 'friend_course_review' || r.notif_type === 'course_review' || r.notif_type === 'course_review_received') return rowCourseId(r);
       if (game.has(r.notif_type)) { const c = (r.data as Record<string, unknown> | null)?.course_id; return typeof c === 'string' ? c : null; }
@@ -312,13 +290,8 @@ export const ActivityPageV2: React.FC = () => {
   // is_read=false) returned nothing while the chip still counted the visit
   // snapshot. Marking read on view stays — it just happens when they LEAVE.
   //
-  // SCOPE (BRIEF_RECORDS_TAB_COUNT_AND_READ_SCOPE §2): game-family types are
-  // swept ONLY IF the Records tab was actually viewed during this visit.
-  // The same principle that moved this to exit applies to the scope — a
-  // count the member never saw must not be cleared by a visit to a different
-  // tab. Records rows are excluded from every other chip server-side
-  // (get_activity_feed :107-108), so landing on Activity does not show them
-  // and must not read them.
+  // SCOPE: crown rows now arrive in All, New and Friends (Brief 224), so the
+  // member sees them on this visit and the sweep covers every type.
   //
   // Signals: visibilitychange -> hidden (the dependable background signal in
   // the Median WebView, it fires before suspension so the write dispatches)
@@ -333,7 +306,7 @@ export const ActivityPageV2: React.FC = () => {
     if (!recipientActorId || !user?.id) return;
     const now = new Date().toISOString();
     void (async () => {
-      let sweep = supabase
+      const sweep = supabase
         .from('notifications')
         // Both columns, always — see §2. `read` is abandoned but must not
         // drift further apart from is_read.
@@ -343,9 +316,6 @@ export const ActivityPageV2: React.FC = () => {
         .eq('is_read', false)
         .neq('type', 'friend_request')
         .lte('created_at', now);
-      if (!visitedRecordsRef.current) {
-        sweep = sweep.not('type', 'in', `(${GAME_NOTIF_TYPES.join(',')})`);
-      }
       await sweep;
       await supabase
         .from('user_profiles')
@@ -354,7 +324,6 @@ export const ActivityPageV2: React.FC = () => {
         .or(`last_notifications_seen_at.is.null,last_notifications_seen_at.lt.${now}`);
       qc.invalidateQueries({ queryKey: ['activity-unread-count'] });
       qc.invalidateQueries({ queryKey: ['actor-unread-counts'] });
-      qc.invalidateQueries({ queryKey: ['records-unread-count'] });
     })();
   };
 
@@ -396,14 +365,10 @@ export const ActivityPageV2: React.FC = () => {
     // Explicit "mark all read" is the ONE place the visit snapshot is dropped:
     // the member asked for the New marker to go, so the chip must fall to 0.
     visitUnreadIds.current.clear();
-    // Explicit mark-all clears Records too, so a later exit in this same visit
-    // cannot re-run a sweep that has nothing left to do (§3.4).
-    visitedRecordsRef.current = false;
     qc.invalidateQueries({ queryKey: ['activity-v2'] });
     qc.invalidateQueries({ queryKey: ['activity-feed'] });
     qc.invalidateQueries({ queryKey: ['activity-unread-count'] });
     qc.invalidateQueries({ queryKey: ['actor-unread-counts'] });
-    qc.invalidateQueries({ queryKey: ['records-unread-count'] });
 
     toast.success('All caught up');
   };
@@ -452,13 +417,7 @@ export const ActivityPageV2: React.FC = () => {
           label={c.label}
           // "New" chip count equals the highlighted rows on screen (same
           // definition as bucketise -> !is_read) so the two never drift.
-          count={
-            c.key === 'new'
-              ? buckets.new.length
-              : c.key === 'crowns'
-                ? recordsUnread
-                : undefined
-          }
+          count={c.key === 'new' ? buckets.new.length : undefined}
           onClick={() => setChip(c.key)}
         />
       ))}
@@ -487,9 +446,9 @@ export const ActivityPageV2: React.FC = () => {
   ) : undefined;
 
   // AC2 §1: folding applies on the All and Friends chips only; the New
-  // section/chip, Mentions and Records never fold.
+  // section/chip and Mentions never fold.
   const foldEnabled = chip === 'all' || chip === 'friends';
-  // Brief 157 §2: bursts fold on All, New and Friends (never Mentions/Records).
+  // Brief 157 §2 / Brief 224 §7.4: bursts fold on All, New and Friends, never Mentions.
   const burstEnabled = chip === 'all' || chip === 'new' || chip === 'friends';
 
   const renderBucket = (

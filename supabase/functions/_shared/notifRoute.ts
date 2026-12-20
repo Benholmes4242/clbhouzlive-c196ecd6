@@ -14,6 +14,8 @@
  * import.meta.env.DEV does not exist in Deno.
  */
 
+import { isRetiredNotifType } from './retiredNotifTypes.ts';
+
 /** The client's '' (inert) and its actor/'/' unknown fallback both land here. */
 const FALLBACK = '/notificationmessages';
 
@@ -100,37 +102,22 @@ export function routeForNotif(input: NotifRouteInput): string {
     }
   }
 
-  // --- game family (Crowns chip) ---------------------------------------
+  // --- retired achievement types (Honours Phase 1, Brief 224) -----------
+  // Levels, streaks, status, rivals and badges have no destination any more.
+  // The dispatcher never pushes them; a stray tap lands on the Activity page.
+  if (isRetiredNotifType(type)) return FALLBACK;
+
+  // --- crown family -----------------------------------------------------
   if (
     type === 'crown_taken' || type === 'crown_lost' ||
     type === 'legend_earned' || type === 'legend_lost' ||
-    type === 'course_record_beaten' || type === 'rival_played'
+    type === 'course_record_beaten'
   ) {
     const courseId = data.course_id ?? (entity_type === 'course' ? entity_id : null);
     // Client returns '' (inert row) here; a push must still land somewhere.
     if (!courseId) return FALLBACK;
     const cat = data.category as string | undefined;
     return `/courses/${courseId}?tab=legends${cat ? `&cat=${encodeURIComponent(cat)}` : ''}`;
-  }
-
-  if (
-    type === 'streak_broken' || type === 'streak_at_risk' ||
-    type === 'streak_freeze_applied'
-  ) {
-    // Streaks have their own sheet, opened by ?gam=streaks — a broken-streak
-    // notification landing on the career record is the wrong destination.
-    return '/handicap?gam=streaks';
-  }
-
-  if (
-    type === 'level_up' || type === 'level_near' ||
-    type === 'status_at_risk' || type === 'status_reclaimed' ||
-    type === 'badge_earned'
-  ) {
-    // The career record sheet lives on /handicap, opened by ?gam=trophies.
-    // badge= opens the record ON THAT BADGE.
-    const badgeId = type === 'badge_earned' ? (data.badge_id as string | undefined) : null;
-    return `/handicap?gam=trophies${badgeId ? `&badge=${encodeURIComponent(badgeId)}` : ''}`;
   }
 
   // --- discover reactions ---------------------------------------------

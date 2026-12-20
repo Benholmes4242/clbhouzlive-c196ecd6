@@ -22,8 +22,6 @@ import { CHROME_CLEARANCE } from '@/lib/chromeClearance';
 import { useNavigate, Navigate, useSearchParams, useParams } from 'react-router-dom';
 import { ChevronRight, Trophy, Activity } from 'lucide-react';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
-import { openAllStreaks } from '@/components/profile/handicap/whs/gam/events';
-import { StreaksSheetMount } from '@/components/profile/handicap/gam/streaks/StreaksSheetMount';
 
 
 import { useQuery } from '@tanstack/react-query';
@@ -325,8 +323,8 @@ const HandicapPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // Retired Trophy Room links are consumed without opening a replacement.
-  // Current and legacy streak links retain their existing sheet behaviour.
+  // Retired Trophy Room and streak links (Honours Phase 1) are consumed
+  // without opening a replacement.
   useEffect(() => {
     const gam = searchParams.get('gam');
     const sheet = searchParams.get('sheet');
@@ -339,7 +337,6 @@ const HandicapPage: React.FC = () => {
     if (!intent) return;
     if (!ownerUserId) return;
     const id = setTimeout(() => {
-      if (intent === 'streaks') openAllStreaks();
       const next = new URLSearchParams(searchParams);
       next.delete('gam');
       next.delete('sheet');
@@ -536,7 +533,6 @@ const HandicapPage: React.FC = () => {
           <WhsHandicapTab userId={ownerUserId} ownerFirstName={displayName} />
         )}
       </main>
-      {!isFriendView && <StreaksSheetMount />}
 
       <CompareMount viewerUserId={user.id} />
       <RoundDetailSheet

@@ -25,5 +25,4 @@ export async function markNotificationRead(qc: QueryClient, notifId: string): Pr
 
   qc.invalidateQueries({ queryKey: ['activity-unread-count'] });
   qc.invalidateQueries({ queryKey: ['actor-unread-counts'] });
-  qc.invalidateQueries({ queryKey: ['records-unread-count'] });
 }

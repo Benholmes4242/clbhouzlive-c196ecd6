@@ -38,7 +38,6 @@ vi.mock('@/features/activity-v2/markNotificationRead', () => ({ markNotification
 vi.mock('@/features/activity-v2/hooks/useActivityFeedV2', async (orig) => ({ ...(await orig<typeof import('@/features/activity-v2/hooks/useActivityFeedV2')>()), useActivityFeedV2: () => h.feed }));
 vi.mock('@/features/activity-v2/hooks/useActivityRoundSummaries', async (orig) => ({ ...(await orig<typeof import('@/features/activity-v2/hooks/useActivityRoundSummaries')>()), useActivityRoundSummaries: () => new Map(), useActivityRoundPages: () => new Map() }));
 vi.mock('@/hooks/useUnreadNotifications', () => ({ useUnreadNotifications: () => ({ unreadCount: 0 }) }));
-vi.mock('@/features/activity-v2/hooks/useRecordsUnreadCount', () => ({ useRecordsUnreadCount: () => ({ data: 0 }) }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: null }) }));
 vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
 vi.mock('@/components/manage/ManagePageShell', () => ({ ManagePageShell: ({ children }: { children: React.ReactNode }) => <div data-testid="shell">{children}</div> }));

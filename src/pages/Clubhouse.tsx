@@ -9,13 +9,11 @@ import { useHeaderVariant } from '@/hooks/useHeaderVisibility';
 import { useGuestClubhouseGate } from '@/features/guest/useGuestSurfaceGate';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { toast } from '@/lib/toast';
-import { SeasonRecapModal } from '@/components/achievements/SeasonRecapModal';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useFeaturedRound } from '@/features/explore-magazine/useFeaturedRound';
 import { useViewerScoreScope } from '@/features/explore-magazine/useViewerScoreScope';
 
 
-import { useSeasonRecap } from '@/hooks/useSeasonRecap';
 
 import { motion, AnimatePresence } from 'framer-motion';
 // Chrome owned solely by AppRoutes; no local status-bar imports.
@@ -607,17 +605,9 @@ const ClubhouseContent = () => {
 
 
 
-  // Season Recap Modal
-  const { data: seasonRecap } = useSeasonRecap(user?.id);
-  const [showRecapModal, setShowRecapModal] = useState(false);
   const openReviewSheet = useReviewSheetStore((s) => s.open);
   const { data: reviewerStats } = useReviewerStats(activePost?.userId);
 
-  useEffect(() => {
-    if (seasonRecap) {
-      setShowRecapModal(true);
-    }
-  }, [seasonRecap]);
   
   const manageableBusinessIds = useManageableBusinessIds(user?.id);
   const teamBusinessIds = useTeamBusinessIds(user?.id);
@@ -910,20 +900,6 @@ const ClubhouseContent = () => {
             }}
           />
         </>
-      )}
-
-      {/* Season Recap Modal */}
-      {seasonRecap && user && (
-        <SeasonRecapModal
-          isOpen={showRecapModal}
-          onClose={() => setShowRecapModal(false)}
-          seasonName={seasonRecap.seasonName}
-          finalRank={seasonRecap.finalRank}
-          finalXP={seasonRecap.finalXP}
-          rewardTier={seasonRecap.rewardTier}
-          seasonId={seasonRecap.seasonId}
-          userId={user.id}
-        />
       )}
 
       {/* Review Bottom Sheet now renders via root-level ReviewBottomSheetPortal */}

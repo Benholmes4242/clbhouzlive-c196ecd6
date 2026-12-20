@@ -24,7 +24,6 @@ vi.mock('@/components/profile/handicap/whs/HandicapDashboard', () => ({ default:
 vi.mock('@/components/profile/handicap/whs/WhsConnectScreen', () => ({ WhsConnectScreen: () => { h.connect(); return <div data-testid="connect-flow" />; } }));
 vi.mock('@/components/profile/handicap/whs/connect/ManageScreen', () => ({ default: () => { h.manage(); return <div data-testid="manage-screen" />; } }));
 vi.mock('@/components/profile/handicap/whs/sections/compare/CompareMount', () => ({ default: () => null }));
-vi.mock('@/components/profile/handicap/gam/streaks/StreaksSheetMount', () => ({ StreaksSheetMount: () => null }));
 vi.mock('@/lib/whs/useDeclineHandicapChip', () => ({ useDeclineHandicapChip: () => vi.fn() }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => { const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }) }; return chain; } } }));

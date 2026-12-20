@@ -1,14 +1,16 @@
 /** Brief 157 §2 — one row for a burst (3+ same-actor reviews, or 3+ follows,
- * in one section). Row grammar matches LedgerRow (§1). The row only reports
+ * in one section). Brief 224 §7.4 adds crown changes: 2+ at one course on one
+ * London day, drawn with the crown tile and course photo of a single crown row. Row grammar matches LedgerRow (§1). The row only reports
  * the tap: it never navigates and never marks read; opening is the page's
  * openFolds concern. No long-press sheet. */
 import React from 'react';
+import { Crown } from 'lucide-react';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { formatRelativeMonths as relativeTime } from '@/i18n/format';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
 import { ACT } from './ledgerKinds';
-import { burstOpenOrder, burstTopRated, followBurstNames, reviewScore, rowCourseId, type BurstKind } from '../activityFoldRules';
+import { burstOpenOrder, burstTopRated, crownBurstCounts, crownBurstCourseName, crownBurstLine, crownCourseId, followBurstNames, reviewScore, rowCourseId, type BurstKind } from '../activityFoldRules';
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 
 interface Props {
@@ -34,8 +36,24 @@ export const ActivityBurstRow: React.FC<Props> = ({ burst, rows, courseThumbs, o
   let sentence: React.ReactNode;
   let meta: React.ReactNode = age;
   let strip: React.ReactNode = null;
+  let right: React.ReactNode = null;
 
-  if (burst === 'review') {
+  if (burst === 'crowns') {
+    // Same tile as a single crown row: gold when a crown was taken, red when every change is a loss.
+    const { took } = crownBurstCounts(rows);
+    const fg = took > 0 ? ACT.GOLD : ACT.RED;
+    const bg = took > 0 ? ACT.GOLD_SOFT : ACT.RED_SOFT;
+    left = (
+      <div data-testid="activity-burst-crown-tile" style={{ width: 40, height: 40, borderRadius: 12, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <Crown size={18} color={fg} strokeWidth={2.2} />
+      </div>
+    );
+    sentence = <>{n} crown changes at <span style={B}>{crownBurstCourseName(rows)}</span></>;
+    meta = <><span data-crown-burst-line>{crownBurstLine(rows)}</span> · {age}</>;
+    const courseId = crownCourseId(newest);
+    const photo = (courseId ? courseThumbs?.get(courseId) : null) || newest.target_course_image || null;
+    if (photo) right = <div data-activity-course-photo style={{ width: 44, height: 44, borderRadius: 10, backgroundImage: `url(${photo})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: ACT.NEUTRAL, border: `1px solid ${ACT.HAIR}`, flexShrink: 0 }} />;
+  } else if (burst === 'review') {
     left = <SquircleAvatar size={40} src={newest.actor_avatar_url} alt={nameOf(newest)} userId={newest.actor_user_id} hairlineRing />;
     sentence = <>{proWrap(newest, <span style={B}>{nameOf(newest)}</span>)} reviewed <span style={B}>{n} courses</span></>;
     const top = burstTopRated(rows);
@@ -91,6 +109,7 @@ export const ActivityBurstRow: React.FC<Props> = ({ burst, rows, courseThumbs, o
         {strip}
         <div style={{ marginTop: 8, fontSize: 13.5, fontWeight: 600, color: ACT.INK }}>See all {n} ›</div>
       </div>
+      {right}
     </div>
   );
 };

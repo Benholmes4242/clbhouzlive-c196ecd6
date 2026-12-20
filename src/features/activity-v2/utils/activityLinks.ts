@@ -20,8 +20,9 @@ import { handicapTabRoute } from '@/lib/handicap/handicapTabRoute';
  *  new_post (round)                        -> /round/:whs_score_id
  *  new_post                                -> /post/:entity_id (fallback /profile/:actor)
  *  achievement / achievement_unlocked      -> /achievements
- *  crown_* / legend_* / rival_played       -> /courses/:course_id (inert if absent)
- *  level_* / streak_* / status_* / badge_earned -> /handicap?gam=trophies (&badge=)
+ *  crown_* / legend_*                      -> /courses/:course_id (inert if absent)
+ *  (retired, Brief 224: level, streak, status, rival and badge rows have no
+ *   route here; they are filtered from the feed by retiredActivityKinds.ts)
  *  business_verification_*                 -> /business/:id/verification
  *  course_claim_*                          -> /business/:id (fallback /notificationmessages, the activity list)
  *  business_member_added                   -> /business/:id
@@ -163,11 +164,11 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
 
 
 
-  // --- game family (Crowns chip) ---------------------------------------
+  // --- crown family -----------------------------------------------------
   if (
     type === 'crown_taken' || type === 'crown_lost' ||
     type === 'legend_earned' || type === 'legend_lost' ||
-    type === 'course_record_beaten' || type === 'rival_played'
+    type === 'course_record_beaten'
   ) {
     const courseId = data.course_id ?? (entity_type === 'course' ? entity_id : null);
     // No course id -> inert row (return '' so handleClick's !url guard fires).
@@ -176,33 +177,6 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     const cat = data.category;
     return `/courses/${courseId}?tab=legends${cat ? `&cat=${encodeURIComponent(cat)}` : ''}`;
   }
-
-  if (
-    type === 'streak_broken' || type === 'streak_at_risk' ||
-    type === 'streak_freeze_applied'
-  ) {
-    // Streaks have their own sheet, opened by ?gam=streaks. They were briefly
-    // routed to the Trophy Room with the other gam types; a broken-streak
-    // notification landing on the career record is the wrong destination -
-    // the member is being told about a streak, so a streak is what should
-    // open.
-    return '/handicap?gam=streaks';
-  }
-
-  if (
-    type === 'level_up' || type === 'level_near' ||
-    type === 'status_at_risk' || type === 'status_reclaimed' ||
-    // badge_earned is retired (REMOVE_BADGES_1) and unreachable; kept for old rows.
-    type === 'badge_earned'
-  ) {
-    // The career record sheet lives on /handicap and is opened by the
-    // ?gam=trophies deep link. badge= preserves the retired NotificationsSheet
-    // behaviour: a badge row opens the record ON THAT BADGE.
-    const badgeId = type === 'badge_earned' ? data.badge_id : null;
-    return `/handicap?gam=trophies${badgeId ? `&badge=${encodeURIComponent(badgeId)}` : ''}`;
-  }
-
-
 
   // --- discover reactions ---------------------------------------------
   // The trigger writes { actor_id, target_type, target_id } plus course_id

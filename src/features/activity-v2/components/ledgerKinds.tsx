@@ -99,29 +99,19 @@ export const ACT = {
 } as const;
 
 /**
- * Game family ("Crowns" chip). MUST match v_game_types in
- * public.get_activity_feed and the activityCopy() map in
- * supabase/functions/gam-evaluator/index.ts. These rows are excluded from the
- * All / New / Mentions / Friends filters server-side.
+ * Crown family (Honours Phase 1, Brief 224). The server now returns these in
+ * All, New and Friends; the Records chip is gone. The old game types (levels,
+ * streaks, status, rivals, badges) are retired: see retiredActivityKinds.ts.
  */
-export const GAME_NOTIF_TYPES = [
-  'level_up',
-  'level_near',
+export const CROWN_NOTIF_TYPES = [
   'legend_earned',
   'legend_lost',
   'crown_taken',
   'crown_lost',
-  'streak_at_risk',
-  'streak_broken',
-  'streak_freeze_applied',
-  'status_at_risk',
-  'status_reclaimed',
-  'rival_played',
-  'badge_earned', // Retired (REMOVE_BADGES_1): filtered from the feed; kept so old rows never crash.
 ] as const;
 
-export function isGameNotifType(t: string): boolean {
-  return (GAME_NOTIF_TYPES as readonly string[]).includes(t);
+export function isCrownNotifType(t: string): boolean {
+  return (CROWN_NOTIF_TYPES as readonly string[]).includes(t);
 }
 
 export function resolveKind(row: {

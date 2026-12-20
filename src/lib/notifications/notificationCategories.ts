@@ -42,10 +42,11 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
        pro listing notices sit here, as that brief directs. */
     types: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates',
       'club_pro_request', 'club_pro_approved', 'club_pro_declined', 'team_profile_accepted'] },
-  { key: 'gamification', label: 'Streaks and achievements',
-    sub: 'Levels, streaks, crowns and rate-a-course prompts',
-    types: ['legend_earned', 'legend_lost', 'rival_played', 'streak_at_risk', 'streak_broken', 'streak_freeze_applied', 'crown_taken', 'crown_lost', 'rate_course_prompt',
-      'level_up', 'level_near', 'status_at_risk', 'status_reclaimed', 'rate_played_course'] },
+  /* Honours Phase 1 (Brief 224): the key stays 'gamification' so saved
+     preferences still apply; levels, streaks, status and rivals are retired. */
+  { key: 'gamification', label: 'Crowns and records',
+    sub: 'Crowns, course records and rate-a-course prompts',
+    types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course'] },
   { key: 'rounds',       label: 'Your rounds and handicap',
     sub: 'When your synced rounds or handicap arrive',
     types: ['rounds_released', 'handicap_country_live', 'handicap_authority_live'] },
@@ -64,5 +65,6 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
    safety): moderation, golfer_verification_approved, golfer_verified,
    pro_verification_requested, every business_* type, course_claim_*,
    course_request_approved. Badges are retired (Ben, Brief 168 ruling), so
-   badge_earned sits in no category either. */
+   badge_earned sits in no category either; nor do the other retired
+   achievement types (Brief 224). */
 

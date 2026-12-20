@@ -28,7 +28,6 @@ vi.mock('@/features/activity-v2/hooks/useActivityRoundSummaries', async (importO
   return { ...orig, useActivityRoundSummaries: () => h.summaries, useActivityRoundPages: () => h.summaries };
 });
 vi.mock('@/hooks/useUnreadNotifications', () => ({ useUnreadNotifications: () => ({ unreadCount: 0 }) }));
-vi.mock('@/features/activity-v2/hooks/useRecordsUnreadCount', () => ({ useRecordsUnreadCount: () => ({ data: 0 }) }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: null }) }));
 vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
 vi.mock('@/hooks/useHeaderVisibility', () => ({ useHideHeader: () => {} }));

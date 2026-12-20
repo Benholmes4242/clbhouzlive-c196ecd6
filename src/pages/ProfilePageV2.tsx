@@ -49,7 +49,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { Trophy, ChevronRight, ChevronDown, ChevronLeft, MoreHorizontal, Send, UserPlus, UserCheck, UserMinus, Check, ExternalLink, Loader2, ArrowLeft, Pencil, Camera, Share2, Link2, Flag, Ban, Settings, Building2, MessageCircle } from 'lucide-react';
 import { useStartConversation } from '@/hooks/messaging/useStartConversation';
-import { EliteGameCard, type EliteCardTier } from '@/components/achievements/EliteGameCard';
 import { PageRoot } from '@/components/layout/PageRoot';
 import { ProfileSkeleton } from '@/components/skeletons/ProfileSkeleton';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -124,7 +123,6 @@ export const ProfileTabSwitcher: React.FC<{
 // Tab content components
 // PostsTabContent imported above
 import { ProfileCoursesTab } from '@/components/profile/ProfileCoursesTab';
-import AchievementsPane from '@/components/profile/AchievementsPane';
 import { A, SANS, Panel, StatRow, Action } from '@/features/courses/components/holes/analytical/tokens';
 import { formatNumber } from '@/i18n/format';
 import { useUserCourseSummary } from '@/hooks/useUserCourseSummary';
@@ -147,10 +145,8 @@ import { ReportSheet } from '@/components/moderation/ReportSheet';
 import { PhotoActionSheet } from '@/components/profile/edit-v2/PhotoActionSheet';
 import ProfileRoundsTab from '@/components/profile/rounds/ProfileRoundsTab';
 import ProfileHandicapTab, { handicapOwnerFirstName } from '@/components/profile/handicap/ProfileHandicapTab';
-import { StreaksSheetMount } from '@/components/profile/handicap/gam/streaks/StreaksSheetMount';
 import CompareMount from '@/components/profile/handicap/whs/sections/compare/CompareMount';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
-import { openAllStreaks } from '@/components/profile/handicap/whs/gam/events';
 import { compareBus } from '@/components/profile/handicap/whs/sections/compare/events';
 import { useScorecardOpener } from '@/components/explore-tab-new/useScorecardOpener';
 import { useDeepLinkTabScroll } from '@/hooks/useDeepLinkTabScroll';
@@ -601,8 +597,8 @@ const ProfilePageV2Content: React.FC = () => {
     setSearchParams(next, { replace: true });
   }, [isSelf, searchParams, setSearchParams]);
 
-  // Retired Trophy Room links are consumed without opening a replacement.
-  // Current and legacy streak links retain their existing sheet behaviour.
+  // Retired Trophy Room and streak links (Honours Phase 1) are consumed
+  // without opening a replacement.
   useEffect(() => {
     if (!isSelf) return;
     const gam = searchParams.get('gam');
@@ -615,7 +611,6 @@ const ProfilePageV2Content: React.FC = () => {
           : null;
     if (!intent) return;
     const id = setTimeout(() => {
-      if (intent === 'streaks') openAllStreaks();
       const next = new URLSearchParams(searchParams);
       next.delete('gam');
       next.delete('sheet');
@@ -1034,28 +1029,6 @@ const ProfilePageV2Content: React.FC = () => {
             ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username)}
           />
         );
-      case 'achievements':
-        if (achievementsLoading) {
-          return (
-            <div className="px-4 pt-6">
-              <Skeleton className="h-4 w-32 rounded mb-4" />
-              <div className="grid grid-cols-2 gap-3">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <Skeleton key={i} className="w-full rounded-xl" style={{ aspectRatio: '3 / 4' }} />
-                ))}
-              </div>
-            </div>
-          );
-        }
-        return (
-          <AchievementsPane 
-            userId={profile?.id}
-            userDisplayName={profile?.display_name || 'User'}
-            userHandicap={resolvedHcp.value}
-            userProfilePhotoUrl={profile?.profile_photo_url}
-            isCurrentUser={isSelf}
-          />
-        );
       default:
         return null;
     }
@@ -1358,7 +1331,6 @@ const ProfilePageV2Content: React.FC = () => {
           profile only; each portals to body with its own dark treatment. */}
       {showHandicapTab && profile?.id && user?.id && (
         <>
-          <StreaksSheetMount />
           {!canCompareInPlace && <CompareMount viewerUserId={user.id} />}
         </>
       )}

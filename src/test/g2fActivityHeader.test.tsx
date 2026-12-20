@@ -15,7 +15,6 @@ const f = vi.hoisted(() => ({ unread: 3, records: 1, filters: [] as unknown[], f
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'viewer' } }) }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: null }) }));
 vi.mock('@/hooks/useUnreadNotifications', () => ({ useUnreadNotifications: () => ({ unreadCount: f.unread }) }));
-vi.mock('@/features/activity-v2/hooks/useRecordsUnreadCount', () => ({ useRecordsUnreadCount: () => ({ data: f.records }) }));
 vi.mock('@/features/activity-v2/hooks/useActivityFeedV2', () => ({ useActivityFeedV2: (filter: unknown) => { f.filters.push(filter); return { data: { pages: [[{ notif_id: 'fixture', is_read: false, created_at: '2026-11-03T12:00:00Z' }]] }, isLoading: false, isError: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }; } }));
 vi.mock('@/features/activity-v2/hooks/useActivityRoundSummaries', () => ({ useActivityRoundPages: () => new Map(), activityRoundId: () => null }));
 vi.mock('@/features/activity-v2/components/LedgerRow', () => ({ LedgerRow: () => <div>Fixture row</div> }));
@@ -65,7 +64,7 @@ describe('G2F Activity header', () => {
   it('observes the actual Activity title for the expanded back name', async () => { mount(); await waitFor(() => expect(callbacks.has(node('h1'))).toBe(true)); pass('h1', 160, true); expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute('data-named', 'false'); pass('h1', 55); expect(screen.getByRole('button', { name: 'Back from Activity' })).toHaveAttribute('data-named', 'true'); await move(160); expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute('data-named', 'false'); await move(140); expect(screen.getByRole('button', { name: 'Back from Activity' })).toBeTruthy(); });
   it('docks only past its chips and shares filters/counters across copies', async () => {
     mount(); await waitFor(() => expect(callbacks.has(node('[data-activity-chips="in-place"]').parentElement as Element)).toBe(true)); const dock = node('[data-island-dock]'); expect(dock).toHaveAttribute('inert'); pass('[data-activity-chips="in-place"]', 160, true, true); expect(dock).toHaveAttribute('data-shown', 'false'); pass('[data-activity-chips="in-place"]', 55, false, true); expect(dock).toHaveAttribute('data-shown', 'true');
-    expect(within(dock).getByRole('tab', { name: 'New 1' })).toBeTruthy(); fireEvent.click(within(dock).getByRole('tab', { name: 'Records 1' })); expect(f.filters.at(-1)).toBe('crowns');
+    expect(within(dock).getByRole('tab', { name: 'New 1' })).toBeTruthy(); expect(within(dock).getAllByRole('tab').map(t => t.textContent?.replace(/\d+$/, ''))).toEqual(['All', 'New', 'Mentions', 'Friends']); expect(within(dock).queryByRole('tab', { name: /Records/ })).toBeNull();
     fireEvent.click(within(node('[data-activity-chips="in-place"]')).getByRole('button', { name: 'Friends' })); expect(within(dock).getByRole('tab', { name: 'Friends' })).toHaveAttribute('aria-selected', 'true'); expect(f.filters.at(-1)).toBe('friends');
     await move(160); expect(dock).toHaveAttribute('data-shown', 'false'); await move(140); expect(dock).toHaveAttribute('data-shown', 'true');
   });

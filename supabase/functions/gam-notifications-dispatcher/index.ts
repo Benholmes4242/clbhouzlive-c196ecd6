@@ -5,7 +5,14 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { badgeEarned, crownLost, crownTaken, legendLost, rivalPlayed, statusAtRisk, statusReclaimed, streakAtRisk } from "../_shared/pushCopy.ts";
 
 import { corsFor } from '../_shared/cors.ts';
-export const FUNCTION_VERSION = '2026-07-23T05:12:00Z-v2-crown-templates';
+import { isRetiredNotifType } from '../_shared/retiredNotifTypes.ts';
+export const FUNCTION_VERSION = '2026-12-20T11:30:00Z-v3-honours-phase1-retired';
+
+/** Honours Phase 1 (Brief 224): an outbox row of a retired type is never
+ * pushed. The outbox has no "skipped" status today (pending, sent, bundled),
+ * so the row takes `bundled`, the existing never-sent status, with no sent_at.
+ * The push templates below stay until Stage B (pushTitleLength tests them). */
+export const RETIRED_OUTBOX_STATUS = 'bundled';
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -71,9 +78,21 @@ async function runOnce() {
     .order("scheduled_for", { ascending: true })
     .limit(BATCH);
   if (error) throw error;
-  const rows = (pending ?? []) as OutboxRow[];
+  const allPending = (pending ?? []) as OutboxRow[];
 
   let sent = 0, bundled = 0, deferred = 0;
+
+  // Retired types first, before the device filter, so one is never marked
+  // sent and never reaches the push queue whatever still enqueues it.
+  const retiredIds = allPending.filter((r) => isRetiredNotifType(r.notification_type)).map((r) => r.id);
+  if (retiredIds.length > 0) {
+    await supabase
+      .from("gam_notification_outbox")
+      .update({ status: RETIRED_OUTBOX_STATUS })
+      .in("id", retiredIds);
+  }
+  const skipped = retiredIds.length;
+  const rows = allPending.filter((r) => !isRetiredNotifType(r.notification_type));
 
   // Device filter — do not enqueue for users without a subscribed device.
   // Bulk lookup, then any row for an unsubscribed user is marked sent so it
@@ -192,7 +211,7 @@ async function runOnce() {
     }
   }
 
-  const summary = { processed: rows.length, sent, bundled, deferred };
+  const summary = { processed: allPending.length, sent, bundled, deferred, skipped };
   console.log(JSON.stringify({ evt: "gam_dispatch", ...summary }));
   return summary;
 }

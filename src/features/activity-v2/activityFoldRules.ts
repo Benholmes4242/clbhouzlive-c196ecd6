@@ -88,14 +88,47 @@ export function openOrder(
  * Applied inside a section AFTER segmentRows, on All / New / Friends only.
  * Unlike the round fold, unread rows DO fold. A burst sits at its newest
  * row's position; every other segment keeps its place. */
-export type BurstKind = 'review' | 'follow';
+export type BurstKind = 'review' | 'follow' | 'crowns';
 export type BurstSegment = FoldSegment | { kind: 'burst'; burst: BurstKind; rows: ActivityFeedRowV2[] };
 
 export const REVIEW_BURST_TYPES = new Set(['friend_course_review', 'course_review']);
 
+
+/* ── Brief 224 §7.4: crown changes from one round ────────────────────────
+ * 2+ crown-family rows at the same course on the same calendar day
+ * (Europe/London) fold into one row. Took = legend_earned + crown_taken,
+ * lost = legend_lost + crown_lost. A single crown row never folds. */
+export const CROWN_TOOK_TYPES = new Set(['legend_earned', 'crown_taken']);
+export const CROWN_LOST_TYPES = new Set(['legend_lost', 'crown_lost']);
+/** Reviews and follows fold at 3; crown changes fold at 2. */
+export const BURST_MIN: Record<BurstKind, number> = { review: 3, follow: 3, crowns: 2 };
+
+const LONDON_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+/** The row's calendar day in Europe/London, or null for an unreadable date. */
+export function londonDay(iso: string): string | null {
+  const t = new Date(iso);
+  return Number.isNaN(t.getTime()) ? null : LONDON_DAY.format(t);
+}
+
+/** The course a crown row names: data.course_id, else the row's entity_id. */
+export function crownCourseId(row: ActivityFeedRowV2): string | null {
+  const d = (row.data ?? {}) as Record<string, unknown>;
+  if (typeof d.course_id === 'string' && d.course_id) return d.course_id;
+  return row.entity_id || null;
+}
+
+function burstKindOfKey(key: string): BurstKind {
+  return key === 'follow' ? 'follow' : key.startsWith('crowns:') ? 'crowns' : 'review';
+}
+
 function burstGroupKey(row: ActivityFeedRowV2): string | null {
   if (row.notif_type === 'follow') return 'follow';
   if (REVIEW_BURST_TYPES.has(row.notif_type) && row.actor_user_id) return `review:${row.actor_user_id}`;
+  if (CROWN_TOOK_TYPES.has(row.notif_type) || CROWN_LOST_TYPES.has(row.notif_type)) {
+    const course = crownCourseId(row);
+    const day = londonDay(row.created_at);
+    return course && day ? `crowns:${course}:${day}` : null;
+  }
   return null;
 }
 
@@ -113,7 +146,7 @@ export function burstSegments(input: ReadonlyArray<ActivityFeedRowV2 | FoldSegme
     groups.set(k, list);
   }
   const folding = new Map<string, ActivityFeedRowV2[]>();
-  for (const [k, list] of groups) if (list.length >= 3) folding.set(k, list);
+  for (const [k, list] of groups) if (list.length >= BURST_MIN[burstKindOfKey(k)]) folding.set(k, list);
   if (folding.size === 0) return segs;
   const out: BurstSegment[] = [];
   for (const s of segs) {
@@ -121,7 +154,7 @@ export function burstSegments(input: ReadonlyArray<ActivityFeedRowV2 | FoldSegme
     const k = burstGroupKey(s.row);
     const list = k ? folding.get(k) : undefined;
     if (!list) { out.push(s); continue; }
-    if (list[0].notif_id === s.row.notif_id) out.push({ kind: 'burst', burst: k === 'follow' ? 'follow' : 'review', rows: list });
+    if (list[0].notif_id === s.row.notif_id) out.push({ kind: 'burst', burst: burstKindOfKey(k as string), rows: list });
   }
   return out;
 }
@@ -148,9 +181,9 @@ export function rowCourseId(row: ActivityFeedRowV2): string | null {
 }
 
 /** Opened order: reviews by score desc (ties newest first, unscored last);
- * follows newest first (feed order). */
+ * follows and crown changes newest first (feed order). */
 export function burstOpenOrder(burst: BurstKind, rows: ActivityFeedRowV2[]): ActivityFeedRowV2[] {
-  if (burst === 'follow') return [...rows];
+  if (burst === 'follow' || burst === 'crowns') return [...rows];
   return rows
     .map((row, index) => ({ row, index, score: reviewScore(row) }))
     .sort((a, b) => {
@@ -172,4 +205,33 @@ export function burstTopRated(rows: ActivityFeedRowV2[]): ActivityFeedRowV2 | nu
 export function followBurstNames(rows: ActivityFeedRowV2[]): { names: string[]; others: number } {
   const names = rows.slice(0, rows.length === 3 ? 3 : 2).map((r) => r.actor_display_name ?? r.actor_username ?? 'Someone');
   return { names, others: rows.length > 3 ? rows.length - 2 : 0 };
+}
+
+/** Brief 224 §7.4: how many crowns a fold took and lost. */
+export function crownBurstCounts(rows: ActivityFeedRowV2[]): { took: number; lost: number } {
+  let took = 0;
+  let lost = 0;
+  for (const r of rows) {
+    if (CROWN_TOOK_TYPES.has(r.notif_type)) took += 1;
+    else if (CROWN_LOST_TYPES.has(r.notif_type)) lost += 1;
+  }
+  return { took, lost };
+}
+
+/** "You took 2 and lost 1"; a zero side is left out ("You took 3"). */
+export function crownBurstLine(rows: ActivityFeedRowV2[]): string {
+  const { took, lost } = crownBurstCounts(rows);
+  if (took > 0 && lost > 0) return `You took ${took} and lost ${lost}`;
+  if (took > 0) return `You took ${took}`;
+  return `You lost ${lost}`;
+}
+
+/** The course name a crown fold prints: the newest row that carries one. */
+export function crownBurstCourseName(rows: ActivityFeedRowV2[]): string {
+  for (const r of rows) {
+    const n = (r.data as Record<string, unknown> | null)?.course_name;
+    if (typeof n === 'string' && n.trim()) return n.trim();
+    if (r.target_course_name?.trim()) return r.target_course_name.trim();
+  }
+  return 'this course';
 }

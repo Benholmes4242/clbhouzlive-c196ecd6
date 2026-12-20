@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingDown, TrendingUp, Flame, MapPin } from 'lucide-react';
+import { TrendingDown, TrendingUp, MapPin } from 'lucide-react';
 import { Eyebrow } from './_shared/Eyebrow';
 import { formatMonthDay2ShortGB } from '@/i18n/format';
 
@@ -14,8 +14,11 @@ import {
 export interface TheirFormHandicap {
   handicap_index: number | null;
   trend_delta: number | null;
-  badges_earned: number;
-  active_streaks: number;
+  /* Brief 224 §6: the section ignores both. They stay here, optional, only
+     because removeBadges1.test.tsx still passes them in its literal and that
+     edit is not authorised; drop both lines once it is. */
+  badges_earned?: number;
+  active_streaks?: number;
   last_round: {
     course_name: string | null;
     adjusted_gross: number | null;
@@ -89,22 +92,6 @@ export const TheirFormSection: React.FC<Props> = ({ handicap }) => {
                 ? 'flat'
                 : `${Math.abs(delta as number).toFixed(1)} in 90d`}
           </span>
-        </span>
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          marginTop: 10,
-          fontSize: 12,
-          color: T60,
-        }}
-      >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <Flame size={12} strokeWidth={2} />
-          {handicap.active_streaks}{' '}
-          {handicap.active_streaks === 1 ? 'streak' : 'streaks'}
         </span>
       </div>
       {handicap.last_round && (

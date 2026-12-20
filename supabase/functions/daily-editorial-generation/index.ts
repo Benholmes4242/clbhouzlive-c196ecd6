@@ -105,87 +105,6 @@ interface EditorialOutput {
 // Top 100 snapshot building
 // ----------------------------------------------------------------------------
 
-async function buildSeasonalSnapshot(
-  supabase: ReturnType<typeof createClient>,
-  season: {
-    id: string;
-    name: string;
-    start_date: string;
-    end_date: string;
-  },
-): Promise<Snapshot> {
-  const { data: rows, error } = await supabase.rpc(
-    'get_championship_leaderboard',
-    {
-      p_scope: 'global',
-      p_limit: 30,
-      p_offset: 0,
-    },
-  );
-  if (error) throw error;
-
-  const list = (rows ?? []) as Array<{
-    user_id: string;
-    display_name: string;
-    username: string;
-    home_club: string;
-    rank: number;
-    courses_logged: number;
-    rank_change_week: number;
-    streak_days: number;
-  }>;
-
-  const mapped: LeaderRow[] = list.map((r) => ({
-    user_id: r.user_id,
-    display_name: r.display_name || r.username || 'A member',
-    username: r.username ?? null,
-    home_club: r.home_club ?? null,
-    rank: r.rank,
-    courses: r.courses_logged ?? 0,
-    rank_change_week: r.rank_change_week ?? 0,
-    streak_days: r.streak_days ?? 0,
-  }));
-
-  const start = new Date(season.start_date);
-  const end = new Date(season.end_date);
-  const now = new Date();
-  const totalDays = Math.max(
-    1,
-    Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
-  );
-  const daysIntoSeason = Math.max(
-    0,
-    Math.round((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
-  );
-  const daysRemaining = Math.max(
-    0,
-    Math.round((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)),
-  );
-
-  const topTen = mapped.slice(0, 10);
-  const biggestClimber = [...mapped].sort(
-    (a, b) => b.rank_change_week - a.rank_change_week,
-  )[0] ?? null;
-  const longestStreak = [...mapped].sort(
-    (a, b) => b.streak_days - a.streak_days,
-  )[0] ?? null;
-
-  return {
-    timeFilter: 'seasonal',
-    seasonId: season.id,
-    seasonName: season.name,
-    daysRemaining,
-    daysIntoSeason,
-    totalDays,
-    leader: mapped[0] ?? null,
-    second: mapped[1] ?? null,
-    topTen,
-    topThirty: mapped,
-    biggestClimber,
-    longestStreak,
-  };
-}
-
 async function buildAllTimeSnapshot(
   supabase: ReturnType<typeof createClient>,
 ): Promise<Snapshot> {
@@ -939,48 +858,8 @@ serve(async (req) => {
       headline: string;
     }> = [];
 
-    // 1. Top 100 — active season editorial
-    const { data: seasons, error: seasonErr } = await supabase
-      .from('championship_seasons')
-      .select('id, name, start_date, end_date')
-      .eq('status', 'active')
-      .limit(1);
-    if (seasonErr) throw seasonErr;
-
-    if (seasons && seasons.length > 0) {
-      const season = seasons[0] as {
-        id: string;
-        name: string;
-        start_date: string;
-        end_date: string;
-      };
-      const snapshot = await buildSeasonalSnapshot(supabase, season);
-      const storyType = selectStoryType(snapshot);
-      const editorial = generateEditorial(snapshot, storyType);
-      await writeEditorial(supabase, {
-        surface: 'top100',
-        seasonId: season.id,
-        timeFilter: 'seasonal',
-        editorial,
-        snapshotData: {
-          seasonId: snapshot.seasonId,
-          seasonName: snapshot.seasonName,
-          daysRemaining: snapshot.daysRemaining,
-          daysIntoSeason: snapshot.daysIntoSeason,
-          leader: snapshot.leader,
-          second: snapshot.second,
-          biggestClimber: snapshot.biggestClimber,
-          longestStreak: snapshot.longestStreak,
-        },
-      });
-      results.push({
-        surface: 'top100',
-        timeFilter: 'seasonal',
-        seasonId: season.id,
-        storyType,
-        headline: editorial.headline,
-      });
-    }
+    // 1. Top 100 active-season editorial: removed (Honours Phase 1, Brief 224).
+    // Nothing read it; the championship season read went with it.
 
     // 2. Top 100 — all-time editorial — only refresh on Sundays
     const isSunday = new Date().getUTCDay() === 0;

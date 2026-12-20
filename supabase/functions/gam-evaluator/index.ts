@@ -9,7 +9,7 @@ import { ratePromptSendAfter } from "../_shared/ratePromptSchedule.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { assignCompetitionRanks, crownSetDelta } from './legendRanks.ts';
-import { countContestedTitles, isTenureCategory, type BoardKeyRow } from './legendTitles.ts';
+import { isTenureCategory } from './legendTitles.ts';
 import { resolveAwards, unitBetter, type BestsRow, type ResolvedAward, type UnitCandidate } from './awards.ts';
 import { LEGEND_NOTIFY_MAX_AGE_DAYS, playDateFreshness } from './noticeFreshness.ts';
 import { actualRoundGross, holeStrokes } from './roundGross.ts';
@@ -31,14 +31,10 @@ const BATCH_SIZE = 15;
 const DRAIN_BUDGET_MS = 25000;
 const MAX_ATTEMPTS = 5;
 
-// ONE-OFF DERIVED-STREAK REBUILD (BRIEF_STREAKS_ONE_OFF_REBUILD).
-// Set for the duration of a rebuild invocation only. Every change a rebuild
-// produces is a correction to history, so nobody may be told their streak broke
-// or that they earned a badge because we fixed a bug: enqueueNotification and
-// checkStreakBadges both no-op while this is true.
-let REBUILD_SUPPRESS = false;
-const REBUILD_MEMBER_BATCH_SIZE = 50;
-const REBUILD_MAX_CHAIN_LENGTH = 20;
+// Notification kill switch for a history-correcting rebuild. The rebuilds that
+// set it (derived streaks, legend titles) are retired (Brief 224), so it is
+// never true today; enqueueNotification still honours it.
+const REBUILD_SUPPRESS = false;
 
 
 
@@ -96,30 +92,18 @@ Deno.serve(async (req) => {
       return json({ ok: true, replay: true, data });
     }
 
-    // Top-100-only mode: recompute regional milestones and award
-    // the four regional badges. Fired after a course rating is
-    // written; cheap and idempotent, safe to over-call.
+    // Top-100-only mode: recompute the regional and travel milestones.
+    // Fired after a course rating is written; cheap and idempotent, safe
+    // to over-call.
     if (body?.user_id && body?.top100_only) {
       const res = await processTop100Only(body.user_id);
       return json({ ok: true, top100_only: true, result: res });
     }
 
-    // ONE-OFF DERIVED-STREAK REBUILD. Dry run unless apply === true.
-    if (body?.action === "rebuild_derived_streaks") {
-      const res = await rebuildDerivedStreaks({
-        apply: body?.apply === true,
-        chainPosition: typeof body?.chain_position === "number" ? body.chain_position : 0,
-        authHeader: req.headers.get("Authorization"),
-        totals: body?.totals,
-      });
-      return json(res);
-    }
-
-    // ONE-OFF CONTESTED-TITLE BACKFILL. Dry run unless apply === true.
-    // Runs entirely under REBUILD_SUPPRESS — see recomputeAllLegendTitles.
-    if (body?.action === "recompute_legend_titles") {
-      const res = await recomputeAllLegendTitles({ apply: body?.apply === true });
-      return json(res);
+    // Retired admin modes (Honours Phase 1, Brief 224): the derived-streak
+    // rebuild and the contested-title backfill belonged to the old system.
+    if (body?.action === "rebuild_derived_streaks" || body?.action === "recompute_legend_titles") {
+      return json({ error: 'retired' }, 410);
     }
 
     // RECOMPUTE COURSE LEGENDS (mapping-triggers design-2). Rebuilds every
@@ -344,7 +328,7 @@ async function processSingle(whsScoreId: string) {
         whs_score_id: whsScoreId,
         hole_by_hole_fetched: scoreRow.hole_by_hole_fetched ?? null,
         total_holes: scoreRow.total_holes ?? null,
-        note: "hole-derived stats stored as zero; hole-derived streaks and badges skipped",
+        note: "hole-derived stats stored as zero",
       }),
     );
   }
@@ -379,7 +363,7 @@ async function processSingle(whsScoreId: string) {
         absent_upstream: counterAbsentUpstream,
         handicap_index_at_time: scoreRow.handicap_index_at_time ?? null,
         is_counter_stored: scoreRow.is_counter ?? null,
-        note: "counter-derived streaks skipped; neither extended nor broken",
+        note: "counter status unsettled; stored as provisional",
       }),
     );
   }
@@ -473,8 +457,8 @@ async function processSingle(whsScoreId: string) {
   // PREVIOUS-ROUND BACKFILL. The round being evaluated usually has no next
   // score yet, so its own movement is unknowable on this pass. But the round
   // BEFORE it now has a next score — this one — so its movement is knowable.
-  // ONE column on an existing row: no requeue, no recompute, no badges,
-  // streaks or notifications. Non-fatal.
+  // ONE column on an existing row: no requeue, no recompute, no
+  // notifications. Non-fatal.
   if (ladderIdx > 0) {
     try {
       const prev = ladder[ladderIdx - 1];
@@ -497,10 +481,8 @@ async function processSingle(whsScoreId: string) {
         .eq("whs_score_id", prev.id);
       if (prevErr) throw prevErr;
 
-      // The two index-dependent streaks (no_up, cutting) are DERIVED now
-      // (ADDENDUM B), not incremented here. Backfilling prev.delta_index above
-      // is all this block still owes them: deriveStreaks re-walks the ladder
-      // afterwards, so the ordering this guard used to protect no longer matters.
+      // The index streaks this guard once protected are retired (Brief 224);
+      // backfilling prev.delta_index above is all this block does.
       void wasNull;
 
     } catch (e) {
@@ -520,38 +502,14 @@ async function processSingle(whsScoreId: string) {
   // Idempotency guard for counter-style state changes
   const alreadyAtVersion = (scoreRow.evaluator_version_last ?? 0) >= EVALUATOR_VERSION;
 
-  // Transient per-round stats used by binary badge matchers but not persisted
-  // to gam_round_stats (no column). max_birdie_streak mirrors longest_birdie_run.
-  (stats as any).max_birdie_streak = stats.longest_birdie_run ?? 0;
-
-  // hole_detail_present / counter_settled were set BEFORE the upsert above and
-  // are now persisted columns. They stay on `stats` for the badge matchers,
-  // where a false value still means "unresolved, not absent": hole-derived and
-  // counter-derived conditions are SKIPPED rather than judged as not met.
-
-
-
-
-  let earned: string[] = [];
+  // Honours Phase 1 (Brief 224): badges, status bands, streaks, rivalries and
+  // the season medal are no longer evaluated. `earned` stays in the result,
+  // always empty, so the response and the done log keep their shape.
+  const earned: string[] = [];
   if (!alreadyAtVersion) {
     await applyMilestones(userId, stats);
     await recomputeTop100Milestones(userId);
     await recomputeTravelMilestones(userId);
-    (stats as any).seasons_played = await recomputeSeasonsPlayed(userId);
-    earned = await applyBadges(userId, stats, whsScoreId);
-    await applyStatusTransitions(userId, stats, whsScoreId);
-    await applyStreaks(userId, stats);
-    await applyRivalryResults(userId, stats, whsScoreId);
-
-    // Seasonal medal award. Own try/catch: never breaks round processing.
-    // MUST MATCH the frontend threshold in src/lib/gam/seasonClock.ts
-    // (SEASON_ROUNDS_REQUIRED = 5).
-    try {
-      const seasonAwardedId = await evaluateSeasonMedal(userId, stats, whsScoreId);
-      if (seasonAwardedId) earned.push(seasonAwardedId);
-    } catch (e) {
-      console.warn("[season_medal]", (e as Error).message);
-    }
 
     // Rate-a-course prompt — self-contained, guarded, non-fatal.
     // Fires only on a score's FIRST evaluation (alreadyAtVersion === false)
@@ -589,19 +547,6 @@ async function processSingle(whsScoreId: string) {
   } catch (e) {
     console.warn("[unit_awards] failed", whsScoreId, (e as Error).message);
   }
-
-  // DERIVED STREAKS (ADDENDUM B). Runs OUTSIDE the version guard: it is a pure
-  // re-walk of stored gam_round_stats in play-date order, so running it twice on
-  // the same round produces the same rows. Owns sub_80, sub_par, birdie_round,
-  // no_up, cutting. Non-fatal.
-  try {
-    await deriveStreaks(userId, (stats as any).play_date ?? null);
-  } catch (e) {
-    console.warn("[derive_streaks]", (e as Error).message);
-  }
-
-
-
 
   // Mark whs_scores evaluated
   await supabase
@@ -1192,16 +1137,6 @@ async function applyMilestones(userId: string, _stats: any) {
   }
 }
 
-async function getMilestone(userId: string, metric: string): Promise<number> {
-  const { data } = await supabase
-    .from("gam_user_milestones")
-    .select("count")
-    .eq("user_id", userId)
-    .eq("metric", metric)
-    .maybeSingle();
-  return data?.count ?? 0;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // recomputeTop100Milestones
 // Distinct Top 100 course counts per active list (rated OR WHS-played), written
@@ -1346,1094 +1281,16 @@ async function recomputeTravelMilestones(userId: string) {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// recomputeSeasonsPlayed
-// Distinct meteorological seasons across all play_dates in the user's
-// whs_scores. Returns the count so the caller can stash it on stats for the
-// four_seasons binary-badge matcher.
-// spring Mar-May, summer Jun-Aug, autumn Sep-Nov, winter Dec-Feb.
-// ─────────────────────────────────────────────────────────────────────────────
-async function recomputeSeasonsPlayed(userId: string): Promise<number> {
-  const { data: rows, error } = await supabase
-    .from("whs_scores")
-    .select("play_date, whs_connections!inner(user_id)")
-    .eq("whs_connections.user_id", userId)
-    .not("play_date", "is", null);
-  if (error) {
-    console.error("[recomputeSeasonsPlayed] query error", error);
-    return 0;
-  }
-  const seasons = new Set<string>();
-  for (const r of rows ?? []) {
-    const pd = (r as any).play_date as string | null;
-    if (!pd) continue;
-    const month = Number(pd.slice(5, 7));
-    if (!month) continue;
-    if (month >= 3 && month <= 5) seasons.add("spring");
-    else if (month >= 6 && month <= 8) seasons.add("summer");
-    else if (month >= 9 && month <= 11) seasons.add("autumn");
-    else seasons.add("winter");
-  }
-  const count = seasons.size;
-  const nowIso = new Date().toISOString();
-  const { data: existing } = await supabase
-    .from("gam_user_milestones")
-    .select("count")
-    .eq("user_id", userId)
-    .eq("metric", "seasons_played")
-    .maybeSingle();
-  if (!existing || existing.count !== count) {
-    await supabase.from("gam_user_milestones").upsert(
-      {
-        user_id: userId,
-        metric: "seasons_played",
-        count,
-        first_at: existing ? undefined : (count > 0 ? nowIso : null),
-        last_at: nowIso,
-        updated_at: nowIso,
-      },
-      { onConflict: "user_id,metric" }
-    );
-  }
-  return count;
-}
-
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// apply_badges
-// ─────────────────────────────────────────────────────────────────────────────
 /**
- * Returns the number of tiers the user has reached given their lifetime value
- * and the catalogue's tier thresholds.
- *
- * Semantics: 0 = no tier reached, 1 = first tier reached, ..., N = all tiers reached.
- *
- * Example: tiers [1, 10, 20, 50, 75, 100], value 22 → returns 3
- * (the user has crossed 3 thresholds: 1, 10, 20).
- */
-function computeTier(value: number, tiers: any): number {
-  if (!Array.isArray(tiers)) return 0;
-  let reached = 0;
-  for (let i = 0; i < tiers.length; i++) if (value >= Number(tiers[i])) reached = i + 1;
-  return reached;
-}
-
-function compare(value: number, op: string, target: number): boolean {
-  switch (op) {
-    case ">": return value > target;
-    case ">=": return value >= target;
-    case "<": return value < target;
-    case "<=": return value <= target;
-    case "=": case "==": return value === target;
-    default: return false;
-  }
-}
-
-// Stats that only exist because hole rows were read. With no hole rows these
-// are all zero/false as an artefact of missing data, not as a fact about the
-// round, so no condition may be judged from them (BRIEF_EVALUATOR_HOLE_RACE §3).
-const HOLE_DERIVED_STAT_FIELDS = new Set([
-  "birdies", "eagles", "albatrosses", "holes_in_one",
-  "pars", "bogeys", "double_bogeys", "triple_plus",
-  "clean_card", "longest_birdie_run", "longest_par_or_better_run",
-  "max_birdie_streak",
-  "front_nine_to_par", "back_nine_to_par", "finish_six_to_par", "finish_four_to_par",
-]);
-
-// Binary badge ids whose condition reads a hole-derived stat.
-const HOLE_DERIVED_BINARY_BADGES = new Set([
-  "first_birdie", "first_eagle", "first_albatross",
-  "five_birdie_round", "two_eagles", "birdie_train", "clean_card",
-]);
-
-function matchesBinary(badge: any, stats: any): boolean {
-  // Badges are earn-only (never revoked), so declining to judge is the same
-  // shape as skipping: the badge is simply not awarded on this pass, and the
-  // re-enqueue on hole arrival gives it another chance with real data.
-  const holesKnown = (stats as any).hole_detail_present !== false;
-
-  if (badge.threshold_field && badge.threshold_op && badge.threshold_value != null) {
-    // Gross-score badges (break_70/80/90/100) only fire on full 18-hole rounds.
-    // Without this guard, a 9-hole 34 would trip all four break_X badges.
-    if (badge.threshold_field === 'gross_score' && stats.holes_played !== 18) {
-      return false;
-    }
-    if (!holesKnown && HOLE_DERIVED_STAT_FIELDS.has(badge.threshold_field)) return false;
-    const v = stats[badge.threshold_field];
-    if (v == null) return false;
-    return compare(Number(v), badge.threshold_op, Number(badge.threshold_value));
-  }
-  if (!holesKnown && HOLE_DERIVED_BINARY_BADGES.has(badge.id)) return false;
-  switch (badge.id) {
-    case "first_birdie": return stats.birdies > 0;
-    case "first_eagle": return stats.eagles > 0;
-    case "first_albatross": return stats.albatrosses > 0;
-    case "five_birdie_round": return stats.birdies >= 5;
-    case "two_eagles": return stats.eagles >= 2;
-    case "birdie_train": return (stats.max_birdie_streak ?? 0) >= 3;
-    case "four_seasons": return (stats.seasons_played ?? 0) >= 4;
-    case "clean_card": return stats.clean_card;
-    // Badges are earn-only, so declining to judge an unsettled counter round is
-    // the same shape as skipping: the re-enqueue gives it another chance.
-    case "spring_2026_active":
-      return (stats as any).counter_settled === false ? false : stats.is_counter;
-
-    case "beat_par": return stats.beat_par;
-    case "first_index": return stats.hcp_at_time != null;
-    default: return false;
-  }
-
-}
-
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// status_transitions (single_figures, scratch)
-// Mirrors frontend statusBadges.ts. Lower index is better.
-//   single_figures: hold 9.9, risk 9.5
-//   scratch:        hold 0.0, risk 0.5
-//   held: index <= risk | at_risk: risk < index <= hold | lost: index > hold
-// ─────────────────────────────────────────────────────────────────────────────
-const STATUS_BANDS: Record<string, { hold: number; risk: number }> = {
-  single_figures: { hold: 9.9, risk: 9.5 },
-  scratch:        { hold: 0.0, risk: 0.5 },
-};
-
-function statusZone(badgeId: string, index: number | null): 'held' | 'at_risk' | 'lost' | null {
-  const band = STATUS_BANDS[badgeId];
-  if (!band || index == null) return null;
-  if (index <= band.risk) return 'held';
-  if (index <= band.hold) return 'at_risk';
-  return 'lost';
-}
-
-async function applyStatusTransitions(userId: string, stats: any, whsScoreId: string) {
-  const newIndex: number | null = stats.hcp_at_time;
-  if (newIndex == null) return;
-
-  // Source prevIndex from the user's most recent whs_score BEFORE this one,
-  // by (play_date desc, created_at desc), excluding whsScoreId. This is the
-  // last index the evaluator would have observed. Fallback: if no prior score,
-  // there is no transition to fire (skip).
-  const { data: priorRow } = await supabase
-    .from("whs_scores")
-    .select("handicap_index_at_time, play_date, created_at, whs_connections!inner(user_id)")
-    .eq("whs_connections.user_id", userId)
-    .neq("id", whsScoreId)
-    .not("handicap_index_at_time", "is", null)
-    .order("play_date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const prevIndex: number | null = priorRow?.handicap_index_at_time ?? null;
-  if (prevIndex == null) return;
-
-  for (const badgeId of Object.keys(STATUS_BANDS)) {
-    // Gate on milestone-earned: only fire transitions when the user actually
-    // holds the binary badge row. Never-earned badges have no status to lose
-    // or reclaim.
-    const { data: earnedRow } = await supabase
-      .from("gam_user_badges")
-      .select("badge_id")
-      .eq("user_id", userId).eq("badge_id", badgeId).maybeSingle();
-    if (!earnedRow) continue;
-
-    const prevZone = statusZone(badgeId, prevIndex);
-    const newZone = statusZone(badgeId, newIndex);
-    const band = STATUS_BANDS[badgeId];
-
-    if (prevZone === 'held' && newZone === 'at_risk') {
-      await enqueueNotification(userId, 'status_at_risk', {
-        badge_id: badgeId,
-        index: newIndex,
-        cutoff: band.hold,
-        whs_score_id: whsScoreId,
-      });
-    } else if (prevZone === 'lost' && newZone === 'held') {
-      await enqueueNotification(userId, 'status_reclaimed', {
-        badge_id: badgeId,
-        index: newIndex,
-        whs_score_id: whsScoreId,
-      });
-    }
-  }
-}
-
-async function applyBadges(userId: string, stats: any, whsScoreId: string): Promise<string[]> {
-  const today = stats.play_date as string;
-  const { data: catalogue } = await supabase
-    .from("gam_badge_catalogue")
-    .select("*")
-    .eq("is_active", true);
-  const { data: current } = await supabase
-    .from("gam_user_badges")
-    .select("badge_id, counter_value, counter_tier")
-    .eq("user_id", userId);
-  const currentById = new Map<string, any>((current ?? []).map((b: any) => [b.badge_id, b]));
-  const earned: string[] = [];
-
-  for (const badge of catalogue ?? []) {
-    if (badge.season_start && (today < badge.season_start || today > (badge.season_end ?? today))) continue;
-
-    if (badge.kind === "binary") {
-      if (matchesBinary(badge, stats)) {
-        const did = await upsertBadgeEarned(userId, badge.id, whsScoreId);
-        if (did) earned.push(badge.id);
-      }
-      continue;
-    }
-
-    if (badge.kind === "counter" || badge.kind === "tiered") {
-      const result = await evaluateCounterBadge(userId, badge, whsScoreId, today ?? null, currentById.get(badge.id));
-      if (result) earned.push(result);
-    }
-    // streaks handled in applyStreaks
-  }
-  return earned;
-}
-
-/**
- * Shared counter/tiered badge evaluator. Reads the current lifetime metric
- * from gam_user_milestones and upserts the badge if a new tier is reached
- * (tiered) or the badge is first earned (plain counter). Returns the
- * badge_id if newly earned / tier-bumped, otherwise null.
- *
- * Called from BOTH applyBadges (per-round main loop) and processTop100Only
- * (post-rating regional refresh). whsScoreId is null in the rating path.
- */
-async function evaluateCounterBadge(
-  userId: string,
-  badge: any,
-  whsScoreId: string | null,
-  triggerPlayDate: string | null,
-  existingIn?: any,
-): Promise<string | null> {
-  if (!badge.counter_metric) return null;
-  const lifetime = await getMilestone(userId, badge.counter_metric);
-  const tiers = badge.counter_tiers;
-
-  let existing = existingIn;
-  if (existing === undefined) {
-    const { data } = await supabase
-      .from("gam_user_badges")
-      .select("badge_id, counter_value, counter_tier")
-      .eq("user_id", userId).eq("badge_id", badge.id).maybeSingle();
-    existing = data ?? null;
-  }
-
-  if (Array.isArray(tiers) && tiers.length > 0) {
-    const tier = computeTier(lifetime, tiers);
-    if (tier > 0 && (!existing || (existing.counter_tier ?? 0) < tier)) {
-      await upsertBadgeTiered(userId, badge.id, lifetime, tier, whsScoreId, triggerPlayDate);
-      return badge.id;
-    } else if (existing) {
-      await supabase
-        .from("gam_user_badges")
-        .update({ counter_value: lifetime, updated_at: new Date().toISOString() })
-        .eq("user_id", userId).eq("badge_id", badge.id);
-    }
-    return null;
-  }
-
-  // Plain counter without tiers
-  if (lifetime > 0 && !existing) {
-    const did = await upsertBadgeEarned(userId, badge.id, whsScoreId);
-    return did ? badge.id : null;
-  } else if (existing) {
-    await supabase
-      .from("gam_user_badges")
-      .update({ counter_value: lifetime, updated_at: new Date().toISOString() })
-      .eq("user_id", userId).eq("badge_id", badge.id);
-  }
-  return null;
-}
-
-/**
- * Top-100-only path: recompute the four regional distinct-course
- * milestones, then run each of the four regional badges through the
- * shared counter/tiered evaluator. Idempotent; whsScoreId is null.
+ * Top-100-only path: recompute the regional distinct-course and travel
+ * milestones the Top 100 leaderboard card reads. Idempotent. The badge loop
+ * went with the old achievement system (Honours Phase 1, Brief 224); `earned`
+ * stays in the result, always empty, so callers are unaffected.
  */
 async function processTop100Only(userId: string): Promise<{ earned: string[] }> {
   await recomputeTop100Milestones(userId);
   await recomputeTravelMilestones(userId);
-
-  const { data: badges, error } = await supabase
-    .from("gam_badge_catalogue")
-    .select("*")
-    .in("id", ["top_100_worldwide", "top_100_usa", "top_100_gbni", "top_100_europe", "globetrotter", "continental"])
-    .eq("is_active", true);
-  if (error) {
-    console.error("[processTop100Only] catalogue query error", error);
-    return { earned: [] };
-  }
-
-  const earned: string[] = [];
-  for (const badge of badges ?? []) {
-    // No trigger round on the rating path: badge rows still write, no notices.
-    const result = await evaluateCounterBadge(userId, badge, null, null);
-    if (result) earned.push(result);
-  }
-  return { earned };
-}
-
-// Resolve the badge title at emit time so the Activity row is self-contained
-// (mirrors how taker_name / course_name are resolved for legend_lost).
-// Degrades to null; the renderer and backfill both fall back to generic copy.
-async function fetchBadgeTitle(badgeId: string): Promise<string | null> {
-  try {
-    const { data } = await supabase
-      .from("gam_badge_catalogue")
-      .select("title")
-      .eq("id", badgeId)
-      .maybeSingle();
-    return (data?.title as string | null) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-async function upsertBadgeEarned(userId: string, badgeId: string, whsScoreId: string | null): Promise<boolean> {
-
-  const { data: existing } = await supabase
-    .from("gam_user_badges")
-    .select("badge_id")
-    .eq("user_id", userId).eq("badge_id", badgeId).maybeSingle();
-  if (existing) return false;
-  const { error } = await supabase.from("gam_user_badges").insert({
-    user_id: userId,
-    badge_id: badgeId,
-    trigger_whs_score_id: whsScoreId,
-    earned_at: new Date().toISOString(),
-    seen_by_user: false,
-  });
-  if (error) { console.warn("[badge insert]", error.message); return false; }
-  await enqueueNotification(userId, "badge_earned", {
-    badge_id: badgeId,
-    badge_title: await fetchBadgeTitle(badgeId),
-    whs_score_id: whsScoreId,
-  });
-
-  return true;
-}
-
-// BRIEF_BADGE_HISTORY_GATE. triggerPlayDate is the play_date of the round that
-// caused this evaluation, or null where there is no trigger round (a recompute,
-// a scheduled pass). THE ROW ALWAYS WRITES — tier, counter_value and earned_at
-// update exactly as before, so a requeue still corrects a badge. Only the
-// NOTIFICATION is gated, by the same helper and the same constant the crown
-// notices use: stale, missing, unparseable or absent → no notice.
-async function upsertBadgeTiered(
-  userId: string,
-  badgeId: string,
-  counterValue: number,
-  tier: number,
-  whsScoreId: string | null,
-  triggerPlayDate: string | null,
-) {
-  const { data: existing } = await supabase
-    .from("gam_user_badges")
-    .select("counter_tier, seen_by_user")
-    .eq("user_id", userId).eq("badge_id", badgeId).maybeSingle();
-  const isNewTier = !existing || (existing.counter_tier ?? 0) < tier;
-  await supabase.from("gam_user_badges").upsert(
-    {
-      user_id: userId,
-      badge_id: badgeId,
-      trigger_whs_score_id: whsScoreId,
-      counter_value: counterValue,
-      counter_tier: tier,
-      earned_at: existing ? undefined : new Date().toISOString(),
-      seen_by_user: isNewTier ? false : (existing?.seen_by_user ?? false),
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id,badge_id" }
-  );
-  if (isNewTier) {
-    const { fresh, reason, ageDays } = playDateFreshness(triggerPlayDate);
-    if (!fresh) {
-      console.log(`[gam-evaluator] badge notice suppressed — ${reason === 'stale' ? 'historic round' : `trigger play_date ${reason}`}`, {
-        badge_id: badgeId,
-        tier,
-        play_date: triggerPlayDate,
-        ageDays,
-        whs_score_id: whsScoreId,
-      });
-      return;
-    }
-    await enqueueNotification(userId, "badge_earned", {
-      badge_id: badgeId,
-      badge_title: await fetchBadgeTitle(badgeId),
-      tier,
-      whs_score_id: whsScoreId,
-    });
-
-  }
-}
-
-// Authoritative recompute of a single user's CONTESTED rank-1 legend count.
-// Writes to gam_user_milestones (metric='legend_titles') — this is the value
-// the trophy card reads via get_user_achievements_for_viewer's COALESCE on
-// counter_metric — and keeps the gam_user_badges row's tier in sync. Called
-// on BOTH the gain and loss sides of every rank-1 change so counts never drift.
-//
-// BRIEF_CONTESTED_TITLES: a rank-1 row only counts when its board has more than
-// one current claimant. See legendTitles.ts for the rule. The milestone count and
-// the badge tier both read the SINGLE `count` binding below — they cannot disagree.
-async function computeContestedTitleCount(userId: string): Promise<number> {
-  const { data: mine } = await supabase
-    .from("gam_course_legends")
-    .select("course_id, category")
-    .eq("user_id", userId).eq("rank", 1).eq("is_current", true);
-  const myBoards = (mine ?? []) as BoardKeyRow[];
-  if (myBoards.length === 0) return 0;
-
-  // PostgREST has no correlated subquery: fetch every current claimant on the
-  // courses in play and let contestedBoardKeys filter per (course, category).
-  const courseIds = [...new Set(myBoards.map((b) => b.course_id))];
-  const claimants: BoardKeyRow[] = [];
-  const CHUNK = 100;
-  for (let i = 0; i < courseIds.length; i += CHUNK) {
-    const { data } = await supabase
-      .from("gam_course_legends")
-      .select("course_id, category")
-      .in("course_id", courseIds.slice(i, i + CHUNK))
-      .eq("is_current", true);
-    claimants.push(...((data ?? []) as BoardKeyRow[]));
-  }
-  return countContestedTitles(myBoards, claimants);
-}
-
-async function legendTitleTier(count: number): Promise<number> {
-  const { data: badge } = await supabase
-    .from("gam_badge_catalogue")
-    .select("counter_tiers")
-    .eq("id", "legend_at_course").maybeSingle();
-  const tiers = badge?.counter_tiers ?? null;
-  return tiers ? computeTier(count, tiers) : 0;
-}
-
-// triggerPlayDate: the play_date of the round that caused this recompute, when
-// there is one (applyCourseLegends' LegendTrigger). Callers with no triggering
-// round — the recompute action, one-off rebuilds — pass null and stay silent.
-async function recomputeLegendTitles(userId: string, triggerPlayDate: string | null = null) {
-  const count = await computeContestedTitleCount(userId);
-  const nowIso = new Date().toISOString();
-
-  // Milestone is the source of truth for the card.
-  await supabase.from("gam_user_milestones").upsert(
-    {
-      user_id: userId,
-      metric: "legend_titles",
-      count,
-      last_at: nowIso,
-      updated_at: nowIso,
-    },
-    { onConflict: "user_id,metric" }
-  );
-
-  // Keep the badge row's tier in sync — never gate on tier > 0, always reflect
-  // current state. Same `count` as the milestone above.
-  const tier = await legendTitleTier(count);
-
-  if (count > 0) {
-    // upsertBadgeTiered handles the row + tier progression + notification.
-    // The badge_earned notice is freshness-gated on triggerPlayDate: a live
-    // round played today announces; a recompute or historic requeue stays silent.
-    await upsertBadgeTiered(userId, "legend_at_course", count, tier, null, triggerPlayDate);
-  } else {
-    // count === 0: user holds no contested rank-1 legends. Remove any stale badge
-    // row so the trophy card falls back to the locked state cleanly.
-    await supabase
-      .from("gam_user_badges")
-      .delete()
-      .eq("user_id", userId).eq("badge_id", "legend_at_course");
-  }
-}
-
-// ONE-OFF CONTESTED-TITLE BACKFILL (BRIEF_CONTESTED_TITLES item 3).
-// Every member's count drops and several change tier, so the whole pass runs
-// under REBUILD_SUPPRESS: enqueueNotification() no-ops while it is true, and
-// upsertBadgeTiered's ONLY notification path is enqueueNotification. Tier drops
-// were already silent (isNewTier requires the tier to RISE). Dry run unless
-// apply === true — the dry run writes nothing at all.
-async function recomputeAllLegendTitles(opts: { apply: boolean }) {
-  const startedAt = Date.now();
-  REBUILD_SUPPRESS = true;
-  try {
-    const holders = new Set<string>();
-    const page = 1000;
-    for (let from = 0; ; from += page) {
-      const { data, error } = await supabase
-        .from("gam_course_legends")
-        .select("user_id")
-        .eq("rank", 1).eq("is_current", true)
-        .range(from, from + page - 1);
-      if (error) throw error;
-      const rows = (data ?? []) as { user_id: string }[];
-      for (const r of rows) holders.add(r.user_id);
-      if (rows.length < page) break;
-    }
-
-    const members: any[] = [];
-    for (const userId of [...holders].sort()) {
-      const { data: before } = await supabase
-        .from("gam_user_milestones")
-        .select("count")
-        .eq("user_id", userId).eq("metric", "legend_titles").maybeSingle();
-      const { data: beforeBadge } = await supabase
-        .from("gam_user_badges")
-        .select("counter_tier")
-        .eq("user_id", userId).eq("badge_id", "legend_at_course").maybeSingle();
-
-      const after = await computeContestedTitleCount(userId);
-      const afterTier = await legendTitleTier(after);
-
-      members.push({
-        user_id: userId,
-        before: { count: before?.count ?? 0, tier: beforeBadge?.counter_tier ?? 0 },
-        after: { count: after, tier: afterTier },
-      });
-
-      // No trigger round on this path — null stays silent (and REBUILD_SUPPRESS
-      // is set for the whole pass anyway).
-      if (opts.apply) await recomputeLegendTitles(userId, null);
-    }
-
-    members.sort((a, b) => b.after.count - a.after.count);
-    return {
-      ok: true,
-      mode: opts.apply ? "apply" : "dry_run",
-      wrote_nothing: !opts.apply,
-      notifications_suppressed: true,
-      members_total: members.length,
-      members,
-      duration_ms: Date.now() - startedAt,
-    };
-  } finally {
-    REBUILD_SUPPRESS = false;
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// apply_streaks
-// ─────────────────────────────────────────────────────────────────────────────
-const STREAK_BADGE_MAP: Record<string, string> = {
-  round_played: "round_streak_tier",
-  no_up: "no_up_streak",
-  cutting: "cutting_streak",
-  counter: "counter_streak",
-  sub_80: "sub_80_streak",
-  sub_par: "sub_par_streak",
-  birdie_round: "birdie_round_streak",
-};
-
-async function applyStreaks(userId: string, stats: any) {
-  // COUNTER STREAK IS UPSTREAM-DERIVED (ADDENDUM A §1). When counter status is
-  // unsettled, stats.is_counter is false because we do not know, not because
-  // England Golf said no. Passing false breaks a live streak permanently:
-  // updateRoundStreak's else branch only writes while is_active is true, so
-  // every later round becomes a silent no-op. Skip entirely — the round neither
-  // extends nor breaks `counter`, and the row is left byte-for-byte as it was.
-  if ((stats as any).counter_settled === false) {
-    console.log(
-      JSON.stringify({
-        evt: "gam_eval_streak_skipped_unsettled_counter",
-        whs_score_id: stats.whs_score_id,
-        streak_type: "counter",
-      }),
-    );
-  } else {
-    await updateRoundStreak(userId, stats, "counter", !!stats.is_counter);
-  }
-
-  // sub_80, sub_par and birdie_round are RETIRED from this incremental path
-  // (ADDENDUM B §3): deriveStreaks owns them and is called once per evaluation,
-  // outside the version guard. no_up and cutting likewise.
-
-  // Counter-derived: no hole dependency, but it reads is_counter, so unsettled
-  // counter status must SKIP rather than return early as a break (ADDENDUM A §1).
-  if ((stats as any).counter_settled === false) {
-    console.log(
-      JSON.stringify({
-        evt: "gam_eval_streak_skipped_unsettled_counter",
-        whs_score_id: stats.whs_score_id,
-        streak_type: "round_played",
-      }),
-    );
-  } else {
-    await updateRoundPlayedStreak(userId, stats);
-  }
-
-}
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// derive_streaks (ADDENDUM B) — the five DERIVED streak types.
-//
-// Replaces incremental counting with a walk of stored gam_round_stats in
-// play_date ASC, whs_score_id ASC order. Idempotent by construction: the same
-// history yields the same row, so re-evaluating a round cannot double-count and
-// a late-arriving round with an older play_date lands in its true position.
-//
-// OWNED HERE: sub_80, sub_par, birdie_round, no_up, cutting.
-// NOT OWNED: counter and round_played keep their incremental writers untouched
-// (gam_round_stats.is_counter is known-stale on some rounds; adopting today's
-// upstream value is a product decision that has not been taken).
-//
-// EXCLUSION, never inferred from a zero:
-//   birdie_round  — hole_detail_present !== true (false or NULL) steps over the
-//                   round entirely: it neither extends nor breaks.
-//   no_up/cutting — a null delta_index is AMBIGUOUS. The column cannot tell
-//                   "movement not yet knowable" (no later round has landed, or
-//                   the prev-round backfill failed and never retried) apart from
-//                   "movement rejected by the guard". Since the two are
-//                   indistinguishable, the derivation declines to judge either:
-//                   a null steps over the round wherever it appears, at any
-//                   position in the walk. The reasoning: no_up means "counter
-//                   rounds without an index increase", and a round whose movement
-//                   cannot be determined has not been shown to increase
-//                   anything — so breaking the streak on it was never correct.
-
-//
-// Freeze fields (freeze_credits, last_freeze_used_at, freeze_refill_at) are
-// never in the update payload. Streak-broken notifications are SUPPRESSED here:
-// stored state cannot distinguish a real break from a correction.
-// ─────────────────────────────────────────────────────────────────────────────
-const DERIVED_STREAK_TYPES = ["sub_80", "sub_par", "birdie_round", "no_up", "cutting"] as const;
-
-type DerivedRow = {
-  whs_score_id: string;
-  play_date: string;
-  sub_80: boolean | null;
-  beat_par: boolean | null;
-  birdies: number | null;
-  delta_index: number | null;
-  hole_detail_present: boolean | null;
-};
-
-function playTs(playDate: string): string {
-  return new Date(playDate + "T00:00:00Z").toISOString();
-}
-
-/** null = step over this round; true = extends; false = breaks. */
-function derivedCondition(
-  streakType: string,
-  r: DerivedRow,
-): boolean | null {
-  switch (streakType) {
-    case "sub_80":
-      return !!r.sub_80;
-    case "sub_par":
-      return !!r.beat_par;
-    case "birdie_round":
-      if (r.hole_detail_present !== true) return null;
-      return (r.birdies ?? 0) > 0;
-    case "no_up":
-      if (r.delta_index == null) return null;
-      return Number(r.delta_index) <= 0;
-    case "cutting":
-      if (r.delta_index == null) return null;
-      return Number(r.delta_index) < 0;
-    default:
-      return null;
-  }
-}
-
-
-async function deriveStreaks(userId: string, triggerPlayDate: string | null = null) {
-  const { data, error } = await supabase
-    .from("gam_round_stats")
-    .select(
-      "whs_score_id, play_date, sub_80, beat_par, birdies, delta_index, hole_detail_present",
-    )
-    .eq("user_id", userId)
-    .order("play_date", { ascending: true })
-    .order("whs_score_id", { ascending: true });
-  if (error) throw error;
-  const rows = (data ?? []) as DerivedRow[];
-  if (rows.length === 0) return;
-
-  for (const streakType of DERIVED_STREAK_TYPES) {
-    let current = 0;
-    let best = 0;
-    let currentStarted: string | null = null;
-    let currentEnded: string | null = null;
-    let bestStarted: string | null = null;
-    let bestEnded: string | null = null;
-    let lastJudgedRound: string | null = null;
-
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      const met = derivedCondition(streakType, r);
-      if (met === null) continue; // stepped over: neither extends nor breaks
-      lastJudgedRound = r.whs_score_id;
-      if (met) {
-        current += 1;
-        if (current === 1) currentStarted = playTs(r.play_date);
-        currentEnded = playTs(r.play_date);
-        if (current >= best) {
-          best = current;
-          bestStarted = currentStarted;
-          bestEnded = currentEnded;
-        }
-      } else {
-        current = 0;
-        currentStarted = null;
-        currentEnded = null;
-      }
-    }
-
-    const row = await ensureStreakRow(userId, streakType, "round");
-    const payload: Record<string, unknown> = {
-      current_count: current,
-      best_count: best,
-      is_active: current > 0,
-      current_started_at: currentStarted,
-      best_started_at: bestStarted,
-      // Only meaningful once the best run has finished; while the best run IS
-      // the live one, its last extending round's play date is the end so far.
-      best_ended_at: bestEnded,
-      last_updated_round_id: lastJudgedRound ?? row.last_updated_round_id ?? null,
-    };
-    // Write only when something actually differs, so untouched members keep
-    // their updated_at.
-    const changed = Object.keys(payload).some((k) => {
-      const a = (row as any)[k] ?? null;
-      const b = (payload as any)[k] ?? null;
-      return String(a) !== String(b);
-    });
-    if (!changed) continue;
-    payload.updated_at = new Date().toISOString();
-    const { error: wErr } = await supabase
-      .from("gam_streaks")
-      .update(payload)
-      .eq("user_id", userId)
-      .eq("streak_type", streakType);
-    if (wErr) throw wErr;
-    if (best > 0) await checkStreakBadges(userId, streakType, best, triggerPlayDate);
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ONE-OFF DERIVED-STREAK REBUILD (BRIEF_STREAKS_ONE_OFF_REBUILD)
-//
-// deriveStreaks only writes when a round is evaluated, so members carry stale
-// derived streaks until they next play. This mode walks every member once.
-//
-// RE-RUNNABLE by construction: derivation is a pure function of stored
-// gam_round_stats, so a partial run followed by a full run is safe and there is
-// no completion marker.
-//
-// DRY RUN IS THE DEFAULT. deriveStreaks writes inline and must not be modified,
-// so the dry pass predicts with simulateDerivedStreaks, which reuses the SAME
-// row query, the SAME derivedCondition predicate and the SAME playTs stamping —
-// only the persistence tail is absent. (Reported: a byte-identical dry run of a
-// function whose write is inline needs either this or an edit to deriveStreaks.)
-// ─────────────────────────────────────────────────────────────────────────────
-type SimulatedStreak = {
-  before: { current_count: number; best_count: number } | null;
-  after: { current_count: number; best_count: number; current_started_at: string | null; best_started_at: string | null };
-  direction: "up" | "down" | "same";
-};
-
-async function simulateDerivedStreaks(userId: string): Promise<Record<string, SimulatedStreak>> {
-  const { data, error } = await supabase
-    .from("gam_round_stats")
-    .select(
-      "whs_score_id, play_date, sub_80, beat_par, birdies, delta_index, hole_detail_present",
-    )
-    .eq("user_id", userId)
-    .order("play_date", { ascending: true })
-    .order("whs_score_id", { ascending: true });
-  if (error) throw error;
-  const rows = (data ?? []) as DerivedRow[];
-
-  const { data: stored, error: sErr } = await supabase
-    .from("gam_streaks")
-    .select("streak_type, current_count, best_count")
-    .eq("user_id", userId);
-  if (sErr) throw sErr;
-  const storedBy = new Map<string, any>((stored ?? []).map((r: any) => [r.streak_type, r]));
-
-  const out: Record<string, SimulatedStreak> = {};
-  for (const streakType of DERIVED_STREAK_TYPES) {
-    let current = 0;
-    let best = 0;
-    let currentStarted: string | null = null;
-    let currentEnded: string | null = null;
-    let bestStarted: string | null = null;
-
-    for (const r of rows) {
-      const met = derivedCondition(streakType, r);
-      if (met === null) continue;
-      if (met) {
-        current += 1;
-        if (current === 1) currentStarted = playTs(r.play_date);
-        currentEnded = playTs(r.play_date);
-        if (current >= best) {
-          best = current;
-          bestStarted = currentStarted;
-        }
-      } else {
-        current = 0;
-        currentStarted = null;
-        currentEnded = null;
-      }
-    }
-    void currentEnded;
-
-    const prior = storedBy.get(streakType) ?? null;
-    const before = prior
-      ? { current_count: prior.current_count ?? 0, best_count: prior.best_count ?? 0 }
-      : null;
-    const direction: SimulatedStreak["direction"] = !before
-      ? (current > 0 || best > 0 ? "up" : "same")
-      : current > (before.current_count ?? 0) || best > (before.best_count ?? 0)
-        ? "up"
-        : current < (before.current_count ?? 0) || best < (before.best_count ?? 0)
-          ? "down"
-          : "same";
-
-    out[streakType] = {
-      before,
-      after: { current_count: current, best_count: best, current_started_at: currentStarted, best_started_at: bestStarted },
-      direction,
-    };
-  }
-  return out;
-}
-
-/** Every distinct member with stored round stats, in a stable order. */
-async function allStatsUserIds(): Promise<string[]> {
-  const seen = new Set<string>();
-  const page = 1000;
-  for (let from = 0; ; from += page) {
-    const { data, error } = await supabase
-      .from("gam_round_stats")
-      .select("user_id")
-      .order("user_id", { ascending: true })
-      .range(from, from + page - 1);
-    if (error) throw error;
-    const rows = data ?? [];
-    for (const r of rows as any[]) seen.add(r.user_id);
-    if (rows.length < page) break;
-  }
-  return [...seen].sort();
-}
-
-async function rebuildDerivedStreaks(opts: {
-  apply: boolean;
-  chainPosition: number;
-  authHeader: string | null;
-  totals?: any;
-}) {
-  const startedAt = Date.now();
-  REBUILD_SUPPRESS = true;
-  try {
-    const userIds = await allStatsUserIds();
-    const from = opts.chainPosition * REBUILD_MEMBER_BATCH_SIZE;
-    const batch = userIds.slice(from, from + REBUILD_MEMBER_BATCH_SIZE);
-
-    const tally: Record<string, { up: number; down: number; same: number }> = {};
-    for (const t of DERIVED_STREAK_TYPES) tally[t] = { up: 0, down: 0, same: 0 };
-    let membersChanged = 0;
-    const movedDown: any[] = [];
-    const perMember: any[] = [];
-
-    for (const userId of batch) {
-      const sim = await simulateDerivedStreaks(userId);
-      let changed = false;
-      for (const t of DERIVED_STREAK_TYPES) {
-        const d = sim[t].direction;
-        tally[t][d] += 1;
-        if (d !== "same") changed = true;
-        if (d === "down") movedDown.push({ user_id: userId, streak_type: t, ...sim[t] });
-      }
-      if (changed) membersChanged += 1;
-      perMember.push({ user_id: userId, streaks: sim });
-      if (opts.apply) await deriveStreaks(userId, null);
-    }
-
-    const totals = mergeRebuildTotals(opts.totals, {
-      members_processed: batch.length,
-      members_changed: membersChanged,
-      tally,
-    });
-
-    const processedThrough = from + batch.length;
-    const hasMore = processedThrough < userIds.length;
-    const willChain = hasMore && opts.chainPosition + 1 < REBUILD_MAX_CHAIN_LENGTH;
-    if (willChain && opts.authHeader) {
-      try {
-        void fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/gam-evaluator`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: opts.authHeader },
-          body: JSON.stringify({
-            action: "rebuild_derived_streaks",
-            apply: opts.apply,
-            chain_position: opts.chainPosition + 1,
-            totals,
-          }),
-        }).catch((e) => console.error("[rebuild] self-chain spawn failed (non-fatal):", e));
-      } catch (e) {
-        console.error("[rebuild] self-chain setup error (non-fatal):", e);
-      }
-    } else if (willChain) {
-      console.warn("[rebuild] cannot self-chain without auth header — re-invoke with chain_position", opts.chainPosition + 1);
-    }
-
-    const report = {
-      ok: true,
-      mode: opts.apply ? "apply" : "dry_run",
-      wrote_nothing: !opts.apply,
-      members_total: userIds.length,
-      batch_size: REBUILD_MEMBER_BATCH_SIZE,
-      chain_position: opts.chainPosition,
-      chain_spawned: willChain,
-      has_more: hasMore,
-      this_batch: { members_processed: batch.length, members_changed: membersChanged, tally },
-      cumulative: totals,
-      moved_down: movedDown,
-      members: perMember,
-      duration_ms: Date.now() - startedAt,
-    };
-    console.log("[rebuild] batch complete", {
-      mode: report.mode,
-      chain_position: opts.chainPosition,
-      processed: batch.length,
-      changed: membersChanged,
-      duration_ms: report.duration_ms,
-    });
-    return report;
-  } finally {
-    REBUILD_SUPPRESS = false;
-  }
-}
-
-function mergeRebuildTotals(prev: any, add: any) {
-  const tally: Record<string, { up: number; down: number; same: number }> = {};
-  for (const t of DERIVED_STREAK_TYPES) {
-    const p = prev?.tally?.[t] ?? { up: 0, down: 0, same: 0 };
-    const a = add.tally[t];
-    tally[t] = { up: p.up + a.up, down: p.down + a.down, same: p.same + a.same };
-  }
-  return {
-    members_processed: (prev?.members_processed ?? 0) + add.members_processed,
-    members_changed: (prev?.members_changed ?? 0) + add.members_changed,
-    tally,
-  };
-}
-
-
-
-
-async function ensureStreakRow(userId: string, streakType: string, unit: string, freezeCredits = 0) {
-  const { data } = await supabase
-    .from("gam_streaks")
-    .select("*")
-    .eq("user_id", userId).eq("streak_type", streakType).maybeSingle();
-  if (data) return data;
-  await supabase.from("gam_streaks").insert({
-    user_id: userId,
-    streak_type: streakType,
-    unit,
-    current_count: 0,
-    best_count: 0,
-    is_active: false,
-    freeze_credits: freezeCredits,
-  });
-  return { user_id: userId, streak_type: streakType, current_count: 0, best_count: 0, is_active: false, freeze_credits: freezeCredits, current_started_at: null };
-}
-
-async function updateRoundStreak(userId: string, stats: any, streakType: string, condMet: boolean) {
-  const current = await ensureStreakRow(userId, streakType, "round");
-  if (condMet) {
-    const newCount = (current.current_count ?? 0) + 1;
-    const newBest = Math.max(newCount, current.best_count ?? 0);
-    await supabase.from("gam_streaks").update({
-      current_count: newCount,
-      best_count: newBest,
-      is_active: true,
-      current_started_at: current.current_started_at ?? new Date().toISOString(),
-      last_updated_round_id: stats.whs_score_id,
-      updated_at: new Date().toISOString(),
-    }).eq("user_id", userId).eq("streak_type", streakType);
-    await checkStreakBadges(userId, streakType, newCount, (stats.play_date as string | null) ?? null);
-  } else if (current.is_active) {
-    await supabase.from("gam_streaks").update({
-      current_count: 0,
-      is_active: false,
-      best_ended_at: (current.current_count ?? 0) >= (current.best_count ?? 0) ? new Date().toISOString() : current.best_ended_at,
-      updated_at: new Date().toISOString(),
-    }).eq("user_id", userId).eq("streak_type", streakType);
-    await enqueueNotification(userId, "streak_broken", { streak_type: streakType, count: current.current_count });
-  }
-}
-
-function isoWeekStart(date: string): string {
-  const d = new Date(date + "T00:00:00Z");
-  const day = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() - (day - 1));
-  return d.toISOString().slice(0, 10);
-}
-
-async function updateRoundPlayedStreak(userId: string, stats: any) {
-  if (!stats.is_counter) return;
-  const current = await ensureStreakRow(userId, "round_played", "week", 1);
-  const weekAnchor = isoWeekStart(stats.play_date);
-
-  // Already counted this week?
-  const weekEnd = new Date(weekAnchor + "T00:00:00Z");
-  weekEnd.setUTCDate(weekEnd.getUTCDate() + 7);
-  const { data: thisWeek } = await supabase
-    .from("gam_round_stats")
-    .select("whs_score_id")
-    .eq("user_id", userId)
-    .gte("play_date", weekAnchor)
-    .lt("play_date", weekEnd.toISOString().slice(0, 10))
-    .neq("whs_score_id", stats.whs_score_id)
-    .limit(1);
-  if (thisWeek && thisWeek.length > 0) return;
-
-  let newCount = 1;
-  if (current.is_active) {
-    const prev = new Date(weekAnchor + "T00:00:00Z");
-    prev.setUTCDate(prev.getUTCDate() - 7);
-    const prevStart = prev.toISOString().slice(0, 10);
-    const { data: hadPrev } = await supabase
-      .from("gam_round_stats")
-      .select("whs_score_id")
-      .eq("user_id", userId)
-      .gte("play_date", prevStart)
-      .lt("play_date", weekAnchor)
-      .limit(1);
-    if (hadPrev && hadPrev.length > 0) newCount = (current.current_count ?? 0) + 1;
-  }
-  await supabase.from("gam_streaks").update({
-    current_count: newCount,
-    best_count: Math.max(newCount, current.best_count ?? 0),
-    is_active: true,
-    current_started_at: current.current_started_at ?? weekAnchor,
-    last_updated_round_id: stats.whs_score_id,
-    updated_at: new Date().toISOString(),
-  }).eq("user_id", userId).eq("streak_type", "round_played");
-  await checkStreakBadges(userId, "round_played", newCount, (stats.play_date as string | null) ?? null);
-}
-
-async function checkStreakBadges(userId: string, streakType: string, count: number, triggerPlayDate: string | null) {
-  if (REBUILD_SUPPRESS) return; // history correction: no badge writes
-  const badgeId = STREAK_BADGE_MAP[streakType];
-
-  if (!badgeId) return;
-  const { data: badge } = await supabase
-    .from("gam_badge_catalogue")
-    .select("counter_tiers")
-    .eq("id", badgeId).maybeSingle();
-  if (!badge?.counter_tiers) return;
-  const tier = computeTier(count, badge.counter_tiers);
-  if (tier > 0) await upsertBadgeTiered(userId, badgeId, count, tier, null, triggerPlayDate);
+  return { earned: [] };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2990,10 +1847,6 @@ async function recomputeLegend(courseId: string, cfg: LegendCfg, trigger?: Legen
           whs_score_id: trigger?.whs_score_id ?? null,
         });
       }
-      // Loser side: their rank-1 count went down — recompute authoritatively.
-      // Runs regardless of the notification gate: titles are truth, not telling.
-      // The trigger's play_date threads through so a live round can announce.
-      await recomputeLegendTitles(lostUser, trigger?.play_date ?? null);
     }
 
     for (const earnedUser of crownEarned) {
@@ -3005,132 +1858,7 @@ async function recomputeLegend(courseId: string, cfg: LegendCfg, trigger?: Legen
           whs_score_id: trigger?.whs_score_id ?? null,
         });
       }
-
-      // Gainer side: single code path for the tiered badge + milestone.
-      // The trigger's play_date threads through so a live round can announce.
-      await recomputeLegendTitles(earnedUser, trigger?.play_date ?? null);
     }
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// apply_rivalry_results
-// ─────────────────────────────────────────────────────────────────────────────
-function compareOutcome(mine: number | null, theirs: number | null, higherWins = true): "W" | "L" | "T" | null {
-  if (mine == null || theirs == null) return null;
-  if (mine === theirs) return "T";
-  if (higherWins) return mine > theirs ? "W" : "L";
-  return mine < theirs ? "W" : "L";
-}
-
-async function applyRivalryResults(userId: string, stats: any, whsScoreId: string) {
-  if (!stats.course_id || !stats.play_date) return;
-  const { data: shared } = await supabase
-    .from("gam_round_stats")
-    .select("user_id, whs_score_id, stableford_points, gross_score, whs_scores!inner(handicap_index_at_time)")
-    .eq("course_id", stats.course_id).eq("play_date", stats.play_date)
-    .neq("user_id", userId);
-  if (!shared || shared.length === 0) return;
-
-  for (const rival of shared) {
-    const { data: rivalry } = await supabase
-      .from("friend_rivalry")
-      .select("user_id, rival_user_id, shared_round_results, shared_rounds_count")
-      .eq("user_id", userId).eq("rival_user_id", rival.user_id).maybeSingle();
-    if (!rivalry) continue;
-
-    // Pending-handicap rounds inflate stableford via the 54-handicap temp ceiling.
-    // Skip the stableford comparison when either side is pending; gross is unaffected.
-    const currentPending = stats.hcp_at_time === null;
-    const rivalPending = (rival as any).whs_scores?.handicap_index_at_time === null;
-    const eitherPending = currentPending || rivalPending;
-
-    const sb = eitherPending
-      ? null
-      : compareOutcome(stats.stableford_points, rival.stableford_points, true);
-    const gr = compareOutcome(stats.gross_score, rival.gross_score, false);
-    const entry = {
-      play_date: stats.play_date,
-      course_id: stats.course_id,
-      course_name: stats.course_name,
-      user_score_id: whsScoreId,
-      rival_score_id: rival.whs_score_id,
-      user_stableford: eitherPending ? null : stats.stableford_points,
-      rival_stableford: eitherPending ? null : rival.stableford_points,
-      stableford_outcome: sb,
-      user_gross: stats.gross_score,
-      rival_gross: rival.gross_score,
-      gross_outcome: gr,
-    };
-    const existingArr: any[] = Array.isArray(rivalry.shared_round_results) ? rivalry.shared_round_results : [];
-    // Dedupe by user_score_id
-    if (existingArr.find((r) => r.user_score_id === whsScoreId)) continue;
-    const newArr = [...existingArr, entry];
-    const cutoff = new Date(Date.now() - 90 * 86400_000).toISOString().slice(0, 10);
-    const last90 = newArr.filter((r) => r.play_date >= cutoff).length;
-
-    await supabase.from("friend_rivalry").update({
-      shared_round_results: newArr,
-      shared_rounds_count: (rivalry.shared_rounds_count ?? 0) + 1,
-      shared_rounds_last_90d: last90,
-      computed_at: new Date().toISOString(),
-    }).eq("user_id", userId).eq("rival_user_id", rival.user_id);
-
-    // Mirror to inverse rivalry
-    const { data: inverse } = await supabase
-      .from("friend_rivalry")
-      .select("shared_round_results, shared_rounds_count")
-      .eq("user_id", rival.user_id).eq("rival_user_id", userId).maybeSingle();
-    if (inverse) {
-      const invEntry = {
-        ...entry,
-        user_score_id: rival.whs_score_id,
-        rival_score_id: whsScoreId,
-        user_stableford: eitherPending ? null : rival.stableford_points,
-        rival_stableford: eitherPending ? null : stats.stableford_points,
-        stableford_outcome: sb === "W" ? "L" : sb === "L" ? "W" : sb,
-        user_gross: rival.gross_score,
-        rival_gross: stats.gross_score,
-        gross_outcome: gr === "W" ? "L" : gr === "L" ? "W" : gr,
-      };
-      const invArr: any[] = Array.isArray(inverse.shared_round_results) ? inverse.shared_round_results : [];
-      if (!invArr.find((r) => r.user_score_id === rival.whs_score_id)) {
-        await supabase.from("friend_rivalry").update({
-          shared_round_results: [...invArr, invEntry],
-          shared_rounds_count: (inverse.shared_rounds_count ?? 0) + 1,
-          computed_at: new Date().toISOString(),
-        }).eq("user_id", rival.user_id).eq("rival_user_id", userId);
-      }
-    }
-
-    // 5-0 sweep check
-    if (sb === "W") {
-      const last5 = newArr.slice(-5).map((r) => r.stableford_outcome);
-      if (last5.length === 5 && last5.every((o) => o === "W")) {
-        await upsertBadgeEarned(userId, "rival_sweep_5", null);
-      }
-    }
-
-    // Look up rival display name from user_profiles ONLY (never
-    // whs_friends/whs_friend_matches — England Golf PII). Degrade to null
-    // so the dispatcher can render generic copy.
-    let rivalName: string | null = null;
-    try {
-      const { data: rivalProfile } = await supabase
-        .from('user_profiles')
-        .select('display_name, username')
-        .eq('id', rival.user_id)
-        .maybeSingle();
-      rivalName = (rivalProfile?.display_name?.trim() || rivalProfile?.username?.trim() || null);
-    } catch { /* non-fatal */ }
-
-    await enqueueNotification(userId, "rival_played", {
-      rival_user_id: rival.user_id,
-      rival_name: rivalName,
-      course_id: stats.course_id,
-      course_name: stats.course_name ?? null,
-      play_date: stats.play_date,
-    });
   }
 }
 
@@ -3164,15 +1892,8 @@ const LEGEND_CATEGORY_LABEL: Record<string, string> = {
 };
 
 const URGENCY: Record<string, string> = {
-  badge_earned: "low",
   legend_lost: "high",
   legend_earned: "medium",
-  streak_at_risk: "medium",
-  streak_broken: "low",
-  streak_freeze_applied: "medium",
-  rival_played: "medium",
-  status_at_risk: "high",
-  status_reclaimed: "medium",
   crown_taken: "medium",   // gainer side — welcome, not urgent
   crown_lost: "high",      // loss event, same tier as legend_lost
   award_earned: "medium",  // one per round, welcome but not urgent
@@ -3181,7 +1902,6 @@ const URGENCY: Record<string, string> = {
 
 function dedupKey(type: string, userId: string, payload: any): string {
   switch (type) {
-    case "badge_earned": return `badge_earned:${userId}:${payload.badge_id}`;
     // Unified with public.gam_emit_legend_pulse_event() — the SQL trigger that
     // also emits legend_lost. Both sides use the venue-agnostic UTC date so the
     // two strings match exactly and either emitter suppresses the other.
@@ -3198,12 +1918,6 @@ function dedupKey(type: string, userId: string, payload: any): string {
     case "legend_lost": return `legend_lost:${userId}:${payload.course_id}:${new Date().toISOString().slice(0, 10)}`;
     case "legend_earned": return `legend_earned:${userId}:${payload.course_id}:${new Date().toISOString().slice(0, 10)}`;
 
-    case "streak_at_risk": return `streak_risk:${userId}:${payload.streak_type}`;
-    case "streak_broken": return `streak_broken:${userId}:${payload.streak_type}:${new Date().toISOString().slice(0, 10)}`;
-    case "rival_played": return `rival:${userId}:${payload.rival_user_id}:${payload.course_id}:${payload.play_date}`;
-    case "streak_freeze_applied": return `streak_freeze:${userId}:${payload.streak_type}:${new Date().toISOString().slice(0, 10)}`;
-    case "status_at_risk": return `status_risk:${userId}:${payload.badge_id}`;
-    case "status_reclaimed": return `status_reclaimed:${userId}:${payload.badge_id}:${new Date().toISOString().slice(0, 10)}`;
     case "crown_taken": return `crown_taken:${userId}:${payload.course_id}:${new Date().toISOString().slice(0, 10)}`;
     case "crown_lost": return `crown_lost:${userId}:${payload.course_id}:${new Date().toISOString().slice(0, 10)}`;
     // ONE notification per ROUND, never one per award — the key carries the
@@ -3330,11 +2044,9 @@ async function coalesceCrownActivityRow(userId: string, type: string, courseId: 
 // gam_notification_outbox stays a pure DELIVERY QUEUE (status/scheduled_for/
 // sent_at). The Activity page reads public.notifications via
 // get_activity_feed, so a game notification also needs a row there or it is
-// push-only and gone. These types are shown under the "Crowns" chip and are
-// EXCLUDED from All/New/Mentions/Friends by get_activity_feed.
-//
-// MUST match v_game_types in public.get_activity_feed and GAME_NOTIF_TYPES in
-// src/features/activity-v2/components/ledgerKinds.tsx.
+// push-only and gone. Only the crown family is mirrored here now (Honours
+// Phase 1, Brief 224); CROWN_NOTIF_TYPES in
+// src/features/activity-v2/components/ledgerKinds.tsx names the same four.
 // ─────────────────────────────────────────────────────────────────────────────
 function activityCopy(
   type: string,
@@ -3343,20 +2055,6 @@ function activityCopy(
   const course = (p?.course_name as string | null) || "this course";
   const courseId = (p?.course_id as string | null) ?? null;
   switch (type) {
-    case "level_up":
-      return {
-        title: "New tier reached",
-        message: `You reached ${p?.label ?? "a new tier"}.`,
-        entity_type: null,
-        entity_id: null,
-      };
-    case "level_near":
-      return {
-        title: "Almost there",
-        message: `You are ${p?.gap ?? "a few"} medals from ${p?.label ?? "the next tier"}.`,
-        entity_type: null,
-        entity_id: null,
-      };
     case "legend_earned": {
       const label = LEGEND_CATEGORY_LABEL[p?.category as string];
       return {
@@ -3395,61 +2093,6 @@ function activityCopy(
         entity_type: "course",
         entity_id: courseId,
       };
-    case "streak_at_risk":
-      return {
-        title: "Streak at risk",
-        message: `Your ${p?.streak_type ?? "playing"} streak is about to break.`,
-        entity_type: null,
-        entity_id: null,
-      };
-    case "streak_broken":
-      return {
-        title: "Streak broken",
-        message: `Your ${p?.streak_type ?? "playing"} streak ended at ${p?.count ?? 0}.`,
-        entity_type: null,
-        entity_id: null,
-      };
-    case "streak_freeze_applied":
-      return {
-        title: "Streak saved",
-        message: `A freeze kept your ${p?.streak_type ?? "playing"} streak alive.`,
-        entity_type: null,
-        entity_id: null,
-      };
-    case "status_at_risk":
-      return {
-        title: "Status at risk",
-        message: "Your handicap status is slipping below the hold line.",
-        entity_type: null,
-        entity_id: null,
-      };
-    case "status_reclaimed":
-      return {
-        title: "Status reclaimed",
-        message: "You are back inside your handicap status band.",
-        entity_type: null,
-        entity_id: null,
-      };
-    case "rival_played":
-      return {
-        title: "Rival on the course",
-        message: `${p?.rival_name ?? "Your rival"} posted a round at ${course}.`,
-        entity_type: "course",
-        entity_id: courseId,
-      };
-    case "badge_earned": {
-      // badge_title is enriched at emit time; the bold accent is rendered from
-      // data.badge_title by LedgerRow, so the message stops before the title.
-      const tier = p?.tier;
-      return {
-        title: "Badge earned",
-        message: p?.badge_title
-          ? (tier ? `You reached tier ${tier} of` : "You earned")
-          : "You earned a new badge.",
-        entity_type: null,
-        entity_id: null,
-      };
-    }
     default:
       // Anything else keeps its existing surfaces untouched.
       return null;
@@ -3477,72 +2120,6 @@ async function writeActivityRow(userId: string, type: string, payload: any) {
   } catch (e) {
     console.warn("[writeActivityRow]", type, (e as Error).message);
   }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// evaluateSeasonMedal
-//
-// Awards the season_{year}_q{quarter} binary badge when the user has played
-// >= SEASON_ROUNDS_REQUIRED verified rounds within the current round's
-// quarter. Idempotent: skips silently when the catalogue row is missing,
-// inactive, or already earned.
-//
-// MUST MATCH the frontend threshold in src/lib/gam/seasonClock.ts.
-// ─────────────────────────────────────────────────────────────────────────────
-const SEASON_ROUNDS_REQUIRED = 5;
-
-function quarterOfDate(playDate: string): { year: number; quarter: number; startIso: string; endIso: string } {
-  const d = new Date(playDate + "T00:00:00Z");
-  const y = d.getUTCFullYear();
-  const m = d.getUTCMonth();
-  const q = Math.floor(m / 3) + 1;
-  const startMonth = (q - 1) * 3;
-  const start = new Date(Date.UTC(y, startMonth, 1));
-  const end = new Date(Date.UTC(y, startMonth + 3, 1));
-  return {
-    year: y,
-    quarter: q,
-    startIso: start.toISOString().slice(0, 10),
-    endIso: end.toISOString().slice(0, 10),
-  };
-}
-
-async function evaluateSeasonMedal(
-  userId: string,
-  stats: any,
-  whsScoreId: string,
-): Promise<string | null> {
-  const playDate: string | null = stats?.play_date ?? null;
-  if (!playDate) return null;
-  const { year, quarter, startIso, endIso } = quarterOfDate(playDate);
-  const badgeId = `season_${year}_q${quarter}`;
-
-  const { data: cat } = await supabase
-    .from("gam_badge_catalogue")
-    .select("id,is_active")
-    .eq("id", badgeId)
-    .maybeSingle();
-  if (!cat || cat.is_active !== true) return null;
-
-  const { data: existing } = await supabase
-    .from("gam_user_badges")
-    .select("badge_id")
-    .eq("user_id", userId)
-    .eq("badge_id", badgeId)
-    .maybeSingle();
-  if (existing) return null;
-
-  const { count, error: countErr } = await supabase
-    .from("gam_round_stats")
-    .select("whs_score_id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("play_date", startIso)
-    .lt("play_date", endIso);
-  if (countErr) throw countErr;
-  if ((count ?? 0) < SEASON_ROUNDS_REQUIRED) return null;
-
-  const did = await upsertBadgeEarned(userId, badgeId, whsScoreId);
-  return did ? badgeId : null;
 }
 
 /**

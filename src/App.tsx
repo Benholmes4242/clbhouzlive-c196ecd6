@@ -128,10 +128,7 @@ import { AdminGatedPerfPill, AdminGatedBootTimelinePill, AdminGatedPerfHud, Admi
 
 
 
-import { AchievementToastContainer } from '@/components/achievements/AchievementToastContainer';
 
-import { LevelUpGate } from '@/components/achievements/LevelUpGate';
-import { useAchievementSharing } from '@/hooks/useAchievementSharing';
 import { useTop100XpNotifications } from '@/hooks/useTop100XpNotifications';
 import { useCourseRatingsRealtime } from '@/hooks/useCourseRatingsRealtime';
 
@@ -553,8 +550,6 @@ const PostDeepLinkPage = lazy(() => import("./pages/PostDeepLinkPage"));
 const RoundPage = lazy(() => import("./pages/RoundPage"));
 const CommentDeepLinkPage = lazy(() => import("./features/comments-v2/CommentDeepLinkV2"));
 
-// Import season wrap modal
-import { SeasonWrapModal } from '@/components/season/SeasonWrapModal';
 import { InAppNotificationsMount } from '@/components/notifications/InAppNotificationsMount';
 import { GenderPromptSheet } from '@/components/profile/GenderPromptSheet';
 
@@ -989,16 +984,6 @@ function useReauthOnFocus() {
   }, []);
 }
 
-// Achievement Toast Wrapper Component
-const AchievementToastWrapper: React.FC = () => {
-  const { prepareAchievementShare } = useAchievementSharing();
-  return (
-    <>
-      <AchievementToastContainer onShare={prepareAchievementShare} />
-      
-    </>
-  );
-};
 
 // AppInner - All hooks that need React Query context
 const AppInner: React.FC = () => {
@@ -1228,9 +1213,6 @@ const AppInner: React.FC = () => {
 
 
                                             <InviteSheetProvider>
-                                            <SeasonWrapModal />
-                                            <AchievementToastWrapper />
-                                            <LevelUpGate />
                                             <Suspense fallback={null}>
                                               <UserStatsCoursesProvider>
                                                 <div className="app-depth">

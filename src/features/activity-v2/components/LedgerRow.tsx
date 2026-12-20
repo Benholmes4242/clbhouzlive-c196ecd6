@@ -24,8 +24,8 @@ import { useSharePromptFor, type SharePromptCandidate } from '../hooks/useShareP
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 import { getActivityLink } from '../utils/activityLinks';
 import { getActorRouteByType } from '@/types/actor';
-import { resolveKind, composeCommentBody, ACT, GAME_NOTIF_TYPES, type KindSpec } from './ledgerKinds';
-const GAME_TYPES = new Set<string>(GAME_NOTIF_TYPES);
+import { resolveKind, composeCommentBody, ACT, CROWN_NOTIF_TYPES, type KindSpec } from './ledgerKinds';
+const GAME_TYPES = new Set<string>(CROWN_NOTIF_TYPES);
 import { activityRoundId, type ActivityRoundSummary } from '../hooks/useActivityRoundSummaries';
 import { ActivityRoundContent, ActivityRoundTile } from './ActivityRoundContent';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
