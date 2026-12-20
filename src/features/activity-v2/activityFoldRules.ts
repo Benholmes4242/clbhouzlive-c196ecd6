@@ -207,15 +207,29 @@ export function followBurstNames(rows: ActivityFeedRowV2[]): { names: string[]; 
   return { names, others: rows.length > 3 ? rows.length - 2 : 0 };
 }
 
-/** Brief 224 §7.4: how many crowns a fold took and lost. */
+/** Brief 224b §4: a crown row stands for the records it carries. A missing,
+ * zero or unreadable record_count counts as 1. The fold THRESHOLD still counts
+ * rows (BURST_MIN.crowns); only the printed figures count records. */
+export function crownRowWeight(row: ActivityFeedRowV2): number {
+  const raw = Number((row.data as Record<string, unknown> | null)?.record_count ?? 1);
+  return Number.isFinite(raw) ? Math.max(1, raw) : 1;
+}
+
+/** Brief 224 §7.4: how many crowns a fold took and lost, summed by record. */
 export function crownBurstCounts(rows: ActivityFeedRowV2[]): { took: number; lost: number } {
   let took = 0;
   let lost = 0;
   for (const r of rows) {
-    if (CROWN_TOOK_TYPES.has(r.notif_type)) took += 1;
-    else if (CROWN_LOST_TYPES.has(r.notif_type)) lost += 1;
+    if (CROWN_TOOK_TYPES.has(r.notif_type)) took += crownRowWeight(r);
+    else if (CROWN_LOST_TYPES.has(r.notif_type)) lost += crownRowWeight(r);
   }
   return { took, lost };
+}
+
+/** The heading figure: every crown change in the fold, summed by record. */
+export function crownBurstTotal(rows: ActivityFeedRowV2[]): number {
+  const { took, lost } = crownBurstCounts(rows);
+  return took + lost;
 }
 
 /** "You took 2 and lost 1"; a zero side is left out ("You took 3"). */

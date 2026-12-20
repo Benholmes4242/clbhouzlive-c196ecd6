@@ -58,7 +58,7 @@ describe('G2F Activity header', () => {
   it('shows Mark all read only when unread and preserves writes/invalidation/toast', async () => {
     const view = mount(); fireEvent.click(screen.getByRole('button', { name: 'Mark all read' })); await waitFor(() => expect(f.success).toHaveBeenCalledWith('All caught up'));
     expect(calls).toContainEqual(['update', { is_read: true, read: true }]); expect(calls).toContainEqual(['eq', 'recipient_actor_id', 'viewer']); expect(calls).toContainEqual(['neq', 'type', 'friend_request']);
-    expect(view.invalidation.mock.calls.map(([arg]) => arg?.queryKey)).toEqual([['activity-v2'], ['activity-feed'], ['activity-unread-count'], ['actor-unread-counts'], ['records-unread-count']]);
+    expect(view.invalidation.mock.calls.map(([arg]) => arg?.queryKey)).toEqual([['activity-v2'], ['activity-feed'], ['activity-unread-count'], ['actor-unread-counts']]);
     view.unmount(); f.unread = 0; mount(); expect(screen.queryByRole('button', { name: 'Mark all read' })).toBeNull();
   });
   it('observes the actual Activity title for the expanded back name', async () => { mount(); await waitFor(() => expect(callbacks.has(node('h1'))).toBe(true)); pass('h1', 160, true); expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute('data-named', 'false'); pass('h1', 55); expect(screen.getByRole('button', { name: 'Back from Activity' })).toHaveAttribute('data-named', 'true'); await move(160); expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute('data-named', 'false'); await move(140); expect(screen.getByRole('button', { name: 'Back from Activity' })).toBeTruthy(); });

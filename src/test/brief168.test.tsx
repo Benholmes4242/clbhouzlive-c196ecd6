@@ -102,7 +102,7 @@ describe('Brief 168 (1) email sync', () => {
 
 describe('Brief 168 (2) notification switches', () => {
   const ADDED: Record<string, string[]> = {
-    gamification: ['level_up', 'level_near', 'status_at_risk', 'status_reclaimed', 'rate_played_course'],
+    gamification: ['rate_played_course'],
     posts: ['new_post'], topten: ['top_ten_update'],
     coaching: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates',
       'club_pro_request', 'club_pro_approved', 'club_pro_declined', 'team_profile_accepted'],

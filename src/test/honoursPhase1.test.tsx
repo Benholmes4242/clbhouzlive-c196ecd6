@@ -3,7 +3,7 @@
  * (a)-(h) follow the brief's section 13.8; the last block holds the server
  * list equal to the client's. */
 import React from 'react';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -130,6 +130,25 @@ describe('Brief 224 (c) crown changes from one round fold into one row', () => {
     const rows = [crown('legend_earned'), crown('legend_lost')];
     expect(burstSegments(rows, false).map((s) => s.kind)).toEqual(['row', 'row']);
   });
+  const counted = (notif_type: string, record_count: unknown) => crown(notif_type, { data: { course_id: COURSE, course_name: 'The Addington', record_count } });
+  it('a legend_earned row with record_count 3 plus a legend_lost row reads 4 crown changes, took 3 and lost 1 (Brief 224b)', () => {
+    const segs = burstSegments([counted('legend_earned', 3), crown('legend_lost')]);
+    expect(segs).toHaveLength(1);
+    const seg = segs[0];
+    if (seg.kind !== 'burst') throw new Error('expected a burst');
+    const { container } = render(<ActivityBurstRow burst="crowns" rows={seg.rows} onOpen={() => {}} />);
+    expect(container.querySelector('[data-activity-sentence]')?.textContent).toBe('4 crown changes at The Addington');
+    expect(container.querySelector('[data-crown-burst-line]')?.textContent).toBe('You took 3 and lost 1');
+  });
+  it('a missing or zero record_count counts as 1 (Brief 224b)', () => {
+    const rows = [counted('legend_earned', 0), crown('crown_taken'), counted('legend_lost', undefined)];
+    expect(crownBurstLine(rows)).toBe('You took 2 and lost 1');
+    const { container } = render(<ActivityBurstRow burst="crowns" rows={rows} onOpen={() => {}} />);
+    expect(container.querySelector('[data-activity-sentence]')?.textContent).toBe('3 crown changes at The Addington');
+  });
+  it('a lone row with record_count 3 is not folded (Brief 224b)', () => {
+    expect(kinds([counted('legend_earned', 3)])).toEqual(['row']);
+  });
 });
 
 describe('Brief 224 (d) unread', () => {
@@ -177,6 +196,30 @@ describe('Brief 224 (g) nothing imports the removed folders', () => {
         if (!/\.(ts|tsx)$/.test(name) || path.endsWith('honoursPhase1.test.tsx')) continue;
         const src = readFileSync(path, 'utf8');
         if (/(?:from|import\(|mock\()\s*['"][^'"]*(?:components\/achievements|components\/season|gam\/streaks|gam\/launch)(?:\/[^'"]*)?['"]/.test(src)) offenders.push(path);
+      }
+    };
+    walk('src');
+    expect(offenders).toEqual([]);
+  });
+  it('no file under src imports a hook deleted by Brief 224b, and the Tour Hub season recap is still there', () => {
+    const DELETED = ['src/hooks/useSeasonRecap.ts', 'src/hooks/useSeasonWrap.ts', 'src/hooks/gam/useUnseenLevelUps.ts', 'src/hooks/useAchievementToasts.ts', 'src/hooks/useUserAchievements.ts', 'src/hooks/gam/useUserAchievements.ts', 'src/config/achievementTaglines.ts'];
+    for (const path of DELETED) expect(existsSync(path), path).toBe(false);
+    expect(existsSync('src/features/tourhub/components/overview-v3/useSeasonRecap.ts')).toBe(true);
+    // Any specifier ending in one of the unique names, plus hooks/useSeasonRecap
+    // (the Tour Hub file of the same name lives under overview-v3 and stays).
+    const SPEC = /(?:from|import\(|mock\()\s*['"]([^'"]+)['"]/g;
+    const UNIQUE = /(?:^|\/)(?:useSeasonWrap|useUnseenLevelUps|useAchievementToasts|useUserAchievements|achievementTaglines)$/;
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) { walk(path); continue; }
+        if (!/\.(ts|tsx)$/.test(name) || path.endsWith('honoursPhase1.test.tsx')) continue;
+        const inHooks = dir === join('src', 'hooks');
+        for (const m of readFileSync(path, 'utf8').matchAll(SPEC)) {
+          const spec = m[1];
+          if (UNIQUE.test(spec) || /(?:^|\/)hooks\/useSeasonRecap$/.test(spec) || (inHooks && spec === './useSeasonRecap')) offenders.push(`${path} -> ${spec}`);
+        }
       }
     };
     walk('src');

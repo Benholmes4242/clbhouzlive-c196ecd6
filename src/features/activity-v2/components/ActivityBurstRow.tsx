@@ -10,7 +10,7 @@ import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { formatRelativeMonths as relativeTime } from '@/i18n/format';
 import { shortCourseName } from '@/lib/courses/shortCourseName';
 import { ACT } from './ledgerKinds';
-import { burstOpenOrder, burstTopRated, crownBurstCounts, crownBurstCourseName, crownBurstLine, crownCourseId, followBurstNames, reviewScore, rowCourseId, type BurstKind } from '../activityFoldRules';
+import { burstOpenOrder, burstTopRated, crownBurstCounts, crownBurstCourseName, crownBurstLine, crownBurstTotal, crownCourseId, followBurstNames, reviewScore, rowCourseId, type BurstKind } from '../activityFoldRules';
 import type { ActivityFeedRowV2 } from '../hooks/useActivityFeedV2';
 
 interface Props {
@@ -48,7 +48,7 @@ export const ActivityBurstRow: React.FC<Props> = ({ burst, rows, courseThumbs, o
         <Crown size={18} color={fg} strokeWidth={2.2} />
       </div>
     );
-    sentence = <>{n} crown changes at <span style={B}>{crownBurstCourseName(rows)}</span></>;
+    sentence = <>{crownBurstTotal(rows)} crown changes at <span style={B}>{crownBurstCourseName(rows)}</span></>;
     meta = <><span data-crown-burst-line>{crownBurstLine(rows)}</span> · {age}</>;
     const courseId = crownCourseId(newest);
     const photo = (courseId ? courseThumbs?.get(courseId) : null) || newest.target_course_image || null;

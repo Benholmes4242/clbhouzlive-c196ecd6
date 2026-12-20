@@ -1,10 +1,11 @@
 // daily-editorial-generation
 //
 // Phase 1: deterministic template-based editorial generation for the
-// Top 100 front page AND the Global tab. Runs daily (cron 06:00 UTC)
-// and on-demand from the Supabase dashboard.
+// Global, Courses and Handicap surfaces. Runs daily (cron 06:00 UTC)
+// and on-demand from the Supabase dashboard. The 'top100' surface was
+// retired with Honours Phase 1 (Briefs 224 and 224b); nothing writes it.
 //
-// Each surface ("top100", "global") gets its own row in
+// Each surface gets its own row in
 // `championship_editorial_daily`, keyed by (surface, season_id, time_filter, date).
 //
 // Phase 2 (NOT in this build) will add Anthropic Claude generation
@@ -15,7 +16,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsFor } from '../_shared/cors.ts';
 type TimeFilter = 'seasonal' | 'all_time';
-type Surface = 'top100' | 'global' | 'courses' | 'handicap';
+type Surface = 'global' | 'courses' | 'handicap';
 
 type HandicapStoryType =
   | 'global_summit'        // who sits at the top of the global handicap board
@@ -30,51 +31,12 @@ type CoursesStoryType =
   | 'course_new_entry'
   | 'courses_quiet';
 
-type StoryType =
-  | 'leader_change'
-  | 'big_climber'
-  | 'streak_milestone'
-  | 'new_top_10'
-  | 'leader_extends'
-  | 'season_opening'
-  | 'season_closing'
-  | 'gap_tightens'
-  | 'mid_season_quiet'
-  | 'all_time_record'
-  | 'all_time_quiet';
-
 type GlobalStoryType =
   | 'global_leader_change'
   | 'global_continent_milestone'
   | 'global_gap_at_top'
   | 'global_steady'
   | 'global_quiet';
-
-interface LeaderRow {
-  user_id: string;
-  display_name: string;
-  username: string | null;
-  home_club: string | null;
-  rank: number;
-  courses: number;
-  rank_change_week: number;
-  streak_days: number;
-}
-
-interface Snapshot {
-  timeFilter: TimeFilter;
-  seasonId: string | null;
-  seasonName: string | null;
-  daysRemaining: number | null;
-  daysIntoSeason: number | null;
-  totalDays: number | null;
-  leader: LeaderRow | null;
-  second: LeaderRow | null;
-  topTen: LeaderRow[];
-  topThirty: LeaderRow[];
-  biggestClimber: LeaderRow | null;
-  longestStreak: LeaderRow | null;
-}
 
 interface GlobalLeader {
   user_id: string;
@@ -99,55 +61,6 @@ interface EditorialOutput {
   headline: string;
   headlineTwo: string;
   standfirst: string;
-}
-
-// ----------------------------------------------------------------------------
-// Top 100 snapshot building
-// ----------------------------------------------------------------------------
-
-async function buildAllTimeSnapshot(
-  supabase: ReturnType<typeof createClient>,
-): Promise<Snapshot> {
-  const { data: rows, error } = await supabase.rpc(
-    'get_championship_leaderboard_alltime',
-    { p_scope: 'global', p_limit: 30, p_offset: 0 },
-  );
-  if (error) throw error;
-
-  const list = (rows ?? []) as Array<{
-    user_id: string;
-    display_name: string;
-    username: string;
-    home_club: string;
-    rank: number;
-    total_courses: number;
-  }>;
-
-  const mapped: LeaderRow[] = list.map((r) => ({
-    user_id: r.user_id,
-    display_name: r.display_name || r.username || 'A member',
-    username: r.username ?? null,
-    home_club: r.home_club ?? null,
-    rank: r.rank,
-    courses: r.total_courses ?? 0,
-    rank_change_week: 0,
-    streak_days: 0,
-  }));
-
-  return {
-    timeFilter: 'all_time',
-    seasonId: null,
-    seasonName: null,
-    daysRemaining: null,
-    daysIntoSeason: null,
-    totalDays: null,
-    leader: mapped[0] ?? null,
-    second: mapped[1] ?? null,
-    topTen: mapped.slice(0, 10),
-    topThirty: mapped,
-    biggestClimber: null,
-    longestStreak: null,
-  };
 }
 
 // ----------------------------------------------------------------------------
@@ -207,30 +120,6 @@ async function buildGlobalSnapshot(
 // Story selection — deterministic priority order
 // ----------------------------------------------------------------------------
 
-function selectStoryType(snapshot: Snapshot): StoryType {
-  if (snapshot.timeFilter === 'all_time') {
-    return snapshot.leader && snapshot.leader.courses > 0
-      ? 'all_time_record'
-      : 'all_time_quiet';
-  }
-
-  if ((snapshot.daysRemaining ?? 999) <= 7) return 'season_closing';
-  if ((snapshot.daysIntoSeason ?? 999) <= 3) return 'season_opening';
-
-  if (snapshot.biggestClimber && snapshot.biggestClimber.rank_change_week >= 3) {
-    return 'big_climber';
-  }
-  if (snapshot.longestStreak && snapshot.longestStreak.streak_days >= 35) {
-    return 'streak_milestone';
-  }
-  if (snapshot.leader && snapshot.second) {
-    const gap = snapshot.leader.courses - snapshot.second.courses;
-    if (gap >= 5) return 'leader_extends';
-    if (gap <= 1) return 'gap_tightens';
-  }
-  return 'mid_season_quiet';
-}
-
 function selectGlobalStoryType(snap: GlobalSnapshot): GlobalStoryType {
   if (!snap.leader || snap.leader.countries === 0) return 'global_quiet';
   if (snap.highestContinents && snap.highestContinents.continents >= 5) {
@@ -247,128 +136,6 @@ function selectGlobalStoryType(snap: GlobalSnapshot): GlobalStoryType {
     if (gap >= 3) return 'global_leader_change';
   }
   return 'global_steady';
-}
-
-// ----------------------------------------------------------------------------
-// Templates — Top 100
-// ----------------------------------------------------------------------------
-
-function generateEditorial(snapshot: Snapshot, storyType: StoryType): EditorialOutput {
-  const seasonLabel = (snapshot.seasonName ?? 'Season').toUpperCase();
-  const leader = snapshot.leader;
-  const second = snapshot.second;
-  const climber = snapshot.biggestClimber;
-  const streaker = snapshot.longestStreak;
-
-  switch (storyType) {
-    case 'season_opening':
-      return {
-        storyType,
-        eyebrow: `OPENING WEEK · ${seasonLabel}`,
-        headline: 'A new season',
-        headlineTwo: 'begins.',
-        standfirst:
-          `The board resets and the field is wide open. Every round logged this week sets the tempo for ${snapshot.seasonName ?? 'the season'} ahead — early movers will define the chase.`,
-      };
-
-    case 'season_closing':
-      return {
-        storyType,
-        eyebrow: `FINAL DAYS · ${snapshot.daysRemaining ?? 0}D REMAINING`,
-        headline: leader
-          ? `${leader.display_name} holds`
-          : 'The race tightens',
-        headlineTwo: 'as time runs out.',
-        standfirst: leader && second
-          ? `With days left in ${snapshot.seasonName ?? 'the season'}, ${leader.display_name} leads on ${leader.courses} courses — but ${second.display_name} sits ${leader.courses - second.courses} back. Every round counts.`
-          : 'The closing days reward composure. Every entry into the standings now carries the weight of the season.',
-      };
-
-    case 'leader_extends':
-      return {
-        storyType,
-        eyebrow: `THE LEADER · ${seasonLabel}`,
-        headline: leader ? `${leader.display_name}` : 'The leader',
-        headlineTwo: 'pulls clear.',
-        standfirst: leader && second
-          ? `${leader.display_name} now sits ${leader.courses - second.courses} courses ahead of ${second.display_name}, the largest gap of ${snapshot.seasonName ?? 'the season'} so far. The chase is on.`
-          : 'The leader has opened daylight at the top of the table.',
-      };
-
-    case 'gap_tightens':
-      return {
-        storyType,
-        eyebrow: `THE CHASE · ${seasonLabel}`,
-        headline: leader && second
-          ? `${second.display_name} closes`
-          : 'The gap closes',
-        headlineTwo: 'on the leader.',
-        standfirst: leader && second
-          ? `${second.display_name} sits within ${Math.max(1, leader.courses - second.courses)} of ${leader.display_name} at the top. The lead, once comfortable, now feels fragile.`
-          : 'The race for top spot has tightened to within a single course.',
-      };
-
-    case 'big_climber':
-      return {
-        storyType,
-        eyebrow: `THE MOVE · ${seasonLabel}`,
-        headline: climber ? `${climber.display_name} climbs` : 'A big move',
-        headlineTwo: climber ? `${climber.rank_change_week} places.` : 'on the board.',
-        standfirst: climber
-          ? `${climber.display_name} has surged into rank ${climber.rank} this week, the largest jump in the top thirty. Form is building at exactly the right moment.`
-          : 'A surge in form has reshaped the top of the standings this week.',
-      };
-
-    case 'streak_milestone':
-      return {
-        storyType,
-        eyebrow: `THE STREAK · ${seasonLabel}`,
-        headline: streaker
-          ? `${streaker.display_name} on a`
-          : 'A streak runs',
-        headlineTwo: streaker
-          ? `${Math.floor(streaker.streak_days / 7)}-week run.`
-          : 'on and on.',
-        standfirst: streaker
-          ? `${streaker.display_name} has logged a course every week for ${Math.floor(streaker.streak_days / 7)} weeks running. Consistency, not heroics, is what wins seasons.`
-          : 'Consistent week-on-week play is starting to separate the contenders.',
-      };
-
-    case 'mid_season_quiet':
-      return {
-        storyType,
-        eyebrow: `THE STANDINGS · ${seasonLabel}`,
-        headline: leader
-          ? `${leader.display_name} leads`
-          : 'The standings',
-        headlineTwo: leader ? `on ${leader.courses}.` : 'take shape.',
-        standfirst: leader && second
-          ? `${leader.display_name} sits at the top with ${leader.courses} courses logged, ${Math.max(0, leader.courses - second.courses)} clear of ${second.display_name}. The race is finely balanced with weeks still to play.`
-          : 'The board is taking shape as members log rounds across the season.',
-      };
-
-    case 'all_time_record':
-      return {
-        storyType,
-        eyebrow: 'THE ALL-TIME RECORD',
-        headline: leader ? `${leader.display_name}` : 'The record holder',
-        headlineTwo: leader ? `at ${leader.courses}.` : 'leads the way.',
-        standfirst: leader
-          ? `${leader.display_name} sits atop the all-time standings on ${leader.courses} courses logged across every season. The mark to beat.`
-          : 'The all-time leader sets the standard the rest of the field is chasing.',
-      };
-
-    case 'all_time_quiet':
-    default:
-      return {
-        storyType: 'all_time_quiet',
-        eyebrow: 'THE ALL-TIME RECORD',
-        headline: 'The record',
-        headlineTwo: 'is open.',
-        standfirst:
-          'The all-time leaderboard is just getting started. Every course you log is one closer to the top.',
-      };
-  }
 }
 
 // ----------------------------------------------------------------------------
@@ -861,32 +628,8 @@ serve(async (req) => {
     // 1. Top 100 active-season editorial: removed (Honours Phase 1, Brief 224).
     // Nothing read it; the championship season read went with it.
 
-    // 2. Top 100 — all-time editorial — only refresh on Sundays
-    const isSunday = new Date().getUTCDay() === 0;
-    const url = new URL(req.url);
-    const forceAllTime = url.searchParams.get('force_all_time') === '1';
-    if (isSunday || forceAllTime) {
-      const snapshot = await buildAllTimeSnapshot(supabase);
-      const storyType = selectStoryType(snapshot);
-      const editorial = generateEditorial(snapshot, storyType);
-      await writeEditorial(supabase, {
-        surface: 'top100',
-        seasonId: null,
-        timeFilter: 'all_time',
-        editorial,
-        snapshotData: {
-          leader: snapshot.leader,
-          second: snapshot.second,
-        },
-      });
-      results.push({
-        surface: 'top100',
-        timeFilter: 'all_time',
-        seasonId: null,
-        storyType,
-        headline: editorial.headline,
-      });
-    }
+    // 2. Top 100 all-time (Sunday) editorial: removed (Brief 224b). Since
+    // Brief 224 no screen reads the 'top100' editorial.
 
     // 3. Global editorial — daily, all_time / no season
     try {

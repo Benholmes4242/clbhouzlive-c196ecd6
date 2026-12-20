@@ -232,10 +232,6 @@
     "declaration": "GROUP_DEFAULT"
   },
   {
-    "file": "src/components/profile/handicap/gam/streaks/StreaksSheet.tsx",
-    "eyebrow": "streaks-sheet-1"
-  },
-  {
     "file": "src/components/profile/handicap/whs/sections/compare/CompareSheet.tsx",
     "eyebrow": "compare-sheet-1"
   },

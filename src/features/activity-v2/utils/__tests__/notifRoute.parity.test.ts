@@ -66,17 +66,6 @@ const FIXTURES: Fixture[] = [
   { name: 'legend_earned', row: { notif_type: 'legend_earned', data: { course_id: CID } } },
   { name: 'legend_lost', row: { notif_type: 'legend_lost', data: { course_id: CID } } },
   { name: 'course_record_beaten', row: { notif_type: 'course_record_beaten', data: { course_id: CID } } },
-  { name: 'rival_played', row: { notif_type: 'rival_played', data: { course_id: CID } } },
-
-  // streaks / trophies
-  { name: 'streak_broken', row: { notif_type: 'streak_broken', data: {} } },
-  { name: 'streak_at_risk', row: { notif_type: 'streak_at_risk', data: {} } },
-  { name: 'streak_freeze_applied', row: { notif_type: 'streak_freeze_applied', data: {} } },
-  { name: 'level_up', row: { notif_type: 'level_up', data: { level: '4' } } },
-  { name: 'level_near', row: { notif_type: 'level_near', data: {} } },
-  { name: 'status_at_risk', row: { notif_type: 'status_at_risk', data: {} } },
-  { name: 'status_reclaimed', row: { notif_type: 'status_reclaimed', data: {} } },
-  { name: 'badge_earned', row: { notif_type: 'badge_earned', data: { badge_id: 'first-eagle' } } },
 
   // reactions
   { name: 'reaction on a round', row: { notif_type: 'reaction', entity_type: 'score', entity_id: SID, data: { target_type: 'round', target_id: SID, score_id: SID, course_id: CID } } },
@@ -158,7 +147,6 @@ const INERT_EXCEPTIONS: Fixture[] = [
   // Champions family with no course id: nothing to open, so the in-app row is
   // non-tappable. A push is already delivered, so it lands on the activity list.
   { name: 'crown_taken without a course id', row: { notif_type: 'crown_taken', data: {} } },
-  { name: 'rival_played without a course id', row: { notif_type: 'rival_played', data: {} } },
   // A reaction on a review whose course is unknown: no review permalink exists.
   { name: 'reaction on a review without a course id', row: { notif_type: 'reaction', data: { target_type: 'review', target_id: RID } } },
   // Same for a comment on a review (G7.2e uses the same two destinations).

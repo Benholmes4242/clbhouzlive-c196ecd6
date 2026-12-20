@@ -35,17 +35,17 @@ describe('REMOVE_BADGES_1', () => {
   it('hero: no badges counter on another member', () => { expect(heroStats(false)).not.toContain('badges'); });
   it('hero: no badges counter on a pro', () => { expect(heroStats(false, true)).not.toContain('badges'); });
   it('friend sheet: no badges or streaks text', () => {
-    const { container } = render(<TheirFormSection handicap={{ handicap_index: 10, trend_delta: 0, badges_earned: 4, active_streaks: 2, last_round: null }} />);
+    const { container } = render(<TheirFormSection handicap={{ handicap_index: 10, trend_delta: 0, last_round: null }} />);
     expect(container.textContent).not.toMatch(/badge/i);
     expect(container.querySelector('svg.lucide-award')).toBeNull();
-    expect(container.querySelector('svg.lucide-flame')).not.toBeNull();
+    expect(container.querySelector('svg.lucide-flame')).toBeNull();
     expect(container.textContent).not.toMatch(/streak/i);
   });
   const row = (id: string, notif_type: string, is_read = false) => ({ notif_id: id, notif_type, is_read, created_at: '2026-11-04T10:00:00Z' }) as unknown as ActivityFeedRowV2;
-  it('activity: badge_earned rows are dropped and do not count as unread', () => {
+  it('activity: badge_earned and streak rows are dropped and do not count as unread', () => {
     const rows = withoutRetiredActivity([row('b', 'badge_earned'), row('s', 'streak_at_risk'), row('c', 'crown_taken', true)]);
-    expect(rows.map(r => r.notif_id)).toEqual(['s', 'c']);
-    expect(rows.filter(r => !r.is_read)).toHaveLength(1);
+    expect(rows.map(r => r.notif_id)).toEqual(['c']);
+    expect(rows.filter(r => !r.is_read)).toHaveLength(0);
   });
   it('preferences: no badge setting', () => {
     expect(CATEGORIES.flatMap(c => c.types)).not.toContain('badge_earned');

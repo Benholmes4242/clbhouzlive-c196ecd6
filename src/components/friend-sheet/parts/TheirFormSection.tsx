@@ -14,11 +14,6 @@ import {
 export interface TheirFormHandicap {
   handicap_index: number | null;
   trend_delta: number | null;
-  /* Brief 224 §6: the section ignores both. They stay here, optional, only
-     because removeBadges1.test.tsx still passes them in its literal and that
-     edit is not authorised; drop both lines once it is. */
-  badges_earned?: number;
-  active_streaks?: number;
   last_round: {
     course_name: string | null;
     adjusted_gross: number | null;
