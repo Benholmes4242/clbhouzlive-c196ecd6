@@ -1,9 +1,9 @@
 # Brief 225 — Honours Phase 2
 - [x] Golfer section, honour sheets, earned moment, Activity/push routes and settings category; 93 new checks.
 - [x] Cold-start sheet-stacking review finding fixed and checked at 390/320px with example responses.
-- [ ] Finish four separately committed suite quarters and reconcile totals against 15,688 / 1,202.
+- [x] Four separately committed suite quarters: 15,783 / 1,203 / 0 failing / 0 uncaught; +93 new cases, +1 parity fixture, +1 generated folder-weight check. Final TypeScript check exits 0.
 - [ ] Ben rules on six brief/mock differences in the question card; no absent named-round/par/strokes data invented.
-- [ ] Deploy the push worker after passing suite verification; no app publishing.
+- [x] Push worker deployed after passing suite verification; no app publishing or live-push exercise.
 - [ ] Signed-in device/read/write verification needs Ben's session/device; example-data checks are not live-member checks.
 
 # Security, 20 Dec 2026
