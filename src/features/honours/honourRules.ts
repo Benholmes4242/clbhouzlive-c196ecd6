@@ -123,12 +123,19 @@ export function rarityLine(d: { tier: HonourTier | null; holders: number | null;
   return `${Math.round(pct)}% of members ${held}`;
 }
 
+/* Brief 225 rulings, 20 Dec 2026: what a kind's sheet leaves out, for anyone. */
+/** Ruling 3: Albatross has one tier; the header "Gold · 1" carries it, so no tier rows. */
+export const showsTierRows = (kind: string): boolean => kind !== 'albatrosses';
+/** Ruling 4: Course regular is held, not built up: no progress block even with a next threshold. */
+export const showsProgress = (kind: string): boolean => kind !== 'course_regular';
+/** Ruling 5: Crowns, Course records and Course regular carry the explainer only. */
+export const showsRarity = (kind: string): boolean => kind !== 'crowns' && kind !== 'course_records' && kind !== 'course_regular';
+
 export function explainer(kind: string, own: boolean): string | null {
   switch (kind) {
     case 'courses_played':
-      return own
-        ? "A course counts once it's on your handicap record, or once you've rated or ticked it."
-        : "A course counts once it's on their handicap record, or once they've rated or ticked it.";
+      /* Ruling 6 (20 Dec 2026): a visitor's Courses played sheet carries no explainer. */
+      return own ? "A course counts once it's on your handicap record, or once you've rated or ticked it." : null;
     case 'top100':
       return 'Each of the four lists is its own honour: World, GB&I, Europe and USA.';
     case 'crowns':

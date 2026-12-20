@@ -44,7 +44,7 @@ import { HonourMedal } from '@/features/honours/HonourMedal';
 import { honoursKeys, DETAIL_ALL, DETAIL_PAGE } from '@/features/honours/useHonours';
 import {
   HONOUR_ORDER, bestFirst, closestLine, closestNext, closestNextWithFill, crownName, crownsLine, earnedBody, earnedInOrder,
-  earnedTitle, explainer, honourProfileLink, itemRight, itemSub, listEyebrow, monthYear, parseHonourParam, rarityLine, seeAllLabel,
+  earnedTitle, explainer, honourProfileLink, itemRight, itemSub, listEyebrow, monthYear, parseHonourParam, rarityLine, seeAllLabel, showsProgress, showsRarity, showsTierRows,
   shareText, sheetSub, shortDate, thresholdLine, unit,
 } from '@/features/honours/honourRules';
 import type { HonourDetail, HonourRow, MemberHonours, UnseenHonour } from '@/features/honours/honourTypes';
@@ -340,7 +340,7 @@ describe('Brief 225 §4 sheet wording', () => {
 
   it('the explainer, own and visitor', () => {
     expect(explainer('courses_played', true)).toBe("A course counts once it's on your handicap record, or once you've rated or ticked it.");
-    expect(explainer('courses_played', false)).toBe("A course counts once it's on their handicap record, or once they've rated or ticked it.");
+    expect(explainer('courses_played', false)).toBeNull();
     expect(explainer('top100', true)).toBe('Each of the four lists is its own honour: World, GB&I, Europe and USA.');
     expect(explainer('top100', false)).toBe(explainer('top100', true));
     expect(explainer('crowns', true)).toBe('A crown is the all-time best at a course for birdies, eagles, aces, albatrosses, Stableford or best round against your handicap. Only courses at least 5 members have played count. Course records sit in their own honour.');
@@ -349,6 +349,13 @@ describe('Brief 225 §4 sheet wording', () => {
     expect(explainer('course_regular', false)).toBe("They're the regular at a course when they've played it more than anyone in the last 90 days, at least 3 rounds. A tie holds nothing. It moves as the 90 days roll on.");
     expect(explainer('albatrosses', true)).toBe('One tier only. The first albatross is gold.');
     for (const kind of ['courses_rated', 'hole_photos', 'eagles', 'holes_in_one']) expect(explainer(kind, true)).toBeNull();
+  });
+
+  it('rulings of 20 Dec 2026: which kinds leave out tier rows, the progress block and the rarity line', () => {
+    const kinds = ['course_records', 'crowns', 'course_regular', 'courses_played', 'top100', 'courses_rated', 'hole_photos', 'holes_in_one', 'albatrosses', 'eagles'];
+    expect(kinds.filter((k) => !showsTierRows(k))).toEqual(['albatrosses']);
+    expect(kinds.filter((k) => !showsProgress(k))).toEqual(['course_regular']);
+    expect(kinds.filter((k) => !showsRarity(k))).toEqual(['course_records', 'crowns', 'course_regular']);
   });
 
   it('the list eyebrow, own and visitor', () => {
@@ -437,12 +444,13 @@ describe('Brief 225 §4 the sheet on screen', () => {
     expect(q('[data-honour-see-all]')!.textContent).toBe('See all 64 courses');
   });
 
-  it("someone else's: no progress block, visitor wording, everything else the same", async () => {
+  it("someone else's: no progress block, no Courses played explainer, everything else the same", async () => {
     open(detail({ own: false }), false);
     await waitFor(() => expect(q('[data-honour-items]')).not.toBeNull());
     expect(q('[data-honour-progress]')).toBeNull();
     expect(q('[data-honour-sheet]')!.getAttribute('data-own')).toBe('false');
-    expect(q('[data-honour-rarity] > span')!.textContent).toBe(explainer('courses_played', false));
+    expect(q('[data-honour-rarity] > span')).toBeNull();
+    expect(q('[data-honour-rarity] > b')!.textContent).toBe('6% of members hold silver or better');
     expect(qa('[data-honour-tier]')).toHaveLength(3);
     expect(q('[data-honour-see-all]')).not.toBeNull();
   });
@@ -455,18 +463,22 @@ describe('Brief 225 §4 the sheet on screen', () => {
     expect(q('[data-honour-see-all]')).toBeNull();
   });
 
-  it('Course regular: reached tiers read "Held now"', async () => {
+  it('Course regular: reached tiers read "Held now", with no progress block and no rarity line', async () => {
     open(detail({ kind: 'course_regular', label: 'Course regular', tier: 'bronze', value: 1, next_tier: 'silver', next_at: 3, tier_dates: { bronze: '2026-01-01' }, total_items: 1, items: [{ course_name: 'Sundridge Park · East', rounds: 9, next_best: 6 }] }), true, 'course_regular');
     await waitFor(() => expect(q('[data-honour-items]')).not.toBeNull());
     expect(qa('[data-honour-tier]').map((n) => n.querySelector('b')!.textContent)).toEqual(['Held now', '—', '—']);
     expect(q('.hon-sheet .ov48-kicker')!.textContent).toBe("Where you're the regular");
     expect(q('[data-honour-item] em')!.textContent).toBe('next: 6');
+    expect(q('[data-honour-progress]')).toBeNull();
+    expect(q('[data-honour-rarity] > b')).toBeNull();
+    expect(q('[data-honour-rarity] > span')!.textContent).toBe(explainer('course_regular', true));
   });
 
-  it('Albatross shows the Gold row only', async () => {
+  it('Albatross shows no tier rows; the header carries it', async () => {
     open(detail({ kind: 'albatrosses', label: 'Albatross', tier: 'gold', value: 1, bronze: null, silver: null, gold: 1, next_tier: null, next_at: null, holders: 2, rarity_pct: 0.1, tier_dates: { gold: '2026-05-19' }, total_items: 1, items: [{ course_name: 'Knole Park', date: '2026-05-19' }] }), true, 'albatrosses');
     await waitFor(() => expect(q('[data-honour-items]')).not.toBeNull());
-    expect(qa('[data-honour-tier]').map((n) => n.getAttribute('data-honour-tier'))).toEqual(['gold']);
+    expect(q('[data-honour-tiers]')).toBeNull();
+    expect(qa('[data-honour-tier]')).toHaveLength(0);
     expect(q('[data-honour-sub]')!.textContent).toBe('Gold · 1');
     expect(q('[data-honour-rarity] > b')!.textContent).toBe('Held by 2 members');
     expect(q('[data-honour-progress]')).toBeNull();
@@ -478,6 +490,9 @@ describe('Brief 225 §4 the sheet on screen', () => {
     await waitFor(() => expect(q('[data-honour-items]')).not.toBeNull());
     expect(q('[data-honour-sub]')!.textContent).toBe('Bronze · 12 crowns at 9 courses');
     expect(q('[data-honour-item] .hon-grow > span')!.textContent).toBe('Most birdies · 9 · Best Stableford · 41');
+    expect(q('[data-honour-progress] .hon-dl > span')!.textContent).toBe('Silver at 22');
+    expect(q('[data-honour-rarity] > b')).toBeNull();
+    expect(q('[data-honour-rarity] > span')!.textContent).toBe(explainer('crowns', true));
     expect(q('[data-honour-item] em')!.textContent).toBe('2');
     expect(q('[data-honour-see-all]')!.textContent).toBe('See all 9 courses');
   });

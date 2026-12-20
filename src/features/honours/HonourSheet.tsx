@@ -11,7 +11,7 @@ import { HonourMedal } from './HonourMedal';
 import { DETAIL_PAGE, useHonourDetail } from './useHonours';
 import {
   TIERS, barWidth, explainer, itemRight, itemSub, listEyebrow, monthYear, rarityLine, seeAllLabel,
-  sheetSub, thresholdLine, tierName, tierRank,
+  sheetSub, showsProgress, showsRarity, showsTierRows, thresholdLine, tierName, tierRank,
 } from './honourRules';
 import type { HonourItem, HonourRow } from './honourTypes';
 import './honours.css';
@@ -61,7 +61,7 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
   const tier = head?.tier ?? null;
   const value = Number(head?.value) || 0;
   const nextAt = head?.next_at == null ? null : Number(head.next_at);
-  const rarity = head ? rarityLine(head) : null;
+  const rarity = head && showsRarity(kind) ? rarityLine(head) : null;
   const explain = explainer(kind, own);
   const items = detail?.items ?? [];
   const total = Number(detail?.total_items) || 0;
@@ -79,14 +79,14 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
           </div>
         </div>
 
-        {own && head?.next_tier && nextAt != null && nextAt > 0 && (
+        {own && showsProgress(kind) && head?.next_tier && nextAt != null && nextAt > 0 && (
           <div className="hon-dprog" data-honour-progress>
             <div className="hon-dl"><span>{tierName(head.next_tier)} at {nextAt}</span><b>{Math.max(0, nextAt - value)} to go</b></div>
             <span className="hon-bar big" aria-hidden="true"><i style={{ width: barWidth(value, nextAt) }} /></span>
           </div>
         )}
 
-        {head && (
+        {head && showsTierRows(kind) && (
           <div className="hon-tiers" data-honour-tiers>
             {TIERS.filter((t) => head[t] != null).map((t) => {
               const done = tierRank(tier) >= tierRank(t);
