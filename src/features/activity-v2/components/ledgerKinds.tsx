@@ -18,7 +18,8 @@ export type LeftVisualKind =
   | 'actor'              // actor_avatar_url or initials
   | 'stacked_likers'     // 2-avatar stagger for likes
   | 'tile'               // tinted icon square
-  | 'honour';            // the honour medal (Brief 225)
+  | 'honour'             // the honour medal (Brief 225)
+  | 'status';            // the status plate (Brief 227)
 
 export type RightElementKind =
   | 'none'
@@ -39,6 +40,10 @@ export interface KindSpec {
   isSystem?: boolean;
   /** Brief 225: the medal an honour_earned row draws on its left. */
   honour?: { kind: string; tier: 'bronze' | 'silver' | 'gold' };
+  /** Brief 227: the plate a status_earned or status_risk row draws on its left. */
+  status?: { tier: 'top1' | 'top5' | 'top10'; pct?: string };
+  /** Brief 227: the row is its title over its message, exactly as sent. */
+  titled?: boolean;
 }
 
 /**
@@ -114,6 +119,10 @@ export const CROWN_NOTIF_TYPES = [
 ] as const;
 
 export const HONOUR_NOTIF_TYPE = 'honour_earned';
+/** Brief 227: your own status rows, and a friend reaching Top 1%. Not crown types; they never fold. */
+export const STATUS_NOTIF_TYPES = ['status_earned', 'status_risk'] as const;
+export const FRIEND_STATUS_NOTIF_TYPE = 'friend_status_top1';
+export const isStatusNotifType = (t: string): boolean => (STATUS_NOTIF_TYPES as readonly string[]).includes(t);
 
 export function isCrownNotifType(t: string): boolean {
   return (CROWN_NOTIF_TYPES as readonly string[]).includes(t);
@@ -137,6 +146,13 @@ export function resolveKind(row: {
     const tier = d.tier === 'gold' || d.tier === 'silver' ? d.tier : 'bronze';
     return { left: 'honour', right: 'none', isSystem: true, honour: { kind: typeof d.kind === 'string' ? d.kind : 'courses_played', tier } };
   }
+  if (isStatusNotifType(t)) {
+    const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { tier?: unknown; pct?: unknown };
+    const tier = d.tier === 'top1' || d.tier === 'top5' || d.tier === 'top10' ? d.tier
+      : d.pct === '1%' ? 'top1' : d.pct === '5%' ? 'top5' : 'top10';
+    return { left: 'status', right: 'none', isSystem: true, titled: true, status: { tier, pct: typeof d.pct === 'string' ? d.pct : undefined } };
+  }
+  if (t === FRIEND_STATUS_NOTIF_TYPE) return { left: 'actor', right: 'none', titled: true };
   if (t === 'team_profile_invite') return { left: 'actor', right: 'none', bold: 'business_name' };
   /* Brief 215: pro listing notices. LedgerRow draws the sentence, the business
      logo for the two the pro receives, and the request row's Approve / Decline. */

@@ -7,10 +7,6 @@ const COURSE = 'Royal County Down Golf Club (Championship)';
 const PERSON = 'Alexander Montgomery-Smithson';
 
 const cases: [string, P.PushCopy, string[]][] = [
-  ['digest crown under threat', P.digestCrownUnderThreat(COURSE), [COURSE]],
-  ['digest crown lost', P.digestCrownLost(COURSE), [COURSE]],
-  ['digest rival', P.digestRival(PERSON, 12), [PERSON, '12 rounds']],
-  ['digest active week', P.digestActiveWeek(12, 12, 12, `You took the crown at ${COURSE}.`), ['12 birdies.', COURSE]],
   ['rate prompt', P.ratePrompt(COURSE), [COURSE]],
   ['rounds released', P.roundsReleased(3, COURSE), ['3 rounds', COURSE]],
   ['played reminder', reminderCopy(COURSE, new Date().toISOString(), new Date()), ['Royal County Down Golf Club']],

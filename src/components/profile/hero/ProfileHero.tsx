@@ -83,6 +83,8 @@ interface Props {
   coachingResults?: { hidden?: true; coached: number; avg_change?: number | null } | null;
   onOpenCoaching?: () => void;
   proGlass?: React.ReactNode;
+  /** Brief 227: passed in by the page, so the hero imports no status read. */
+  statusLine?: React.ReactNode;
   proTiles?: React.ReactNode;
 }
 
@@ -115,7 +117,7 @@ export const ProfileHero: React.FC<Props> = ({
   bio, bioRef, bioExpanded = false, bioOverflows = false, onToggleBio, website,
   websiteDisplay, afterMeta, onEdit, onConnect, actionsRow, onOpenRanking,
   postsCount, playedCount, ratedCount, postsSettled = false, playedSettled = false, ratedSettled = false,
-  coachingResults, onOpenCoaching, proGlass, proTiles,
+  coachingResults, onOpenCoaching, proGlass, proTiles, statusLine,
 }) => {
   const { t } = useTranslation('profile');
   const { data: connection } = useWhsConnection(userId);
@@ -212,7 +214,7 @@ export const ProfileHero: React.FC<Props> = ({
       <ProfileCoverBand coverUrl={cover} onAvatarTap={onAvatarTap} displayName={displayName} nameRef={nameRef}
         isCreator={isCreator} isPro={!!proMember} isAmateur={amateurs.has(userId)} badgeUserId={userId}
         subline={kickerNode}
-        socialLine={socialLine} glass={proGlass ?? glass}
+        socialLine={socialLine} statusLine={statusLine} glass={proGlass ?? glass}
         avatar={<SquircleAvatar size={56} src={avatarUrl ?? undefined} alt={displayName} userId={userId} hideRing className="w-full h-full" />} />
 
       {actionsRow && <ActionsRow>{actionsRow}</ActionsRow>}

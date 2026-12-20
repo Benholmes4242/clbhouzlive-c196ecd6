@@ -11,27 +11,6 @@ export interface PushCopy { title: string; body: string }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-// ─── gam-weekly-digest ───────────────────────────────────────────────────────
-export const digestCrownUnderThreat = (course: string): PushCopy => ({
-  title: '👑 Crown under threat',
-  body: `Your ${course} crown is under threat. Play a round to defend it.`,
-});
-export const digestCrownLost = (course: string): PushCopy => ({
-  title: '👑 Crown lost',
-  body: `You lost your crown at ${course}. Play a round to take it back.`,
-});
-export const digestRival = (name: string, rounds: number): PushCopy => ({
-  title: '🎯 Rival update',
-  body: `${name} played ${plural(rounds, 'round', 'rounds')} this week. See how you compare.`,
-});
-/** sentence: the existing pickActiveBody sentence, else the existing fallback. */
-export const digestActiveWeek = (rounds: number, birdies: number, eagles: number, sentence: string): PushCopy => {
-  const lead = birdies > 0
-    ? `${plural(birdies, 'birdie', 'birdies')}. `
-    : eagles > 0 ? `${plural(eagles, 'eagle', 'eagles')}. ` : '';
-  return { title: `⛳ Your week: ${plural(rounds, 'round', 'rounds')}`, body: `${lead}${sentence}` };
-};
-
 // ─── gam-evaluator ───────────────────────────────────────────────────────────
 export const ratePrompt = (course: string): PushCopy => ({
   title: 'How was your round?',

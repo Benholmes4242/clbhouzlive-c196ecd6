@@ -181,7 +181,8 @@ describe('Brief 224 (f) notification settings', () => {
   it('the gamification category holds exactly the six types, under its new name', () => {
     expect(CATEGORIES.find((c) => c.key === 'gamification')).toEqual({
       key: 'gamification', label: 'Crowns, records and honours', sub: 'Honours, crowns, course records and rate-a-course prompts',
-      types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course', 'honour_earned'],
+      types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course', 'honour_earned',
+        'status_earned', 'status_risk', 'friend_status_top1'],
     });
   });
 });

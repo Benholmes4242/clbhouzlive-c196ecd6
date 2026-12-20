@@ -65,6 +65,9 @@ const FIXTURES: Fixture[] = [
   { name: 'crown_lost', row: { notif_type: 'crown_lost', data: { course_id: CID } } },
   { name: 'legend_earned', row: { notif_type: 'legend_earned', data: { course_id: CID } } },
   { name: 'honour_earned', row: { notif_type: 'honour_earned', data: { kind: 'top100', scope_key: 'gb-i', tier: 'bronze', value: 27, honour_event_id: 7 } } },
+  { name: 'status_earned', row: { notif_type: 'status_earned', data: { tier: 'top5', pct: '5%', index: -3.1 } } },
+  { name: 'status_risk', row: { notif_type: 'status_risk', data: { tier: 'top10', pct: '10%', index: -0.3, line: -0.2 } } },
+  { name: 'friend_status_top1', row: { notif_type: 'friend_status_top1', data: { friend_id: 'u2', index: -4.6 } } },
   { name: 'legend_lost', row: { notif_type: 'legend_lost', data: { course_id: CID } } },
   { name: 'course_record_beaten', row: { notif_type: 'course_record_beaten', data: { course_id: CID } } },
 

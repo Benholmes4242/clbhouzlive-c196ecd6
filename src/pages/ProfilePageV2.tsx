@@ -132,6 +132,11 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
 import { parseHonourParam } from '@/features/honours/honourRules';
+import { useMemberStatus } from '@/features/honours/useStatus';
+import { StatusLine } from '@/features/status/StatusLine';
+import { StatusSheet } from '@/features/status/StatusSheet';
+import { STATUS_NEXT_LINK, holdsTier } from '@/features/status/statusRules';
+import { afterSheetHistorySettled } from '@/components/ui/sheetHistory';
 import { defaultProfileTab, profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
 import { getPrimaryScrollElement } from '@/lib/getScrollParent';
 import '@/components/profile/overview/profile98.css';
@@ -461,6 +466,35 @@ const ProfilePageV2Content: React.FC = () => {
 
   const profileTypeInfo = getProfileType(profile?.user_type);
   const { isPersonal } = profileTypeInfo;
+  // Brief 227: the status line on golfer heroes only (never pros or businesses). The page owns
+  // the read; nothing renders while it loads, when it fails, or when no tier is held.
+  const statusShown = isPersonal && !profilePros.isLoading && !proMember && !!profile?.id;
+  const memberStatus = useMemberStatus(statusShown ? profile?.id : null);
+  const heldStatus = statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null;
+  const [statusSheetOpen, setStatusSheetOpen] = useState(false);
+  // `?status=next` on your own profile opens the Handicap tab scrolled to Your next line.
+  useEffect(() => {
+    if (searchParams.get('status') !== 'next' || authLoading || !profile?.id) return;
+    const strip = () => { const next = new URLSearchParams(searchParams); next.delete('status'); setSearchParams(next, { replace: true }); };
+    if (!isSelf) { strip(); return; }
+    if (searchParams.get('tab') !== 'handicap') {
+      const next = new URLSearchParams(searchParams); next.set('tab', 'handicap');
+      setSearchParams(next, { replace: true });
+      return;
+    }
+    const reveal = () => {
+      const card = document.querySelector('[data-status-next]');
+      if (!card) return false;
+      card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      strip();
+      return true;
+    };
+    if (reveal()) return;
+    const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, setSearchParams, isSelf, authLoading, profile?.id]);
   // BRIEF_PROFILE_ROUNDS_TAB — own profile always; anyone else only when RLS
   // (as the viewer) returns at least one of their rounds. Private and empty
   // both come back as 0, and both mean "no tab".
@@ -1126,6 +1160,10 @@ const ProfilePageV2Content: React.FC = () => {
             region={profile.location ?? null}
             ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username)}
             ownerGender={(profile as { gender?: string | null }).gender ?? null}
+            statusLine={heldStatus ? <StatusLine status={heldStatus} onOpen={() => {
+              void analyticsEvents.track('status_line_tap', { own: isSelf, tier: heldStatus.tier });
+              setStatusSheetOpen(true);
+            }} /> : undefined}
             bio={isPrivateAndLocked ? null : profile.bio || null}
             bioRef={bioRef}
             bioExpanded={bioExpanded}
@@ -1369,6 +1407,17 @@ const ProfilePageV2Content: React.FC = () => {
           scoreId={roundSheet.scoreId}
           profileUserId={roundSheet.profileUserId ?? profile.id}
         />
+      )}
+      {/* Brief 227: the status sheet, opened from the hero line. */}
+      {heldStatus && statusSheetOpen && profile && (
+        <StatusSheet status={heldStatus} own={isSelf && heldStatus.own !== false}
+          firstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
+          onClose={() => setStatusSheetOpen(false)}
+          onNext={() => {
+            void analyticsEvents.track('status_sheet_next_tap');
+            setStatusSheetOpen(false);
+            afterSheetHistorySettled(() => navigate(STATUS_NEXT_LINK));
+          }} />
       )}
     </PageRoot>
   );

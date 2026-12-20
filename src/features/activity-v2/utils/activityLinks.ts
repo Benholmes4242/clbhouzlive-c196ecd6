@@ -173,6 +173,15 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
   }
 
+  // --- status marks (Brief 227) ------------------------------------------
+  // Your own tier or at-risk row opens Your next line on your Handicap tab;
+  // a friend reaching Top 1% opens that friend's profile. Never a crown type.
+  if (type === 'status_earned' || type === 'status_risk') return '/profile?tab=handicap&status=next';
+  if (type === 'friend_status_top1') {
+    const friend = data.friend_id ?? row.actor_user_id;
+    return friend ? `/profile/${friend}` : '';
+  }
+
   // --- crown family -----------------------------------------------------
   if (
     type === 'crown_taken' || type === 'crown_lost' ||

@@ -1,0 +1,16 @@
+/* Brief 227 — Honours Phase 3, the status plate, from the signed-off status marks mock. */
+.st-plate { display:inline-flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box; height:16px; padding:0 5px; border-radius:5.4px; border:1px solid transparent; line-height:1; white-space:nowrap;
+  --st-plate:linear-gradient(180deg,#26272B 0%,#0E0E10 55%,#050506 100%); }
+.st-foil { font-size:8px; font-weight:700; letter-spacing:.06em; line-height:1; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; font-variant-numeric:tabular-nums; }
+.st-plate[data-size="large"] { height:20px; padding:0 7px; border-radius:6.5px; }
+.st-plate[data-size="large"] .st-foil { font-size:10px; }
+.st-plate[data-size="big"] { height:34px; padding:0 12px; border-radius:10px; }
+.st-plate[data-size="big"] .st-foil { font-size:16px; }
+.st-plate[data-dim="true"] { opacity:.55; }
+.st-plate[data-kind="gold"] { background:var(--st-plate) padding-box,linear-gradient(135deg,#F3D58C 0%,#B8892F 40%,#F6DE9E 62%,#8E6A22 100%) border-box; }
+.st-plate[data-kind="gold"] .st-foil { background-image:linear-gradient(180deg,#F6E0A6,#D6A84B 60%,#F3D58C); }
+.st-plate[data-kind="silver"] { background:var(--st-plate) padding-box,linear-gradient(135deg,#E9EDF2 0%,#8E99A8 40%,#E9EDF2 62%,#6B7584 100%) border-box; }
+.st-plate[data-kind="silver"] .st-foil { background-image:linear-gradient(180deg,#F1F4F7,#AEB7C3 60%,#E6EAEF); }
+.st-plate[data-kind="bronze"] { background:var(--st-plate) padding-box,linear-gradient(135deg,#E0A57A 0%,#A9683A 40%,#E3B08A 62%,#7A4824 100%) border-box; }
+.st-plate[data-kind="bronze"] .st-foil { background-image:linear-gradient(180deg,#EDC2A1,#C07D4C 60%,#E3B08A); }
+

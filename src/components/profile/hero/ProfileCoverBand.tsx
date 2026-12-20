@@ -66,6 +66,8 @@ interface Props {
   addCoverLabel?: string;
   action?: React.ReactNode;
   socialLine?: React.ReactNode;
+  /** Brief 227: the status line, last in the name block. The caller owns its read. */
+  statusLine?: React.ReactNode;
   glass?: React.ReactNode;
 }
 
@@ -80,7 +82,7 @@ function TickedName({ name }: { name: string }) {
 export const ProfileCoverBand: React.FC<Props> = ({
   coverUrl, avatar, onAvatarTap, displayName, nameRef, isCreator = false,
   isPro = false, isAmateur = false, badgeUserId, verified, subline, onAddHomeClub,
-  addHomeClubLabel, socialLine, glass,
+  addHomeClubLabel, socialLine, statusLine, glass,
 }) => {
   const [broken, setBroken] = React.useState(false);
   React.useEffect(() => setBroken(false), [coverUrl]);
@@ -121,6 +123,7 @@ export const ProfileCoverBand: React.FC<Props> = ({
               </span>}
             </div>
             {socialLine}
+            {statusLine}
           </div>
         </div>
         {glass}

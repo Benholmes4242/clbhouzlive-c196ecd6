@@ -1,0 +1,64 @@
+/* Brief 227 — Honours Phase 3, from the signed-off status marks mock. Scoped by st-.
+   Amber only on the viewing member's own figures (.st-own); nothing changes size when pressed. */
+/* ---- profile hero line ---- */
+.st-line { display:block; max-width:100%; min-width:0; margin:8px 0 0; padding:0; border:0; background:transparent; color:rgba(248,250,252,.72); font:inherit; text-align:left; }
+.st-line-in { display:flex; align-items:center; gap:7px; min-width:0; font-size:12.5px; font-weight:600; line-height:1.3; }
+.st-line-text { min-width:0; overflow-wrap:anywhere; }
+.st-chev { display:inline-flex; flex:none; margin-left:-2px; }
+
+/* ---- status sheet ---- */
+.st-sheet { padding:6px 18px calc(22px + env(safe-area-inset-bottom, 0px)); color:#F8FAFC; min-width:0; }
+.st-top { display:flex; justify-content:space-between; align-items:center; }
+.st-tt { margin:12px 0 0; font-size:21px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
+.st-body { margin:6px 0 0; font-size:14px; line-height:1.5; color:rgba(248,250,252,.72); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.st-body b { color:#F8FAFC; font-weight:700; }
+.st-body.sm { font-size:13px; }
+.st-ladder { margin-top:14px; border-top:1px solid rgba(255,255,255,.08); }
+.st-ladder > div { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:13px; font-weight:600; color:rgba(248,250,252,.62); min-width:0; }
+.st-ladder > div[data-on="true"] > span:not(.st-pw) { color:#F8FAFC; }
+.st-pw { width:34px; display:inline-flex; flex:none; }
+.st-ladder em { margin-left:auto; font-style:normal; color:rgba(248,250,252,.62); font-weight:400; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.st-src { margin:10px 0 0; font-size:12px; color:rgba(248,250,252,.62); line-height:1.45; }
+
+/* ---- your next line ---- */
+[data-status-next] .cp86-title:empty { display:none; }
+.st-sec { padding:0 16px; min-width:0; }
+.st-next { background:#16161A; border-radius:18px; padding:14px; margin-top:10px; min-width:0; color:#F8FAFC; }
+.st-next[data-risk="true"] { box-shadow:inset 0 0 0 1px var(--st-edge); }
+.st-nl-top { display:flex; align-items:center; gap:12px; min-width:0; }
+.st-nl-top > .st-nl-mid { flex:1; min-width:0; }
+.st-nl-mid > b { display:block; font-size:15px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.st-nl-mid > span { display:block; font-size:12.5px; line-height:1.4; color:rgba(248,250,252,.62); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.st-nl-fig { text-align:right; flex:none; }
+.st-nl-fig > b { display:block; font-size:24px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+.st-nl-fig > span { font-size:11px; color:rgba(248,250,252,.62); font-weight:600; white-space:nowrap; }
+.st-bar { display:block; width:100%; height:6px; border-radius:3px; background:#1E1E23; overflow:hidden; margin-top:16px; }
+.st-bar > i { display:block; height:100%; background:rgba(248,250,252,.72); border-radius:3px; }
+.st-scale { position:relative; height:58px; margin:16px 6px 0; }
+.st-track { position:absolute; left:0; right:0; top:6px; height:4px; border-radius:2px; background:linear-gradient(90deg,#27272E,rgba(142,153,168,.55)); }
+.st-tick { position:absolute; top:2px; width:2px; height:12px; background:rgba(248,250,252,.62); transform:translateX(-1px); }
+.st-you { position:absolute; top:2px; width:12px; height:12px; border-radius:50%; transform:translateX(-6px); box-shadow:0 0 0 3px #16161A; }
+.st-sl { position:absolute; top:20px; transform:translateX(-50%); text-align:center; font-size:12px; font-weight:700; line-height:1.25; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.st-sl[data-end="right"] { transform:translateX(-75%); }
+.st-sl em { display:block; font-style:normal; font-weight:600; color:rgba(248,250,252,.62); font-size:10.5px; }
+.st-sk { display:block; background:rgba(255,255,255,.06); border-radius:8px; }
+.st-sk.pl { width:42px; height:20px; border-radius:6px; flex:none; }
+.st-sk.ln3 { width:110px; max-width:100%; height:14px; }
+.st-sk.ln4 { width:150px; max-width:100%; height:11px; margin-top:6px; }
+.st-sk.fig { width:34px; height:24px; margin-left:auto; }
+.st-sk.bar { height:58px; margin-top:16px; border-radius:10px; }
+
+/* The viewing member's own figures, and nothing else. */
+.st-own { color:#F7931E; }
+.st-body b.st-own { color:#F7931E; }
+.st-you.st-own { background:#F7931E; color:inherit; }
+
+/* ---- the earned moment ---- */
+.st-earned { position:relative; text-align:center; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+.st-earned h3 { margin:16px 0 0; font-size:24px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
+.st-glow { position:absolute; top:10px; left:50%; width:260px; height:180px; margin-left:-130px; background:radial-gradient(closest-side,var(--st-glow),transparent); pointer-events:none; }
+.st-bigplate { position:relative; margin-top:8px; display:inline-flex; }
+.st-earned .hon-btns { width:100%; }
+
+/* ---- Activity ---- */
+.st-aplate { width:40px; display:inline-flex; justify-content:center; flex:none; }

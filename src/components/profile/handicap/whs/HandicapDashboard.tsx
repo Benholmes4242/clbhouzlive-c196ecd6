@@ -19,6 +19,7 @@ import RoundsThatCountSection from './sections/RoundsThatCountSection';
 import HolesSection from './sections/HolesSection';
 import PersonalBestsSection from './sections/PersonalBestsSection';
 import HandicapFooter from './sections/HandicapFooter';
+import { YourNextLine } from '@/features/status/YourNextLine';
 
 interface Props {
   connection: WhsConnection;
@@ -92,6 +93,8 @@ export const HandicapDashboard: React.FC<Props> = ({ connection, userId, isOwnPr
       {showReauthBanner && <div className="ph106-reauth">{parked ? <p data-sync-parked>{SYNC_PARKED_COPY}</p> : <><b>{COPY106.reconnectTitle}</b><p>{reauthCopy(connection.last_synced_at)}</p></>}<Button type="button" variant="ghost" className="ph106-white-button" onClick={() => navigate('/manage/handicap')}>Reconnect</Button></div>}
       <div className={showReauthBanner ? 'ph106-faded' : undefined}>
       <IndexSection connection={connection} rounds={lastFive} scores={scores ?? []} currentHandicap={currentHandicap}/>
+      {/* Brief 227: the owner's own tab only, directly under the index. */}
+      {isOwnProfile && !readOnly && <YourNextLine userId={userId} />}
       <WhatsNextSection scores={scores ?? []} currentHandicap={currentHandicap}/>
 
       {/* 2 — ROUNDS THAT COUNT (the "Next round" dial section was cut in

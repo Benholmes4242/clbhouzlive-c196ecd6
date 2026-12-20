@@ -47,7 +47,9 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
   /* Honours Phase 2 (Brief 225): a new honour tier joins this group. */
   { key: 'gamification', label: 'Crowns, records and honours',
     sub: 'Honours, crowns, course records and rate-a-course prompts',
-    types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course', 'honour_earned'] },
+    types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course', 'honour_earned',
+      /* Honours Phase 3 (Brief 227): status marks join this group. */
+      'status_earned', 'status_risk', 'friend_status_top1'] },
   { key: 'rounds',       label: 'Your rounds and handicap',
     sub: 'When your synced rounds or handicap arrive',
     types: ['rounds_released', 'handicap_country_live', 'handicap_authority_live'] },
