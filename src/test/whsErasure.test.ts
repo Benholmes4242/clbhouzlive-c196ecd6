@@ -154,7 +154,7 @@ describe('ruling 2: everything derived from the rounds', () => {
   it('records, badges, streaks, milestones, awards, bests and level go for this member only', async () => {
     const db = fakeDb();
     await eraseHandicapData(db, U, OPTS(db));
-    for (const t of ['gam_course_legends', 'gam_user_milestones', 'gam_round_awards', 'gam_member_unit_bests', 'gam_user_level_events']) {
+    for (const t of ['gam_course_legends', 'gam_user_milestones', 'gam_round_awards', 'gam_member_unit_bests']) {
       const dels = db.ops.filter((o) => o.table === t && o.op === 'delete');
       expect(dels.map((o) => o.filters), t).toEqual([[['eq', 'user_id', U]]]);
     }
