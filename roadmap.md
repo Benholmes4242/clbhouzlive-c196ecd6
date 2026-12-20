@@ -1,3 +1,11 @@
+# Admin alert delivery — highest priority
+- [ ] STOP: sheetTopV5.test.tsx:7 bans visible “Alerts”; Ben chooses System notices or a scoped exception. No further tests or deployment.
+- [x] Full-admin read-only list and severity policy written; 36 focused checks pass; browser example-data render/error/retry pass. Email and push are NOT wired.
+- [ ] Admin list is the durable record; every alert also emails Ben; push only urgent security guard, sync/connect and credential-deletion failures. Inspect current storage and delivery, then wire without unverified stored values.
+- [ ] Delivery waits on Ben’s email destination, existing alert types/constraints, verified recipients and delivery tracking. Shared callerAuth.ts:48 has a pre-existing Deno getClaims type error; deployment held.
+- [x] Connect first-tap quarter 2 saved separately: 3,944 passed / 1 failed / 303 files; quarters 3–4 not run.
+- [x] Connect first-tap quarter 1: 3,839 tests / 303 files / 0 failures; save and commit before quarter 2.
+
 # Connect-flow retry brief — release held
 - [x] In-session retries written; 19 new checks and 81 focused checks passed. Full suite: 16,038 tests / 1,209 files / 0 failures, against 16,019 / 1,208. No existing tests changed.
 - [x] Four passing quarter records recovered and committed separately after the run; they were not committed between quarters as required. Report: .lovable/reports/connect-ladder/report.md.

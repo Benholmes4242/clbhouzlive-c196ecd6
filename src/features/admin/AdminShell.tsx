@@ -21,6 +21,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const ContentPage = lazy(() => import('./pages/ContentPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const AlertsPage = lazy(() => import('./pages/AlertsPage'));
 const HealthPage = lazy(() => import('./pages/HealthPage'));
 const InboxPage = lazy(() => import('./pages/InboxPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
@@ -32,6 +33,7 @@ const SECTION_TITLES: Record<string, string> = {
   content:    'Content',
   analytics:  'Analytics',
   health:     'Health',
+  alerts:     'Alerts',
   settings:   'Settings',
 };
 
@@ -175,6 +177,7 @@ export default function AdminShell() {
                 <Route path="content/*"   element={<ContentPage />} />
                 <Route path="analytics/*" element={can.manageAdmins ? <AnalyticsPage /> : <AdminAccessDenied />} />
                 <Route path="health/*" element={<HealthPage />} />
+                <Route path="alerts" element={can.manageAdmins ? <AlertsPage /> : <AdminAccessDenied />} />
                 <Route path="settings/*" element={<SettingsPage />} />
 
                 {/* Redirects: legacy health-family routes -> unified Health page */}
