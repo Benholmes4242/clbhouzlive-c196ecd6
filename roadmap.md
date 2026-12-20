@@ -3,7 +3,11 @@
 - [x] Email destination confirmed: support@clbhouz.co.uk. Delivery remains inactive.
 - [x] Full-admin read-only list and severity policy written; 36 focused checks pass; browser example-data render/error/retry pass. Email and push are NOT wired.
 - [ ] Admin list is the durable record; every alert also emails Ben; push only urgent security guard, sync/connect and credential-deletion failures. Inspect current storage and delivery, then wire without unverified stored values.
-- [ ] Delivery waits on existing alert types/constraints, verified recipients and delivery tracking. Shared callerAuth.ts:48 has a pre-existing Deno getClaims type error; deployment held.
+- [x] Ben's results (21:17): admin_notifications has a primary key only; one type ever written (verification_request, audience all, 36 rows). List shows every audience; permitted types in one list (ALERT_TYPES).
+- [x] Shared sign-in helper: getClaims did not exist on the pinned client and refused every signed-in caller. Now getUser(jwt); 39 functions redeployed 21:23; public-key callers still get 401. Signed-in success NOT verified from here.
+- [x] Consent line for background retries added, off until they run. Connect wording settled in the 21:00 reply.
+- [ ] Ben: run the database-writers listing, then the type check constraint (sent in chat). Email and push still not wired.
+- [ ] Report to Ben: echo-intelligence-v2 pins a client without getClaims too (Echo is retired); connect retry rows name three columns that do not exist (connect-whs/index.ts:267, pinned by connectLadder.test.ts:107).
 - [x] Connect first-tap quarter 2 saved separately: 3,944 passed / 1 failed / 303 files; quarters 3–4 not run.
 - [x] Connect first-tap quarter 1: 3,839 tests / 303 files / 0 failures; save and commit before quarter 2.
 - [x] Complete suite after all edits: 16,081 tests / 1,212 files / 0 failing (3,839 + 3,945 + 4,155 + 4,142), against 16,038 / 1,209. +43 in three new files, no existing test changed. Quarters committed separately.
