@@ -1,3 +1,10 @@
+# Brief 227 — stopped at quarter 3
+- [x] Status marks, sheets, owner next-line states and notification paths written; all 73 new focused checks pass; mock-data browser checks at 390/320px completed.
+- [x] Quarters 1–3 preserved in separate commits: 3,785 + 3,849 + 4,144 checks; quarter 3 has two failures in profile106.test.tsx:99 and :102, both "No QueryClient set, use QueryClientProvider to set one".
+- [ ] Ben authorises the test setup correction: real QueryClientProvider per mount and an isolated status-read response; existing assertions and all 52 cases stay unchanged.
+- [ ] After authorisation, correct only that setup and restart the full suite from quarter 1; quarter 4 has not run. Independent review, final reconciliation and deployment remain pending.
+- [ ] Live signed-in status reads, mark-seen and push delivery remain unverified.
+
 # Brief 225 — Honours Phase 2
 - [x] Golfer section, honour sheets, earned moment, Activity/push routes and settings category; 93 new checks.
 - [x] Cold-start sheet-stacking review finding fixed and checked at 390/320px with example responses.
