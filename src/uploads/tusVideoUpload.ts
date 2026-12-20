@@ -46,6 +46,7 @@ export async function uploadVideoWithTus(options: TusUploadOptions): Promise<Tus
       body: {
         fileName: file.name,
         fileSizeBytes: file.size,
+        fileType: file.type,
         maxDurationSeconds: POST_LIMITS.MAX_VIDEO_DURATION_SECONDS,
         metadata: {
           name: file.name,

@@ -2,6 +2,11 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
+import { checkImageBytes, MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
+const EXTENSION_FOR: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif',
+};
 console.log('🔍 Starting cloudflare-r2-upload function');
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -17,6 +22,17 @@ serve(async (req) => {
     console.log('✅ Handling CORS preflight request');
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Brief 228 5c: a signed-in member, checked before anything else, on every
+  // path. The public app key is not a member.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
+  const refuse = (status: number, error: string) => new Response(JSON.stringify({ success: false, error }), {
+    status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+  // Refuse an oversized body before it is read (the form adds a little on top).
+  const declaredLength = Number(req.headers.get('content-length') ?? '0');
+  if (req.method === 'POST' && declaredLength > MEMBER_IMAGE_MAX_BYTES + 64 * 1024) return refuse(413, 'File too large');
 
   // Health check endpoint
   if (req.method === 'GET') {
@@ -56,24 +72,7 @@ serve(async (req) => {
       });
     }
 
-    // Get the authorization header
-    console.log('🔐 Checking authentication');
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      console.error('❌ No authorization header found');
-      throw new Error('No authorization header');
-    }
-
-    // Verify the user is authenticated
-    console.log('🔐 Verifying user authentication with Supabase');
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
-      console.error('❌ Authentication failed:', authError?.message);
-      throw new Error('Authentication failed');
-    }
-    console.log('✅ User authenticated successfully, user ID:', user.id);
+    const user = { id: member.id };
 
     console.log('📋 Parsing form data');
     const formData = await req.formData();
@@ -96,11 +95,23 @@ serve(async (req) => {
 
     // Generate unique file path
     console.log('📁 Generating file path');
-    const fileExtension = fileName.split('.').pop();
+    // Get file content as array buffer
+    console.log('🚀 Preparing file content');
+    const fileContent = await file.arrayBuffer();
+    console.log('✅ File content prepared, size:', fileContent.byteLength);
+    // Photos only, 20 MB at most, judged on the bytes received and never on
+    // the declared type or the file's name.
+    const imageCheck = checkImageBytes(new Uint8Array(fileContent), MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES);
+    if (!imageCheck.ok) return refuse(imageCheck.status, imageCheck.error);
+
+    // The object key is built here, under the caller's own folder: the
+    // extension comes from the bytes, and the folder name is a plain label.
+    const fileExtension = EXTENSION_FOR[imageCheck.type] ?? 'jpg';
+    const safeBucketType = typeof bucketType === 'string' && /^[a-z0-9-]{1,64}$/.test(bucketType) ? bucketType : 'course-media';
     const timestamp = Date.now();
     const randomId = Math.random().toString(36).substring(2);
     const uniqueFileName = `${timestamp}-${randomId}.${fileExtension}`;
-    const fullPath = `${user.id}/${bucketType || 'course-media'}/${uniqueFileName}`;
+    const fullPath = `${user.id}/${safeBucketType}/${uniqueFileName}`;
 
     console.log('📁 File path generated:', {
       originalFileName: fileName,
@@ -111,11 +122,6 @@ serve(async (req) => {
       fullPath: fullPath,
       targetBucket: r2Bucket
     });
-
-    // Get file content as array buffer
-    console.log('🚀 Preparing file content');
-    const fileContent = await file.arrayBuffer();
-    console.log('✅ File content prepared, size:', fileContent.byteLength);
 
     // Upload to R2 using S3-compatible API
     console.log('🚀 Starting R2 upload via S3-compatible API');
@@ -190,7 +196,7 @@ serve(async (req) => {
         'x-amz-content-sha256': contentHashHex,
         'x-amz-date': amzDateTime,
         'Authorization': authorizationHeader,
-        'Content-Type': file.type || 'application/octet-stream',
+        'Content-Type': imageCheck.type,
       },
       body: fileContent,
     });

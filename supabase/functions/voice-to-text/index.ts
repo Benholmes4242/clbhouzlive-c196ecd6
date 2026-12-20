@@ -6,6 +6,8 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+const FIXED_HINT = 'A golf course review.';
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -23,8 +25,15 @@ serve(async (req) => {
       throw new Error('OpenAI API key not configured');
     }
 
-    const { audio, mimeType, prompt } = await req.json();
-    const hint = whisperPrompt(prompt);
+    // Brief 228 5i: the hint sent to the transcription service is fixed here.
+    // Any prompt or instruction field in the request is ignored.
+    const { audio, mimeType } = await req.json();
+    const prompt = null;
+    const hint = whisperPrompt(FIXED_HINT);
+    // The app sets no recording limit of its own, so the cap is the largest
+    // file the transcription service accepts (25 MB), checked before decoding.
+    if (typeof audio === 'string' && audio.length > Math.ceil(MAX_AUDIO_BYTES / 3) * 4 + 4)
+      return new Response(JSON.stringify({ error: 'Recording too long' }), { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     
     if (typeof audio !== 'string' || !audio || !/^[A-Za-z0-9+/]*={0,2}$/.test(audio) || (mimeType != null && (typeof mimeType !== 'string' || mimeType.length > 100)) || (prompt != null && typeof prompt !== 'string'))
       return new Response(JSON.stringify({ error: 'Invalid audio or MIME type' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

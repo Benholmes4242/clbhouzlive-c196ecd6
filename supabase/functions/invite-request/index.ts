@@ -51,7 +51,7 @@ const handler = async (req: Request): Promise<Response> => {
       || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
       || "unknown";
 
-    console.log(`Invite request from IP: ${ip}, email: ${email}`);
+    console.log(`Invite request from IP: ${ip}`);
 
     // Verify Turnstile token
     const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
@@ -105,7 +105,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    console.log(`Invite request saved successfully for: ${email}`);
+    console.log('Invite request saved successfully');
 
     // Send Slack notification if webhook is configured
     const slackWebhook = Deno.env.get("SLACK_INVITES_WEBHOOK");
@@ -118,7 +118,7 @@ const handler = async (req: Request): Promise<Response> => {
             text: `🟢 New gate invite: ${email}${name ? ` (${name})` : ''}${club ? ` • ${club}` : ''}`
           })
         });
-        console.log(`Slack notification sent for: ${email}`);
+        console.log('Slack notification sent');
       } catch (slackError) {
         console.error("Failed to send Slack notification:", slackError);
         // Don't fail the request if Slack notification fails

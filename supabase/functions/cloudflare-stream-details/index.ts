@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.220.0/http/server.ts"
 import { corsFor } from '../_shared/cors.ts';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { requireMember } from '../_shared/callerAuth.ts';
+import { canAccessStream, STREAM_UID } from '../_shared/mediaAccess.ts';
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
 
@@ -7,6 +10,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Brief 228 5e: a signed-in member, checked before anything else.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
 
   // Ping endpoint for testing
   if (req.method === 'GET') {
@@ -27,7 +34,7 @@ serve(async (req) => {
   try {
     const { videoId } = await req.json()
     
-    if (!videoId) {
+    if (!videoId || typeof videoId !== 'string' || !STREAM_UID.test(videoId)) {
       return new Response(
         JSON.stringify({ success: false, error: 'Video ID is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -71,6 +78,16 @@ serve(async (req) => {
           error: cloudflareData.errors?.[0]?.message || 'Failed to fetch video details'
         }),
         { status: cloudflareResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    // Only a video the caller uploaded, or one on something they can see;
+    // never the details of an arbitrary id.
+    const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+    if (!(await canAccessStream(svc, member.id, videoId, cloudflareData?.result?.creator))) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Forbidden' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 

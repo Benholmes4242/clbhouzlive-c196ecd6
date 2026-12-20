@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
+import { isAllowedMediaUrl, fetchAllowedMedia } from '../_shared/mediaUrl.ts';
 // Filter configurations - maps filter IDs to Cloudflare Transform parameters
 // Since we're using Cloudflare Image Resizing, we'll apply filters via CSS-like transforms
 // For actual filter baking, we use canvas-based processing
@@ -80,11 +82,31 @@ serve(async (req) => {
     });
   }
 
+  // Brief 228 5a: a signed-in member, checked before anything is read.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
+
   try {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     
     const body: ProcessImageRequest = await req.json();
     const { mediaId, originalUrl, studioEdits, filterId, width = 1080, height = 1080 } = body;
+
+    // Only a media row the caller owns, decided by the database: the row's
+    // post must be the caller's. A missing row and someone else's row answer
+    // the same way.
+    const refuse = (status: number, error: string) => new Response(JSON.stringify({ error }), {
+      status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+    if (typeof mediaId !== 'string' || !/^[0-9a-f-]{36}$/i.test(mediaId)) return refuse(400, 'mediaId required');
+    const { data: owned } = await supabase
+      .from('post_media')
+      .select('id, posts!inner(user_id)')
+      .eq('id', mediaId)
+      .maybeSingle();
+    if (!owned || (owned as any).posts?.user_id !== member.id) return refuse(403, 'Forbidden');
+    // Only a file on our own media hosts is ever fetched.
+    if (!isAllowedMediaUrl(originalUrl)) return refuse(400, 'Media address not allowed');
 
     console.log('📋 Processing request:', { mediaId, filterId, hasOverlays: !!studioEdits?.textOverlays?.length });
 
@@ -129,7 +151,7 @@ serve(async (req) => {
     console.log('🎨 Starting image processing...');
 
     // Fetch the original image
-    const imageResponse = await fetch(originalUrl);
+    const imageResponse = await fetchAllowedMedia(originalUrl);
     if (!imageResponse.ok) {
       throw new Error(`Failed to fetch original image: ${imageResponse.status}`);
     }

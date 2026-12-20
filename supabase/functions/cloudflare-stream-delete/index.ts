@@ -62,7 +62,7 @@ serve(async (req) => {
     }
 
     const { uid } = body;
-    if (!uid || typeof uid !== "string") {
+    if (!uid || typeof uid !== "string" || !/^[a-f0-9]{32}$/i.test(uid)) {
       return new Response(JSON.stringify({ error: "Missing uid" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -111,6 +111,29 @@ serve(async (req) => {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Brief 228 5f: the record that proves who uploaded a video is the
+    // creator Cloudflare stamped on it when the upload was opened
+    // (cloudflare-stream-tus-endpoint and cloudflare-stream-upload set it from
+    // the signed-in member). The stream_assets row above is written by the app
+    // and is not proof on its own. No stamp, or someone else's: refused.
+    const ownerResp = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/stream/${uid}`,
+      { headers: { Authorization: `Bearer ${streamToken}` } },
+    );
+    if (ownerResp.status === 404) {
+      await ownerResp.body?.cancel();
+    } else {
+      const ownerJson = ownerResp.ok ? await ownerResp.json().catch(() => null) : null;
+      const creator = ownerJson?.result?.creator;
+      if (typeof creator !== "string" || creator !== user.id) {
+        console.log(`Refused delete of ${uid}: not uploaded by the caller`);
+        return new Response(JSON.stringify({ error: "Asset not found or not owned" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Delete from Cloudflare Stream

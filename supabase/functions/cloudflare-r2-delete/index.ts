@@ -67,11 +67,16 @@ serve(async (req) => {
       });
     }
 
-    // Safety: only allow deletion from drafts/ prefix
-    const invalidKeys = objectKeys.filter((key: string) => !key.startsWith("drafts/"));
-    if (invalidKeys.length > 0) {
+    // Brief 228 5g: only keys under the caller's OWN drafts folder. A key
+    // elsewhere, another member's key, or one that climbs out of the folder is
+    // refused, and nothing is deleted when any key in the request is refused.
+    const ownDrafts = `${user.id}/drafts/`;
+    const invalidKeys = objectKeys.filter((key: unknown) =>
+      typeof key !== "string" || !key.startsWith(ownDrafts) || key.length > 512 ||
+      key.includes("\\") || key.includes("%") || key.split("/").some((part) => !part || part === "." || part === ".."));
+    if (invalidKeys.length > 0 || objectKeys.length > 100) {
       return new Response(
-        JSON.stringify({ error: "Can only delete objects in drafts/ prefix", invalidKeys }),
+        JSON.stringify({ error: "Can only delete objects in your own drafts folder" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

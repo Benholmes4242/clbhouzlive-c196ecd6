@@ -1,6 +1,10 @@
 // supabase/functions/cloudflare-stream-upload/index.ts
 import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { corsFor } from '../_shared/cors.ts';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { requireMember } from '../_shared/callerAuth.ts';
+import { canAccessStream, STREAM_UID } from '../_shared/mediaAccess.ts';
+const MAX_VIDEO_SIZE_BYTES = 4 * 1024 * 1024 * 1024;
 import { normalizeError } from "../_shared/normalize-error.ts";
 
 type DirectUploadRequest = {
@@ -14,6 +18,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { status: 200, headers: corsHeaders });
   }
+  // Brief 228 5e: a signed-in member, checked before anything else.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
 
   try {
     const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
@@ -53,6 +60,13 @@ serve(async (req) => {
       const fileName = String(body?.fileName ?? "").trim();
       const fileSize = Number(body?.fileSize ?? 0);
 
+      // The app's own limit (POST_LIMITS.MAX_VIDEO_SIZE_BYTES, 4 GB), enforced here too.
+      if (fileSize > MAX_VIDEO_SIZE_BYTES) {
+        return new Response(JSON.stringify({ error: "Video too large" }), {
+          status: 413,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       if (!fileName || !Number.isFinite(fileSize) || fileSize <= 0) {
         return new Response(JSON.stringify({ error: "Missing or invalid fileName/fileSize" }), {
           status: 400,
@@ -79,6 +93,8 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             maxDurationSeconds: MAX_VIDEO_DURATION_SECONDS,
+            // Stamped by the server: the proof of who uploaded this video.
+            creator: member.id,
             meta: { name: fileName },
           }),
         },
@@ -130,7 +146,7 @@ serve(async (req) => {
       const url = new URL(req.url);
       const videoId = url.searchParams.get("videoId");
 
-      if (!videoId) {
+      if (!videoId || !STREAM_UID.test(videoId)) {
         return new Response(JSON.stringify({ error: "Video ID required" }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -167,6 +183,14 @@ serve(async (req) => {
       }
 
       const video = result.result;
+
+      // Only a video the caller uploaded, or one on something they can see.
+      const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+      if (!(await canAccessStream(svc, member.id, videoId, video.creator))) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
 
       return new Response(
         JSON.stringify({

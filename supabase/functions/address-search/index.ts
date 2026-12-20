@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
 // Determine location precision from Mapbox place_type
 function getPrecision(placeTypes: string[]): string {
   if (placeTypes.includes('address')) return 'address'
@@ -18,6 +19,9 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
+  // Brief 228 5j: a signed-in member; guests and the public app key are refused.
+  const member = await requireMember(req, corsHeaders, { allowGuest: false })
+  if (member instanceof Response) return member
 
   try {
     const MAPBOX_TOKEN = Deno.env.get('MAPBOX_TOKEN')
@@ -71,7 +75,7 @@ serve(async (req) => {
       mapboxUrl += `&proximity=${proximity}`
     }
     
-    console.log('[address-search] Query:', query, 'Country:', country, 'Types:', types)
+    // The query is a member's address as they type it: never logged.
     
     const response = await fetch(mapboxUrl)
     

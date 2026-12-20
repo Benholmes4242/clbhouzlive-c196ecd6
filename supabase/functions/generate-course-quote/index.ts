@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
 const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
 
 serve(async (req) => {
@@ -11,15 +12,17 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228 5k: a signed-in member, checked before anything else.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
 
   try {
     const { courseName, country } = await req.json();
 
-    if (!courseName) {
+    if (!courseName || typeof courseName !== 'string' || courseName.length > 120) {
       throw new Error('Course name is required');
     }
 
-    console.log(`Generating quote for course: ${courseName} in ${country}`);
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',

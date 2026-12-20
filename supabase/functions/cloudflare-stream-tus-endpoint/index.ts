@@ -9,9 +9,14 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { corsFor } from '../_shared/cors.ts';
 import { normalizeError } from "../_shared/normalize-error.ts";
 
+const MAX_VIDEO_SIZE_BYTES = 4 * 1024 * 1024 * 1024;
+const MAX_VIDEO_DURATION_SECONDS = 7200;
+const VIDEO_EXTENSIONS = ['mp4', 'mov', 'm4v', 'webm', 'qt', '3gp', '3g2', 'mkv', 'avi', 'mpg', 'mpeg'];
+
 interface TusEndpointRequest {
   fileName: string;
   fileSizeBytes: number;
+  fileType?: string;
   maxDurationSeconds?: number;
   metadata?: Record<string, string>;
 }
@@ -54,6 +59,25 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Missing fileName or fileSizeBytes" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Brief 228 5d: the limits the app already applies before it uploads
+    // (src/constants/postLimits.ts: 4 GB and 2 hours), enforced here too, and
+    // videos only. The bytes go straight from the phone to Cloudflare, so the
+    // type is judged from what the request declares: a video type, or failing
+    // that a video file extension.
+    const declaredType = typeof body.fileType === 'string' ? body.fileType.toLowerCase() : '';
+    const extension = fileName.includes('.') ? fileName.split('.').pop()!.toLowerCase() : '';
+    const isVideo = declaredType ? declaredType.startsWith('video/') : VIDEO_EXTENSIONS.includes(extension);
+    if (!isVideo) {
+      return new Response(JSON.stringify({ error: "Videos only", version: VERSION }), {
+        status: 415, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (fileSizeBytes > MAX_VIDEO_SIZE_BYTES || maxDurationSeconds > MAX_VIDEO_DURATION_SECONDS) {
+      return new Response(JSON.stringify({ error: "Video too large or too long", version: VERSION }), {
+        status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 

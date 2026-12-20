@@ -3,6 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2"
 import { generateStreamThumbnailUrl } from '../_shared/cloudflare-config.ts';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
+import { loadRelation, postVisibleTo, ownerVisibleTo } from '../_shared/mediaAccess.ts';
 interface MediaItem {
   id: string
   source: 'post' | 'review'
@@ -27,6 +29,9 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
+  // Brief 228 5b: a signed-in member, checked before anything is read.
+  const member = await requireMember(req, corsHeaders)
+  if (member instanceof Response) return member
 
   try {
     // Use service role key for server-side operations
@@ -83,7 +88,10 @@ serve(async (req) => {
           id,
           user_id,
           created_at,
-          course_id
+          course_id,
+          status,
+          visibility,
+          moderation_hidden
         )
       `)
       .eq('posts.course_id', clubId)
@@ -94,7 +102,7 @@ serve(async (req) => {
       postQuery = postQuery.lt('created_at', cursor)
     }
 
-    const { data: postMedia, error: postError } = await postQuery
+    const { data: postMediaAll, error: postError } = await postQuery
 
     if (postError) {
       console.error('Error fetching post media:', postError)
@@ -122,11 +130,22 @@ serve(async (req) => {
       reviewQuery = reviewQuery.lt('created_at', cursor)
     }
 
-    const { data: reviewMedia, error: reviewError } = await reviewQuery
+    const { data: reviewMediaAll, error: reviewError } = await reviewQuery
 
     if (reviewError) {
       console.error('Error fetching review media:', reviewError)
     }
+
+    // Brief 228 5b: drop anything the caller may not see, decided from the
+    // database. A friends-only member's media is for that member and their
+    // accepted friends; post media also needs a published post open to the
+    // caller (everyone, followers the caller is one of, or friends).
+    const relation = await loadRelation(supabaseClient, member.id, [
+      ...(postMediaAll ?? []).map(item => (item as any).posts.user_id),
+      ...(reviewMediaAll ?? []).map(item => (item as any).course_ratings.user_id),
+    ])
+    const postMedia = (postMediaAll ?? []).filter(item => postVisibleTo((item as any).posts, member.id, relation))
+    const reviewMedia = (reviewMediaAll ?? []).filter(item => ownerVisibleTo((item as any).course_ratings.user_id, member.id, relation))
 
     // Get all unique user IDs with type casting
     const postUserIds = (postMedia ?? []).map(item => (item as any).posts.user_id);

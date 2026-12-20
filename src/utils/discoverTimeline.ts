@@ -7,6 +7,8 @@
  */
 
 const DEBUG_ENABLED = () => {
+  // Development builds only: the switch does nothing in the published app.
+  if (!import.meta.env.DEV) return false;
   if (typeof window === 'undefined') return false;
   return localStorage.getItem('DEBUG_DISCOVER_TIMING') === 'true';
 };
