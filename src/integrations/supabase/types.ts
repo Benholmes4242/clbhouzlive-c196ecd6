@@ -9085,7 +9085,9 @@ export type Database = {
           from_tier: string | null
           id: number
           kind: string
+          notified_at: string | null
           scope_key: string
+          seen_at: string | null
           silent: boolean
           to_tier: string | null
           user_id: string
@@ -9097,7 +9099,9 @@ export type Database = {
           from_tier?: string | null
           id?: number
           kind: string
+          notified_at?: string | null
           scope_key?: string
+          seen_at?: string | null
           silent?: boolean
           to_tier?: string | null
           user_id: string
@@ -9108,7 +9112,9 @@ export type Database = {
           from_tier?: string | null
           id?: number
           kind?: string
+          notified_at?: string | null
           scope_key?: string
+          seen_at?: string | null
           silent?: boolean
           to_tier?: string | null
           user_id?: string
@@ -25784,6 +25790,10 @@ export type Database = {
         }
         Returns: string
       }
+      emit_honour_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       enablelongtransactions: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -28154,6 +28164,16 @@ export type Database = {
             Args: { p_user_profile_ids: string[]; p_viewer_id: string }
             Returns: Json
           }
+      get_honour_detail: {
+        Args: {
+          p_kind: string
+          p_limit?: number
+          p_offset?: number
+          p_scope_key?: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       get_inbox: {
         Args: { p_actor_id: string; p_actor_type: string }
         Returns: {
@@ -28467,6 +28487,7 @@ export type Database = {
         }[]
       }
       get_member_coach: { Args: { p_user_id: string }; Returns: Json }
+      get_member_honours: { Args: { p_user_id: string }; Returns: Json }
       get_member_record_split: {
         Args: { p_user_id: string }
         Returns: {
@@ -30717,6 +30738,7 @@ export type Database = {
         Args: { p_actor_id?: string; p_actor_type?: string; p_user_id: string }
         Returns: number
       }
+      get_unseen_honours: { Args: Record<PropertyKey, never>; Returns: Json }
       get_user_achievements_for_viewer: {
         Args: { p_user_id: string }
         Returns: {
@@ -31735,6 +31757,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      honour_label: {
+        Args: { p_kind: string; p_scope: string }
+        Returns: string
+      }
+      honour_tier_rank: { Args: { p_tier: string }; Returns: number }
+      honour_unit: { Args: { p_kind: string; p_n: number }; Returns: string }
+      honour_visible: {
+        Args: { p_owner: string; p_viewer: string }
+        Returns: boolean
+      }
       immutable_date_trunc_minute: { Args: { ts: string }; Returns: string }
       insert_leaderboard_milestones: {
         Args: { milestones: Json }
@@ -31848,6 +31880,7 @@ export type Database = {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
+      mark_honours_seen: { Args: { p_ids: number[] }; Returns: number }
       mark_message_read: { Args: { p_message_id: string }; Returns: undefined }
       mark_own_feed_posts_seen: {
         Args: { p_post_ids: string[] }
