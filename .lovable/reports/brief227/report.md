@@ -1,5 +1,7 @@
 # Brief 227 — verification report
 
+Latest follow-up: Ben's 16:17 UTC first-paint ruling is complete and verified. Profile/status reads start together, hero readiness waits for settlement or 800ms from profile readiness, and the first-paint status choice never changes that visit. No reserved height or status placeholder. Final full suite: **15,876 / 1,206 / 0 failing**, +15 checks in statusHeroReady.test.tsx against the 15,861 / 1,205 baseline below. The first-paint report contains its full command, authorised existing assertion edit, all 15 added case names, eight measured browser scenarios, review fixes and limits: `status-first-paint/report.md`. Nothing further was deployed or published.
+
 ## Suite
 
 Command: `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/q227-final/shardN.json`, N = 1, 2, 3, 4, sequentially. Every JSON was committed alone before the next quarter started. The after-setup directory preserves the earlier 15,858-check passing run before review corrections.
@@ -186,7 +188,7 @@ Ben authorised a fresh real QueryClientProvider per mount in profile106.test.tsx
 
 ## Hero height and signed-off rulings
 
-Existing browser evidence at 390px: hero section 290.390625px without status → 310.296875px with status (+19.90625px); identity 56px → 75.90625px. At 320px: section 290.390625px → 324.46875px (+34.078125px); identity 56px → 90.078125px, line wraps to 32.5px. Therefore the brief’s no-jump requirement is NOT met: no status-height reservation exists in the canonical hero. This is reported, not silently claimed fixed. Ben ruled the line belongs last under the name/friends block, both not-in-yet ticks are drawn, and its dot is fixed at 30%; chasing retains proportional 8%–92% positioning.
+Historical browser evidence before Ben's first-paint ruling at 390px: hero section 290.390625px without status → 310.296875px with status (+19.90625px); identity 56px → 75.90625px. At 320px: section 290.390625px → 324.46875px (+34.078125px); identity 56px → 90.078125px, line wraps to 32.5px. That earlier version did not meet no-jump. The first-paint follow-up above replaces late insertion with bounded readiness and a frozen status snapshot, not a height reservation. The final real-band fixture measured 410.53125px with/390.625px without at 390px and 406.0625px with/388.234375px without at 320px; every scenario stayed at its own first-paint height, change 0px. Different fixture glass/content makes those heights non-comparable to the old fixture. Line placement, both not-in-yet ticks and the fixed 30% dot remain as ruled; chasing retains proportional 8%–92% positioning.
 
 ## Part-by-part visual self-check
 

@@ -1,4 +1,4 @@
-# Brief 227 — first-paint ruling follow-up
+# Brief 227 — first-paint ruling verified
 - [x] Status marks, sheets, owner next-line states and notification paths written; all 73 new focused checks pass; mock-data browser checks at 390/320px completed.
 - [x] Quarters 1–3 preserved in separate commits: 3,785 + 3,849 + 4,144 checks; quarter 3 has two failures in profile106.test.tsx:99 and :102, both "No QueryClient set, use QueryClientProvider to set one".
 - [x] Ben authorised the test setup correction: real QueryClientProvider per mount and an isolated status-read response; existing assertions and all 52 cases stay unchanged.
@@ -6,7 +6,8 @@
 - [x] Independent review found status-refresh ordering and competing tab scrolling; both corrected. Three new regressions pass; honours/profile focused run 222/222, existing assertions untouched.
 - [x] Final four sequential quarters after review: 3,785 + 3,849 + 4,144 + 4,083 = 15,861 checks / 1,205 files / 0 failing; every JSON committed separately. TypeScript/build OK; final report and per-file reconciliation saved.
 - [x] Ben ruled: parallel profile/status reads, readiness waits for settlement or 800ms from profile ready, and no later insertion that visit. No reserved space or placeholder.
-- [ ] Verify the first-paint gate and frozen present/absent status, measure real cover heights at 390px and 320px, and run/reconcile the full suite with separately committed quarters.
+- [x] First-paint gate and all three review corrections verified: 185/185 focused checks; eight real-band browser scenarios at 390px/320px stayed at exactly their first-paint heights, including late results and refetches. Next-visit recovery checked.
+- [x] Final first-paint suite: 3,785 + 3,856 + 4,145 + 4,090 = 15,876 checks / 1,206 files / 0 failing; all quarters committed separately. +15 solely from statusHeroReady.test.tsx; no existing cases removed or renamed. Report reconciled.
 - [ ] Live signed-in status reads, mark-seen and push delivery remain unverified.
 
 # Brief 225 — Honours Phase 2

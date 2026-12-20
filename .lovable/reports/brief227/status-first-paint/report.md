@@ -49,7 +49,9 @@ src/test/honoursPhase3.test.tsx, `the profile page gates it: golfers only, nothi
 
 ## Full suite
 
-Baseline, final Brief 227: 15,861 checks / 1,205 files / 0 failing. Expected final total: 15,876 checks / 1,206 files; +15 new cases, +1 test file. Full-suite verification is pending. Each of four quarters runs sequentially and its JSON is committed alone before the next starts.
+Baseline, final Brief 227: **15,861 checks / 1,205 files / 0 failing**. Final after first-paint ruling: **15,876 checks / 1,206 files / 0 failing**. Quarter totals: 3,785 + 3,856 + 4,145 + 4,090. All assertion results are passed; no unhandled-error section occurred. All 1,205 previous test files remain with exactly their previous case counts; the sole delta is +15 in statusHeroReady.test.tsx. No existing case was removed or renamed.
+
+Command: `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/q227-first-paint/shardN.json`, N = 1, 2, 3, 4, sequentially. Each JSON is committed alone before the next starts. Passing evidence is s1.json through s4.json in this report's directory. The real-height browser checks and the focused 185/185 run cover the final source, including every review correction; no source changed after those checks.
 
 ## Limits
 
