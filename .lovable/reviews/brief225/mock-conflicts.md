@@ -12,3 +12,15 @@ These are not canon exceptions. Both sources are Ben's; no ruling has been assum
 The server, not example figures in the mock, supplies thresholds, values, dates and rarity. That is expressly required by the brief, not a mismatch to fix by hardcoding.
 
 Canon differences expressly allowed: Section86/Head86 chrome and its shared kicker; the shared dark sheet and Pressable; no size change on press. Activity keeps the existing shared row spacing around its new medal, title, message and time.
+
+
+## Rulings (Ben, 20 Dec 2026)
+
+1. Earned body: the brief. Generic sentence; no round or course exists in the payload.
+2. Albatross list: the brief. "Albatross" with the date; par and strokes are never invented.
+3. Albatross tiers: the mock. No tier rows; the header "Gold · 1" carries it.
+4. Course regular progress: the mock. No progress block for anyone, even with next_at. Crowns and Course records keep theirs.
+5. Rarity: the mock. No rarity line on Crowns, Course records and Course regular; explainer only. Every other honour keeps it.
+6. Visitor explainer: the mock. No Courses played explainer on a visitor's sheet; other kinds keep theirs.
+
+Rulings 1 and 2 needed no change. Rulings 3 to 6 are built in `honourRules.ts` (`showsTierRows`, `showsProgress`, `showsRarity`, `explainer`) and read by `HonourSheet.tsx`.
