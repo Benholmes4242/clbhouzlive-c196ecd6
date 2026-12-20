@@ -1,9 +1,9 @@
-# Five rulings, 21:41 — in progress
+# Five rulings, 21:41 — suite verified; release held
 - [x] Sign-in helper history traced from the repository: five functions carried the faulty check before today (three since 19 Aug, one since 30 Oct, one since 11 Dec); 34 gained it today from 18:04. Reported to Ben.
 - [x] No type constraint tonight. Edge list (11) kept; Ben's eight database-written types listed apart as inferred; all three audiences recorded. Ben: paste the nine writer bodies tomorrow (statement in chat).
 - [x] Consent record holds the text read from the screen; the server accepts only the sentence, or the sentence plus Ben's extra line.
 - [x] Retry rows write retry_of / ladder / rung with Ben's labels; a tap opens a 'pending' row, 'started' once details arrive. Ben: run the three-column alter before connect-whs is deployed.
-- [ ] Full suite, each part committed before the next starts.
+- [x] Full suite: 16,110 tests / 1,214 files / 0 failing, against 16,094 / 1,213. +16 solely in fiveRulings2141.test.ts; one authorised connectFirstTap rename has no count delta. All four parts committed separately before the next started; latest build OK.
 - [ ] Housekeeping: delete echo-intelligence-v2, function and endpoint together (retired Echo; its sign-in call cannot work on its pinned client).
 - [ ] Not deployed: connect-whs, whs-record-consent. Email and push for System notices still not wired.
 

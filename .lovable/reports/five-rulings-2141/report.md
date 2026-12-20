@@ -42,4 +42,22 @@ Tests changed, each authorised by the ruling:
 
 ## Suite
 
-Recorded below once every part has run and been committed before the next.
+Command for each part: `env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/r23/sN.json`.
+
+Before: **16,094 tests / 1,213 files / 0 failing** (three-things-2117).
+After: **16,110 tests / 1,214 files / 0 failing / 0 runtime-error suites**.
+
+- Part 1: 3,855 tests / 304 files, commit a6e5680515.
+- Part 2: 3,958 tests / 304 files, commit 6f62261258.
+- Part 3: 4,171 tests / 304 files, commit d21a055cd4.
+- Part 4: 4,126 tests / 302 files, commit fa9b5a6aec.
+
+Every part exited 0. Each JSON was committed on its own before the next part started; no recovery-after-run exception in this run.
+
+Full assertion-name reconciliation against /tmp/r22: +16 assertions, all in the new fiveRulings2141.test.ts; +1 file. One authorised rename in connectFirstTap.test.ts, quoted above, removes the old name and adds the new one with no count delta. No other assertion names removed or added. connectLadder.test.ts retains its name and count; its authorised assertion change and the connectFirstTap fixture change are quoted above.
+
+Latest build entry: 2026-12-20T22:10:01Z, `build OK`.
+
+## Release and remaining work
+
+No further deployment or publishing in this verification run. connect-whs remains held until Ben confirms the three retry columns exist; whs-record-consent has not been deployed with these latest changes. System notices email/push delivery, background retry execution/cancellation/concurrency/cleanup and signed-in live checks remain unfinished. The nineteen-type constraint remains withdrawn until the nine database writers are read from Ben's supplied source. echo-intelligence-v2 is queued for the housekeeping deletion, not deleted in this verification run.
