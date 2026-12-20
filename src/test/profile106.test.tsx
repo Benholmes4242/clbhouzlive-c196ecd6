@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
 import type { HandicapPoint, WhsConnection, WhsScore } from '@/lib/whs/types';
 import type { ParSplitInput } from '@/lib/whs/strokesGo';
@@ -12,6 +13,10 @@ import { COPY106, rangeTiles, capsLine, whatsNext, countingCopy, counterMean, tr
 
 const state=vi.hoisted(() => ({scores:[] as WhsScore[],history:[] as HandicapPoint[],current:1.9,breakdown:null as null|Record<'par3'|'par4'|'par5',ParSplitInput>,connection:null as WhsConnection|null,fetched:true,error:false,refetch:vi.fn(),sheet:vi.fn()}));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: vi.fn(async (name: string) => {
+  if (name !== 'get_member_status') throw new Error(`Unexpected RPC in profile106: ${name}`);
+  return { data: null, error: null };
+}) } }));
 vi.mock('@/lib/whs/hooks', async original => ({...await original<typeof import('@/lib/whs/hooks')>(),
   useAllScores:()=>({data:state.scores,isFetched:true,isLoading:false}), useHandicapHistory:()=>({data:state.history,isLoading:false}),
   useHandicapTrend:()=>({data:{current:state.current}}),useCounters:()=>({data:state.scores.filter(s=>s.is_counter)}),
@@ -40,7 +45,10 @@ const dates=['08-27','08-29','09-01','09-03','09-04','09-06','09-19','09-23','10
 function fixture():WhsScore[] {return diffs.map((diff,i)=>({id:`r${i}`,play_date:`2026-${dates[i]}`,handicap_differential:diff,is_counter:[1,3,5,6,10,11,15,17].includes(i),course_id:i===3?'centurion':i%3===0?'west':'east',course:{name:i===3?'Centurion Club':i%3===0?'Sundridge Park West':'Sundridge Park East',country_name:'England'},adjusted_gross:73,stableford_points:null,course_par:72,course_rating:71.6,slope_rating:113,marker_name:null,is_nine_hole:false,total_holes:18,handicap_index_at_time:1.9})).reverse();}
 const history=[{observed_at:'2026-09-06',handicap_index:1.4},{observed_at:'2026-09-19',handicap_index:1.2},{observed_at:'2026-10-01',handicap_index:1.5},{observed_at:'2026-11-06',handicap_index:1.9}];
 const points=history.map(p=>({ts:Date.parse(p.observed_at),v:p.handicap_index})).concat([{ts:Date.parse('2026-12-05'),v:1.9}]);
-const mount=(node:React.ReactNode)=>render(<MemoryRouter><Routes><Route path="/" element={node}/><Route path="/manage/handicap" element={<div data-testid="destination"/>}/></Routes></MemoryRouter>);
+const mount=(node:React.ReactNode)=>{
+  const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0}}});
+  return render(<QueryClientProvider client={client}><MemoryRouter><Routes><Route path="/" element={node}/><Route path="/manage/handicap" element={<div data-testid="destination"/>}/></Routes></MemoryRouter></QueryClientProvider>);
+};
 beforeEach(()=>{state.scores=fixture();state.history=history;state.current=1.9;state.breakdown=null;state.connection=conn;state.fetched=true;state.error=false;state.sheet.mockClear();state.refetch.mockClear();});
 afterEach(()=>{cleanup();vi.useRealTimers();});
 

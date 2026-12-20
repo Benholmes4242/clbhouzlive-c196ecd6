@@ -21,4 +21,8 @@ Error: No QueryClient set, use QueryClientProvider to set one
 
 The shared test mount at profile106.test.tsx:43 provides MemoryRouter only. The new YourNextLine child calls useMemberStatus, which needs QueryClientProvider. Proposed setup-only correction, awaiting Ben: a real fresh QueryClientProvider per mount and an isolated empty status-read response, without live service calls. Preserve the two assertions above, every other assertion, all test names and all 52 cases. No assertion relaxation is proposed.
 
-Quarter 3 JSON is preserved in its own commit, `69755e9fb6`. No existing test was edited in response to this stop.
+Quarter 3 JSON is preserved in its own commit, `69755e9fb6`. No existing test was edited before Ben's authorisation.
+
+## Authorised restart, 20 Dec 15:43 UTC
+
+Ben approved the setup-only correction. profile106.test.tsx now creates a real fresh QueryClientProvider per mount and mocks the client with a null get_member_status response; any other RPC is refused. All 52 cases, their names and their assertions are unchanged. The previous quarters remain historical evidence; verification restarts at quarter 1 into a separate after-setup directory.
