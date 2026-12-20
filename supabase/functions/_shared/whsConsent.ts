@@ -4,7 +4,10 @@
 // Callers: whs-record-consent (reads the live versions and writes the record
 // when Connect is tapped) and connect-whs (reads the record back and links it
 // to the connection it creates).
-import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+// Only what these helpers use, so the app's own checks can load this file too
+// (they cannot resolve a remote import).
+// deno-lint-ignore no-explicit-any
+type SupabaseClient = { from: (table: string) => any };
 import {
   CONSENT_BASIS_IN_APP,
   CONSENT_DOCUMENT_SLUGS,
