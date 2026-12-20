@@ -6,7 +6,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { afterSheetHistorySettled, sheetStackDepth } from '@/components/ui/sheetHistory';
+import { afterSheetHistorySettled } from '@/components/ui/sheetHistory';
 import Pressable from '@/components/ui/Pressable';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { toast } from '@/lib/toast';
@@ -15,14 +15,8 @@ import { HonourMedal } from './HonourMedal';
 import { honoursKeys, markHonoursSeen, useUnseenHonours } from './useHonours';
 import { HONOURS_SECTION_LINK, bestFirst, earnedBody, earnedTitle, rarityLine, shareText, tierTone } from './honourRules';
 import type { UnseenHonour } from './honourTypes';
+import { somethingElseIsOpen } from './honourSheetAvailability';
 import './honours.css';
-
-/** Another sheet, dialog or modal on screen: the moment waits its turn. */
-export function somethingElseIsOpen(): boolean {
-  if (sheetStackDepth() > 0) return true;
-  if (typeof document === 'undefined') return false;
-  return !!document.querySelector('[data-sheet-canon], [role="dialog"], [role="alertdialog"], [aria-modal="true"]');
-}
 
 const WAIT_MS = 800;
 

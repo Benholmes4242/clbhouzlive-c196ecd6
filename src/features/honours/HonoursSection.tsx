@@ -11,6 +11,7 @@ import { HonourSheet } from './HonourSheet';
 import { useMemberHonours } from './useHonours';
 import { closestLine, closestNext, barWidth, closestNextWithFill, earnedInOrder, honourKey, type ClosestRow, type HonourTarget } from './honourRules';
 import type { HonourRow } from './honourTypes';
+import { somethingElseIsOpen } from './honourSheetAvailability';
 import './honours.css';
 
 /** Not connected and nothing earned: the four the mock shows, figure "?". */
@@ -65,9 +66,19 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const intentKey = intent ? `${intent.kind}:${intent.scope}` : null;
   React.useEffect(() => {
     if (!intent || !isSelf || !data?.visible) return;
-    const seed = data.honours.find((row) => row.kind === intent.kind && scopeOf(row) === intent.scope);
-    setOpen({ kind: intent.kind, scope: intent.scope, seed });
-    onIntentConsumed?.();
+    let timer: number;
+    const tryOpen = () => {
+      if (somethingElseIsOpen()) {
+        timer = window.setTimeout(tryOpen, 800);
+        return;
+      }
+      const seed = data.honours.find((row) => row.kind === intent.kind && scopeOf(row) === intent.scope);
+      setOpen({ kind: intent.kind, scope: intent.scope, seed });
+      onIntentConsumed?.();
+    };
+    /* Let a same-render earned moment commit before inspecting sheet state. */
+    timer = window.setTimeout(tryOpen, 0);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intentKey, isSelf, data?.visible]);
 

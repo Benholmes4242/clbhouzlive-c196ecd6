@@ -1,0 +1,83 @@
+# Brief 225 — Honours Phase 2
+
+## Status
+
+The golfer Overview section, honour detail sheets, earned moment, Activity rows and both notification routers are built. Six brief/mock differences await Ben's ruling; see .lovable/reviews/brief225/mock-conflicts.md. No named round, par or strokes were invented to reproduce copy the given payload cannot supply.
+
+## Checks
+
+Baseline: Brief 224b, 15,688 checks / 1,202 files / 0 failing / 0 uncaught.
+
+Focused new file: 93/93 pass. The original focused four-file run passed 241/241 before the two review regression checks were added. The independent review found one medium sheet-stacking problem; fixed with a shared sheet-availability helper and two regression checks. No second independent review was run.
+
+The cold-start combination passes a browser example with real honour components and cached example responses at 390 and 320px: the detail sheet waits for the earned sheet; after Escape only the detail sheet remains; See your honours drops the pending detail intent. This did not sign in or read/write live member data. Temporary example files were removed.
+
+All mock states were rendered with example data, not a signed-in live profile, at 390 and 320px. Parts 1–4, 6–15 have screenshots; part 5 is an absent section, covered by the state-matrix checks. No horizontal overflow was observed. Combined comparisons and individual screenshots were inspected; data figures in the examples are not production measurements.
+
+## Mock self-check
+
+| Part | Checked presentation at both widths | Difference |
+|---|---|---|
+| 1 | Four-column earned grid, count, closest-next rows, bars | Canon section chrome; server ordering wins mock's example order |
+| 2 | Visitor earned grid only | Canon section chrome |
+| 3 | Empty owner's line and closest rows, no count/grid | Canon section chrome |
+| 4 | Four locked question tiles and white connect card action | Canon section chrome |
+| 5 | No visitor section when no honours; no visible=false surface | Absence tested, not photographed |
+| 6 | Eight squircle shells and two line bars | Canon section chrome |
+| 7 | Own sheet, current medal, progress, tier dates, rarity, latest list | Server figures/dates; shared sheet |
+| 8 | Visitor sheet without progress | Brief includes visitor explainer; mock omits it |
+| 9 | Crowns grouped per course, crown names, count, See all | Brief includes supplied rarity; mock omits it |
+| 10 | Records, score/date, member figure, tier rows | Brief includes supplied rarity; mock omits it |
+| 11 | Held now, regular course, next-best figure | Brief includes next_at progress and supplied rarity; mock omits both |
+| 12 | One scoped Top 100 honour, ranks and See the list | Thresholds read, never hardcoded |
+| 13 | Gold Albatross sheet and latest item | Brief asks for Gold tier row and Albatross sub; mock has no tier row and par/strokes wording |
+| 14 | Centred 104px medal, glow, rarity and two actions | Generic brief body; mock names a round/course absent from unseen payload |
+| 15 | Four example Activity rows, medal, supplied title/body/time | Existing Activity row geometry retained; no generated replacement of server messages |
+
+## Preserved
+
+AwardMark and round-award medals have no diff. No SQL, migrations, feed_config, get_suggested_feed_v3 or database permissions changed. Business, teaching-pro and tour-pro Overview honours stay out of scope. Thresholds come from reads. All eight requested analytics names use the existing tracker; no matching client-side analytics coverage manifest was found. The admin Analytics hooks still read their five RPCs and were not changed.
+
+## Files
+
+Added application files:
+- src/features/honours/honourTypes.ts
+- src/features/honours/honourRules.ts
+- src/features/honours/HonourMedal.tsx
+- src/features/honours/honours.css
+- src/features/honours/useHonours.ts
+- src/features/honours/HonoursSection.tsx
+- src/features/honours/HonourSheet.tsx
+- src/features/honours/HonourEarnedGate.tsx
+- src/features/honours/honourSheetAvailability.ts
+
+Changed application files:
+- src/App.tsx
+- src/components/profile/overview/ProfileOverviewTab.tsx
+- src/pages/ProfilePageV2.tsx
+- src/features/activity-v2/components/ledgerKinds.tsx
+- src/features/activity-v2/components/LedgerRow.tsx
+- src/features/activity-v2/utils/activityLinks.ts
+- src/lib/notifications/notificationCategories.ts
+- supabase/functions/_shared/notifRoute.ts
+
+Platform-generated RPC types: src/integrations/supabase/types.ts.
+
+Added test file: src/test/honoursPhase2.test.tsx, 93 cases.
+
+Authorised existing test edits:
+- src/test/brief168.test.tsx: expected sub "Crowns, course records and rate-a-course prompts" becomes "Honours, crowns, course records and rate-a-course prompts".
+- src/test/honoursPhase1.test.tsx check (f): full category becomes label "Crowns, records and honours", sub "Honours, crowns, course records and rate-a-course prompts", six retained types plus honour_earned. No case renamed; the older name still says six.
+- src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts: added fixture "honour_earned", asserting it resolves identically in both routers.
+
+No test file or case deleted or renamed. No existing case changed beyond these three authorised edits. Expected delta is +93 new-file cases and +1 generated parity case: +94 checks, +1 file.
+
+Review regression names:
+- "an honour intent waits for an open modal and is cancelled if the intent is removed".
+- "a cold-start honour link never stacks detail over the earned moment".
+
+Reporting files: .lovable/reports/brief225/report.md, s1.json through s4.json; .lovable/reviews/brief225/mock-conflicts.md; roadmap.md. Each shard JSON is committed alone before the next shard starts.
+
+## Not verified
+
+Live signed-in member reads, privacy enforcement in deployed RPC definitions, real share/push delivery and successful live mark-seen writes were not exercised. Ben states the RPCs exist and supplies their contract; no live database query was run to confirm them. The pre-existing suite-isolation audit is not resolved by this brief. No app publishing.

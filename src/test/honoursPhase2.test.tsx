@@ -551,6 +551,24 @@ describe('Brief 225 §4.7 the deep link', () => {
     expect(q('[data-honour-sheet]')).toBeNull();
     expect(consumed).not.toHaveBeenCalled();
   });
+  it('an honour intent waits for an open modal and is cancelled if the intent is removed', async () => {
+    const blocker = document.createElement('div');
+    blocker.setAttribute('role', 'dialog');
+    blocker.setAttribute('data-test-blocker', '');
+    document.body.appendChild(blocker);
+    h.answers.get_honour_detail = detail();
+    const consumed = vi.fn();
+    const view = section(honours(FULL), { intent: { kind: 'courses_played', scope: '' }, onIntentConsumed: consumed });
+    await waitFor(() => expect(q('[data-honours="earned"]')).not.toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(q('[data-honour-sheet]')).toBeNull();
+    expect(consumed).not.toHaveBeenCalled();
+    view.unmount();
+    blocker.remove();
+    await new Promise((resolve) => setTimeout(resolve, 850));
+    expect(consumed).not.toHaveBeenCalled();
+    expect(q('[data-honour-sheet]')).toBeNull();
+  });
   it('the profile page reads the link, passes it to golfer Overviews only, and scrolls to the section', () => {
     const page = readFileSync('src/pages/ProfilePageV2.tsx', 'utf8');
     expect(page).toContain("parseHonourParam(searchParams.get('honour'))");
@@ -622,6 +640,21 @@ describe('Brief 225 §5 the earned moment', () => {
     blocker.remove();
     await waitFor(() => expect(q('[data-honour-earned]')).not.toBeNull(), { timeout: 4000 });
     expect(h.rpc).toHaveBeenCalledWith('mark_honours_seen', { p_ids: [9] });
+  });
+  it('a cold-start honour link never stacks detail over the earned moment', async () => {
+    h.answers.get_member_honours = honours(FULL);
+    h.answers.get_honour_detail = detail();
+    h.answers.get_unseen_honours = [event(12, 'silver')];
+    const consumed = vi.fn();
+    mount(<><HonourEarnedGate /><HonoursSection userId="me" isSelf onConnect={vi.fn()} intent={{ kind: 'courses_played', scope: '' }} onIntentConsumed={consumed} /></>, '/profile?tab=overview&honour=courses_played');
+    await waitFor(() => expect(q('[data-honour-earned]')).not.toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 850));
+    expect(q('[data-honour-sheet]')).toBeNull();
+    expect(consumed).not.toHaveBeenCalled();
+    act(() => { fireEvent.keyDown(document, { key: 'Escape' }); });
+    await waitFor(() => expect(q('[data-honour-sheet="courses_played"]')).not.toBeNull(), { timeout: 4000 });
+    expect(q('[data-honour-earned]')).toBeNull();
+    expect(consumed).toHaveBeenCalledTimes(1);
   });
 
   it('Share hands the profile link and "{Tier} · {label} on clbhouz" to the share sheet', async () => {
