@@ -118,3 +118,44 @@ Latest app build: build OK. Full-suite baseline remains 16,038 / 1,209 / 0;
 no complete new full-suite result. Earlier quarter-two failure is preserved,
 not replaced or claimed as a pass. Existing server auth-helper type blocker
 and missing verified delivery/storage details still hold deployment.
+
+
+## 21:10 complete suite after all edits
+
+Command: env -u NODE_OPTIONS -u DB_AUDIT_LOG bunx vitest run --shard=N/4
+--maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/r21/sN.json
+(quarters 1 to 4, sequential, started only after every edit for this brief was
+finished, so the earlier "severity test added during quarter 2" caveat is met)
+
+Quarter 1: 3,839 passed / 303 files. Quarter 2: 3,945 passed / 303 files.
+Quarter 3: 4,155 passed / 303 files. Quarter 4: 4,142 passed / 303 files.
+Total: 16,081 tests / 1,212 files / 0 failing.
+
+Before: 16,038 tests / 1,209 files / 0 failing (connect-ladder run).
+After:  16,081 tests / 1,212 files / 0 failing.
+Delta: +43 tests, +3 files; nothing removed.
+
+Every difference by name - three new files, no existing test deleted, renamed
+or rewritten:
+- src/test/adminAlertRules.test.ts (8): routine alerts never push;
+  security_guard_finding, vault_delete_failed, whs_connect_failed,
+  whs_consent_failed, whs_sync_failing and whs_sync_parked need same-day
+  action and all three channels; unknown types never silently gain push.
+- src/test/connectFirstTap.test.ts (17): the attempt row opened on the first
+  tap (5), carrying the row on into the connect step (5), a consent waiting for
+  a connection (2), where the two functions use them (5).
+- src/test/connectReply2100.test.ts (18): the twelve hour cap (7), the consent
+  row written at the tap (3), member wording exactly as sent (2), already
+  connected (2), the engineer's lapsed-token reason never reaches a member (4).
+
+The earlier quarter-two failure (sheetTopV5.test.tsx, "no user-facing string in
+src says 'Alerts'") is not reproduced: the label now reads System notices and
+the unchanged vocabulary test passes in this run.
+
+Shard JSONs saved in their own commits: 8d716d7c02, 6415d5f34d, 8f819a4ec4,
+95ad595e70 (.lovable/reports/connect-reply-2100/s1..s4.json).
+
+Still held: no deployment, no publishing, no SQL, no migration. Email and push
+are not wired. The new admin-alerts endpoint cannot deploy while Deno reports
+callerAuth.ts:48 "Property 'getClaims' does not exist on type
+'SupabaseAuthClient'".

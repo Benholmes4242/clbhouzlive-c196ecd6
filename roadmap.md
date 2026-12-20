@@ -6,6 +6,7 @@
 - [ ] Delivery waits on existing alert types/constraints, verified recipients and delivery tracking. Shared callerAuth.ts:48 has a pre-existing Deno getClaims type error; deployment held.
 - [x] Connect first-tap quarter 2 saved separately: 3,944 passed / 1 failed / 303 files; quarters 3–4 not run.
 - [x] Connect first-tap quarter 1: 3,839 tests / 303 files / 0 failures; save and commit before quarter 2.
+- [x] Complete suite after all edits: 16,081 tests / 1,212 files / 0 failing (3,839 + 3,945 + 4,155 + 4,142), against 16,038 / 1,209. +43 in three new files, no existing test changed. Quarters committed separately.
 
 # Connect-flow retry brief — release held
 - [x] In-session retries written; 19 new checks and 81 focused checks passed. Full suite: 16,038 tests / 1,209 files / 0 failures, against 16,019 / 1,208. No existing tests changed.
@@ -13,7 +14,7 @@
 - [x] Ben ruled at 20:26 UTC: session waits 2/5/15/25 seconds, expressed as approximate elapsed retries at 2/7/22/47 seconds. Background offsets alone use the original attempt; current waits already match.
 - [x] Ben ruled at 20:27 UTC: fourteen retries plus the original tap, fifteen attempts total. Keep all four session and ten background rungs.
 - [x] Ben ruled at 21:05 UTC: keep the signed-off in-progress screen headed “Pulling your record.”; “Connecting your handicap…” is reserved for a short status later.
-- [ ] Before release: correct the unwired background gate's 14.4-hour allowance to the ruled twelve-hour end and add a regression; reconcile it with the final-rung ruling.
+- [x] Background gate corrected to the ruled twelve-hour end with a regression (connectReply2100.test.ts, 7 checks): the 12-hour rung is scheduled on or before the cap and never after it.
 - [ ] Ben: supply the pending-connect store/attempt-column definitions and current consent-table definition/error; no SQL run or migration written.
 - [ ] Ben: exact consent addition, short/long pending wording, success push, terminal wording and token-gap wording. Existing legally operative consent text remains unchanged.
 - [ ] Background execution, cancellation, concurrency, vault cleanup, both-screen pending presentation, success push, existing-connection action guard and live checks remain unfinished. No deployment or publishing.
