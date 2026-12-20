@@ -2,7 +2,7 @@
 // Auth: x-internal-secret (cron) or an is_admin caller (manual run).
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { requireInternalSecret } from '../_shared/internalAuth.ts';
+import { requireInternalSecret, isInternalOrServiceRole } from '../_shared/internalAuth.ts';
 import { geocodeGolfClub } from '../_shared/geocodeGolfClub.ts';
 import { reverseLookup, secondPassGolf, type AnchorCache } from '../_shared/geocodeGolfSecondPass.ts';
 import { runBatch } from './batch.ts';
@@ -18,6 +18,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function authorize(req: Request): Promise<Response | null> {
   if (req.headers.has('x-internal-secret')) return requireInternalSecret(req, corsHeaders);
+  // Brief 228: the service-role key is also an internal caller; admins keep today's path below.
+  if (isInternalOrServiceRole(req)) return null;
   const url = Deno.env.get('SUPABASE_URL');
   const anon = Deno.env.get('SUPABASE_ANON_KEY');
   const token = req.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1];

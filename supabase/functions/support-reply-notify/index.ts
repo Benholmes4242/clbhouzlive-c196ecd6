@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
-import { requireAdmin } from '../_shared/callerAuth.ts';
+import { requireAdminRole } from '../_shared/callerAuth.ts';
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -22,9 +22,10 @@ function escapeHtml(s: string): string {
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  // Brief 228: admins only. The ticket is loaded by id below and the email
-  // goes to the ticket's owner, never to an address from the request.
-  const adminCaller = await requireAdmin(req, corsHeaders);
+  // Brief 228: the roles the admin support inbox accepts today (full, limited
+  // and moderator). The ticket is loaded by id below and the email goes to the
+  // ticket's owner, never to an address from the request.
+  const adminCaller = await requireAdminRole(req, corsHeaders, ["full", "limited", "moderator"]);
   if (adminCaller instanceof Response) return adminCaller;
 
   try {

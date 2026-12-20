@@ -85,10 +85,40 @@ serve(async (req) => {
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
-    const { user_id, outcome, reason, admin_note } = await req.json() as {
-      user_id: string; outcome: Outcome; reason?: string | null; admin_note?: string | null;
+    // Brief 228: a decision is read from the request row by id, never from the
+    // request. Only a badge removal, which has no request row, passes its note.
+    const input = await req.json() as {
+      request_id?: string; user_id?: string; removal?: boolean; reason?: string | null; admin_note?: string | null;
     };
-    if (!user_id || !outcome) return json({ ok: false, error: "Missing fields" }, 400);
+    let user_id: string;
+    let outcome: Outcome;
+    let reason: string | null;
+    let admin_note: string | null;
+    let rowKind: string | null = null;
+    if (input?.removal === true) {
+      if (!input.user_id) return json({ ok: false, error: "Missing fields" }, 400);
+      user_id = input.user_id;
+      outcome = "removed";
+      reason = input.reason ?? null;
+      admin_note = input.admin_note ?? null;
+    } else {
+      if (!input?.request_id) return json({ ok: false, error: "Missing fields" }, 400);
+      const { data: row } = await supabaseAdmin
+        .from("golfer_verification_requests")
+        .select("user_id, status, review_reason, admin_note, kind")
+        .eq("id", input.request_id)
+        .maybeSingle();
+      if (!row) return json({ ok: false, error: "Request not found" }, 404);
+      if (row.status !== "approved" && row.status !== "rejected") {
+        console.warn("[golfer-result-email] request holds no decision; nothing sent", row.status);
+        return json({ ok: true, skipped: "no_decision_on_row" });
+      }
+      user_id = row.user_id as string;
+      outcome = row.status as Outcome;
+      reason = (row.review_reason as string | null) ?? null;
+      admin_note = (row.admin_note as string | null) ?? null;
+      rowKind = (row.kind as string | null) ?? null;
+    }
 
     let recipient: string | null = null;
     try {
@@ -105,8 +135,8 @@ serve(async (req) => {
 
     /* BRIEF 1 §9 — a pro request gets pro-specific copy. The caller passes
        only user_id, so the member's latest request supplies the kind. */
-    let proKind: string | null = null;
-    try {
+    let proKind: string | null = rowKind;
+    if (!proKind) try {
       const { data: reqRow } = await supabaseAdmin
         .from("golfer_verification_requests")
         .select("kind")

@@ -6,6 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
 import { geocodeGolfClub } from '../_shared/geocodeGolfClub.ts';
 import { geocodeClub } from './handler.ts';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -14,6 +15,10 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  // Brief 228 3d: a signed-in member. Coordinates are only ever written where
+  // both are empty (handler.ts and the write below), so nobody can overwrite.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
   const reply = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 

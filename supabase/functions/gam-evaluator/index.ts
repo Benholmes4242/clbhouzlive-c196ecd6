@@ -8,6 +8,8 @@ import { ratePrompt } from "../_shared/pushCopy.ts";
 import { ratePromptSendAfter } from "../_shared/ratePromptSchedule.ts";
 
 import { corsFor } from '../_shared/cors.ts';
+import { isInternalOrServiceRole } from '../_shared/internalAuth.ts';
+import { requireMember, isFullAdmin, forbidden, type Caller } from '../_shared/callerAuth.ts';
 import { assignCompetitionRanks, crownSetDelta } from './legendRanks.ts';
 import { isTenureCategory } from './legendTitles.ts';
 import { resolveAwards, unitBetter, type BestsRow, type ResolvedAward, type UnitCandidate } from './awards.ts';
@@ -67,10 +69,34 @@ Deno.serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  // Brief 228 3a. The server path (scheduled job, other functions) carries the
+  // internal secret or the service-role key and may do everything. Anyone else
+  // must be a signed-in member, checked before anything is read.
+  const trusted = isInternalOrServiceRole(req);
+  let member: Caller | null = null;
+  if (!trusted) {
+    const who = await requireMember(req, corsHeaders);
+    if (who instanceof Response) return who;
+    member = who;
+  }
+
   try {
     let body: any = {};
     if (req.method === "POST") {
       try { body = await req.json(); } catch { body = {}; }
+    }
+
+    if (member) {
+      // The app's one action: refresh the caller's OWN Top 100 milestones. The
+      // member id is always the caller's, from the token; an id in the body is
+      // ignored. Every reset, rebuild, replay, single-round or queue action is
+      // for the server or a full admin only.
+      const ownRefresh = body?.top100_only === true && !body?.replay && !body?.whs_score_id && !body?.action;
+      if (ownRefresh) {
+        const res = await processTop100Only(member.id);
+        return json({ ok: true, top100_only: true, result: res });
+      }
+      if (!(await isFullAdmin(member))) return forbidden(corsHeaders);
     }
 
     // Ping — surfaces the deployed version without touching state.

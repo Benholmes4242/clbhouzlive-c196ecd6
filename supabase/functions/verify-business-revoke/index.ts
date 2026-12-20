@@ -121,7 +121,7 @@ serve(async (req) => {
         headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
         body: {
           business_id,
-          outcome: "rejected",
+          revocation: true,
           admin_note: [cause, admin_note].filter(Boolean).join(" ") || "Your verified badge has been removed.",
           review_reason: REVOCATION_REASONS.includes(reason as never) && !cause ? reason : null,
         },

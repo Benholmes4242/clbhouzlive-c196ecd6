@@ -111,34 +111,57 @@ export async function requireMember(
   return caller;
 }
 
-/** 1c. A panel admin: 401 with no valid user, 403 when not an admin. */
+/** True when the project's own full-admin check (`admin_is_full`, the one
+ * admin_run_cron_job uses) passes for this caller. Asked as the caller, so the
+ * database decides from the token, never from an id we pass. Fails closed. */
+export async function isFullAdmin(caller: Caller): Promise<boolean> {
+  try {
+    const scoped = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: `Bearer ${caller.jwt}` } }, auth: { persistSession: false } },
+    );
+    const { data, error } = await scoped.rpc("admin_is_full");
+    return !error && data === true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** 1c. A FULL admin (Ben's ruling, 20 Dec 2026): 401 with no valid user, 403
+ * for everyone else, moderators and limited admins included. */
 export async function requireAdmin(
   req: Request,
   corsHeaders: Record<string, string>,
 ): Promise<Caller | Response> {
   const caller = await resolveCaller(req);
   if (!caller) return unauthorized(corsHeaders);
-  if (caller.isAnonymous) return forbidden(corsHeaders);
-  if (!(await isPanelAdmin(caller.id)) && !(await hasAdminRole(caller.id))) return forbidden(corsHeaders);
+  if (caller.isAnonymous || !(await isFullAdmin(caller))) return forbidden(corsHeaders);
   return caller;
 }
 
-/** The roles the other admin functions accept ("full", "limited"), unexpired.
- * isPanelAdmin above names an older vocabulary and is left as it was. */
-export const ADMIN_ROLES: readonly string[] = ["full", "limited"];
-async function hasAdminRole(userId: string): Promise<boolean> {
+/** The named exceptions only: a function whose admin screen accepts more than
+ * full admins passes the exact roles that screen accepts. Unexpired rows only. */
+export async function requireAdminRole(
+  req: Request,
+  corsHeaders: Record<string, string>,
+  roles: readonly string[],
+): Promise<Caller | Response> {
+  const caller = await resolveCaller(req);
+  if (!caller) return unauthorized(corsHeaders);
+  if (caller.isAnonymous) return forbidden(corsHeaders);
   const { data, error } = await admin()
     .from("admin_memberships")
     .select("role, expires_at")
-    .eq("user_id", userId)
+    .eq("user_id", caller.id)
     .maybeSingle();
-  if (error || !data) return false;
+  if (error || !data) return forbidden(corsHeaders);
   const expires = data.expires_at ? Date.parse(data.expires_at as string) : null;
-  if (expires !== null && !(expires > Date.now())) return false;
-  return ADMIN_ROLES.includes(data.role as string);
+  if (expires !== null && !(expires > Date.now())) return forbidden(corsHeaders);
+  return roles.includes(data.role as string) ? caller : forbidden(corsHeaders);
 }
 
-/** 1d. The internal secret or service-role key, else a panel admin.
+/** 1d. The internal secret or service-role key, else a full admin.
  * Returns null to proceed, or the refusal to send back. */
 export async function internalOrAdmin(
   req: Request,

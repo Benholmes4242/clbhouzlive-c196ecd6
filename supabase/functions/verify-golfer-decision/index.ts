@@ -44,7 +44,7 @@ export function buildGolferPush(decision: string, isPro: boolean, reason: string
   };
 }
 
-async function notifyGolfer(userId: string, decision: string, isPro: boolean, reason: string | null, note: string | null) {
+async function notifyGolfer(userId: string, decision: string, isPro: boolean, reason: string | null, note: string | null, requestId: string | null = null) {
   const approved = decision === "approved";
   const { title, body } = buildGolferPush(decision, isPro, reason, note);
 
@@ -52,7 +52,11 @@ async function notifyGolfer(userId: string, decision: string, isPro: boolean, re
   try {
     await supabaseAdmin.functions.invoke("send-golfer-verification-result-email", {
         headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
-      body: { user_id: userId, outcome: decision, reason, admin_note: note },
+      // Brief 228: a decision is read from the request row; only a removal,
+      // which has no request row, passes its reason and note.
+      body: requestId
+        ? { request_id: requestId }
+        : { user_id: userId, removal: true, reason, admin_note: note },
     });
   } catch (e) {
     console.error("[golfer-decision] email failed", e);
@@ -161,7 +165,7 @@ serve(async (req) => {
     console.log(`[golfer-decision] ${decision} for ${golferId} by ${adminUserId} (${reason ?? '-'})`);
 
     if (golferId) {
-      notifyGolfer(golferId, decision, isPro, reason ?? null, admin_note ?? null)
+      notifyGolfer(golferId, decision, isPro, reason ?? null, admin_note ?? null, decision === "removed" ? null : (request_id ?? null))
         .catch((e) => console.error("[golfer-decision] notify failed", e));
     }
 

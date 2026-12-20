@@ -137,12 +137,46 @@ serve(async (req) => {
 
 
   try {
-    const payload = (await req.json()) as Payload;
-    const { business_id, outcome, admin_note, review_reason } = payload;
-    if (!business_id || !outcome) {
-      return new Response(JSON.stringify({ ok: false, error: "Missing fields" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // Brief 228: a decision is read from the request row by id, never from the
+    // request. Only a revocation, which has no request row, passes its note,
+    // and it is sent only when the business really is no longer verified.
+    const input = ((await req.json()) || {}) as {
+      request_id?: string; business_id?: string; revocation?: boolean;
+      admin_note?: string | null; review_reason?: string | null;
+    };
+    const reply = (body: unknown, status: number) => new Response(JSON.stringify(body), {
+      status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+    let business_id: string;
+    let outcome: Outcome;
+    let admin_note: string | null;
+    let review_reason: string | null;
+    if (input.revocation === true) {
+      if (!input.business_id) return reply({ ok: false, error: "Missing fields" }, 400);
+      const { data: state } = await supabaseAdmin
+        .from("business_accounts").select("is_verified").eq("id", input.business_id).maybeSingle();
+      if (!state) return reply({ ok: false, error: "Business not found" }, 404);
+      if (state.is_verified) return reply({ ok: true, skipped: "still_verified" }, 200);
+      business_id = input.business_id;
+      outcome = "rejected";
+      admin_note = input.admin_note ?? null;
+      review_reason = input.review_reason ?? null;
+    } else {
+      if (!input.request_id) return reply({ ok: false, error: "Missing fields" }, 400);
+      const { data: row } = await supabaseAdmin
+        .from("business_verification_requests")
+        .select("business_id, status, admin_note, review_reason")
+        .eq("id", input.request_id)
+        .maybeSingle();
+      if (!row) return reply({ ok: false, error: "Request not found" }, 404);
+      if (!["approved", "rejected", "needs_more_info"].includes(row.status as string)) {
+        console.warn("[result-email] request holds no decision; nothing sent", row.status);
+        return reply({ ok: true, skipped: "no_decision_on_row" }, 200);
+      }
+      business_id = row.business_id as string;
+      outcome = row.status as Outcome;
+      admin_note = (row.admin_note as string | null) ?? null;
+      review_reason = (row.review_reason as string | null) ?? null;
     }
 
     const { data: biz } = await supabaseAdmin

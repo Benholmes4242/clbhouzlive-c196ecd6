@@ -1,3 +1,13 @@
+# Brief 228 — every server function checks who is calling
+- [x] Step 1 shared guards (internal/service role, member, admin, escapeHtml, media hosts, upload byte checks).
+- [x] Step 2 internal-only guard + callers send the internal secret (four already-guarded functions left as they were: existing tests pin them).
+- [ ] Ben's rulings: full admins only via admin_is_full; headshot/logo uploaders keep today's roles; support-reply-notify = inbox roles; sportradar-sync admin path and backfill-whs-course-mapping = their admin pages' roles; three admin-button functions keep the admin path.
+- [ ] Result emails: approve/reject/needs-info read from the request row by id; removals and revocations keep the passed note.
+- [ ] Step 3 (gam-evaluator, sportradar-sync, generate-predictions, geocode-club, upsert-live-tournament-post).
+- [ ] Step 4 remaining; Step 5 member functions with ownership; Step 6 small fixes.
+- [ ] New tests for guards and function matrix; deno check; full suite in quarters.
+- [ ] Deploy changed functions; 7a–7g live checks (need sessions/secrets I may not hold); report.
+
 # Brief 227 — first-paint ruling verified
 - [x] Status marks, sheets, owner next-line states and notification paths written; all 73 new focused checks pass; mock-data browser checks at 390/320px completed.
 - [x] Quarters 1–3 preserved in separate commits: 3,785 + 3,849 + 4,144 checks; quarter 3 has two failures in profile106.test.tsx:99 and :102, both "No QueryClient set, use QueryClientProvider to set one".

@@ -101,14 +101,33 @@ serve(async (req) => {
 
 
   try {
-    const payload = (await req.json()) as Payload;
-    const { business_id, outcome, admin_note } = payload || ({} as Payload);
-
-    if (!business_id || !outcome) {
-      return new Response(JSON.stringify({ ok: false, error: "Missing business_id or outcome" }), {
+    // Brief 228: the outcome, note and business are read from the claim row by
+    // id, never from the request.
+    const { request_id } = ((await req.json()) || {}) as { request_id?: string };
+    if (!request_id) {
+      return new Response(JSON.stringify({ ok: false, error: "Missing request_id" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const { data: claim } = await supabaseAdmin
+      .from("course_claim_requests")
+      .select("business_id, status, admin_note")
+      .eq("id", request_id)
+      .maybeSingle();
+    if (!claim) {
+      return new Response(JSON.stringify({ ok: false, error: "Request not found" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!["approved", "rejected", "needs_more_info"].includes(claim.status as string)) {
+      console.warn("[send-course-claim-result-email] request holds no decision; nothing sent", claim.status);
+      return new Response(JSON.stringify({ ok: true, skipped: "no_decision_on_row" }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const business_id = claim.business_id as string;
+    const outcome = claim.status as Outcome;
+    const admin_note = (claim.admin_note as string | null) ?? null;
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     if (!resendApiKey) {

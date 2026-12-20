@@ -3,6 +3,7 @@ import { resolveTimezone } from '../_shared/countryTimezoneMap.ts'
 import { roundStarted } from '../_shared/roundState.ts'
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 import { logSportradarCall } from '../_shared/sportradarCallLog.ts';
 import { gateInternalAction } from './internalActions.ts';
 import { backfillMissingLeaderboards } from './missingLeaderboards.ts';
@@ -113,6 +114,13 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Brief 228 3b. Every action below sits behind this one check: the server
+  // (internal secret or service-role key) or a full admin, the role the admin
+  // Content page's Tour tab requires. The two maintenance actions keep their
+  // own stricter internal-secret gate further down.
+  const callerDenied = await internalOrAdmin(req, corsHeaders);
+  if (callerDenied) return callerDenied;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

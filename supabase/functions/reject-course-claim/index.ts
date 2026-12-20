@@ -96,7 +96,7 @@ serve(async (req) => {
     supabaseAdmin.functions
       .invoke("send-course-claim-result-email", {
         headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
-        body: { business_id: request.business_id, outcome: "rejected", admin_note: admin_notes },
+        body: { request_id: request.id },
       })
       .catch((e) => console.error("[reject-course-claim] result-email failed", e));
 

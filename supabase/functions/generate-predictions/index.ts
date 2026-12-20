@@ -1,4 +1,6 @@
 import { corsFor } from '../_shared/cors.ts';
+import { isInternalOrServiceRole } from '../_shared/internalAuth.ts';
+import { requireMember, isFullAdmin } from '../_shared/callerAuth.ts';
 /**
  * Generate AI-powered tournament predictions using Consensus Engine V2
  * 
@@ -84,6 +86,41 @@ serve(async (req) => {
   console.log('[generate-predictions] version=2026-10-22-picks-lock-at-first-tee');
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Brief 228 3c. Generation costs money, so it runs only for the server
+  // (internal secret or service-role key) or a full admin. A signed-in member
+  // may only READ what is already stored, and can never start a generation.
+  const trusted = isInternalOrServiceRole(req);
+  if (!trusted) {
+    const member = await requireMember(req, corsHeaders);
+    if (member instanceof Response) return member;
+    if (!(await isFullAdmin(member))) {
+      let wanted: unknown = null;
+      try { wanted = (await req.json())?.tournamentId ?? null; } catch { /* no body */ }
+      if (typeof wanted !== 'string' || !/^[0-9a-f-]{36}$/i.test(wanted)) {
+        return new Response(JSON.stringify({ error: 'tournamentId required' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const reader = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      const { data: stored } = await reader
+        .from('ai_predictions')
+        .select('*')
+        .eq('tournament_id', wanted)
+        .order('generated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return new Response(
+        JSON.stringify({
+          success: true,
+          cached: true,
+          tournament: { id: wanted },
+          predictions: stored ? formatStoredPredictions(stored) : null,
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
   }
 
   try {
