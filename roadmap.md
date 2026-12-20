@@ -12,6 +12,7 @@
 - [x] Four passing quarter records recovered and committed separately after the run; they were not committed between quarters as required. Report: .lovable/reports/connect-ladder/report.md.
 - [x] Ben ruled at 20:26 UTC: session waits 2/5/15/25 seconds, expressed as approximate elapsed retries at 2/7/22/47 seconds. Background offsets alone use the original attempt; current waits already match.
 - [x] Ben ruled at 20:27 UTC: fourteen retries plus the original tap, fifteen attempts total. Keep all four session and ten background rungs.
+- [x] Ben ruled at 21:05 UTC: keep the signed-off in-progress screen headed “Pulling your record.”; “Connecting your handicap…” is reserved for a short status later.
 - [ ] Before release: correct the unwired background gate's 14.4-hour allowance to the ruled twelve-hour end and add a regression; reconcile it with the final-rung ruling.
 - [ ] Ben: supply the pending-connect store/attempt-column definitions and current consent-table definition/error; no SQL run or migration written.
 - [ ] Ben: exact consent addition, short/long pending wording, success push, terminal wording and token-gap wording. Existing legally operative consent text remains unchanged.
