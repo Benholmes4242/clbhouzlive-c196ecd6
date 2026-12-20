@@ -7,10 +7,12 @@
 - [x] Shared sign-in helper: getClaims did not exist on the pinned client and refused every signed-in caller. Now getUser(jwt); 39 functions redeployed 21:23; public-key callers still get 401. Signed-in success NOT verified from here.
 - [x] Consent line for background retries added, off until they run. Connect wording settled in the 21:00 reply.
 - [ ] Ben: run the database-writers listing, then the type check constraint (sent in chat). Email and push still not wired.
-- [ ] Report to Ben: echo-intelligence-v2 pins a client without getClaims too (Echo is retired); connect retry rows name three columns that do not exist (connect-whs/index.ts:267, pinned by connectLadder.test.ts:107).
+- [x] Reported to Ben: echo-intelligence-v2 pins a client without getClaims too (Echo is retired); connect retry rows name three columns that do not exist (connect-whs/index.ts:267, pinned by connectLadder.test.ts:107).
 - [x] Connect first-tap quarter 2 saved separately: 3,944 passed / 1 failed / 303 files; quarters 3–4 not run.
 - [x] Connect first-tap quarter 1: 3,839 tests / 303 files / 0 failures; save and commit before quarter 2.
 - [x] Complete suite after all edits: 16,081 tests / 1,212 files / 0 failing (3,839 + 3,945 + 4,155 + 4,142), against 16,038 / 1,209. +43 in three new files, no existing test changed. Quarters committed separately.
+
+- [x] Latest complete suite: 16,094 tests / 1,213 files / 0 failures; +13 solely in threeThings2117.test.ts against 16,081 / 1,212. Earlier +16 claim corrected. Runner final condition caused exit 1, not tests. Records recovered in four separate commits after the run; inter-part persistence exception disclosed. Explicit typecheck passes.
 
 # Connect-flow retry brief — release held
 - [x] In-session retries written; 19 new checks and 81 focused checks passed. Full suite: 16,038 tests / 1,209 files / 0 failures, against 16,019 / 1,208. No existing tests changed.
@@ -20,7 +22,8 @@
 - [x] Ben ruled at 21:05 UTC: keep the signed-off in-progress screen headed “Pulling your record.”; “Connecting your handicap…” is reserved for a short status later.
 - [x] Background gate corrected to the ruled twelve-hour end with a regression (connectReply2100.test.ts, 7 checks): the 12-hour rung is scheduled on or before the cap and never after it.
 - [ ] Ben: supply the pending-connect store/attempt-column definitions and current consent-table definition/error; no SQL run or migration written.
-- [ ] Ben: exact consent addition, short/long pending wording, success push, terminal wording and token-gap wording. Existing legally operative consent text remains unchanged.
+- [x] Ben supplied all consent/pending/success/terminal/token-gap wording; constants and disabled consent addition written. Existing legally operative consent text remains unchanged.
+- [ ] Ben: confirm whether the background addition must be included in the consent record, and authorise changing the invalid retry insert plus its protecting assertion.
 - [ ] Background execution, cancellation, concurrency, vault cleanup, both-screen pending presentation, success push, existing-connection action guard and live checks remain unfinished. No deployment or publishing.
 
 # Brief 228 — every server function checks who is calling
