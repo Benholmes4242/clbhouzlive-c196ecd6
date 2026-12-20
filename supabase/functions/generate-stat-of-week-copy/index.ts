@@ -14,6 +14,7 @@ import { serve } from 'https://deno.land/std@0.192.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 // ── 13 categories — title bible (kept in lockstep with frontend constants) ──
 interface CategorySpec {
   key: string;
@@ -297,6 +298,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: admins only (and the internal secret, for a scheduled job). Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
 
   try {
     const SUPABASE_URL = Deno.env.get('SUPABASE_URL');

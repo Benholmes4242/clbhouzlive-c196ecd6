@@ -642,6 +642,7 @@ export default function VerificationFlowSheet({
         .invoke('send-business-verification-email', {
           body: {
             profileId: user?.id ?? null,
+            businessId,
             businessName: business?.name ?? null,
             businessCategory: business?.category ?? null,
             businessLocation: business?.location ?? null,

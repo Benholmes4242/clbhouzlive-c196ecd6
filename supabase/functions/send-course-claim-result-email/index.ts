@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -63,7 +64,7 @@ function renderEmail(opts: { outcome: Outcome; businessName: string; adminNote?:
       text: `Your course claim for ${businessName} has been approved. It's now linked on clbhouz.\n\nView your profile: ${profileUrl}`,
       html: shell(`
         <h2 style="margin:0 0 8px;color:#0f172a;">Course claim approved 🎉</h2>
-        <p style="margin:0 0 16px;color:#334155;">Your course claim for <strong>${businessName}</strong> has been approved and the course is now linked to your business on clbhouz.</p>
+        <p style="margin:0 0 16px;color:#334155;">Your course claim for <strong>${escapeHtml(businessName)}</strong> has been approved and the course is now linked to your business on clbhouz.</p>
         <a class="cta" href="${profileUrl}">View your profile</a>
       `),
     };
@@ -74,7 +75,7 @@ function renderEmail(opts: { outcome: Outcome; businessName: string; adminNote?:
       text: `We've reviewed your course claim for ${businessName} and weren't able to approve it.\n\n${adminNote ? `Reason: ${adminNote}\n\n` : ""}You can submit a new claim with updated details.`,
       html: shell(`
         <h2 style="margin:0 0 8px;color:#0f172a;">Course claim update</h2>
-        <p style="margin:0 0 12px;color:#334155;">We've reviewed your course claim for <strong>${businessName}</strong> and weren't able to approve it at this time.</p>
+        <p style="margin:0 0 12px;color:#334155;">We've reviewed your course claim for <strong>${escapeHtml(businessName)}</strong> and weren't able to approve it at this time.</p>
         ${adminNote ? `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px;margin:12px 0;color:#7c2d12;"><strong>Reason</strong><br/>${escapeHtml(adminNote)}</div>` : ""}
         <p style="margin:0;color:#334155;">You can submit a new claim with updated details.</p>
       `),
@@ -85,7 +86,7 @@ function renderEmail(opts: { outcome: Outcome; businessName: string; adminNote?:
     text: `Thanks for your course claim for ${businessName}. We need a bit more before we can approve it.\n\n${adminNote ? `What we need: ${adminNote}\n` : ""}`,
     html: shell(`
       <h2 style="margin:0 0 8px;color:#0f172a;">More information needed</h2>
-      <p style="margin:0 0 12px;color:#334155;">Thanks for your course claim for <strong>${businessName}</strong>. We need a bit more before we can approve it.</p>
+      <p style="margin:0 0 12px;color:#334155;">Thanks for your course claim for <strong>${escapeHtml(businessName)}</strong>. We need a bit more before we can approve it.</p>
       ${adminNote ? `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px;margin:12px 0;color:#7c2d12;"><strong>What we need</strong><br/>${escapeHtml(adminNote)}</div>` : ""}
     `),
   };
@@ -94,6 +95,10 @@ function renderEmail(opts: { outcome: Outcome; businessName: string; adminNote?:
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   try {
     const payload = (await req.json()) as Payload;

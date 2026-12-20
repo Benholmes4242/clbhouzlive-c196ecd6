@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
 import { REVIEW_REASON_APPLICANT } from '../_shared/verificationReviewReasons.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -73,7 +74,7 @@ Your verified badge is now live across your profile, posts and reviews.
 View your profile: ${profileUrl}`,
       html: shell(`
         <h2 style="margin:0 0 8px;color:#0f172a;">You're verified 🎉</h2>
-        <p style="margin:0 0 16px;color:#334155;"><strong>${businessName}</strong> is now verified on clbhouz. Your badge is live across your profile, posts and reviews.</p>
+        <p style="margin:0 0 16px;color:#334155;"><strong>${escapeHtml(businessName)}</strong> is now verified on clbhouz. Your badge is live across your profile, posts and reviews.</p>
         <a class="cta" href="${profileUrl}">View your profile</a>
       `),
     };
@@ -87,7 +88,7 @@ View your profile: ${profileUrl}`,
 ${reasonText}${adminNote ? `From the reviewer: ${adminNote}\n\n` : ""}You can update your details and reapply: ${verificationUrl}`,
       html: shell(`
         <h2 style="margin:0 0 8px;color:#0f172a;">Verification update</h2>
-        <p style="margin:0 0 12px;color:#334155;">We've reviewed your verification request for <strong>${businessName}</strong> and weren't able to approve it at this time.</p>
+        <p style="margin:0 0 12px;color:#334155;">We've reviewed your verification request for <strong>${escapeHtml(businessName)}</strong> and weren't able to approve it at this time.</p>
         ${reasonHtml}
         ${adminNote ? `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px;margin:12px 0;color:#7c2d12;"><strong>From the reviewer</strong><br/>${escapeHtml(adminNote)}</div>` : ""}
         <a class="cta" href="${verificationUrl}">Update and reapply</a>
@@ -102,7 +103,7 @@ ${reasonText}${adminNote ? `From the reviewer: ${adminNote}\n\n` : ""}You can up
 ${reasonText}${adminNote ? `What we need: ${adminNote}\n\n` : ""}Continue your request: ${verificationUrl}`,
     html: shell(`
       <h2 style="margin:0 0 8px;color:#0f172a;">More information needed</h2>
-      <p style="margin:0 0 12px;color:#334155;">Thanks for your verification request for <strong>${businessName}</strong>. We need a bit more before we can approve it.</p>
+      <p style="margin:0 0 12px;color:#334155;">Thanks for your verification request for <strong>${escapeHtml(businessName)}</strong>. We need a bit more before we can approve it.</p>
       ${reasonHtml}
       ${adminNote ? `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px;margin:12px 0;color:#7c2d12;"><strong>What we need</strong><br/>${escapeHtml(adminNote)}</div>` : ""}
       <a class="cta" href="${verificationUrl}">Continue your request</a>
@@ -130,6 +131,10 @@ function shell(inner: string) {
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   try {
     const payload = (await req.json()) as Payload;
@@ -175,7 +180,7 @@ serve(async (req) => {
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     if (!resendApiKey) {
-      console.log("[result-email] RESEND_API_KEY not set, would send to", recipient, subject);
+      console.log("[result-email] RESEND_API_KEY not set; email not sent");
       return new Response(JSON.stringify({ ok: true, skipped: "no_resend_key" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

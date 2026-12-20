@@ -4,6 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { objectPath, s3Encode, objectName } from './s3Encode.ts';
+import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 // Tour code -> R2 folder name mapping (matches playerHeadshot.ts)
 const TOUR_FOLDER: Record<string, string> = {
   pga: 'PGA Tour',
@@ -150,6 +151,14 @@ serve(async (req) => {
       const oldTourCode = formData.get('oldTourCode') as string | null;
 
       if (!file || !playerName) throw new Error('file and playerName required');
+      const fileContent = await file.arrayBuffer();
+      // Brief 228: jpeg, png or webp only, 5 MB at most, judged on the bytes received.
+      const headshotCheck = checkImageBytes(new Uint8Array(fileContent), ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES);
+      if (!headshotCheck.ok) {
+        return new Response(JSON.stringify({ error: headshotCheck.error }), {
+          status: headshotCheck.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
       const normalizedTourCode = typeof tourCode === 'string' ? tourCode.toLowerCase() : '';
       if (refuseRetiredTour('manage-player-headshot', normalizedTourCode)) throw new Error('Tour retired');
@@ -165,8 +174,6 @@ serve(async (req) => {
         await fetch(oldDeleteUrl, { method: 'DELETE', headers: delHeaders }).catch(() => {});
       }
 
-      // Convert to webp by just uploading as-is (the file should ideally be webp, but we accept any image)
-      const fileContent = await file.arrayBuffer();
 
       const uploadPath = objectPath(bucket, folder, playerName);
       const uploadUrl = `https://${accountId}.r2.cloudflarestorage.com${uploadPath}`;

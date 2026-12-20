@@ -2,36 +2,22 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember } from '../_shared/callerAuth.ts';
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Brief 228: a signed-in member (never a guest or the public app key),
+  // identified before anything is read.
+  const user = await requireMember(req, corsHeaders, { allowGuest: false });
+  if (user instanceof Response) return user;
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Get the user from the Authorization header
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "No authorization header" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Verify the user's JWT
-    const token = authHeader.replace("Bearer ", "");
-    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
-    
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: "Invalid token" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
 
     let body: any = {};
     try {
@@ -66,6 +52,29 @@ serve(async (req) => {
 
     console.log(`Processing decision: ${decision} for request: ${request_id} by user: ${user.id}`);
 
+    // Brief 228: the caller's rights are checked BEFORE any request detail is
+    // read or returned. Only the business id is read first, and a missing
+    // request and a request the caller may not decide answer the same way.
+    const refused = () => new Response(JSON.stringify({ error: "You are not authorized to decide on this request" }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+    const { data: scope } = await supabase
+      .from("business_access_requests")
+      .select("business_id")
+      .eq("id", request_id)
+      .maybeSingle();
+    if (!scope) return refused();
+
+    const { data: membership, error: membershipError } = await supabase
+      .from("business_members")
+      .select("role")
+      .eq("business_id", scope.business_id)
+      .eq("user_profile_id", user.id)
+      .maybeSingle();
+    const allowedRoles = ["owner", "admin", "primary_manager", "manager"];
+    if (membershipError || !membership || !allowedRoles.includes(membership.role)) return refused();
+
     // Load the request
     const { data: request, error: requestError } = await supabase
       .from("business_access_requests")
@@ -96,30 +105,6 @@ serve(async (req) => {
         requester_id: request.requester_user_profile_id
       }), {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Check caller is allowed to decide (must be business admin/owner/manager)
-    const { data: membership, error: membershipError } = await supabase
-      .from("business_members")
-      .select("role")
-      .eq("business_id", request.business_id)
-      .eq("user_profile_id", user.id)
-      .single();
-
-    if (membershipError || !membership) {
-      console.error("Caller not a member:", membershipError);
-      return new Response(JSON.stringify({ error: "You are not authorized to decide on this request" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const allowedRoles = ["owner", "admin", "primary_manager", "manager"];
-    if (!allowedRoles.includes(membership.role)) {
-      return new Response(JSON.stringify({ error: "Your role does not allow approving/declining requests" }), {
-        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

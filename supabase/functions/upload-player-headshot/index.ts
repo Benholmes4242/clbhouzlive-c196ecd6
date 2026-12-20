@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
+import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -149,6 +150,13 @@ serve(async (req) => {
 
       console.log('📁 Uploading player headshot (name mode):', { playerName, tourCode, r2Key, fileSize: file.size });
       const fileContent = await file.arrayBuffer();
+      // Brief 228: jpeg, png or webp only, 5 MB at most, judged on the bytes received.
+      const nameModeCheck = checkImageBytes(new Uint8Array(fileContent), ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES);
+      if (!nameModeCheck.ok) {
+        return new Response(JSON.stringify({ error: nameModeCheck.error }), {
+          status: nameModeCheck.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
       const encodedKey = r2Key.split('/').map(s => encodeURIComponent(s)).join('/');
 
       const uploadResponse = await signAndFetch(
@@ -174,11 +182,18 @@ serve(async (req) => {
     const file = formData.get('file') as File;
     if (!file || !playerId) throw new Error('Missing required parameters: file or playerId');
 
-    const fileExtension = file.name.split('.').pop() || 'webp';
+    const fileContent = await file.arrayBuffer();
+    // Brief 228: jpeg, png or webp only, 5 MB at most, judged on the bytes received.
+    const idModeCheck = checkImageBytes(new Uint8Array(fileContent), ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES);
+    if (!idModeCheck.ok) {
+      return new Response(JSON.stringify({ error: idModeCheck.error }), {
+        status: idModeCheck.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const fileExtension = idModeCheck.type === 'image/jpeg' ? 'jpg' : idModeCheck.type === 'image/png' ? 'png' : 'webp';
     const fullPath = `player-headshots/${playerId}.${fileExtension}`;
 
     console.log('📁 Uploading player headshot:', { playerId, fullPath, fileSize: file.size });
-    const fileContent = await file.arrayBuffer();
 
     // Upload to R2 using the main bucket (existing behavior)
     const uploadUrl = `https://${r2AccountId}.r2.cloudflarestorage.com/${r2Bucket}/${fullPath}`;
@@ -215,7 +230,7 @@ serve(async (req) => {
         'x-amz-content-sha256': contentHashHex,
         'x-amz-date': amzDateTime,
         'Authorization': authorizationHeader,
-        'Content-Type': file.type || 'image/webp',
+        'Content-Type': idModeCheck.type,
       },
       body: fileContent,
     });

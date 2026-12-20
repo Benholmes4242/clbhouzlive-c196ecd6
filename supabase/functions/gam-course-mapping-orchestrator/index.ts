@@ -603,6 +603,7 @@ async function invokeFn(
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${serviceKey}`,
+      "x-internal-secret": Deno.env.get("INTERNAL_FN_SECRET") ?? "",
     },
     body: JSON.stringify(body),
   });

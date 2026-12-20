@@ -118,6 +118,7 @@ serve(async (req) => {
     const cause = REVOCATION_REASON_LABEL[reason] ?? null;
     supabaseAdmin.functions
       .invoke("send-business-verification-result-email", {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
         body: {
           business_id,
           outcome: "rejected",

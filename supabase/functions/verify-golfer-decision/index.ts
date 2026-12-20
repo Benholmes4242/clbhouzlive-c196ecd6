@@ -51,6 +51,7 @@ async function notifyGolfer(userId: string, decision: string, isPro: boolean, re
   // Email, if we can resolve one. A missing address must not fail the decision.
   try {
     await supabaseAdmin.functions.invoke("send-golfer-verification-result-email", {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
       body: { user_id: userId, outcome: decision, reason, admin_note: note },
     });
   } catch (e) {

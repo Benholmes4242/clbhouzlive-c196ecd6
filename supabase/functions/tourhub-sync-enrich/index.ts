@@ -4,6 +4,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 // Module scope: helpers below the handler spread this, so it must NOT be
 // handler-scoped. Reassigned per request as the first line of the handler.
@@ -29,7 +30,8 @@ async function callFn(path: string, query: Record<string, string>) {
   console.log(`[sync-enrich] Calling: ${url.toString()}`);
   const resp = await fetch(url.toString(), {
     method: "GET",
-    headers: { "content-type": "application/json" },
+    // Brief 228: the functions this calls accept the internal secret only.
+    headers: { "content-type": "application/json", "x-internal-secret": Deno.env.get("INTERNAL_FN_SECRET") ?? "" },
   });
   const data = await resp.json().catch(() => ({}));
   return { ok: resp.ok, status: resp.status, data };
@@ -40,6 +42,10 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   console.log("[sync-enrich] Starting daily enrichment job");
   

@@ -4,6 +4,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
+import { isAllowedMediaUrl, fetchAllowedMedia } from '../_shared/mediaUrl.ts';
 
 // Module scope: helpers below the handler spread this, so it must NOT be
 // handler-scoped. Reassigned per request as the first line of the handler.
@@ -31,6 +33,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: admins only (and the internal secret, for a scheduled job). Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
 
   try {
     const { mediaUrl, bucketName, originalPath, options }: {
@@ -40,6 +46,12 @@ serve(async (req) => {
       options: CompressionOptions;
     } = await req.json();
 
+    // Brief 228: only files on our own media hosts, checked before any request.
+    if (!isAllowedMediaUrl(mediaUrl)) {
+      return new Response(JSON.stringify({ error: 'Media address not allowed' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     console.log(`🎬 Starting smart compression for ${options.type}:`, mediaUrl);
 
     if (options.type === 'image') {
@@ -82,7 +94,7 @@ async function compressImage(
   });
 
   // Fetch the original image
-  const response = await fetch(mediaUrl);
+  const response = await fetchAllowedMedia(mediaUrl);
   if (!response.ok) {
     throw new Error(`Failed to fetch image: ${response.statusText}`);
   }
@@ -184,7 +196,7 @@ async function compressVideo(
   });
 
   // Fetch the original video
-  const response = await fetch(mediaUrl);
+  const response = await fetchAllowedMedia(mediaUrl);
   if (!response.ok) {
     throw new Error(`Failed to fetch video: ${response.statusText}`);
   }

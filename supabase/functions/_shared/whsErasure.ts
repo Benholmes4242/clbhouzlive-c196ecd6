@@ -306,7 +306,7 @@ export async function rebuildCourseRecords(
     for (const part of chunk(courseIds, RECOMPUTE_COURSE_CHUNK)) {
       const res = await doFetch(`${opts.supabaseUrl}/functions/v1/gam-evaluator`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${opts.serviceKey}` },
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '', 'Content-Type': 'application/json', Authorization: `Bearer ${opts.serviceKey}` },
         body: JSON.stringify({ action: 'recompute_course_legends', course_ids: part, apply: true, silent: true, reason }),
       });
       if (!res.ok) throw new Error(`recompute_course_legends answered ${res.status}`);

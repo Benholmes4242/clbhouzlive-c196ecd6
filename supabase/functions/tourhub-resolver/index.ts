@@ -66,7 +66,8 @@ async function callFn(path: string, query: Record<string, string>) {
   console.log(`[tourhub-resolver] Calling function: ${url.toString()}`);
   const resp = await fetch(url.toString(), {
     method: "GET",
-    headers: { "content-type": "application/json" },
+    // Brief 228: the functions this calls accept the internal secret only.
+    headers: { "content-type": "application/json", "x-internal-secret": Deno.env.get("INTERNAL_FN_SECRET") ?? "" },
   });
   const data = await resp.json().catch(() => ({}));
   return { ok: resp.ok, status: resp.status, data };

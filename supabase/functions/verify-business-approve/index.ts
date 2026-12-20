@@ -177,6 +177,7 @@ serve(async (req) => {
     // Fire-and-forget result email (best-effort; never block approval)
     supabaseAdmin.functions
       .invoke("send-business-verification-result-email", {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
         body: { business_id: request.business_id, outcome: "approved", admin_note: admin_notes ?? null },
       })
       .catch((e) => console.error("[approve] result-email failed", e));

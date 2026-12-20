@@ -28,6 +28,7 @@ import { corsFor } from '../_shared/cors.ts';
  */
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { refuseRetiredTour } from "../_shared/tourRetirement.ts";
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 type TourCode = "lpga" | "pgad" | "champ";
 
@@ -271,6 +272,10 @@ async function runTour(supabase: SupabaseClient, tour: TourCode, year: number) {
 Deno.serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get("Origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
   try {
     const body = await req.json().catch(() => ({}));
     const all: TourCode[] = ["lpga", "pgad", "champ"];

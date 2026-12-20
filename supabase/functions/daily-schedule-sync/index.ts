@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { corsFor } from '../_shared/cors.ts';
 import { logSportradarCall } from '../_shared/sportradarCallLog.ts';
 import { activeTournamentRows, activeSyncTours } from '../_shared/tourRetirement.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 /**
  * Daily Schedule Sync - Syncs tournament schedules and final leaderboards for ALL major tours
  * Runs at 6 AM UTC daily via pg_cron
@@ -58,6 +59,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   try {
     const YEARS_TO_SYNC = yearsToSync(); // per run, so a warm instance crosses New Year correctly
@@ -128,7 +133,7 @@ Deno.serve(async (req) => {
           // Call the sportradar-sync function internally
           const response = await fetch(`${supabaseUrl}/functions/v1/sportradar-sync`, {
             method: 'POST',
-            headers: {
+            headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${supabaseServiceKey}`,
             },

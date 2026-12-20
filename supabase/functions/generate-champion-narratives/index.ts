@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +69,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: admins only (and the internal secret, for a scheduled job). Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
 
   try {
     const today = new Date().toISOString().split('T')[0];

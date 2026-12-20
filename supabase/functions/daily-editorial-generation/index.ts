@@ -15,6 +15,7 @@ import { serve } from 'https://deno.land/std@0.192.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 type TimeFilter = 'seasonal' | 'all_time';
 type Surface = 'global' | 'courses' | 'handicap';
 
@@ -610,6 +611,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   try {
     const supabase = createClient(

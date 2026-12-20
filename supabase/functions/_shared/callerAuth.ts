@@ -13,11 +13,14 @@
 // shared secret and asymmetric signing keys.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { isInternalOrServiceRole } from "./internalAuth.ts";
 
 export interface Caller {
   id: string;
   email?: string;
   jwt: string;
+  /** True for a guest (anonymous) session, read from the is_anonymous claim. */
+  isAnonymous?: boolean;
 }
 
 function admin() {
@@ -45,7 +48,12 @@ export async function resolveCaller(req: Request): Promise<Caller | null> {
     const { data, error } = await client.auth.getClaims(jwt);
     const sub = data?.claims?.sub as string | undefined;
     if (error || !sub) return null;
-    return { id: sub, email: (data?.claims?.email as string | undefined) ?? undefined, jwt };
+    return {
+      id: sub,
+      email: (data?.claims?.email as string | undefined) ?? undefined,
+      jwt,
+      isAnonymous: (data?.claims as Record<string, unknown> | undefined)?.is_anonymous === true,
+    };
   } catch (_) {
     return null;
   }
@@ -83,4 +91,60 @@ export async function isPanelAdmin(userId: string): Promise<boolean> {
     return false;
   }
   return !!data && ["super_admin", "admin", "moderator"].includes(data.role as string);
+}
+
+// ---------------------------------------------------------------------------
+// Brief 228 guards. Each is called straight after the CORS preflight, before
+// any read, write or outbound call, on every code path.
+// ---------------------------------------------------------------------------
+
+/** 1b. A signed-in member, or a 401. `allowGuest: false` refuses guest sessions.
+ * The public app key is not a member: it carries no `sub`. */
+export async function requireMember(
+  req: Request,
+  corsHeaders: Record<string, string>,
+  opts: { allowGuest?: boolean } = {},
+): Promise<Caller | Response> {
+  const caller = await resolveCaller(req);
+  if (!caller) return unauthorized(corsHeaders);
+  if (opts.allowGuest === false && caller.isAnonymous) return unauthorized(corsHeaders);
+  return caller;
+}
+
+/** 1c. A panel admin: 401 with no valid user, 403 when not an admin. */
+export async function requireAdmin(
+  req: Request,
+  corsHeaders: Record<string, string>,
+): Promise<Caller | Response> {
+  const caller = await resolveCaller(req);
+  if (!caller) return unauthorized(corsHeaders);
+  if (caller.isAnonymous) return forbidden(corsHeaders);
+  if (!(await isPanelAdmin(caller.id)) && !(await hasAdminRole(caller.id))) return forbidden(corsHeaders);
+  return caller;
+}
+
+/** The roles the other admin functions accept ("full", "limited"), unexpired.
+ * isPanelAdmin above names an older vocabulary and is left as it was. */
+export const ADMIN_ROLES: readonly string[] = ["full", "limited"];
+async function hasAdminRole(userId: string): Promise<boolean> {
+  const { data, error } = await admin()
+    .from("admin_memberships")
+    .select("role, expires_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error || !data) return false;
+  const expires = data.expires_at ? Date.parse(data.expires_at as string) : null;
+  if (expires !== null && !(expires > Date.now())) return false;
+  return ADMIN_ROLES.includes(data.role as string);
+}
+
+/** 1d. The internal secret or service-role key, else a panel admin.
+ * Returns null to proceed, or the refusal to send back. */
+export async function internalOrAdmin(
+  req: Request,
+  corsHeaders: Record<string, string>,
+): Promise<Response | null> {
+  if (isInternalOrServiceRole(req)) return null;
+  const admin = await requireAdmin(req, corsHeaders);
+  return admin instanceof Response ? admin : null;
 }

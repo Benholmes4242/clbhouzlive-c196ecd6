@@ -23,6 +23,7 @@ import { chunkRows, readAllRows, writeChangedRows, type SyncRow } from '../_shar
 import { getTourSlug } from '../_shared/tourSlug.ts'
 import { createTournamentPatchQueue, writeTournamentPatches, tournamentRunSummary, recordTournamentWriteFailure, type TournamentPatch } from './tournamentWrites.ts';
 import { LIVE_POLL_STATUSES, STALE_AUTO_CLOSE_STATUSES, CLOSED_FEED_STATUSES, statusToWrite, soleWinnerSrId, shouldDateClose, dateClosePayload } from './liveStatus.ts'
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 const getAccessLevel = () => Deno.env.get('SPORTRADAR_ACCESS_LEVEL') || 'production';
 const getTourBaseUrl = (tour: string = 'pga') =>
@@ -73,6 +74,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   const startTime = Date.now();
 
@@ -217,7 +222,7 @@ Deno.serve(async (req) => {
             for (const roundNumber of [1, 2]) {
               await fetch(syncUrl, {
                 method: 'POST',
-                headers: {
+                headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
                   'Authorization': `Bearer ${supabaseServiceKey}`,
                   'Content-Type': 'application/json',
                 },
@@ -272,7 +277,7 @@ Deno.serve(async (req) => {
           const genUrl = `${supabaseUrl}/functions/v1/generate-predictions`;
           await fetch(genUrl, {
             method: 'POST',
-            headers: {
+            headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
               'Authorization': `Bearer ${supabaseServiceKey}`,
               'Content-Type': 'application/json',
             },
@@ -477,7 +482,7 @@ async function syncTournament(
       const syncUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/sportradar-sync`;
       await fetch(syncUrl, {
         method: 'POST',
-        headers: {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
           'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
           'Content-Type': 'application/json',
         },
@@ -507,7 +512,7 @@ async function syncTournament(
       const syncUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/sportradar-sync`;
       await fetch(syncUrl, {
         method: 'POST',
-        headers: {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
           'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
           'Content-Type': 'application/json',
         },
@@ -538,7 +543,7 @@ async function syncTournament(
       const syncUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/sportradar-sync`;
       await fetch(syncUrl, {
         method: 'POST',
-        headers: {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
           'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
           'Content-Type': 'application/json',
         },
@@ -597,7 +602,7 @@ async function syncTournament(
           const syncUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/sportradar-sync`;
           await fetch(syncUrl, {
             method: 'POST',
-            headers: {
+            headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
               'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
               'Content-Type': 'application/json',
             },
@@ -622,7 +627,7 @@ async function syncTournament(
           const syncUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/sportradar-sync`;
           await fetch(syncUrl, {
             method: 'POST',
-            headers: {
+            headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
               'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
               'Content-Type': 'application/json',
             },
@@ -762,7 +767,7 @@ async function checkAndTriggerRoundComplete(
 
     const response = await fetch(`${supabaseUrl}/functions/v1/tournament-round-complete`, {
       method: 'POST',
-      headers: {
+      headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${supabaseServiceKey}`,
       },

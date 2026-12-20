@@ -3,12 +3,17 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: admins only (and the internal secret, for a scheduled job). Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
 
   try {
     const { bucketName = 'clbhouz-media' } = await req.json().catch(() => ({}));

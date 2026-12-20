@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.0";
 
 import { corsFor } from '../_shared/cors.ts';
 import { forbidden, resolveCaller, unauthorized } from '../_shared/callerAuth.ts';
+import { escapeHtml } from '../_shared/escapeHtml.ts';
 
 const APP_URL = Deno.env.get("APP_URL") || "https://www.clbhouz.co.uk";
 
@@ -122,13 +123,13 @@ serve(async (req) => {
 <body>
   <div class="wrap">
     <div class="header">
-      ${business?.logo_url ? `<img src="${business.logo_url}" class="logo" alt="${businessName}" />` : ''}
+      ${business?.logo_url ? `<img src="${escapeHtml(business.logo_url)}" class="logo" alt="${escapeHtml(businessName)}" />` : ''}
       <h2 style="margin:12px 0 0; font-size:19px; letter-spacing:-0.01em;">You're invited</h2>
     </div>
     <div class="body">
-      <p><strong>${inviterName}</strong> invited you to join <strong>${businessName}</strong> on clbhouz as <span class="role">${roleLabel}</span>.</p>
+      <p><strong>${escapeHtml(inviterName)}</strong> invited you to join <strong>${escapeHtml(businessName)}</strong> on clbhouz as <span class="role">${escapeHtml(roleLabel)}</span>.</p>
       <p>Tap the button below to accept and join the team.</p>
-      <p style="text-align:center;"><a href="${acceptUrl}" class="cta">Accept invite</a></p>
+      <p style="text-align:center;"><a href="${escapeHtml(acceptUrl)}" class="cta">Accept invite</a></p>
       <p class="muted">This link expires on ${new Date(invite.expires_at).toDateString()}. If you didn't expect this, you can ignore this email.</p>
     </div>
   </div>

@@ -42,6 +42,7 @@ import { recordRankingsFailure } from './failureAlert.ts';
 
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 /** The tour's path on europeantour.com, whose rankings page is the source. */
 const TOUR_FEED: Record<string, { brand: string; tourCode: string }> = {
@@ -265,6 +266,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   try {
     const supabase = createClient(

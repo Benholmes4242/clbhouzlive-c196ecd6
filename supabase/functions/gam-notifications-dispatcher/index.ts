@@ -6,6 +6,7 @@ import { crownLost, crownTaken, legendLost } from "../_shared/pushCopy.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { isRetiredNotifType } from '../_shared/retiredNotifTypes.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 export const FUNCTION_VERSION = '2026-12-20T14:40:00Z-v4-honours-stage-b';
 
 /** Honours Phase 1 (Brief 224): an outbox row of a retired type is never
@@ -37,6 +38,10 @@ type OutboxRow = {
 Deno.serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   // Ping — surfaces the deployed version without draining the outbox.
   if (req.method === 'GET') {

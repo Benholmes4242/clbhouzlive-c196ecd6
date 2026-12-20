@@ -144,6 +144,7 @@ serve(async (req) => {
 
     supabaseAdmin.functions
       .invoke("send-business-verification-result-email", {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
         body: { business_id: request.business_id, outcome: "needs_more_info", admin_note: admin_notes, review_reason: reviewReason },
       })
       .catch((e) => console.error("[request-info] result-email failed", e));

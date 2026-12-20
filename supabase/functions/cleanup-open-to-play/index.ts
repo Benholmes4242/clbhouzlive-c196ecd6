@@ -1,5 +1,6 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 Deno.serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   
@@ -8,6 +9,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';

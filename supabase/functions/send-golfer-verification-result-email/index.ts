@@ -9,6 +9,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
 import { GOLFER_REASON_LABEL } from '../_shared/verificationRevocationReasons.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 export const GOLFER_EMAIL_FROM = "clbhouz <support@clbhouz.co.uk>";
 export const GOLFER_EMAIL_REPLY_TO = "support@clbhouz.co.uk";
@@ -75,6 +76,10 @@ export function buildGolferEmail(recipient: string, outcome: Outcome, proKind: s
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -115,7 +120,7 @@ serve(async (req) => {
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     if (!resendApiKey) {
-      console.log("[golfer-result-email] RESEND_API_KEY not set; would send", payload.subject, "to", recipient);
+      console.log("[golfer-result-email] RESEND_API_KEY not set; email not sent");
       return json({ ok: true, skipped: "no_resend_key" });
     }
 

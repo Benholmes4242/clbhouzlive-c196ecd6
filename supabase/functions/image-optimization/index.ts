@@ -4,6 +4,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
+import { isAllowedMediaUrl, fetchAllowedMedia } from '../_shared/mediaUrl.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
@@ -15,12 +17,22 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: admins only (and the internal secret, for a scheduled job). Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
 
   try {
     const { imageUrl, width, height, quality = 80, format = 'webp' } = await req.json();
 
     if (!imageUrl) {
       throw new Error('Image URL is required');
+    }
+    // Brief 228: only files on our own media hosts, checked before any request.
+    if (!isAllowedMediaUrl(imageUrl)) {
+      return new Response(JSON.stringify({ error: 'Media address not allowed' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     console.log(`🖼️ Optimizing image: ${imageUrl} to ${width}x${height}, quality: ${quality}, format: ${format}`);
@@ -29,7 +41,7 @@ serve(async (req) => {
     if (imageUrl.includes('supabase.co/storage/v1/object/public/')) {
       // Since Supabase doesn't have built-in image transformations,
       // we'll fetch the image and process it ourselves
-      const response = await fetch(imageUrl);
+      const response = await fetchAllowedMedia(imageUrl);
       if (!response.ok) {
         throw new Error(`Failed to fetch image: ${response.statusText}`);
       }

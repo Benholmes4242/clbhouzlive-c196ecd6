@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
+import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 /**
  * Edge function to upload college logos directly to R2
  * Accepts base64-encoded image data and uploads to R2
@@ -149,6 +150,12 @@ serve(async (req) => {
 
     console.log(`Uploading logo for ${normalized_name}`);
 
+    // Refuse an oversized body before it is decoded (base64 is 4 bytes per 3).
+    if (typeof file_data !== 'string' || file_data.length > Math.ceil(ADMIN_IMAGE_MAX_BYTES / 3) * 4 + 4) {
+      return new Response(JSON.stringify({ error: 'File too large' }), {
+        status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     // Decode base64 to binary
     const binaryString = atob(file_data);
     const bytes = new Uint8Array(binaryString.length);
@@ -156,8 +163,16 @@ serve(async (req) => {
       bytes[i] = binaryString.charCodeAt(i);
     }
 
-    // Upload to R2
-    const logoUrl = await uploadToR2(bytes, normalized_name, content_type || 'image/png');
+    // Brief 228: jpeg, png or webp only, 5 MB at most, judged on the bytes received.
+    const logoCheck = checkImageBytes(bytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES);
+    if (!logoCheck.ok) {
+      return new Response(JSON.stringify({ error: logoCheck.error }), {
+        status: logoCheck.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Upload to R2, with the type the bytes show rather than the one declared.
+    const logoUrl = await uploadToR2(bytes, normalized_name, logoCheck.type);
 
     console.log(`Uploaded to R2: ${logoUrl}`);
 

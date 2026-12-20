@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 // ============ Name Normalization ============
 
 const SPONSOR_FLUFF = [
@@ -114,6 +115,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: admins only (and the internal secret, for a scheduled job). Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
 
   const startTime = Date.now();
   const url = new URL(req.url);
@@ -168,6 +173,7 @@ serve(async (req) => {
     console.log(`[tourhub-map-slashgolf] Fetching SlashGolf schedule...`);
     
     const { data: sgResponse, error: sgError } = await supabase.functions.invoke('tourhub-slashgolf', {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
       body: { action: 'schedule', year, orgId: getTourOrgId(tour) }
     });
 

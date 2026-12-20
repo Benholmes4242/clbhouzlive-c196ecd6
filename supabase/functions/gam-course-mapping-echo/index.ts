@@ -8,6 +8,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 import { type Consensus, type Decision, type Recommendation, recommendationFor, storedConfidence } from './decision.ts';
 
 // Module scope: helpers below the handler spread this, so it must NOT be
@@ -40,6 +41,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: internal callers only. The orchestrator sends the service-role
+  // key as its Bearer token; its own secret check below is unchanged.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
 
   // Optional internal-secret gate (active only once GAM_INTERNAL_SECRET is set).

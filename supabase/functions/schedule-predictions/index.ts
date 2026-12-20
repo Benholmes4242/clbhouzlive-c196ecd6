@@ -35,6 +35,7 @@ import { corsFor } from '../_shared/cors.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { isRetiredTourName } from '../_shared/tourRetirement.ts';
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 type Outcome =
   | 'generated'
@@ -50,6 +51,10 @@ const CONCURRENCY = 3;
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -136,7 +141,7 @@ serve(async (req) => {
         // ONE POST PER TOURNAMENT ID. No forceRegenerate — ever.
         const res = await fetch(`${supabaseUrl}/functions/v1/generate-predictions`, {
           method: 'POST',
-          headers: {
+          headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
             'Content-Type': 'application/json',
             Authorization: `Bearer ${serviceKey}`,
           },

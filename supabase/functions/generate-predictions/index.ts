@@ -726,7 +726,7 @@ ${researchResults[3]?.trim() || 'No weather forecast available.'}
         try {
           const buildRes = await fetch(`${supabaseUrl}/functions/v1/build-course-dna`, {
             method: 'POST',
-            headers: {
+            headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '',
               'Authorization': `Bearer ${supabaseServiceKey}`,
               'Content-Type': 'application/json',
             },

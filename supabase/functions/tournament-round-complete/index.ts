@@ -13,6 +13,7 @@ import { scorecardsInvokeBody } from './scorecardsBody.ts';
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { refuseRetiredTour, retiredTourSlug } from '../_shared/tourRetirement.ts'
+import { requireInternalOrServiceRole } from '../_shared/internalAuth.ts';
 
 const getAccessLevel = () => Deno.env.get('SPORTRADAR_ACCESS_LEVEL') || 'production';
 const getTourBaseUrl = (tour: string = 'pga') =>
@@ -53,6 +54,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228: scheduled jobs, database triggers and other functions only.
+  const internalDenied = requireInternalOrServiceRole(req, corsHeaders);
+  if (internalDenied) return internalDenied;
+
 
   const startTime = Date.now();
 
@@ -169,6 +174,7 @@ Deno.serve(async (req) => {
 
     try {
       const { error: bulkScError } = await supabase.functions.invoke('sportradar-sync', {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
         body: scorecardsInvokeBody(tournament.sr_id, roundNumber, year, seasonData?.tour_name),
       });
 
@@ -193,6 +199,7 @@ Deno.serve(async (req) => {
       console.log(`[RoundComplete] Tournament ${tournament.name} is closed — triggering prediction scoring`);
       try {
         await supabase.functions.invoke('score-predictions', {
+        headers: { 'x-internal-secret': Deno.env.get('INTERNAL_FN_SECRET') ?? '' },
           body: { tournamentId: tournament.id },
         });
         console.log('[RoundComplete] Predictions scored');

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { escapeHtml } from '../_shared/escapeHtml.ts';
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -95,9 +96,9 @@ serve(async (req) => {
             from: "clbhouz <noreply@clbhouz.co.uk>",
             to: recipients,
             subject: `New course claim request — ${businessName}`,
-            html: `<p><strong>${businessName}</strong> has requested to claim a course on clbhouz.</p>
-              <p><strong>Course:</strong> ${clubLabel}</p>
-              ${proof_note ? `<p><strong>Proof note:</strong> ${String(proof_note).replace(/[<>]/g, "")}</p>` : ""}
+            html: `<p><strong>${escapeHtml(businessName)}</strong> has requested to claim a course on clbhouz.</p>
+              <p><strong>Course:</strong> ${escapeHtml(clubLabel)}</p>
+              ${proof_note ? `<p><strong>Proof note:</strong> ${escapeHtml(proof_note)}</p>` : ""}
               <p>Review in the admin dashboard.</p>`,
           }),
         }).catch((e) => console.error("[request-course-claim] admin notify failed", e));

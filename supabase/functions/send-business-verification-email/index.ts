@@ -2,11 +2,14 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.0";
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireMember, forbidden } from '../_shared/callerAuth.ts';
+import { escapeHtml } from '../_shared/escapeHtml.ts';
 // Admin email recipients - comma-separated list
 const ADMIN_EMAILS = Deno.env.get("BUSINESS_VERIFICATION_ADMIN_EMAILS") || "admin@clbhouz.co.uk";
 
 interface VerificationRequestPayload {
   profileId: string;
+  businessId?: string | null;
   businessName: string | null;
   businessCategory: string | null;
   businessLocation: string | null;
@@ -20,6 +23,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  // Brief 228 5m: a signed-in member, never a guest or the public app key.
+  const member = await requireMember(req, corsHeaders, { allowGuest: false });
+  if (member instanceof Response) return member;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -30,21 +36,36 @@ serve(async (req) => {
 
     const payload: VerificationRequestPayload = await req.json();
 
-    const { 
-      profileId, 
-      businessName, 
-      businessCategory, 
-      businessLocation, 
-      businessWebsite, 
-      businessContactEmail 
-    } = payload;
-
-    if (!profileId) {
+    const businessId = typeof payload?.businessId === 'string' ? payload.businessId : '';
+    if (!/^[0-9a-f-]{36}$/i.test(businessId)) {
       return new Response(
-        JSON.stringify({ error: "Profile ID is required" }),
+        JSON.stringify({ error: "Business ID is required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+    // The caller must belong to the business, checked in the database.
+    const { data: membership, error: memberErr } = await supabase
+      .from('business_members')
+      .select('role')
+      .eq('business_id', businessId)
+      .eq('user_profile_id', member.id)
+      .maybeSingle();
+    if (memberErr || !membership) return forbidden(corsHeaders);
+
+    // The business's details come from its own record, not from the request.
+    const { data: biz } = await supabase
+      .from('business_accounts')
+      .select('name, category, location, website, email')
+      .eq('id', businessId)
+      .maybeSingle();
+    if (!biz) return forbidden(corsHeaders);
+    const businessName = (biz.name as string | null) ?? null;
+    const businessCategory = (biz.category as string | null) ?? null;
+    const businessLocation = (biz.location as string | null) ?? null;
+    const businessWebsite = (biz.website as string | null) ?? null;
+    const typedEmail = typeof payload?.businessContactEmail === 'string' ? payload.businessContactEmail.trim().slice(0, 254) : '';
+    const businessContactEmail = typedEmail || (biz.email as string | null) || null;
+    const safeWebsite = businessWebsite && /^https?:\/\//i.test(businessWebsite) ? businessWebsite : null;
 
     // Build email content
     const adminPanelUrl = `https://www.clbhouz.co.uk/admin-v2/users?tab=verifications`;
@@ -89,27 +110,27 @@ Review in admin panel: ${adminPanelUrl}
       
       <div class="field">
         <div class="label">Business Name</div>
-        <div class="value">${businessName || 'Not provided'}</div>
+        <div class="value">${escapeHtml(businessName || 'Not provided')}</div>
       </div>
       
       <div class="field">
         <div class="label">Category</div>
-        <div class="value">${businessCategory || 'Not provided'}</div>
+        <div class="value">${escapeHtml(businessCategory || 'Not provided')}</div>
       </div>
       
       <div class="field">
         <div class="label">Location</div>
-        <div class="value">${businessLocation || 'Not provided'}</div>
+        <div class="value">${escapeHtml(businessLocation || 'Not provided')}</div>
       </div>
       
       <div class="field">
         <div class="label">Website</div>
-        <div class="value">${businessWebsite ? `<a href="${businessWebsite}">${businessWebsite}</a>` : 'Not provided'}</div>
+        <div class="value">${safeWebsite ? `<a href="${escapeHtml(safeWebsite)}">${escapeHtml(safeWebsite)}</a>` : escapeHtml(businessWebsite || 'Not provided')}</div>
       </div>
       
       <div class="field">
         <div class="label">Contact Email</div>
-        <div class="value">${businessContactEmail ? `<a href="mailto:${businessContactEmail}">${businessContactEmail}</a>` : 'Not provided'}</div>
+        <div class="value">${businessContactEmail ? `<a href="mailto:${escapeHtml(businessContactEmail)}">${escapeHtml(businessContactEmail)}</a>` : 'Not provided'}</div>
       </div>
       
       <a href="${adminPanelUrl}" class="cta">Review in Admin Panel</a>
@@ -145,12 +166,12 @@ Review in admin panel: ${adminPanelUrl}
 
           if (!response.ok) {
             const errorText = await response.text();
-            console.error(`Failed to send email to ${adminEmail}:`, errorText);
+            console.error("Failed to send verification email to an admin:", response.status);
           } else {
-            console.log(`Email sent successfully to ${adminEmail}`);
+            console.log("Verification email sent to an admin");
           }
         } catch (emailError) {
-          console.error(`Error sending email to ${adminEmail}:`, emailError);
+          console.error("Error sending verification email to an admin");
         }
       }
     } else {
