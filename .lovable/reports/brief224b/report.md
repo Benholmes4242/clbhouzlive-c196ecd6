@@ -6,7 +6,7 @@ Approved test diff byte-compared against a scratch application to 248e41ca67: al
 
 ## Verification
 
-Required project command: `oj typecheck -b --noEmit`, exit 0. Focused six-file run: 165 checks passed. Independent review: clean, zero findings. Quarters 1 and 2: 3,777/301 and 3,852/301, zero failures; each report committed before starting the next quarter. Quarters 3 and 4 pending.
+Required project command: `oj typecheck -b --noEmit`, exit 0. Focused six-file run: 165 checks passed. Independent review: clean, zero findings. Quarters 1–3: 3,777/301, 3,852/301 and 4,051/301, zero failures and no uncaught errors; each report committed before starting the next quarter. Quarter 4 pending.
 
 No running-app check or live editorial execution was attempted. Whole-suite isolation from live database requests is not established; the pre-existing isolation audit remains outside this brief.
 
@@ -17,6 +17,13 @@ Four Tour recap files (useSeasonRecap, OverviewHero, OverviewHybridRecap, Season
 ## Test reconciliation
 
 Before: 15,694 checks / 1,202 files / 15 failing / 0 uncaught. Expected after: 15,688 / 1,202. Delta: ten approved generated parity assertions deleted, four new assertions in honoursPhase1.test.tsx (three record-count cases plus the extended deleted-import guard). No test file deleted.
+
+Added in honoursPhase1.test.tsx:
+- "a legend_earned row with record_count 3 plus a legend_lost row reads 4 crown changes, took 3 and lost 1 (Brief 224b)" — ruled record-weighted heading and second line.
+- "a missing or zero record_count counts as 1 (Brief 224b)" — ruled minimum contribution.
+- "a lone row with record_count 3 is not folded (Brief 224b)" — threshold still counts rows.
+- "no file under src imports a hook deleted by Brief 224b, and the Tour Hub season recap is still there" — authorised extension of static guard (g).
+
 
 Deleted assertions in notifRoute.parity.test.ts (approved diff):
 - "notifRoute parity with activityLinks 'rival_played' resolves identically in both routers" — retired kinds no longer have client/push parity; removed exactly as approved.

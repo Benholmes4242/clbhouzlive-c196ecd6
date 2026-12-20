@@ -69,6 +69,12 @@
       "checks": 3852,
       "files": 301,
       "failing": 0
+    },
+    {
+      "quarter": 3,
+      "checks": 4051,
+      "files": 301,
+      "failing": 0
     }
   ]
 }
