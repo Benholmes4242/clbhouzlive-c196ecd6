@@ -87,3 +87,19 @@ Live signed-in member reads, privacy enforcement in deployed RPC definitions, re
 ## Push router deployment
 
 process-push-queue deployed successfully after the full suite passed; the shared honour route is included. Submitted source SHA-256: aac154e6822557e177fa8352536fbfb6798e009acef58478afe6bb285d2c7a67. No live push was sent or verified. No dispatcher code changed; no app publishing.
+
+## Rulings pass (Ben, 20 Dec 2026)
+
+Six rulings applied; text in `.lovable/reviews/brief225/mock-conflicts.md`. Rulings 1 and 2 needed no change.
+
+Code: `honourRules.ts` (`showsTierRows`, `showsProgress`, `showsRarity`; `explainer('courses_played', false)` is null), read by `HonourSheet.tsx`.
+
+Authorised check edits in `src/test/honoursPhase2.test.tsx`:
+- Renamed: "Albatross shows the Gold row only" → "Albatross shows no tier rows; the header carries it". Old assertion `expect(qa('[data-honour-tier]')...).toEqual(['gold'])` became no tier block and zero tier rows (ruling 3).
+- Renamed: "someone else's: no progress block, visitor wording, everything else the same" → "... no Courses played explainer, everything else the same". Old assertion `toBe(explainer('courses_played', false))` became no explainer, rarity line still present (ruling 6).
+- Renamed: 'Course regular: reached tiers read "Held now"' → '... with no progress block and no rarity line'; added those assertions (rulings 4, 5).
+- "the explainer, own and visitor": `explainer('courses_played', false)` now null (ruling 6).
+- "Crowns: the sub counts crowns and courses...": added progress kept, no rarity, explainer present (rulings 4, 5).
+- Added: "rulings of 20 Dec 2026: which kinds leave out tier rows, the progress block and the rarity line".
+
+Suite, same command, quarters saved in `.lovable/reports/brief225-rulings/`: 3,777 + 3,852 + 4,129 + 4,026 = **15,784 / 1,203 / 0 failing**. Before: 15,783 / 1,203. Delta +1 = the one added case; three renamed, none deleted.
