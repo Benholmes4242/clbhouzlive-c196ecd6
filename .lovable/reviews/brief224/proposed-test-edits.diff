@@ -1,0 +1,105 @@
+diff -ruN a/src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts b/src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts
+--- a/src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts	2026-12-20 11:19:12.293147981 +0000
++++ b/src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts	2026-12-20 11:19:12.293147981 +0000
+@@ -66,17 +66,6 @@
+   { name: 'legend_earned', row: { notif_type: 'legend_earned', data: { course_id: CID } } },
+   { name: 'legend_lost', row: { notif_type: 'legend_lost', data: { course_id: CID } } },
+   { name: 'course_record_beaten', row: { notif_type: 'course_record_beaten', data: { course_id: CID } } },
+-  { name: 'rival_played', row: { notif_type: 'rival_played', data: { course_id: CID } } },
+-
+-  // streaks / trophies
+-  { name: 'streak_broken', row: { notif_type: 'streak_broken', data: {} } },
+-  { name: 'streak_at_risk', row: { notif_type: 'streak_at_risk', data: {} } },
+-  { name: 'streak_freeze_applied', row: { notif_type: 'streak_freeze_applied', data: {} } },
+-  { name: 'level_up', row: { notif_type: 'level_up', data: { level: '4' } } },
+-  { name: 'level_near', row: { notif_type: 'level_near', data: {} } },
+-  { name: 'status_at_risk', row: { notif_type: 'status_at_risk', data: {} } },
+-  { name: 'status_reclaimed', row: { notif_type: 'status_reclaimed', data: {} } },
+-  { name: 'badge_earned', row: { notif_type: 'badge_earned', data: { badge_id: 'first-eagle' } } },
+ 
+   // reactions
+   { name: 'reaction on a round', row: { notif_type: 'reaction', entity_type: 'score', entity_id: SID, data: { target_type: 'round', target_id: SID, score_id: SID, course_id: CID } } },
+@@ -158,7 +147,6 @@
+   // Champions family with no course id: nothing to open, so the in-app row is
+   // non-tappable. A push is already delivered, so it lands on the activity list.
+   { name: 'crown_taken without a course id', row: { notif_type: 'crown_taken', data: {} } },
+-  { name: 'rival_played without a course id', row: { notif_type: 'rival_played', data: {} } },
+   // A reaction on a review whose course is unknown: no review permalink exists.
+   { name: 'reaction on a review without a course id', row: { notif_type: 'reaction', data: { target_type: 'review', target_id: RID } } },
+   // Same for a comment on a review (G7.2e uses the same two destinations).
+diff -ruN a/src/test/brief168.test.tsx b/src/test/brief168.test.tsx
+--- a/src/test/brief168.test.tsx	2026-12-20 11:19:12.294147981 +0000
++++ b/src/test/brief168.test.tsx	2026-12-20 11:19:12.294147981 +0000
+@@ -102,7 +102,7 @@
+ 
+ describe('Brief 168 (2) notification switches', () => {
+   const ADDED: Record<string, string[]> = {
+-    gamification: ['level_up', 'level_near', 'status_at_risk', 'status_reclaimed', 'rate_played_course'],
++    gamification: ['rate_played_course'],
+     posts: ['new_post'], topten: ['top_ten_update'],
+     coaching: ['coach_request', 'coach_invite', 'coach_confirmed', 'coach_dates',
+       'club_pro_request', 'club_pro_approved', 'club_pro_declined', 'team_profile_accepted'],
+diff -ruN a/src/test/brief18EyebrowInk.test.tsx b/src/test/brief18EyebrowInk.test.tsx
+--- a/src/test/brief18EyebrowInk.test.tsx	2026-12-20 11:19:12.294147981 +0000
++++ b/src/test/brief18EyebrowInk.test.tsx	2026-12-20 11:19:12.294147981 +0000
+@@ -169,7 +169,7 @@
+   // Brief 110: Followers and Nearby moved to Head86 and no longer own eyebrow declarations. Brief 114: the Tour tab year heading moved to Head86. Brief 115: How it plays and both What golfers say headings moved to Head86. Brief 119: the Top 100 Fewer than two ratings eyebrow was retired in favour of the shared ct118-divider. Brief 162: the Top 10 sheet's Courses kicker was removed.
+   // Brief 163: SentInvitesSheet deleted (§2)
+   // Brief 163: inviteConnected.css deleted (§2)
+-  expect(sites).toHaveLength(84);
++  expect(sites).toHaveLength(83);
+   const panel = readFileSync(resolve(root, 'src/components/courses/Top100CoursesHubPanel.tsx'), 'utf8');
+   expect(panel).toContain('className="ct118-divider" data-ct118-divider');
+   expect(panel).toContain('Fewer than 2 ratings');
+diff -ruN a/src/test/fixtures/brief18EyebrowSites.json b/src/test/fixtures/brief18EyebrowSites.json
+--- a/src/test/fixtures/brief18EyebrowSites.json	2026-12-20 11:19:12.294147981 +0000
++++ b/src/test/fixtures/brief18EyebrowSites.json	2026-12-20 11:19:12.294147981 +0000
+@@ -232,10 +232,6 @@
+     "declaration": "GROUP_DEFAULT"
+   },
+   {
+-    "file": "src/components/profile/handicap/gam/streaks/StreaksSheet.tsx",
+-    "eyebrow": "streaks-sheet-1"
+-  },
+-  {
+     "file": "src/components/profile/handicap/whs/sections/compare/CompareSheet.tsx",
+     "eyebrow": "compare-sheet-1"
+   },
+diff -ruN a/src/test/g2fActivityHeader.test.tsx b/src/test/g2fActivityHeader.test.tsx
+--- a/src/test/g2fActivityHeader.test.tsx	2026-12-20 11:19:12.294147981 +0000
++++ b/src/test/g2fActivityHeader.test.tsx	2026-12-20 11:19:12.294147981 +0000
+@@ -58,7 +58,7 @@
+   it('shows Mark all read only when unread and preserves writes/invalidation/toast', async () => {
+     const view = mount(); fireEvent.click(screen.getByRole('button', { name: 'Mark all read' })); await waitFor(() => expect(f.success).toHaveBeenCalledWith('All caught up'));
+     expect(calls).toContainEqual(['update', { is_read: true, read: true }]); expect(calls).toContainEqual(['eq', 'recipient_actor_id', 'viewer']); expect(calls).toContainEqual(['neq', 'type', 'friend_request']);
+-    expect(view.invalidation.mock.calls.map(([arg]) => arg?.queryKey)).toEqual([['activity-v2'], ['activity-feed'], ['activity-unread-count'], ['actor-unread-counts'], ['records-unread-count']]);
++    expect(view.invalidation.mock.calls.map(([arg]) => arg?.queryKey)).toEqual([['activity-v2'], ['activity-feed'], ['activity-unread-count'], ['actor-unread-counts']]);
+     view.unmount(); f.unread = 0; mount(); expect(screen.queryByRole('button', { name: 'Mark all read' })).toBeNull();
+   });
+   it('observes the actual Activity title for the expanded back name', async () => { mount(); await waitFor(() => expect(callbacks.has(node('h1'))).toBe(true)); pass('h1', 160, true); expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute('data-named', 'false'); pass('h1', 55); expect(screen.getByRole('button', { name: 'Back from Activity' })).toHaveAttribute('data-named', 'true'); await move(160); expect(screen.getByRole('button', { name: 'Go back' })).toHaveAttribute('data-named', 'false'); await move(140); expect(screen.getByRole('button', { name: 'Back from Activity' })).toBeTruthy(); });
+diff -ruN a/src/test/removeBadges1.test.tsx b/src/test/removeBadges1.test.tsx
+--- a/src/test/removeBadges1.test.tsx	2026-12-20 11:19:12.294147981 +0000
++++ b/src/test/removeBadges1.test.tsx	2026-12-20 11:19:12.294147981 +0000
+@@ -35,17 +35,17 @@
+   it('hero: no badges counter on another member', () => { expect(heroStats(false)).not.toContain('badges'); });
+   it('hero: no badges counter on a pro', () => { expect(heroStats(false, true)).not.toContain('badges'); });
+   it('friend sheet: no badges or streaks text', () => {
+-    const { container } = render(<TheirFormSection handicap={{ handicap_index: 10, trend_delta: 0, badges_earned: 4, active_streaks: 2, last_round: null }} />);
++    const { container } = render(<TheirFormSection handicap={{ handicap_index: 10, trend_delta: 0, last_round: null }} />);
+     expect(container.textContent).not.toMatch(/badge/i);
+     expect(container.querySelector('svg.lucide-award')).toBeNull();
+-    expect(container.querySelector('svg.lucide-flame')).not.toBeNull();
++    expect(container.querySelector('svg.lucide-flame')).toBeNull();
+     expect(container.textContent).not.toMatch(/streak/i);
+   });
+   const row = (id: string, notif_type: string, is_read = false) => ({ notif_id: id, notif_type, is_read, created_at: '2026-11-04T10:00:00Z' }) as unknown as ActivityFeedRowV2;
+-  it('activity: badge_earned rows are dropped and do not count as unread', () => {
++  it('activity: badge_earned and streak rows are dropped and do not count as unread', () => {
+     const rows = withoutRetiredActivity([row('b', 'badge_earned'), row('s', 'streak_at_risk'), row('c', 'crown_taken', true)]);
+-    expect(rows.map(r => r.notif_id)).toEqual(['s', 'c']);
+-    expect(rows.filter(r => !r.is_read)).toHaveLength(1);
++    expect(rows.map(r => r.notif_id)).toEqual(['c']);
++    expect(rows.filter(r => !r.is_read)).toHaveLength(0);
+   });
+   it('preferences: no badge setting', () => {
+     expect(CATEGORIES.flatMap(c => c.types)).not.toContain('badge_earned');
