@@ -346,7 +346,7 @@ export const ManageScreen: React.FC<Props> = ({
         {contactSupport('England Golf is rejecting my sign-in details')}
       </Panel>
     ) : (
-      /* VARIANT B - nothing to FIX, something to RE-TRY. health.actionable is
+      /* VARIANT B - nothing to FIX and nothing to press. health.actionable is
          false here; branch on health.kind only, never last_sync_error.
          The body is Ben's wording of 19 Dec 2026 (SYNC_TROUBLE_COPY): it says
          England Golf is hard to reach and never that the password was wrong.
@@ -369,9 +369,9 @@ export const ManageScreen: React.FC<Props> = ({
           {SYNC_TROUBLE_COPY}
         </div>
         {health.detail ? <div style={{ ...CAPTION, marginTop: 10 }}>{health.detail}</div> : null}
-        <div style={{ height: 1, background: BORDER, margin: '14px 0 12px' }} />
-        {syncButton(0)}
-        {syncResult}
+        {/* No Sync now here (Ben's ruling, 20 Dec 2026): the failure is at
+            England Golf's end, so a manual retry only spends another sign-in
+            attempt and changes nothing the member can see. */}
         {contactSupport('England Golf rounds have stopped arriving')}
       </Panel>
     );

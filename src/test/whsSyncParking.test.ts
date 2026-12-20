@@ -124,6 +124,18 @@ describe('what the member is told', () => {
   it('neither message says the password was wrong', () => {
     for (const s of [SYNC_TROUBLE_COPY, SYNC_PARKED_COPY]) expect(s).not.toMatch(/password|reject|turning away|sign in/i);
   });
+  it('the still-trying panel offers no Sync now (ruling, 20 Dec 2026)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('src/components/profile/handicap/whs/connect/ManageScreen.tsx', 'utf8');
+    const from = src.indexOf('VARIANT B');
+    const to = src.indexOf('return (', from);
+    expect(from).toBeGreaterThan(-1);
+    const block = src.slice(from, to);
+    expect(block).toContain('{SYNC_TROUBLE_COPY}');
+    expect(block).not.toMatch(/\{syncButton\(|\{syncResult\}|onReconnect/);
+    // Reconnect stays on the parked state, where it is a real action.
+    expect(src.slice(src.indexOf('data-sync-parked'), from)).toContain('onClick={onReconnect}>Reconnect<');
+  });
   it('a parked connection counts as failing on the island', () => {
     expect(isSyncFailing({ last_sync_status: 'parked', last_sync_error: null } as never)).toBe(true);
   });

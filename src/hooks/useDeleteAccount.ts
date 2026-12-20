@@ -59,6 +59,11 @@ export function useDeleteAccount(userId: string | undefined) {
         });
         // Honest failure: the function now reports an incomplete deletion with
         // HTTP 500 instead of a false success. Surface it as such.
+        // Refused before anything was removed (Ben's ruling, 20 Dec 2026):
+        // the account is intact and the member can simply try again.
+        if (parsed?.error === 'handicap_connection_unreadable') {
+          throw new Error('We could not delete your account just now. Nothing has been removed. Try again.');
+        }
         if (parsed?.error === 'account_deletion_incomplete') {
           throw new Error(
             parsed.access_revoked

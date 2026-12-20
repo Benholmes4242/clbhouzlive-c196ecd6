@@ -43,3 +43,41 @@ A removal by hand is recorded with source `admin` by the statement Ben runs (AR-
 ## Withdrawn
 "Five attempts in 406 ms": the claim overwrites claimed_at on every claim, so it was one attempt's duration.
 Retry spacing is fine. The fault was that nothing gave up; alert at 3, park at 10 or seven days is built.
+
+## 20 Dec 2026
+
+### Rules now standing
+- A revoke that omits `public` removes nothing and reports success. Every statement revokes from public, anon, authenticated (all three) and is proved with a privilege check.
+- Default privileges cannot stop the built-in PUBLIC grant on new functions (DP-1 is dead). Prevention is the revoke rule plus the nightly guard (baseline 233 / 335 / 4).
+
+### Known gaps that cannot be closed from the postgres role
+- supabase_admin holds its own default grants: anything it creates in public arrives callable by anon and authenticated. Covered within 24 hours by the nightly guard.
+- spatial_ref_sys: anon holds insert, update and delete, granted by supabase_admin. Low severity (public reference data). The real fix is moving the map extension to the extensions schema; assessed below, not attempted.
+
+### The gap in whs_vault_deletions
+The six entries removed on 19 Dec were deleted without their ids being kept, so that removal cannot be recorded in the table. This dated note is the record. Every later administrative removal records first, then deletes, then stamps.
+
+### whs_connection_secrets has no link back to connections, on purpose
+A cascade would destroy the vault id at the moment the connection row goes, which is the 28 October pattern.
+
+### Built on 20 Dec
+- Account deletion refuses the whole deletion (503, nothing removed) when the England Golf connection cannot be read. The read happens before the start marker and before any step, and is reused, never repeated. The member is told nothing was removed and can retry.
+- The still-trying sync panel has no Sync now. Reconnect stays on the parked panel.
+- The friend-content-recompute endpoint is removed (NF-2 clean). Its database function is dropped by Ben in the same change.
+
+### Checks changed
+- Rewritten: `vaultAnswerRead.test.ts` "account deletion leaves the connection rows in place and tells an admin" became "account deletion refuses the whole deletion before anything is removed". The ruling of 20 Dec overrules the rule it encoded.
+- Added: "the member is told nothing was removed and can try again" (same file); "the still-trying panel offers no Sync now (ruling, 20 Dec 2026)" (`whsSyncParking.test.ts`).
+
+### Found on 20 Dec
+- No screen in the app reads admin_notifications. /admin-v2/health reads its own figures and never lists that table, so no alert type is shown to an admin there: the guard's, the sync failure alert's, or the password-removal alert's.
+- Nothing calls any of the six dropped functions, in the app or in a server function.
+- Nothing in the app calls nearby_golfers. One server function reads user_nearby_status with the service role.
+- get_top100_friends_snapshot has one caller in the app, and it passes the signed-in member's own id.
+- get_friend_leaderboard takes the member as a parameter. The app passes the signed-in member; two server functions pass other members with the service role.
+- The repository's copy of nearby_golfers (25 June) names a column the table no longer has, so it is not the live function and no rewrite was drafted from it.
+
+### Map extension: what moving it would touch (from the repository only)
+- One geography column in app tables: user_nearby_status.location (0 rows), with one spatial index.
+- 18 functions in the repository's migrations call the extension's functions; some already name the extensions schema, most name no schema.
+- The live list has to be read from the database before any move.

@@ -28,14 +28,25 @@ describe('a failed connection read is never treated as no connection', () => {
     expect(err).toBeLessThan(deleteData.indexOf('eraseHandicapData(admin'));
     expect(deleteData.slice(err, err + 500)).toMatch(/status: 500/);
   });
-  it('account deletion leaves the connection rows in place and tells an admin', () => {
-    const err = deleteAccount.indexOf('if (connsErr)');
-    const erase = deleteAccount.indexOf('eraseHandicapData(admin, targetId');
+  it('account deletion refuses the whole deletion before anything is removed', () => {
+    const err = deleteAccount.indexOf('if (whsConnsErr)');
     expect(err).toBeGreaterThan(-1);
-    expect(err).toBeLessThan(erase);
-    const block = deleteAccount.slice(err, erase);
-    expect(block).toContain("from('admin_notifications').insert");
-    expect(block).toMatch(/throw new Error\(/);
+    // Before the start marker, the first destructive step and the erasure.
+    expect(err).toBeLessThan(deleteAccount.indexOf("details: { phase: 'started'"));
+    expect(err).toBeLessThan(deleteAccount.indexOf('STEP 1'));
+    expect(err).toBeLessThan(deleteAccount.indexOf('eraseHandicapData(admin, targetId'));
+    const block = deleteAccount.slice(err, err + 700);
+    expect(block).toContain("error: 'handicap_connection_unreadable'");
+    expect(block).toMatch(/status: 503/);
+    // The account never goes with the handicap data left behind.
+    expect(deleteAccount).not.toContain('whs_erasure_not_run');
+    expect(deleteAccount.match(/from\('whs_connections'\)\s*\.select\('id, vault_secret_id'\)/g)).toHaveLength(1);
+  });
+  it('the member is told nothing was removed and can try again', () => {
+    const hook = read('src/hooks/useDeleteAccount.ts');
+    const at = hook.indexOf("'handicap_connection_unreadable'");
+    expect(at).toBeGreaterThan(-1);
+    expect(hook.slice(at, at + 200)).toContain('Nothing has been removed');
   });
 });
 

@@ -164,6 +164,21 @@ Deno.serve(async (req) => {
     } catch (_) { /* non-fatal */ }
 
 
+    // ---------- Pre-flight: the England Golf connection must be readable ----------
+    // Ben's ruling, 20 Dec 2026 (overrules 19 Dec): a member asking to be
+    // erased must not end up erased with their handicap data left behind. If
+    // the connection cannot be read, REFUSE the whole deletion before anything
+    // is removed or recorded, so the member still has an account and can retry.
+    // Read here, before the start marker, so a retry is not caught by the
+    // two-minute guard; the list is reused by the WHS step and never re-read.
+    const { data: whsConns, error: whsConnsErr } = await admin.from('whs_connections')
+      .select('id, vault_secret_id').eq('user_id', targetId);
+    if (whsConnsErr) {
+      console.error(JSON.stringify({ event: 'whs_connection_read_failed', caller: 'delete-account', user_id: targetId, detail: String(whsConnsErr.message ?? '').slice(0, 200) }));
+      return new Response(JSON.stringify({ error: 'handicap_connection_unreadable', nothing_removed: true }),
+        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     try {
       const twoMinAgo = new Date(Date.now() - 120_000).toISOString();
       const { count } = await admin.from('admin_audit_log')
@@ -503,23 +518,9 @@ Deno.serve(async (req) => {
 
     // WHS teardown: the same shared rule as delete-whs-data.
     try {
-      const { data: allConns, error: connsErr } = await admin.from('whs_connections')
-        .select('id, vault_secret_id').eq('user_id', targetId);
-      // Ben's ruling, 19 Dec 2026: a read that fails is not "no connection".
-      // Stop this step before the connection rows go: they are the only place
-      // the stored password's id is written, and they have no link to the
-      // account, so they stay findable. An admin is told; the step reports it.
-      if (connsErr) {
-        console.error(JSON.stringify({ event: 'whs_connection_read_failed', caller: 'delete-account', user_id: targetId, detail: String(connsErr.message ?? '').slice(0, 200) }));
-        const { error: aErr } = await admin.from('admin_notifications').insert({
-          type: 'whs_erasure_not_run',
-          title: 'Handicap data was not removed with an account',
-          message: 'An account was deleted but its England Golf connection could not be read, so its handicap data and stored password were left in place rather than lost track of. Needs removing by hand.',
-          metadata: { user_id: targetId }, audience: 'full', link: '/admin-v2/health',
-        });
-        if (aErr) console.error(JSON.stringify({ event: 'whs_erasure_alert_failed', user_id: targetId, detail: String(aErr.message ?? '').slice(0, 200) }));
-        throw new Error('connection read failed; handicap data and stored password left in place');
-      }
+      // The connections were read in the pre-flight above; a failed read
+      // refused the whole deletion there, so this list is the real one.
+      const allConns = whsConns;
       // Ben's ruling, 16 Dec 2026: recorded BEFORE the connection rows go, so a
       // password that will not delete is still found, retried and raised to an
       // admin. The member cannot be told in the app: the account is going.

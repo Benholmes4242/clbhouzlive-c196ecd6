@@ -1,3 +1,14 @@
+# Security, 20 Dec 2026
+
+Done: account deletion refuses when the connection cannot be read; no Sync now while still trying; friend-content-recompute endpoint removed.
+
+Waiting on Ben:
+- Definitions pasted (RD-4) before 8a, 8b, 8c and 8d can be written.
+- A ruling on where admins see alerts: no screen reads admin_notifications.
+- NF-3 and UQ-0 to run.
+
+Queued, unchanged: switch of the seven server functions onto whs_connection_secrets; encryption of passport_id and membership_number; legacy key migration; housekeeping batch; log visibility.
+
 # Security rulings of 19 Dec 2026
 - [x] Sync alert at 3, park at 10 failures or seven days; the two ruled messages.
 - [x] Every password-removal path reads the answer; connect's clean-ups are recorded for retry.
