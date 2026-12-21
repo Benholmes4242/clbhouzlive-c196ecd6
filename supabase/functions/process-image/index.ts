@@ -5,6 +5,7 @@ import { corsFor } from '../_shared/cors.ts';
 import { requireMember } from '../_shared/callerAuth.ts';
 import { isAllowedMediaUrl, fetchAllowedMedia } from '../_shared/mediaUrl.ts';
 import { checkImageBytes, MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
+import { overlayRefusal, processedSizeRefusal } from '../_shared/processedImageLimits.ts';
 // Filter configurations - maps filter IDs to Cloudflare Transform parameters
 // Since we're using Cloudflare Image Resizing, we'll apply filters via CSS-like transforms
 // For actual filter baking, we use canvas-based processing
@@ -186,6 +187,17 @@ serve(async (req) => {
       cropRatio
     );
     
+    // Brief 234: at most 20 overlays of at most 280 characters each, checked
+    // before anything is built from them.
+    const overlayCheck = overlayRefusal(studioEdits?.textOverlays);
+    if (overlayCheck) {
+      await supabase
+        .from('post_media')
+        .update({ processing_status: 'failed', processing_error: overlayCheck.error })
+        .eq('id', mediaId);
+      return refuse(overlayCheck.status, overlayCheck.error);
+    }
+
     // Create processed image by generating an SVG with the filter, crop and overlays
     // This approach works in Deno and produces consistent results
     const processedSvg = generateProcessedSvg({
@@ -224,6 +236,15 @@ serve(async (req) => {
 
     // Upload SVG to R2
     const svgContent = new TextEncoder().encode(processedSvg);
+    // Brief 234: the finished file has its own size limit; nothing is uploaded past it.
+    const sizeCheck = processedSizeRefusal(svgContent.byteLength);
+    if (sizeCheck) {
+      await supabase
+        .from('post_media')
+        .update({ processing_status: 'failed', processing_error: sizeCheck.error })
+        .eq('id', mediaId);
+      return refuse(sizeCheck.status, sizeCheck.error);
+    }
     const uploadUrl = `https://${r2AccountId}.r2.cloudflarestorage.com/${r2Bucket}/${processedPath}`;
     
     // Generate AWS Signature Version 4

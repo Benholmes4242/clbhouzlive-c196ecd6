@@ -5,8 +5,10 @@ import { corsFor } from '../_shared/cors.ts';
 import { FREE_EMAIL_DOMAINS } from '../_shared/freeEmailDomains.ts';
 import { domainForCode } from '../_shared/websiteDomain.ts';
 import { escapeHtml } from '../_shared/escapeHtml.ts';
+import { sixDigitCode } from '../_shared/secureCode.ts';
 function generateCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  // Brief 234: drawn from the secure random source, every code equally likely.
+  return sixDigitCode();
 }
 
 async function hashCode(code: string): Promise<string> {

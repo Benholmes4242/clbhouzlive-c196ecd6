@@ -52,7 +52,7 @@ const BusinessInsightsPageV2 = () => {
   useHideBottomNav();
   const { data: business, isLoading: businessLoading } = useBusinessProfile(id);
   const { data: membership, isLoading: membershipLoading, isFetched: membershipFetched } = useBusinessMembership(id);
-  const { data: funnel, isError: funnelError } = useBusinessInsightsFunnel(business?.id, RANGE_DAYS[dateRange]);
+  const { data: funnel, isError: funnelError } = useBusinessInsightsFunnel(membership?.canViewInsights ? business?.id : undefined, RANGE_DAYS[dateRange]);
 
   const isLoading = businessLoading || membershipLoading;
 
