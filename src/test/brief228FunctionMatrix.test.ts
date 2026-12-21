@@ -284,7 +284,7 @@ describe('Steps 3 and 5: member functions', () => {
   });
   it('voice notes: the hint is fixed on the server and the request\'s prompt is ignored', () => {
     const src = read('voice-to-text');
-    expect(src).toContain('const { audio, mimeType } = await req.json();');
+    expect(src).toContain('const { audio, mimeType, courseId } = await req.json();');
     expect(src).toContain('const hint = whisperPrompt(FIXED_HINT);');
     expect(src).toContain('const MAX_AUDIO_BYTES = 25 * 1024 * 1024;');
   });

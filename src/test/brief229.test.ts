@@ -137,3 +137,18 @@ describe('Brief 229 item 3: upload-player-headshot answers cleanly', () => {
     expect(src).not.toContain("throw new Error('Admin access required')");
   });
 });
+
+describe('Brief 229 item 2: wiring', () => {
+  it('the function reads only audio, mimeType and courseId, and sends the database hint', () => {
+    const src = read('supabase/functions/voice-to-text/index.ts');
+    expect(src).toContain('const { audio, mimeType, courseId } = await req.json();');
+    expect(src).toContain("db.from('golf_courses').select('name').eq('id', id).maybeSingle()");
+    expect(src).toContain('appendPrompt(formData, reviewHint);');
+    expect(src.indexOf("status: 401")).toBeLessThan(src.indexOf('await req.json()'));
+  });
+  it('the review voice note passes the course id, never a hint of its own', () => {
+    expect(read('src/features/review-v2/ReviewComposerV2.tsx')).toContain('courseId={course.id}');
+    expect(read('src/features/review-v2/components/VoiceDictateButton.tsx')).toContain('courseId ? { courseId } : undefined');
+    expect(read('src/lib/transcribeAudio.ts')).not.toMatch(/prompt/);
+  });
+});

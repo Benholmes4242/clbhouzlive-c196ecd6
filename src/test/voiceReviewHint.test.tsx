@@ -28,8 +28,8 @@ describe('voice review hint and clearing', () => {
     expect(h.track).toHaveBeenCalledWith('review_text_cleared', { from_len: 3, after_voice: false });
   });
   it('transcribeAudio forwards prompt, and omits it when absent', async () => {
-    await transcribeAudio(blob, { prompt: 'A golf course review of St Andrews Links (Old).' });
-    expect(h.invoke).toHaveBeenLastCalledWith('voice-to-text', { body: { audio: 'AQI=', mimeType: 'audio/mp4', prompt: 'A golf course review of St Andrews Links (Old).' } });
+    await transcribeAudio(blob, { courseId: '3f2c1a9e-5b7d-4c8e-9a1f-0b2d4e6f8a10' });
+    expect(h.invoke).toHaveBeenLastCalledWith('voice-to-text', { body: { audio: 'AQI=', mimeType: 'audio/mp4', courseId: '3f2c1a9e-5b7d-4c8e-9a1f-0b2d4e6f8a10' } });
     await transcribeAudio(blob);
     expect(h.invoke).toHaveBeenLastCalledWith('voice-to-text', { body: { audio: 'AQI=', mimeType: 'audio/mp4' } });
   });

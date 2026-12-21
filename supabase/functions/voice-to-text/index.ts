@@ -2,6 +2,7 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { normalizeError } from '../_shared/normalize-error.ts';
 import { audioFormat, appendPrompt, whisperPrompt } from './audioFormat.ts';
+import { courseHint } from './courseHint.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -27,7 +28,9 @@ serve(async (req) => {
 
     // Brief 228 5i: the hint sent to the transcription service is fixed here.
     // Any prompt or instruction field in the request is ignored.
-    const { audio, mimeType } = await req.json();
+    // Brief 229: courseId is the only other field read; the course's name comes
+    // from golf_courses, never from the request.
+    const { audio, mimeType, courseId } = await req.json();
     const prompt = null;
     const hint = whisperPrompt(FIXED_HINT);
     // The app sets no recording limit of its own, so the cap is the largest
@@ -80,7 +83,12 @@ serve(async (req) => {
     const blob = new Blob([binaryAudio], { type: format.mimeType });
     formData.append('file', blob, format.filename);
     formData.append('model', 'whisper-1');
-    appendPrompt(formData, hint);
+    const reviewHint = await courseHint({ courseId }, async (id) => {
+      const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
+      const { data } = await db.from('golf_courses').select('name').eq('id', id).maybeSingle();
+      return (data?.name as string | undefined) ?? null;
+    }, hint);
+    appendPrompt(formData, reviewHint);
 
     console.log('Sending audio to OpenAI Whisper API');
 

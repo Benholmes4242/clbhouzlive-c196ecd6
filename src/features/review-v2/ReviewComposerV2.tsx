@@ -1021,7 +1021,7 @@ function Composer({ course, userId, existing, existingMedia, author, onExit, sub
                 idleVariant="hero"
                 hasText={hasAnyText}
                 onAppend={appendDictation}
-                prompt={`A golf course review of ${course.name}.`}
+                courseId={course.id}
                 onActiveChange={setVoiceActive}
                 onStart={() => {
                   // Analytics callsite: review_voice_started

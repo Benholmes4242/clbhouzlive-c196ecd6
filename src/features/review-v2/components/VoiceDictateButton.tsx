@@ -34,8 +34,8 @@ interface Props {
   onActiveChange?: (active: boolean) => void;
   /** Hero only: fired when a recording starts from the card. */
   onStart?: () => void;
-  /** Optional Whisper hint (the review wizard passes the course name). */
-  prompt?: string;
+  /** The course being reviewed; the server builds the transcription hint from it. */
+  courseId?: string;
 }
 
 const BAR_COUNT = 24;
@@ -227,7 +227,7 @@ function ProcessingStrip({ reduced }: { reduced: boolean }) {
   );
 }
 
-export function VoiceDictateButton({ onAppend, idleVariant = 'pill', onChooseType, hasText = false, onActiveChange, onStart, prompt }: Props) {
+export function VoiceDictateButton({ onAppend, idleVariant = 'pill', onChooseType, hasText = false, onActiveChange, onStart, courseId }: Props) {
   const { t } = useTranslation('courses');
   const rec = useVoiceRecorder();
   const [processing, setProcessing] = useState(false);
@@ -246,7 +246,7 @@ export function VoiceDictateButton({ onAppend, idleVariant = 'pill', onChooseTyp
     const ms = rec.duration * 1000;
     const mime = rec.audioBlob.type;
     setProcessing(true);
-    transcribeAudio(rec.audioBlob, prompt ? { prompt } : undefined)
+    transcribeAudio(rec.audioBlob, courseId ? { courseId } : undefined)
       .then((text) => {
         if (cancelled) return;
         const trimmed = text.trim();
