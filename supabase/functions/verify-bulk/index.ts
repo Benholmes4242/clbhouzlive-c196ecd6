@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { liveFullAdmin } from '../_shared/adminLive.ts';
+const OWN_SKIPPED = 'your own — skipped';
 const ALLOWED_ORIGINS = new Set([
   "https://clbhouz.com",
   "https://www.clbhouz.com",
@@ -75,8 +77,8 @@ serve(async (req: Request) => {
       .eq("user_id", actor.id)
       .maybeSingle();
 
-    const notExpired = !mem?.expires_at || new Date(mem.expires_at) > new Date();
-    const isAdmin = mem?.role && notExpired;
+    // Brief 230: full admins only, and never an expired membership.
+    const isAdmin = liveFullAdmin(mem);
 
     if (!isAdmin) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
@@ -126,12 +128,18 @@ serve(async (req: Request) => {
           // Fetch the request
           const { data: request, error: fetchErr } = await svc
             .from("business_verification_requests")
-            .select("id, business_id, status")
+            .select("id, business_id, status, requested_by")
             .eq("id", id)
             .single();
 
           if (fetchErr || !request) {
             result.failed.push({ id, error: "Request not found" });
+            continue;
+          }
+
+          // Brief 230: an admin never decides their own request.
+          if (request.requested_by === actor.id) {
+            result.failed.push({ id, error: OWN_SKIPPED });
             continue;
           }
 
@@ -202,6 +210,12 @@ serve(async (req: Request) => {
 
           if (fetchErr || !request) {
             result.failed.push({ id, error: "Request not found" });
+            continue;
+          }
+
+          // Brief 230: an admin never decides their own request.
+          if (request.user_id === actor.id) {
+            result.failed.push({ id, error: OWN_SKIPPED });
             continue;
           }
 

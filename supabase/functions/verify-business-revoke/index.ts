@@ -13,6 +13,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { liveFullAdmin } from '../_shared/adminLive.ts';
 import { REVOCATION_REASONS, REVOCATION_REASON_LABEL } from '../_shared/verificationRevocationReasons.ts';
 
 const supabaseAdmin = createClient(
@@ -24,10 +25,11 @@ const supabaseAdmin = createClient(
 async function isFullAdmin(userId: string): Promise<boolean> {
   const { data } = await supabaseAdmin
     .from("admin_memberships")
-    .select("role")
+    .select("role, expires_at")
     .eq("user_id", userId)
     .maybeSingle();
-  return !!data && data.role === "full";
+  // Brief 230: a full admin whose membership has not expired.
+  return liveFullAdmin(data);
 }
 
 async function queueOwnerPush(businessId: string, businessName: string) {

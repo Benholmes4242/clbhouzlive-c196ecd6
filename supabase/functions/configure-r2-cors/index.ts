@@ -4,6 +4,7 @@ import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
 import { internalOrAdmin } from '../_shared/callerAuth.ts';
+import { ownBuckets } from '../_shared/storageKey.ts';
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
   // Handle CORS preflight requests
@@ -17,6 +18,12 @@ serve(async (req) => {
 
   try {
     const { bucketName = 'clbhouz-media' } = await req.json().catch(() => ({}));
+    // Brief 230: only the project's own buckets, read from the existing R2 settings.
+    if (typeof bucketName !== 'string' || !ownBuckets((name) => Deno.env.get(name)).includes(bucketName)) {
+      return new Response(JSON.stringify({ success: false, error: 'Unknown bucket' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     
     const cloudflareAccountId = Deno.env.get('CLOUDFLARE_ACCOUNT_ID');
     const cloudflareApiToken = Deno.env.get('CLOUDFLARE_R2_API_TOKEN');

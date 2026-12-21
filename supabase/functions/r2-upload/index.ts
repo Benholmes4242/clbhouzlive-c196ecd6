@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { internalOrAdmin } from '../_shared/callerAuth.ts';
+import { checkImageBytes, MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -31,6 +32,21 @@ serve(async (req) => {
       )
     }
 
+    // Brief 230: the Brief 228 image rules, judged on the bytes received:
+    // jpeg, png, webp, heic, heif or gif, 20 MB at most.
+    if (typeof file.size === 'number' && file.size > MEMBER_IMAGE_MAX_BYTES) {
+      return new Response(JSON.stringify({ success: false, error: 'File too large' }), {
+        status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    const fileBuffer = await file.arrayBuffer()
+    const imageCheck = checkImageBytes(new Uint8Array(fileBuffer), MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES)
+    if (!imageCheck.ok) {
+      return new Response(JSON.stringify({ success: false, error: imageCheck.error }), {
+        status: imageCheck.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     // Get R2 configuration from Supabase secrets
     const r2AccountId = Deno.env.get('R2_ACCOUNT_ID')
     const r2AccessKeyId = Deno.env.get('R2_ACCESS_KEY_ID')
@@ -54,21 +70,20 @@ serve(async (req) => {
     // Generate a unique filename
     const timestamp = Date.now()
     const randomString = Math.random().toString(36).substring(2, 15)
-    const fileExtension = file.name.split('.').pop()
+    // The extension follows the type the bytes show, never the name sent.
+    const fileExtension = imageCheck.type === 'image/jpeg' ? 'jpg' : imageCheck.type.split('/')[1]
     const fileName = `profile-photos/${timestamp}-${randomString}.${fileExtension}`
 
     // Create the R2 endpoint URL
     const r2Endpoint = `https://${r2AccountId}.r2.cloudflarestorage.com`
     const uploadUrl = `${r2Endpoint}/${r2BucketName}/${fileName}`
 
-    // Convert file to buffer
-    const fileBuffer = await file.arrayBuffer()
 
     // Upload to R2 using PUT request with AWS S3 compatible API
     const uploadResponse = await fetch(uploadUrl, {
       method: 'PUT',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': imageCheck.type,
         'Authorization': `AWS4-HMAC-SHA256 Credential=${r2AccessKeyId}`, // Simplified for demo
       },
       body: fileBuffer,

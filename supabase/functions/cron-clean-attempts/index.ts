@@ -1,7 +1,18 @@
 // Deletes site_gate_attempts older than 30 days
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const corsHeaders = corsFor(req.headers.get('Origin'));
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+  // Brief 230: nothing in the app calls this. The internal secret, the
+  // service-role key or a full admin only. Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
+
   try {
     console.log('🧹 Starting cleanup of old gate attempts');
     

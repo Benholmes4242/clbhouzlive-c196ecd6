@@ -3,6 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { corsFor } from '../_shared/cors.ts';
 import { FREE_EMAIL_DOMAINS } from '../_shared/freeEmailDomains.ts';
+import { domainForCode } from '../_shared/websiteDomain.ts';
+import { escapeHtml } from '../_shared/escapeHtml.ts';
 function generateCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
@@ -75,21 +77,25 @@ serve(async (req) => {
       return json(403, { success: false, error: "Not authorised for this business" });
     }
 
-    const emailDomain = String(email).trim().toLowerCase().split("@")[1] ?? "";
-    if (!emailDomain) return json(400, { success: false, error: "Invalid email" });
-    if (FREE_EMAIL_DOMAINS.has(emailDomain)) {
-      return json(400, { success: false, error: "free_provider" });
-    }
-
-    const nominated = verificationRequest.domain?.toLowerCase() ?? null;
-    if (nominated) {
-      if (emailDomain !== nominated) {
-        return json(400, { success: false, error: `Email must be from @${nominated}` });
-      }
-    } else {
+    // Brief 230: the domain comes from the request when one is nominated,
+    // otherwise from the business's website on record. It is never taken from
+    // the address typed here, and a business with no website is refused.
+    const { data: onRecord } = await supabase
+      .from("business_accounts")
+      .select("name, website")
+      .eq("id", businessId)
+      .maybeSingle();
+    const decision = domainForCode({
+      requestDomain: verificationRequest.domain,
+      website: onRecord?.website,
+      email,
+      freeDomains: FREE_EMAIL_DOMAINS,
+    });
+    if (!decision.ok) return json(decision.status, { success: false, error: decision.error });
+    if (decision.fromWebsite) {
       const { error: domainErr } = await supabase
         .from("business_verification_requests")
-        .update({ domain: emailDomain })
+        .update({ domain: decision.domain })
         .eq("id", requestId);
       if (domainErr) {
         console.error("Domain write-back error:", domainErr);
@@ -131,13 +137,7 @@ serve(async (req) => {
     }
 
     // Get business name for email
-    const { data: business } = await supabase
-      .from("business_accounts")
-      .select("name")
-      .eq("id", businessId)
-      .single();
-
-    const businessName = business?.name || "your business";
+    const businessName = onRecord?.name || "your business";
 
     // Send email via Resend
     if (resendApiKey) {
@@ -155,7 +155,7 @@ serve(async (req) => {
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
               <h1 style="font-size: 24px; font-weight: 600; margin-bottom: 24px; color: #1a1a1a;">Verify your domain</h1>
               <p style="font-size: 16px; color: #4a4a4a; margin-bottom: 24px;">
-                Enter this code to verify that you have access to ${email} for ${businessName}:
+                Enter this code to verify that you have access to ${escapeHtml(email)} for ${escapeHtml(businessName)}:
               </p>
               <div style="background: #f5f5f7; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px;">
                 <span style="font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #1a1a1a;">${code}</span>

@@ -25,6 +25,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from "../_shared/cors.ts";
+import { liveFullAdmin } from '../_shared/adminLive.ts';
 
 const BUCKET = "business-verification-docs";
 const ORPHAN_AGE_DAYS = 7;
@@ -98,10 +99,12 @@ serve(async (req) => {
       if (userData?.user) {
         const { data: m } = await supabaseAdmin
           .from("admin_memberships")
-          .select("role")
+          .select("role, expires_at")
           .eq("user_id", userData.user.id)
           .maybeSingle();
-        authorised = !!m && m.role === "full";
+        // Brief 230: the admin path only. A full admin whose membership has not expired.
+        authorised = liveFullAdmin(m);
+        if (!authorised) return json({ ok: false, error: "Forbidden" }, 403);
       }
     }
     if (!authorised) return json({ ok: false, error: "Unauthorized" }, 401);

@@ -23,6 +23,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { liveFullAdmin } from '../_shared/adminLive.ts';
 
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -66,8 +67,10 @@ serve(async (req) => {
       const { data: userData } = await supabaseAdmin.auth.getUser(authHeader.replace("Bearer ", ""));
       if (userData?.user) {
         const { data: m } = await supabaseAdmin
-          .from("admin_memberships").select("role").eq("user_id", userData.user.id).maybeSingle();
-        authorised = !!m && m.role === "full";
+          .from("admin_memberships").select("role, expires_at").eq("user_id", userData.user.id).maybeSingle();
+        // Brief 230: a full admin whose membership has not expired.
+        authorised = liveFullAdmin(m);
+        if (!authorised) return json({ ok: false, error: "Forbidden" }, 403);
       }
     }
     if (!authorised) return json({ ok: false, error: "Unauthorized" }, 401);

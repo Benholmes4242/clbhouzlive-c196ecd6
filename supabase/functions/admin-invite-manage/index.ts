@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { escapeHtml } from '../_shared/escapeHtml.ts';
 type Action =
   | "create_invite"
   | "list_invites"
@@ -91,7 +92,7 @@ async function sendAdminInviteEmail(
     const acceptUrl = `${APP_URL}/admin-invite/accept?token=${encodeURIComponent(invite.token)}`;
     const expiry = londonExpiry(invite.expires_at);
     const subject = "You've been invited to the clbhouz admin team";
-    const text = `${inviterName} invited you to join the clbhouz admin team as ${roleLabel}.\n\nAccept the invite: ${acceptUrl}\n\nThis link expires on ${expiry}. If you did not expect this, you can ignore this email.`;
+    const text = `${inviterName} invited you to join the clbhouz admin team as ${roleLabel}.\n\nAccept the invite: ${acceptUrl}\n\nThis link expires on ${escapeHtml(expiry)}. If you did not expect this, you can ignore this email.`;
 
     const html = `
 <!DOCTYPE html>
@@ -114,9 +115,9 @@ async function sendAdminInviteEmail(
       <h2 style="margin:12px 0 0; font-size:19px; letter-spacing:-0.01em;">You're invited</h2>
     </div>
     <div class="body">
-      <p><strong>${inviterName}</strong> invited you to join the clbhouz admin team as <span class="role">${roleLabel}</span>.</p>
-      <p style="text-align:center;"><a href="${acceptUrl}" class="cta">Accept invite</a></p>
-      <p class="muted">This link expires on ${expiry}. If you did not expect this, you can ignore this email.</p>
+      <p><strong>${escapeHtml(inviterName)}</strong> invited you to join the clbhouz admin team as <span class="role">${escapeHtml(roleLabel)}</span>.</p>
+      <p style="text-align:center;"><a href="${escapeHtml(acceptUrl)}" class="cta">Accept invite</a></p>
+      <p class="muted">This link expires on ${escapeHtml(expiry)}. If you did not expect this, you can ignore this email.</p>
     </div>
   </div>
 </body>

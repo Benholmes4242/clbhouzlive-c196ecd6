@@ -90,6 +90,14 @@ serve(async (req) => {
       });
     }
 
+    // Brief 230: an admin never approves their own verification.
+    if (request.user_id === adminUserId) {
+      return new Response(JSON.stringify({ ok: false, error: "You cannot decide your own verification" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (request.status !== "pending") {
       return new Response(JSON.stringify({ ok: false, error: `Request is not pending (status: ${request.status})` }), {
         status: 409,

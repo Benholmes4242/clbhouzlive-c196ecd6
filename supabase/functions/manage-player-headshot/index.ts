@@ -4,6 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { objectPath, s3Encode, objectName } from './s3Encode.ts';
+import { safeObjectName } from '../_shared/storageKey.ts';
 import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 // Tour code -> R2 folder name mapping (matches playerHeadshot.ts)
 const TOUR_FOLDER: Record<string, string> = {
@@ -117,8 +118,15 @@ serve(async (req) => {
 
     // DELETE: remove a headshot
     if (req.method === 'DELETE') {
-      const { playerName, tourCode } = await req.json();
-      if (!playerName) throw new Error('playerName required');
+      const { playerName: rawName, tourCode } = await req.json();
+      if (!rawName) throw new Error('playerName required');
+      // Brief 230: a name with a slash, a backslash or ".." never reaches a storage key.
+      const playerName = safeObjectName(rawName);
+      if (!playerName) {
+        return new Response(JSON.stringify({ error: 'Invalid player name' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
       const normalizedTourCode = typeof tourCode === 'string' ? tourCode.toLowerCase() : '';
       if (refuseRetiredTour('manage-player-headshot', normalizedTourCode)) throw new Error('Tour retired');
@@ -146,11 +154,18 @@ serve(async (req) => {
     if (req.method === 'POST') {
       const formData = await req.formData();
       const file = formData.get('file') as File;
-      const playerName = formData.get('playerName') as string;
+      const rawName = formData.get('playerName') as string;
       const tourCode = formData.get('tourCode') as string;
       const oldTourCode = formData.get('oldTourCode') as string | null;
 
-      if (!file || !playerName) throw new Error('file and playerName required');
+      if (!file || !rawName) throw new Error('file and playerName required');
+      // Brief 230: a name with a slash, a backslash or ".." never reaches a storage key.
+      const playerName = safeObjectName(rawName);
+      if (!playerName) {
+        return new Response(JSON.stringify({ error: 'Invalid player name' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
       const fileContent = await file.arrayBuffer();
       // Brief 228: jpeg, png or webp only, 5 MB at most, judged on the bytes received.
       const headshotCheck = checkImageBytes(new Uint8Array(fileContent), ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES);

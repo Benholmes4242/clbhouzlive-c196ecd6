@@ -265,9 +265,9 @@ serve(async (req) => {
               to: adminEmail, subject, text, html,
             }),
           });
-          if (!resp.ok) console.error(`Course-request email failed to ${adminEmail}:`, await resp.text());
+          if (!resp.ok) console.error('Course-request email failed:', resp.status);
         } catch (e) {
-          console.error(`Course-request email error to ${adminEmail}:`, e);
+          console.error('Course-request email error:', (e as Error)?.name ?? 'error');
         }
       }
     } else {

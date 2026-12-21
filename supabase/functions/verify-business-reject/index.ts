@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { liveFullAdmin } from '../_shared/adminLive.ts';
 import { REVIEW_REASONS } from '../_shared/verificationReviewReasons.ts';
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -12,7 +13,7 @@ const supabaseAdmin = createClient(
 async function isSuperAdmin(userId: string): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from("admin_memberships")
-    .select("role")
+    .select("role, expires_at")
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -21,7 +22,8 @@ async function isSuperAdmin(userId: string): Promise<boolean> {
     return false;
   }
 
-  return !!data && data.role === "full";
+  // Brief 230: a full admin whose membership has not expired.
+  return liveFullAdmin(data);
 }
 
 async function queueOwnerPush(

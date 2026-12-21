@@ -4,6 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { headshotCaller } from './headshotAuth.ts';
+import { safeId, safeObjectName } from '../_shared/storageKey.ts';
 import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -123,8 +124,17 @@ serve(async (req) => {
     }
 
     const formData = await req.formData();
-    const playerId = formData.get('playerId') as string | null;
-    const playerName = formData.get('playerName') as string | null;
+    const rawPlayerId = formData.get('playerId');
+    const rawPlayerName = formData.get('playerName');
+    // Brief 230: the server builds the storage key from checked values only. An
+    // id is a UUID or digits; a name with a slash, a backslash or ".." is refused.
+    const playerId = rawPlayerId == null || rawPlayerId === '' ? null : safeId(rawPlayerId);
+    const playerName = rawPlayerName == null || rawPlayerName === '' ? null : safeObjectName(rawPlayerName);
+    if ((rawPlayerId != null && rawPlayerId !== '' && !playerId) || (rawPlayerName != null && rawPlayerName !== '' && !playerName)) {
+      return new Response(JSON.stringify({ success: false, error: 'Invalid player name or id' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     const tourCode = formData.get('tourCode') as string | null;
     const action = (formData.get('action') as string) || 'upload';
 

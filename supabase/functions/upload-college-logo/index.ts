@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
+import { membershipLive } from '../_shared/adminLive.ts';
+import { slugName } from '../_shared/storageKey.ts';
 import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 /**
  * Edge function to upload college logos directly to R2
@@ -108,11 +110,12 @@ async function verifyAdmin(authHeader: string | null): Promise<boolean> {
   // Check admin membership
   const { data: membership } = await supabase
     .from('admin_memberships')
-    .select('role')
+    .select('role, expires_at')
     .eq('user_id', user.id)
     .single();
 
-  return !!membership;
+  // Brief 230: the same roles as before, but never an expired membership.
+  return membershipLive(membership);
 }
 
 serve(async (req) => {
@@ -148,7 +151,16 @@ serve(async (req) => {
       });
     }
 
-    console.log(`Uploading logo for ${normalized_name}`);
+    // Brief 230: the server builds the storage key. The name becomes a slug of
+    // a-z, 0-9 and dashes; anything with a slash, a backslash or ".." is refused.
+    const logoSlug = slugName(normalized_name);
+    if (!logoSlug) {
+      return new Response(JSON.stringify({ error: 'Invalid name' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    console.log(`Uploading logo for ${logoSlug}`);
 
     // Refuse an oversized body before it is decoded (base64 is 4 bytes per 3).
     if (typeof file_data !== 'string' || file_data.length > Math.ceil(ADMIN_IMAGE_MAX_BYTES / 3) * 4 + 4) {
@@ -172,7 +184,7 @@ serve(async (req) => {
     }
 
     // Upload to R2, with the type the bytes show rather than the one declared.
-    const logoUrl = await uploadToR2(bytes, normalized_name, logoCheck.type);
+    const logoUrl = await uploadToR2(bytes, logoSlug, logoCheck.type);
 
     console.log(`Uploaded to R2: ${logoUrl}`);
 

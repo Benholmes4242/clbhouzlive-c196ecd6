@@ -180,7 +180,7 @@ serve(async (req) => {
     const userAgent = req.headers.get('User-Agent') || 'Unknown';
     const clientInfo = req.headers.get('X-Forwarded-For') || 'Unknown';
 
-    console.log(`Admin ${user.email} (${role}) -> ${action}${targetEmail ? ` on ${targetEmail}` : ''}${postId ? ` post=${postId}` : ''}${courseId ? ` course=${courseId}` : ''}`);
+    console.log(`Admin ${user.id} (${role}) -> ${action}${targetUserId ? ` on ${targetUserId}` : ''}${postId ? ` post=${postId}` : ''}${courseId ? ` course=${courseId}` : ''}`);
 
     let result: any = {};
     let auditDetails: any = { reason };
