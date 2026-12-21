@@ -28684,6 +28684,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_status_marks: {
+        Args: { p_user_ids: string[] }
+        Returns: {
+          tier: string
+          user_id: string
+        }[]
+      }
       get_story_engagement: {
         Args: {
           p_actor_id?: string
