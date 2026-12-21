@@ -20471,8 +20471,11 @@ export type Database = {
           failure_reason: string | null
           finished_at: string | null
           id: string
+          ladder: string | null
           outcome: string
           provider: string
+          retry_of: string | null
+          rung: string | null
           user_id: string
         }
         ComputedFields: never
@@ -20485,8 +20488,11 @@ export type Database = {
           failure_reason?: string | null
           finished_at?: string | null
           id?: string
+          ladder?: string | null
           outcome?: string
           provider?: string
+          retry_of?: string | null
+          rung?: string | null
           user_id: string
         }
         Update: {
@@ -20498,8 +20504,11 @@ export type Database = {
           failure_reason?: string | null
           finished_at?: string | null
           id?: string
+          ladder?: string | null
           outcome?: string
           provider?: string
+          retry_of?: string | null
+          rung?: string | null
           user_id?: string
         }
         Relationships: []
