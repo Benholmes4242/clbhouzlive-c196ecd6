@@ -1507,6 +1507,28 @@ export type Database = {
           },
         ]
       }
+      business_domain_verification_secrets: {
+        Row: {
+          code_hash: string
+          created_at: string
+          failed_attempts: number
+          verification_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          created_at?: string
+          failed_attempts?: number
+          verification_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          failed_attempts?: number
+          verification_id?: string
+        }
+        Relationships: []
+      }
       business_domain_verifications: {
         Row: {
           business_id: string
