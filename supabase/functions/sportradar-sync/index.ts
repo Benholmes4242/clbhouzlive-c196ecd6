@@ -159,8 +159,9 @@ Deno.serve(async (req) => {
     const effectiveTour = normaliseTourSlug(tourId || 'pga');
     if (refuseRetiredTour('sportradar-sync', effectiveTour)) return new Response(JSON.stringify({ error: 'Tour retired' }), { status: 410, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-    // Brief 236: a tournament id for the leaderboard, summary or scorecards
-    // must already be one of ours before any Sportradar request is made.
+    // Brief 236, 237: a tournament id for the leaderboard, summary, scorecards,
+    // tee times or hole statistics must already be one of ours before any
+    // Sportradar request is made.
     if (await unknownTournament(supabase, action, tournamentId)) {
       return new Response(JSON.stringify({ error: 'Unknown tournament' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }

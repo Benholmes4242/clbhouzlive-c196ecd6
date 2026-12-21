@@ -1,5 +1,11 @@
 import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import { afterAll, vi } from 'vitest';
+import { installDbGuard, recordDbGuard } from './dbGuard';
+
+// Brief 237 item 4: permanent. No test run reaches the project's database;
+// see dbGuard.ts. Requests to anything else are untouched.
+const dbGuardCount = installDbGuard();
+afterAll(() => recordDbGuard(dbGuardCount));
 
 // Mock matchMedia for components that use media queries
 Object.defineProperty(window, 'matchMedia', {

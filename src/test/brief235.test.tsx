@@ -158,9 +158,9 @@ describe('Brief 235 §1 the Honours section', () => {
   it('(part 1) own during the year: Top 100 lists not yet earned, then every race with your place', async () => {
     await section(titles());
     const lists = qa('[data-honour-top100-list]');
-    expect(lists.map((r) => r.getAttribute('data-honour-top100-list'))).toEqual(['global', 'europe', 'usa']);
-    expect(lists.map((r) => r.querySelector('.hon-nline')!.textContent)).toEqual(['8 of 25 · 17 to bronze', '4 of 25 · 21 to bronze', '0 of 25 · none yet']);
-    expect(lists.map((r) => r.querySelector('b')!.textContent)).toEqual(['Worldwide', 'Continental Europe', 'USA']);
+    expect(lists.map((r) => r.getAttribute('data-honour-top100-list'))).toEqual(['global', 'gb-i', 'europe', 'usa']);
+    expect(lists.map((r) => r.querySelector('.hon-nline')!.textContent)).toEqual(['8 of 25 · 17 to bronze', '27 · bronze', '4 of 25 · 21 to bronze', '0 of 25 · none yet']);
+    expect(lists.map((r) => r.querySelector('b')!.textContent)).toEqual(['Worldwide', 'GB&I', 'Continental Europe', 'USA']);
     expect(lists[0].querySelector('.hon-bar i')!.getAttribute('style')).toContain('32%');
     const medal = lists[0].querySelector('[data-honour-medal="top100"]')!;
     expect(medal.getAttribute('data-tier')).toBe('bronze');
@@ -195,8 +195,8 @@ describe('Brief 235 §1 the Honours section', () => {
     expect(raceLine(race({ position: null, qualified: false, courses: 2 }))).toBe('— · 2 courses · needs 3 to qualify');
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 103].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '103rd']);
   });
-  it('the Top 100 lists block is hidden when every list is earned', async () => {
-    await section(titles({ top100_progress: titles().top100_progress.map((p) => ({ ...p, tier: 'bronze' })) }));
+  it('the Top 100 lists block is hidden when the read sends no lists', async () => {
+    await section(titles({ top100_progress: [] }));
     expect(q('[data-honours-top100-lists]')).toBeNull();
     expect(q('[data-titles]')).not.toBeNull();
   });

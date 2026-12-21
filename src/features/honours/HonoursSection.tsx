@@ -9,7 +9,7 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { HonourMedal } from './HonourMedal';
 import { HonourSheet } from './HonourSheet';
 import { useMemberHonours } from './useHonours';
-import { closestLine, closestNext, barWidth, closestNextWithFill, earnedInOrder, honourKey, type ClosestRow, type HonourTarget } from './honourRules';
+import { closestLine, closestNext, barWidth, closestNextWithFill, earnedInOrder, honourKey, top100ListRow, type ClosestRow, type HonourTarget } from './honourRules';
 import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
 import { useMemberTitles } from './useTitles';
@@ -131,8 +131,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const titles = titlesQuery.data ?? null;
   const titlesOwn = own && titles?.own !== false;
   const plan = titlesPlan(titles, titlesOwn);
-  /* Lists already earned stay as tiles in the grid. */
-  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => p.tier == null && Number(p.bronze) > 0) : [];
+  /* Brief 237: every list the read sends, in its order; earned ones also stay as tiles in the grid. */
+  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => top100ListRow(p) != null) : [];
   /* Someone else with nothing earned, held or led: no section at all. */
   if (!own && earned.length === 0 && !plan) return null;
 

@@ -25,7 +25,11 @@ export interface TitleRace {
   second_courses?: number | null;
 }
 
-export interface Top100Progress { scope_key: string; label: string; value: number; tier: string | null; bronze: number | null }
+/** Brief 237: every list is sent, earned or not, in the order to show it. */
+export interface Top100Progress {
+  scope_key: string; label: string; value: number; tier: string | null; bronze: number | null;
+  silver?: number | null; gold?: number | null; next_tier?: string | null; next_at?: number | null;
+}
 
 export interface MemberTitles {
   visible: boolean;

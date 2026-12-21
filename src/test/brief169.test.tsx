@@ -234,15 +234,15 @@ describe('Brief 169 (8) Contact', () => {
     fireEvent.change(screen.getByPlaceholderText('Short summary'), { target: { value: 'Sync' } }); expect(send).toBeDisabled();
     fireEvent.change(screen.getByPlaceholderText('What happened? Include steps, device and anything else that helps us see it.'), { target: { value: 'Stuck' } }); expect(send).toBeEnabled();
   });
-  it('the sent state shows Request sent and Go to Your requests', async () => {
+  it('the sent state shows Request sent and Go to your requests', async () => {
     mount();
     fireEvent.change(screen.getByPlaceholderText('Short summary'), { target: { value: 'Sync' } });
     fireEvent.change(screen.getByPlaceholderText(/What happened/), { target: { value: 'Stuck' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText('Request sent')).toBeInTheDocument();
-    expect(screen.getByText("We'll reply in Your requests and let you know when we do.")).toBeInTheDocument();
+    expect(screen.getByText("We'll reply in your requests and let you know when we do.")).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send another' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Go to Your requests' })); expect(location()).toBe('/manage/requests');
+    fireEvent.click(screen.getByRole('button', { name: 'Go to your requests' })); expect(location()).toBe('/manage/requests');
   });
   it('Handicap reads the same on Your requests and the thread', () => {
     for (const file of ['src/pages/manage/MyRequestsPage.tsx', 'src/pages/manage/SupportThreadPage.tsx', 'src/pages/manage/ContactPage.tsx']) { const src = readFileSync(file, 'utf8'); expect(src).not.toContain('Handicap / WHS'); expect(src).toMatch(/handicap'?[:,] (label: )?'Handicap'/); }

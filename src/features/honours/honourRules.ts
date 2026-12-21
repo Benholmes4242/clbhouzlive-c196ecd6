@@ -73,6 +73,23 @@ export function top100ListLine(value: number, bronze: number): string {
   const v = Number(value) || 0;
   return v > 0 ? `${v} of ${bronze} · ${Math.max(0, bronze - v)} to bronze` : `0 of ${bronze} · none yet`;
 }
+/** Brief 237: one row of the Top 100 lists block, earned or not. Figures come
+ *  from the read; null when an unearned list carries no first step. */
+export interface Top100ListRow { tier: HonourTier; locked: boolean; line: string; bar: string }
+export function top100ListRow(p: { value: number; tier: string | null; bronze: number | null; next_tier?: string | null; next_at?: number | null }): Top100ListRow | null {
+  const value = Number(p.value) || 0;
+  if (p.tier == null) {
+    const bronze = Number(p.bronze);
+    if (!(bronze > 0)) return null;
+    return { tier: 'bronze', locked: true, line: top100ListLine(value, bronze), bar: barWidth(value, bronze) };
+  }
+  const tier = p.tier as HonourTier;
+  const nextAt = Number(p.next_at);
+  if (p.next_tier && nextAt > 0) {
+    return { tier, locked: false, line: `${value} of ${nextAt} · ${Math.max(0, nextAt - value)} to ${p.next_tier}`, bar: barWidth(value, nextAt) };
+  }
+  return { tier, locked: false, line: `${value} · ${tier}`, bar: barWidth(1, 1) };
+}
 export const closestLine = (c: ClosestRow): string => `${c.value} of ${c.nextAt} · ${c.gap} to ${c.nextTier}`;
 export const fraction = (value: number, of: number): number => (of > 0 ? Math.max(0, Math.min(1, value / of)) : 0);
 /** A progress bar's fill, as a CSS width. */

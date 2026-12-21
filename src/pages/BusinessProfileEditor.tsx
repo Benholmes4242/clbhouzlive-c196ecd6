@@ -246,10 +246,16 @@ export default function BusinessProfileEditor() {
     partialBusy.current = true; setPartialStatus('saving');
     partialRetry.current = () => runPartial(operation);
     try { await operation(); await invalidateBusiness(); setPartialStatus('saved'); partialRetry.current = null; return true; }
-    catch { setPartialStatus('error'); return false; }
+    catch (cause) {
+      setPartialStatus('error');
+      // Brief 237: the database's own refusal of a nameless business is shown as it is worded.
+      if (/A business needs a name/i.test(String((cause as { message?: string } | null)?.message ?? ''))) toast.error('A business needs a name');
+      return false;
+    }
     finally { partialBusy.current = false; }
   };
-  const saveIdentity = (key: BusinessIdentityField, value: string | number | null) => runPartial(async () => {
+  // Brief 237: an empty name is never sent; the name sheet shows "Add your business name".
+  const saveIdentity = (key: BusinessIdentityField, value: string | number | null) => key === 'name' && !String(value ?? '').trim() ? Promise.resolve(false) : runPartial(async () => {
     if (key === 'name' && (isClubLinked || isEditor)) throw new Error('Name is read-only');
     await updateBusiness({ [key]: value });
     if (key === 'name') setBusinessName(String(value ?? ''));

@@ -84,8 +84,8 @@ export default function ContactPage() {
           <div className="ep7-tile s9-sent">
             <div className="s9-tick"><Check size={13} strokeWidth={3} aria-hidden="true" /></div>
             <b>Request sent</b>
-            <p>We'll reply in Your requests and let you know when we do.</p>
-            <button type="button" className="ep7-wbtn" onClick={() => navigate('/manage/requests')}>Go to Your requests</button>
+            <p>We'll reply in your requests and let you know when we do.</p>
+            <button type="button" className="ep7-wbtn" onClick={() => navigate('/manage/requests')}>Go to your requests</button>
             <button type="button" className="ep7-cancel" onClick={() => { setSubmittedId(null); setSubject(''); setMessage(''); }}>Send another</button>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function ContactPage() {
   return (
     <ManagePageShell title="Contact us">
       <div className="s9 s9-page" data-ep-settings="" data-testid="s9-contact">
-        <p className="s9-intro">Tell us what's going on and we'll reply in Your requests. Include as much detail as you can.</p>
+        <p className="s9-intro">Tell us what's going on and we'll reply in your requests. Include as much detail as you can.</p>
 
         <div className="ep-group ep7-eb">What it's about</div>
         <div className="s9-cats" role="group" aria-label="What it's about">

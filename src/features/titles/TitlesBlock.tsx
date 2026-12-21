@@ -5,7 +5,7 @@ import React from 'react';
 import Pressable from '@/components/ui/Pressable';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { HonourMedal } from '@/features/honours/HonourMedal';
-import { barWidth, top100ListLine } from '@/features/honours/honourRules';
+import { barWidth, top100ListRow } from '@/features/honours/honourRules';
 import type { MemberTitles, Top100Progress } from '@/features/honours/titleTypes';
 import { enteringLine, placeText, raceLine, titleName, titlesPlan, type TitleRowState, type TitleTarget } from './titleRules';
 import '@/features/honours/honours.css';
@@ -70,24 +70,25 @@ export const TitlesBlock: React.FC<Props> = ({ titles, own, onOpen }) => {
   );
 };
 
-/** Brief 235 §1a — the Top 100 lists not yet earned, own profile only: the
- *  Closest next row, at each list's first threshold from the read. */
+/** Brief 235 §1a, Brief 237 — every Top 100 list the read sends, own profile
+ *  only, in the read's order: the Closest next row, locked bronze until the
+ *  list is earned, then the tier's own medal towards the next step. */
 export const Top100Lists: React.FC<{ rows: Top100Progress[]; onOpen: (row: Top100Progress) => void }> = ({ rows, onOpen }) => (
   <div className="hon-next" data-honours-top100-lists>
     <span className="ov48-kicker">Top 100 lists</span>
     {rows.map((p) => {
-      const value = Number(p.value) || 0;
-      const bronze = Number(p.bronze);
-      const line = top100ListLine(value, bronze);
+      const row = top100ListRow(p);
+      if (!row) return null;
+      const { line } = row;
       return (
         <Pressable as="button" key={p.scope_key} className="hon-nrow" innerClassName="hon-nrow-in" innerStyle={{ display: 'flex' }}
-          data-honour-top100-list={p.scope_key} aria-label={`${p.label}, ${line}`}
+          data-honour-top100-list={p.scope_key} data-earned={p.tier ?? undefined} aria-label={`${p.label}, ${line}`}
           onPress={() => { void analyticsEvents.track('honour_top100_list_tap', { scope: p.scope_key }); onOpen(p); }}>
-          <HonourMedal kind="top100" tier="bronze" size={34} locked />
+          <HonourMedal kind="top100" tier={row.tier} size={34} locked={row.locked} />
           <span className="hon-grow">
             <b>{p.label}</b>
             <span className="hon-nline">{line}</span>
-            <span className="hon-bar" aria-hidden="true"><i style={{ width: barWidth(value, bronze) }} /></span>
+            <span className="hon-bar" aria-hidden="true"><i style={{ width: row.bar }} /></span>
           </span>
         </Pressable>
       );

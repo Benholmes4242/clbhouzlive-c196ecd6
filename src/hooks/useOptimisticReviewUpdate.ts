@@ -6,7 +6,7 @@
  * changes (add, edit, delete) immediately across all tabs.
  */
 
-import { useQueryClient } from '@tanstack/react-query';
+import { hashKey, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import type { CourseRatingAggregate } from './useCourseRatingAggregates';
 
@@ -36,11 +36,30 @@ interface ReviewData {
   _isOptimistic?: boolean;
 }
 
+/** One cache entry as it stood before the optimistic step, with its own key. */
+export interface OptimisticSnapshotEntry { queryKey: QueryKey; data: unknown }
+
 export interface OptimisticSnapshot {
   previousReviews: unknown;
   previousUserRating: unknown;
   previousAggregates: unknown;
   previousDistribution: unknown;
+  /** Brief 237: every cache the optimistic steps touch, each with its exact
+   *  key, so a failed submit, edit or delete puts each one back where it was. */
+  entries?: OptimisticSnapshotEntry[];
+}
+
+/** Brief 237: the prefixes the optimistic add and delete write under. The real
+ *  caches sit on longer keys (sort, filter, viewer), so each is read by prefix. */
+export function optimisticReviewPrefixes(courseId: string, userId: string): QueryKey[] {
+  return [
+    ['course-reviews-full', courseId],
+    ['user-course-rating', courseId, userId],
+    ['course-rating-aggregates', courseId],
+    ['course-rating-distribution', courseId],
+    ['user-course-activity', userId],
+    ['user-played-courses-full', userId],
+  ];
 }
 
 export function useOptimisticReviewUpdate() {
@@ -63,7 +82,10 @@ export function useOptimisticReviewUpdate() {
    * Take snapshot of current state for rollback
    */
   const takeSnapshot = useCallback((courseId: string, userId: string): OptimisticSnapshot => {
+    const entries: OptimisticSnapshotEntry[] = optimisticReviewPrefixes(courseId, userId).flatMap((prefix) =>
+      queryClient.getQueriesData({ queryKey: prefix }).map(([queryKey, data]) => ({ queryKey, data })));
     return {
+      entries,
       previousReviews: queryClient.getQueryData(['course-reviews-full', courseId]),
       previousUserRating: queryClient.getQueryData(['user-course-rating', courseId, userId]),
       previousAggregates: queryClient.getQueryData(['course-rating-aggregates', courseId]),
@@ -296,7 +318,24 @@ export function useOptimisticReviewUpdate() {
     userId: string,
     snapshot: OptimisticSnapshot
   ) => {
-    // Restore all queries to their previous state
+    // Brief 237: each saved entry goes back to its own key; a cache the
+    // optimistic step created is dropped; then every prefix is refetched.
+    if (snapshot.entries) {
+      const saved = new Map(snapshot.entries.map((entry) => [hashKey(entry.queryKey), entry]));
+      const prefixes = optimisticReviewPrefixes(courseId, userId);
+      for (const prefix of prefixes) {
+        for (const [queryKey] of queryClient.getQueriesData({ queryKey: prefix })) {
+          const before = saved.get(hashKey(queryKey));
+          if (before && before.data !== undefined) queryClient.setQueryData(queryKey, before.data);
+          else if (before) queryClient.resetQueries({ queryKey, exact: true });
+          else queryClient.removeQueries({ queryKey, exact: true });
+        }
+      }
+      for (const prefix of prefixes) queryClient.invalidateQueries({ queryKey: prefix });
+      return;
+    }
+
+    // A snapshot without entries (older shape): restore the four exact keys.
     if (snapshot.previousReviews !== undefined) {
       queryClient.setQueryData(['course-reviews-full', courseId], snapshot.previousReviews);
       // Also restore any partial-matched queries

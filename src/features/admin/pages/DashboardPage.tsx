@@ -105,11 +105,13 @@ function HoursChart({ hours }: { hours: CommandCentreV2['hours'] }) {
   const last = hours.hours.map(x => point(x.hour, x.last)), end = today.at(-1);
   return <svg className="chart" width="100%" height={48} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden><path d={path(last)} fill="none" stroke={FAINT} strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />{end && <><path d={`${path(today)} L${end.x},48 L${today[0].x},48 Z`} fill="var(--cc3-area)" /><path d={path(today)} fill="none" stroke={t.ink} strokeWidth={1.5} vectorEffect="non-scaling-stroke" /><circle cx={end.x} cy={end.y} r={2.5} fill={t.ink} /></>}</svg>;
 }
-function RightNow({ hours }: { hours?: CommandCentreV2['hours'] }) {
+/** Brief 237: monthly active members as a share of all members; null when there are none. */
+const monthlyShare = (mau: number, members?: number | null) => members && members > 0 ? mau / members * 100 : null;
+function RightNow({ hours, members }: { hours?: CommandCentreV2['hours']; members?: number | null }) {
   const live = useLiveInApp(), aw = useActiveWindows(28), a = !aw.isError ? aw.data : undefined;
   return <Panel title={<><span className="dot small" />Right now</>} meta={hours ? hours.peak === 0 ? 'no one yet today' : <>peak today <b>{hours.peak}</b> at {String(hours.peak_hour).padStart(2, '0')}:00</> : undefined}>
     <div className="rn"><div className="live"><Body height={40} loading={live.isLoading} failed={live.isError || !live.data}>{() => <><span className="n">{live.data?.count}</span><span className="u">live</span></>}</Body></div>{hours && <HoursChart hours={hours} />}</div>
-    <div className="quad">{(['dau', 'wau', 'mau', 'sticky'] as const).map(k => <Link key={k} className="tile" to={analytics('health')}><div className="lh"><Label>{k === 'sticky' ? 'Sticky' : k.toUpperCase()}</Label><Go /></div><Body height={56} loading={aw.isLoading} failed={!a}>{() => a && <><div className="v">{k === 'sticky' ? a.stickiness == null ? '—' : `${Math.round(a.stickiness)}%` : num(a[k].current)}</div><div className="d">{k === 'sticky' ? <span className="mu">WAU/MAU</span> : <Delta now={a[k].current} prev={a[k].previous} />}</div><Spark data={a.daily.slice(-13).map(x => k === 'sticky' ? x.mau ? x.wau / x.mau * 100 : 0 : x[k])} h={16} color={t.inkMuted} stroke={1.2} /></>}</Body></Link>)}</div>
+    <div className="quad">{(['dau', 'wau', 'mau', 'monthly'] as const).map(k => <Link key={k} className="tile" data-cc-tile={k} to={analytics('health')}><div className="lh"><Label>{k === 'monthly' ? 'Monthly' : k.toUpperCase()}</Label><Go /></div><Body height={56} loading={aw.isLoading} failed={!a}>{() => { if (!a) return null; const share = monthlyShare(a.mau.current, members); return <><div className="v">{k === 'monthly' ? share == null ? '—' : `${Math.round(share)}%` : num(a[k].current)}</div><div className="d">{k === 'monthly' ? <span className="mu">of all members</span> : <Delta now={a[k].current} prev={a[k].previous} />}</div><Spark data={a.daily.slice(-13).map(x => k === 'monthly' ? monthlyShare(x.mau, members) : x[k])} h={16} color={t.inkMuted} stroke={1.2} /></>; }}</Body></Link>)}</div>
   </Panel>;
 }
 function DoNow({ data: d }: { data: CommandCentreV2['do_now'] }) {
@@ -176,7 +178,7 @@ export default function DashboardPage() {
   const cc = useCommandCentreV2(days), engine = useCcEngine(days);
   const data = !cc.isLoading && !cc.isError ? cc.data : undefined, e = !engine.isLoading && !engine.isError ? engine.data : undefined;
   return <div className="admin-cc-v3" style={PAGE_TOKENS}><div className="ctl"><div className="seg" role="tablist" aria-label="Window">{([7, 28, 90] as const).map(d => <Button variant="ghost" role="tab" aria-selected={days === d} className={days === d ? 'on' : ''} key={d} onClick={() => setDays(d)}>{d}D</Button>)}</div><span className="upd">{data && `updated ${new Date(data.computed_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`}</span></div><StatusLine /><TopRow data={data} engine={e} days={days} loading={cc.isLoading} engineLoading={engine.isLoading} />
-    {data ? <RightNow hours={data.hours} /> : <EmptyPanel title="Right now" height={177} loading={cc.isLoading} />}
+    {data ? <RightNow hours={data.hours} members={data.target.members} /> : <EmptyPanel title="Right now" height={177} loading={cc.isLoading} />}
     {data ? <DoNow data={data.do_now} /> : <EmptyPanel title="Do now" height={160} loading={cc.isLoading} list />}
     {e ? <Engine data={e} days={days} /> : <EmptyPanel title="The engine" height={230} loading={engine.isLoading} />}
     {data ? <Loop data={data.loop} coverage={data.coverage} /> : <EmptyPanel title="The loop" height={251} loading={cc.isLoading} />}
