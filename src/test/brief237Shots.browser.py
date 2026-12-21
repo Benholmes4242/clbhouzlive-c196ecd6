@@ -53,8 +53,8 @@ async def main():
     html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' + ''.join(scripts) + '</head><body style="margin:0"><div id="root"></div></body></html>'
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=True)
-        for part in ('cc', 'lists'):
-            context = await browser.new_context(viewport={'width': 390, 'height': 900}, device_scale_factor=2)
+        for part, width in (('cc', 390), ('cc', 360), ('lists', 390)):
+            context = await browser.new_context(viewport={'width': width, 'height': 900}, device_scale_factor=2)
             page = await context.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
@@ -75,7 +75,13 @@ async def main():
                 if part == 'cc':
                     tile = page.locator('[data-cc-tile="monthly"]')
                     await expect(tile.get_by_text('46%', exact=True)).to_be_visible()
-                    await expect(tile.get_by_text('of all members', exact=True)).to_be_visible()
+                    await expect(tile.get_by_text('of members', exact=True)).to_be_visible()
+                    # Brief 239: one line under the value, so all four spark lines sit level.
+                    geo = await page.evaluate('''() => [...document.querySelectorAll('[data-cc-tile]')].map(t => { const r = e => e.getBoundingClientRect(); const d = t.querySelector('.d'), s = t.querySelector('svg:last-of-type'), l = t.querySelector('.lh'); return { k: t.dataset.ccTile, w: Math.round(r(t).width), lh: Math.round(r(l).height), d: Math.round(r(d).height), dOver: d.scrollWidth - d.clientWidth, over: t.scrollWidth - t.clientWidth, spark: Math.round(r(s).top - r(t).top), h: Math.round(r(t).height) }; })''')
+                    print(width, geo)
+                    assert all(max(g[f] for g in geo) - min(g[f] for g in geo) <= 1 for f in ('d', 'spark', 'lh')), geo  # the arrows in a delta round to 1px
+                    # Reported, not asserted: how far the line under the value runs past the tile's own edge (px; negative = inside).
+                    print(width, 'past tile edge', await page.evaluate('''() => [...document.querySelectorAll('[data-cc-tile]')].map(t => { const m = t.querySelector('.d > *') || t.querySelector('.d'); const g = document.createRange(); g.selectNodeContents(m); return [t.dataset.ccTile, Math.round((g.getBoundingClientRect().right - t.getBoundingClientRect().right) * 10) / 10, Math.round(g.getBoundingClientRect().width * 10) / 10]; })'''))
                     await expect(page.get_by_text('WAU/MAU')).to_have_count(0)
                     target = page.locator('section', has=page.locator('[data-cc-tile="monthly"]'))
                 else:
@@ -86,9 +92,9 @@ async def main():
                 overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
                 assert overflow <= 0, (part, overflow)
                 assert not errors, errors
-                await target.screenshot(path=str(OUT / f'{part}.png'))
-                await page.screenshot(path=str(OUT / f'{part}-page.png'), full_page=(part == 'lists'))
-                print('PASS', part)
+                await target.screenshot(path=str(OUT / f'{part}-{width}.png'))
+                await page.screenshot(path=str(OUT / f'{part}-{width}-page.png'), full_page=(part == 'lists'))
+                print('PASS', part, width)
             except Exception:
                 print('FAILED', part, errors)
                 print(await page.locator('body').aria_snapshot())

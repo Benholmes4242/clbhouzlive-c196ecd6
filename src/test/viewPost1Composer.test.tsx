@@ -4,14 +4,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const h = vi.hoisted(() => ({ actor: { type: 'personal', id: 'me', name: 'Me' }, submit: vi.fn(), reset: vi.fn() }));
+const h = vi.hoisted(() => ({ actor: { type: 'personal', id: 'me', name: 'Me' }, submit: vi.fn(), reset: vi.fn(), setCourses: vi.fn() }));
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: { id: 'me' } }) }));
 vi.mock('@/features/post-v2/hooks/useComposerActor', () => ({ useComposerActor: () => ({ activeActor: h.actor, selectActor: vi.fn(), applyDraftActor: vi.fn() }) }));
 vi.mock('@/features/post-v2/hooks/usePostSubmit', () => ({ usePostSubmit: () => ({ submit: h.submit, submitting: false }) }));
 vi.mock('@/features/post-v2/hooks/useStageComposer', () => ({ MAX_MEDIA: 10, useStageComposer: () => ({
   state: { media: [{ id: 'photo', type: 'image', previewUrl: '/photo.jpg', frame: 'original' }], caption: 'New post', courses: [], course: null, activeIndex: 0, scheduledAt: null, dirty: false },
-  addFiles: vi.fn(), removeAt: vi.fn(), reorder: vi.fn(), setActiveIndex: vi.fn(), updateActive: vi.fn(), setCaption: vi.fn(), setCourse: vi.fn(), setCourses: vi.fn(), setScheduledAt: vi.fn(), restoreDraft: vi.fn(), hydrate: vi.fn(), reset: h.reset,
+  addFiles: vi.fn(), removeAt: vi.fn(), reorder: vi.fn(), setActiveIndex: vi.fn(), updateActive: vi.fn(), setCaption: vi.fn(), setCourse: vi.fn(), setCourses: h.setCourses, setScheduledAt: vi.fn(), restoreDraft: vi.fn(), hydrate: vi.fn(), reset: h.reset,
 }) }));
 vi.mock('@/features/post-v2/hooks/useDrafts', () => ({ useDrafts: () => ({ drafts: [], save: vi.fn(), remove: vi.fn() }) }));
 vi.mock('@/hooks/useEditablePost', () => ({ useEditablePost: () => ({ data: null, isFetched: false }) }));
