@@ -143,9 +143,9 @@ export async function expireConnectAttempt(admin: SupabaseClient, userId: string
 
 /**
  * Close every open row too old to be carried on (older than the window): the
- * member left without cancelling. Run whenever a new attempt opens, so no
- * schedule is needed and a dangling row lasts only until the next tap by
- * anyone.
+ * member left without cancelling. The nightly whs-connect-sweep job is the
+ * mechanism (Ben, 21 Dec 2026); it also runs whenever a new attempt opens, as
+ * a backstop. Rows are chosen by age alone, never by an id from a request.
  */
 export async function closeAbandonedAttempts(admin: SupabaseClient, nowMs: number): Promise<void> {
   try {

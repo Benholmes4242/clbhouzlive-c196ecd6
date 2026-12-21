@@ -291,3 +291,6 @@ verify_jwt = false
 
 [functions.whs-connect-cancel]
 verify_jwt = false
+
+[functions.whs-connect-sweep]
+verify_jwt = false
