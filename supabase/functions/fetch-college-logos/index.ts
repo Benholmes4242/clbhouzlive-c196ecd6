@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
+import { membershipLive } from '../_shared/adminLive.ts';
 /**
  * Edge function to fetch college logos from Wikipedia and upload to R2
  * 
@@ -437,11 +438,12 @@ async function verifyAdmin(authHeader: string | null): Promise<boolean> {
 
   const { data: membership } = await supabase
     .from('admin_memberships')
-    .select('role')
+    .select('role, expires_at')
     .eq('user_id', user.id)
     .single();
 
-  return !!membership;
+  // Brief 233: any role as before, and not expired.
+  return membershipLive(membership);
 }
 
 serve(async (req) => {

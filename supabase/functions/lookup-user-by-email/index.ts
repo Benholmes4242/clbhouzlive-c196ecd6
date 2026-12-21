@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
-import { forbidden, isPanelAdmin, resolveCaller, unauthorized } from '../_shared/callerAuth.ts';
+import { forbidden, isFullAdmin, resolveCaller, unauthorized } from '../_shared/callerAuth.ts';
 
 const ALLOWED_ORIGINS = new Set([
   "https://clbhouz.com",
@@ -39,7 +39,7 @@ serve(async (req: Request) => {
     // caller would be an account-enumeration oracle. Admins only, fail-closed.
     const caller = await resolveCaller(req);
     if (!caller) return unauthorized(headers as Record<string, string>);
-    if (!(await isPanelAdmin(caller.id))) {
+    if (!(await isFullAdmin(caller))) {
       return forbidden(headers as Record<string, string>);
     }
 

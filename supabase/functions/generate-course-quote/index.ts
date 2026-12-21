@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
-import { requireMember } from '../_shared/callerAuth.ts';
+import { forbidden, isFullAdmin, requireMember } from '../_shared/callerAuth.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { courseQuote, type QuoteStore } from './courseQuote.ts';
 const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
@@ -125,6 +125,8 @@ serve(async (req) => {
   // Brief 228 5k: a signed-in member, checked before anything else.
   const member = await requireMember(req, corsHeaders);
   if (member instanceof Response) return member;
+  // Brief 233: full admins only until the quote card is switched on; it then needs a per-member limit.
+  if (!(await isFullAdmin(member))) return forbidden(corsHeaders);
 
   try {
     // Brief 229: only the course id is read. Name and country come from the

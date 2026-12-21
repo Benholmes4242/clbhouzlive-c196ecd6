@@ -174,7 +174,9 @@ serve(async (req) => {
         // Don't fail - verification record is created, user can retry
       }
     } else {
-      console.log("RESEND_API_KEY not set - code for testing:", code);
+      // Brief 233: nothing about the code or the address goes to the log.
+      console.error("[send-domain-verification-code] email key not set");
+      return json(503, { error: "Email unavailable, try again later" });
     }
 
     return new Response(

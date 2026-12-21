@@ -83,20 +83,6 @@ export function forbidden(
   });
 }
 
-/** Panel admin check, matching the admin_memberships pattern used elsewhere. */
-export async function isPanelAdmin(userId: string): Promise<boolean> {
-  const { data, error } = await admin()
-    .from("admin_memberships")
-    .select("role")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) {
-    console.error("[callerAuth] admin check failed", error);
-    return false;
-  }
-  return !!data && ["super_admin", "admin", "moderator"].includes(data.role as string);
-}
-
 // ---------------------------------------------------------------------------
 // Brief 228 guards. Each is called straight after the CORS preflight, before
 // any read, write or outbound call, on every code path.

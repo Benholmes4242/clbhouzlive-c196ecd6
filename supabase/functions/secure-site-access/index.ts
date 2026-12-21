@@ -85,7 +85,7 @@ const handler = async (req: Request): Promise<Response> => {
       || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
       || "unknown";
     
-    console.log(`Secure site access attempt from IP: ${clientIP}, domain: ${domain}`);
+    console.log(`Secure site access attempt, domain: ${domain}`);
 
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -123,7 +123,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     if (!isValid) {
-      console.warn(`❌ Invalid code attempt - IP: ${clientIP}`);
+      console.warn("❌ Invalid code attempt");
     }
 
     if (!isValid) {
@@ -139,7 +139,7 @@ const handler = async (req: Request): Promise<Response> => {
           last_failed_at: new Date().toISOString() 
         });
 
-      console.warn(`Failed access attempt - IP: ${clientIP}, failures: ${failCount}`);
+      console.warn(`Failed access attempt, failures: ${failCount}`);
 
       // Apply backoff delay
       await new Promise(resolve => setTimeout(resolve, backoffSeconds * 1000));
@@ -165,7 +165,7 @@ const handler = async (req: Request): Promise<Response> => {
       .delete()
       .eq("ip", clientIP);
 
-    console.log(`✅ Valid access granted - IP: ${clientIP}, domain: ${domain}, rid: ${rid}`);
+    console.log(`✅ Valid access granted, domain: ${domain}, rid: ${rid}`);
 
     // Create signed JWT session token (with proper claims structure)
     const signedToken = await signGateToken(

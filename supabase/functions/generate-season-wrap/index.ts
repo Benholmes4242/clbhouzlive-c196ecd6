@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsFor } from '../_shared/cors.ts';
-import { forbidden, isPanelAdmin, resolveCaller, unauthorized } from '../_shared/callerAuth.ts';
+import { forbidden, isFullAdmin, resolveCaller, unauthorized } from '../_shared/callerAuth.ts';
 
 interface WrapCard {
   type: string;
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     // wrap for any member. You may only target yourself unless you're an admin.
     const caller = await resolveCaller(req);
     if (!caller) return unauthorized(corsHeaders);
-    if (caller.id !== userId && !(await isPanelAdmin(caller.id))) {
+    if (caller.id !== userId && !(await isFullAdmin(caller))) {
       return forbidden(corsHeaders);
     }
 

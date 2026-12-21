@@ -16,6 +16,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
 import { GOLFER_REASONS, GOLFER_REASON_LABEL } from '../_shared/verificationRevocationReasons.ts';
+import { membershipLive } from '../_shared/adminLive.ts';
 
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -26,10 +27,11 @@ const supabaseAdmin = createClient(
 async function isAdmin(userId: string): Promise<boolean> {
   const { data } = await supabaseAdmin
     .from("admin_memberships")
-    .select("role")
+    .select("role, expires_at")
     .eq("user_id", userId)
     .maybeSingle();
-  return !!data && (data.role === "full" || data.role === "limited");
+  // Brief 233: full or limited as before, and not expired.
+  return membershipLive(data) && ['full', 'limited'].includes(data.role);
 }
 
 // Copy stays pure so tests exercise the same payload queued for devices.

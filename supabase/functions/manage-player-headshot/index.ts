@@ -5,6 +5,7 @@ import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { objectPath, s3Encode, objectName } from './s3Encode.ts';
 import { safeObjectName } from '../_shared/storageKey.ts';
+import { membershipLive } from '../_shared/adminLive.ts';
 import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 // Tour code -> R2 folder name mapping (matches playerHeadshot.ts)
 const TOUR_FOLDER: Record<string, string> = {
@@ -97,11 +98,12 @@ serve(async (req) => {
     // Check admin membership
     const { data: membership } = await supabase
       .from('admin_memberships')
-      .select('role')
+      .select('role, expires_at')
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (!membership) throw new Error('Forbidden: admin access required');
+    // Brief 233: any role as before, and not expired.
+    if (!membershipLive(membership)) throw new Error('Forbidden: admin access required');
 
     // R2 credentials
     const accountId = Deno.env.get('CLOUDFLARE_ACCOUNT_ID')!;

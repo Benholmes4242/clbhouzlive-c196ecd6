@@ -20,6 +20,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from "../_shared/cors.ts";
 import { requireInternalSecret } from "../_shared/internalAuth.ts";
+import { liveFullAdmin } from "../_shared/adminLive.ts";
 
 const BUCKET = "message-media";
 const DRY_LIMIT = 500;
@@ -43,10 +44,11 @@ async function isFullAdmin(req: Request): Promise<boolean> {
   if (!userData?.user) return false;
   const { data: m } = await supabaseAdmin
     .from("admin_memberships")
-    .select("role")
+    .select("role, expires_at")
     .eq("user_id", userData.user.id)
     .maybeSingle();
-  return !!m && m.role === "full";
+  // Brief 233: full and not expired.
+  return liveFullAdmin(m);
 }
 
 serve(async (req) => {
