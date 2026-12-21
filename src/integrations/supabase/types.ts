@@ -30508,6 +30508,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      my_confirmed_email: { Args: Record<PropertyKey, never>; Returns: string }
       my_rounds_export_summary: {
         Args: Record<PropertyKey, never>
         Returns: Json
