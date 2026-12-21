@@ -19,8 +19,9 @@ import { corsFor } from '../_shared/cors.ts';
 import { recordPasswordDeletion, tryPasswordDeletion } from '../_shared/vaultDeletion.ts';
 import { eraseHandicapData } from '../_shared/whsErasure.ts';
 import { removeShareCardsForDeletedPosts } from '../_shared/shareCardRemoval.ts';
+import { filterOwnedAssets } from '../_shared/deletionOwnership.ts';
 
-export const FUNCTION_VERSION = '2026-08-29T04:43:00Z-v6-verify-auth-delete';
+export const FUNCTION_VERSION = '2026-12-21T17:30:00Z-v7-own-files-only';
 
 
 // -------- URL parsing helpers (public storage URL convention). ----------
@@ -295,19 +296,34 @@ Deno.serve(async (req) => {
       console.error('[delete-account v3] enumeration error (continuing):', e);
     }
 
+    // Brief 238: the addresses above are member-written. Only the member's own
+    // files go on: member-media buckets only, nothing another member's row
+    // refers to, and nothing whose check could not be read. Skipped refs are
+    // never written to the manifest.
+    let owned = { streamIds: [] as string[], storageKeys: [] as string[], skipped: streamIds.size + storageKeys.size, skipped_shared: 0, skipped_bucket: 0, skipped_check_failed: streamIds.size + storageKeys.size };
+    try {
+      owned = await filterOwnedAssets(admin, targetId, { streamIds, storageKeys });
+    } catch (e) {
+      console.error('[delete-account v7] ownership check threw (nothing queued):', e);
+    }
+
     // =========================================================================
     // STEP 2 — WRITE MANIFEST (pending).
     // =========================================================================
     const manifestRows: Array<{
       deletion_audit_id: string; target_user_id: string; kind: 'stream'|'storage'; ref: string; status: 'pending';
     }> = [];
-    for (const uid of streamIds) manifestRows.push({
+    for (const uid of owned.streamIds) manifestRows.push({
       deletion_audit_id: deletionAuditId, target_user_id: targetId, kind: 'stream', ref: uid, status: 'pending',
     });
-    for (const bk of storageKeys) manifestRows.push({
+    for (const bk of owned.storageKeys) manifestRows.push({
       deletion_audit_id: deletionAuditId, target_user_id: targetId, kind: 'storage', ref: bk, status: 'pending',
     });
-    const assetCounts = { enumerated: manifestRows.length, deleted: 0, failed: 0 };
+    const assetCounts = {
+      enumerated: manifestRows.length, deleted: 0, failed: 0,
+      skipped: owned.skipped, skipped_shared: owned.skipped_shared,
+      skipped_bucket: owned.skipped_bucket, skipped_check_failed: owned.skipped_check_failed,
+    };
     if (manifestRows.length) {
       // Chunk to keep insert payload small.
       for (let i = 0; i < manifestRows.length; i += 500) {
