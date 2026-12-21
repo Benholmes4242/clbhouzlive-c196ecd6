@@ -33,3 +33,17 @@ Title UI is in `src/features/titles`: honoursPhase2.test.tsx:773-781 allows no o
 - The five types are not in a notification settings group: honoursPhase1.test.tsx:181-186 pins that list.
 - get_activity_feed is in the database and was not read; no filter exists in the app or the push worker code.
 - Not run against live data; screenshots use fixture reads; the sheet screenshot is signed out, so it has no "Courses to review" button.
+
+## Follow-up (Ben, 21 Dec 2026, 15:12 UTC)
+
+Suite (`bunx vitest run --shard=N/4 --maxWorkers=2`): before 16,309 / 1,224 / 0; after 16,309 / 1,224 / 0. Parts: 1 `b581b3ff8e` 3,918; 2 `b291e11c23` 3,981; 3 `c00712c8d8` 4,232; 4 `e39a5474a2` 4,178. JSON in `.lovable/reports/brief235-followup/`. No test added or removed; assertions were added inside existing tests.
+
+- Activity medal: `title_entered` and `title_lost_lead` draw the locked medal with `data.position` when present; `title_lead`, `title_won`, `friend_title_won` stay gold. Without a place, entered stays gold and lost-lead is the locked medal with no figure (the fixed "2" is gone).
+- Leading row: lead read from `lead_by` only; `gap` is never read for a leader.
+- Entering row: `qualified_count` > 0 prints "· {n} in the race"; 0 prints "· nobody has qualified yet"; absent falls back to `anyone_qualified`.
+- Settings: five title types appended to the gamification category.
+
+Tests changed:
+- `honoursPhase1.test.tsx:185` (authorised): types array gains the five title types; name, label and sub unchanged.
+- `brief235.test.tsx` renamed: `leading and level reads "level · ahead on helpful votes"; a lone course is singular` -> `leading and level reads "level, ahead on helpful votes"; a lone course is singular` (asserts `'Leading · 6 Kent courses · level, ahead on helpful votes'`; wording changed by ruling 2).
+- `brief235.test.tsx` renamed: `title_lost_lead: the locked gold medal with the place "2"` -> `title_lost_lead: the locked gold medal with the place the row carries` (still asserts text `'2'`, now from `position: 2`; ruling 1).
