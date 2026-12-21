@@ -718,3 +718,8 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 ## Brief 229 (21 Dec 2026)
 - [x] Stored course quotes, voice-note course hint, clean headshot refusals; deployed 10:31 UTC. Suite 16,161 / 1,218 / 0.
 - [ ] Not checked live: signed-in quote save, a real voice note, member 403 and admin 200 on the headshot upload.
+
+## Brief 230 (21 Dec 2026)
+- [x] Items 1-9 built and deployed; ten findings ignored as listed. Suite 16,209 / 1,219 / 0.
+- [ ] Not run live: expired-admin 403s, own-request skips, member 403 on fetch-news and cron-clean-attempts.
+- [ ] Code-level scan re-run started; list of open findings to follow.
