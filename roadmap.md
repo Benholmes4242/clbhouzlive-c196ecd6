@@ -736,3 +736,7 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - Done: items 1–5 built, 16 checks, suite 16,245 / 1,222 / 0, thirteen functions deployed 12:51 UTC, four findings ignored with Ben's reasons.
 - Waiting on Ben: ruling on two held ignores (domain code made with Math.random; decline_golfer_verification_invite with no sign-in); his own check of the five admin screens.
 - Open: start the code-level scan once this work is saved, then list every open finding.
+
+## Brief 235 (21 Dec 2026)
+- Done: items 1–7 built, 49 checks, suite 16,309 / 1,224 / 0, four screenshots, push router redeployed.
+- Waiting on Ben: `position` in title_entered data; what `gap` holds for a race leader; `qualified_count` on races; whether the five title types join a settings group; confirm get_activity_feed returns the five types.
