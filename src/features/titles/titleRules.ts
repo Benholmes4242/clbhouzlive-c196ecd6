@@ -1,6 +1,9 @@
 /** Brief 235 — every yearly-title wording and choice rule, in one pure module
  *  so the profile block, the sheets, the win moment and the deep link cannot
- *  disagree. Minimums, places and gaps arrive with each read; none is written here. */
+ *  disagree. Minimums, places and gaps arrive with each read; none is written here.
+ *  Ownership: title UI lives in this folder; its reads and types sit beside
+ *  useHonours.ts, because the honours folder guards allow no orange and no new
+ *  tappable file. */
 import type { MemberTitles, TitleDetail, TitleRace, TitleStanding } from '@/features/honours/titleTypes';
 
 export const titleName = (label: string): string => `Top reviewer · ${label}`;
