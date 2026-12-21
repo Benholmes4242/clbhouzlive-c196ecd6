@@ -714,3 +714,7 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - Housekeeping (Ben runs): business_invites has two policies each for insert, select and update (bi_* and biz_invites_*), two scoped to public: consolidate to one each. anon holds INSERT on business_invites: revoke from public, anon, authenticated then grant to authenticated only.
 - Email design: do not start. Inventory of every email sent to Ben in chat on 21 Dec; markup frozen until his mock is signed off.
 - Security scans re-run 21 Dec: 11 database findings, 38 code findings, listed to Ben in chat. Nothing fixed.
+
+## Brief 229 (21 Dec 2026)
+- [x] Stored course quotes, voice-note course hint, clean headshot refusals; deployed 10:31 UTC. Suite 16,161 / 1,218 / 0.
+- [ ] Not checked live: signed-in quote save, a real voice note, member 403 and admin 200 on the headshot upload.
