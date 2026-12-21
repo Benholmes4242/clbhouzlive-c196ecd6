@@ -117,11 +117,11 @@ describe('Brief 238: account deletion removes only the member\'s own files', () 
   });
 
   it('reads all seven sources and asks each for the id and both spellings of the key', async () => {
-    expect(OWNERSHIP_SOURCES.map((s) => s.table)).toEqual(['post_media', 'course_review_media', 'course_media', 'profile_media', 'post_draft_media', 'comments_v2', 'user_profiles']);
+    expect(OWNERSHIP_SOURCES.map((s) => s.from)).toEqual(['post_media', 'course_review_media', 'course_media', 'profile_media', 'post_draft_media', 'comments_v2', 'user_profiles']);
     expect(OWNERSHIP_SOURCES[6].urlCols).toEqual(['profile_photo_url', 'cover_photo_url', 'header_photo_url', 'background_image_url', 'profile_video_url', 'profile_video_thumbnail_url', 'logo_url']);
     const db = fakeDb();
     await filterOwnedAssets(db, ME, { streamIds: [STREAM_A], storageKeys: ['avatars/u/my photo.jpg'] });
-    expect(db.reads.map((x) => x.table)).toEqual(OWNERSHIP_SOURCES.map((s) => s.table));
+    expect(db.reads.map((x) => x.table)).toEqual(OWNERSHIP_SOURCES.map((s) => s.from));
     expect(db.reads[0].or).toContain(`stream_id.eq.${STREAM_A}`);
     expect(db.reads[0].or).toContain(`media_url.ilike."*${STREAM_A}*"`);
     expect(db.reads[0].or).toContain('poster_url.ilike."*avatars/u/my photo.jpg*"');

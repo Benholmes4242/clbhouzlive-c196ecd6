@@ -37,24 +37,25 @@ type Answer = { data: Row[] | null; error: { message?: string } | null };
 type Db = { from: (table: string) => any };
 
 interface Source {
-  table: string;
+  /** The table read (named `from`: the Brief 173 guard reserves `table:` for realtime). */
+  from: string;
   streamCol: string | null;
   urlCols: string[];
   /** Column on the row itself that names the member, when there is one. */
   ownerCol: string | null;
   /** Parent row that names the member, when the row itself does not. */
-  parent: { fk: string; table: string; ownerCol: string } | null;
+  parent: { fk: string; from: string; ownerCol: string } | null;
 }
 
 /** The seven sources delete-account enumerates, with how each names its member. */
 export const OWNERSHIP_SOURCES: readonly Source[] = [
-  { table: 'post_media', streamCol: 'stream_id', urlCols: ['media_url', 'poster_url'], ownerCol: null, parent: { fk: 'post_id', table: 'posts', ownerCol: 'user_id' } },
-  { table: 'course_review_media', streamCol: 'stream_id', urlCols: ['media_url', 'poster_url'], ownerCol: 'owner_user_id', parent: { fk: 'review_id', table: 'course_ratings', ownerCol: 'user_id' } },
-  { table: 'course_media', streamCol: null, urlCols: ['media_url'], ownerCol: 'user_id', parent: null },
-  { table: 'profile_media', streamCol: null, urlCols: ['media_url', 'thumbnail_url', 'header_extended_url', 'header_strip_url'], ownerCol: 'user_id', parent: null },
-  { table: 'post_draft_media', streamCol: 'stream_id', urlCols: ['media_url', 'poster_url'], ownerCol: null, parent: { fk: 'draft_id', table: 'post_drafts', ownerCol: 'user_id' } },
-  { table: 'comments_v2', streamCol: null, urlCols: ['media_url'], ownerCol: 'user_id', parent: null },
-  { table: 'user_profiles', streamCol: null, urlCols: ['profile_photo_url', 'cover_photo_url', 'header_photo_url', 'background_image_url', 'profile_video_url', 'profile_video_thumbnail_url', 'logo_url'], ownerCol: 'id', parent: null },
+  { from: 'post_media', streamCol: 'stream_id', urlCols: ['media_url', 'poster_url'], ownerCol: null, parent: { fk: 'post_id', from: 'posts', ownerCol: 'user_id' } },
+  { from: 'course_review_media', streamCol: 'stream_id', urlCols: ['media_url', 'poster_url'], ownerCol: 'owner_user_id', parent: { fk: 'review_id', from: 'course_ratings', ownerCol: 'user_id' } },
+  { from: 'course_media', streamCol: null, urlCols: ['media_url'], ownerCol: 'user_id', parent: null },
+  { from: 'profile_media', streamCol: null, urlCols: ['media_url', 'thumbnail_url', 'header_extended_url', 'header_strip_url'], ownerCol: 'user_id', parent: null },
+  { from: 'post_draft_media', streamCol: 'stream_id', urlCols: ['media_url', 'poster_url'], ownerCol: null, parent: { fk: 'draft_id', from: 'post_drafts', ownerCol: 'user_id' } },
+  { from: 'comments_v2', streamCol: null, urlCols: ['media_url'], ownerCol: 'user_id', parent: null },
+  { from: 'user_profiles', streamCol: null, urlCols: ['profile_photo_url', 'cover_photo_url', 'header_photo_url', 'background_image_url', 'profile_video_url', 'profile_video_thumbnail_url', 'logo_url'], ownerCol: 'id', parent: null },
 ];
 
 export interface OwnedAssets {
@@ -128,10 +129,10 @@ async function sharedInChunk(db: Db, targetId: string, refs: Ref[]): Promise<Set
       ...(source.streamCol ? [source.streamCol] : []), ...source.urlCols,
       ...(source.ownerCol ? [source.ownerCol] : []), ...(source.parent ? [source.parent.fk] : []),
     ])].join(',');
-    const { data, error } = await db.from(source.table).select(cols)
+    const { data, error } = await db.from(source.from).select(cols)
       .or(sourceFilter(source, refs)).limit(OWNERSHIP_ROW_CAP) as Answer;
-    if (error || !Array.isArray(data)) throw new Error(`${source.table}: ${error?.message ?? 'no rows returned'}`);
-    if (data.length >= OWNERSHIP_ROW_CAP) throw new Error(`${source.table}: too many rows to check`);
+    if (error || !Array.isArray(data)) throw new Error(`${source.from}: ${error?.message ?? 'no rows returned'}`);
+    if (data.length >= OWNERSHIP_ROW_CAP) throw new Error(`${source.from}: too many rows to check`);
     if (!data.length) continue;
 
     // Members named by a parent row (the post, review or draft).
@@ -139,9 +140,9 @@ async function sharedInChunk(db: Db, targetId: string, refs: Ref[]): Promise<Set
     if (source.parent) {
       const ids = [...new Set(data.map((r) => r[source.parent!.fk]).filter((v): v is string => typeof v === 'string' && !!v))];
       for (let i = 0; i < ids.length; i += 200) {
-        const { data: parents, error: pErr } = await db.from(source.parent.table)
+        const { data: parents, error: pErr } = await db.from(source.parent.from)
           .select(`id,${source.parent.ownerCol}`).in('id', ids.slice(i, i + 200)) as Answer;
-        if (pErr || !Array.isArray(parents)) throw new Error(`${source.parent.table}: ${pErr?.message ?? 'no rows returned'}`);
+        if (pErr || !Array.isArray(parents)) throw new Error(`${source.parent.from}: ${pErr?.message ?? 'no rows returned'}`);
         for (const p of parents) parentOwner.set(String(p.id), (p[source.parent.ownerCol] as string | null) ?? null);
       }
     }
