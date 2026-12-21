@@ -58,7 +58,6 @@ import { RehydrationProvider } from './contexts/RehydrationContext';
 // Video engine severed — playback is poster-only across every surface.
 // [VIDEO-TEARDOWN] hlsLoader boot import removed — engine severed.
 
-import { useImageUploadSafeguard } from '@/hooks/useImageUploadSafeguard';
 import { useGlobalMemoryMonitor } from '@/hooks/useMemoryMonitor';
 import { usePresenceTracker } from '@/hooks/usePresenceTracker';
 // Removed: useLocationBroadcast — nearby/location feature retired
@@ -1117,9 +1116,6 @@ const AppInner: React.FC = () => {
   useEffect(() => {
     import('@/utils/analyticsEvents').then(() => import('@/utils/analyticsSession')).then(({ getSessionId }) => { getSessionId(); });
   }, []);
-  
-  // Enforce R2-only policy globally
-  useImageUploadSafeguard();
   
   // Monitor global memory usage
   useGlobalMemoryMonitor(60000); // Check every minute

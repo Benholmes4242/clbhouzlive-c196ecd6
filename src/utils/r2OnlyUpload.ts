@@ -77,39 +77,6 @@ export const uploadToR2Only = async (
   }
 };
 
-// TODO: enforceR2OnlyPolicy permanently monkey-patches window.fetch globally.
-// The module-level guard prevents multiple patches but this needs a proper refactor.
-// Do not add new callers.
-/**
- * Safeguard function to prevent accidental Supabase storage uploads
- * Call this before any upload operation to ensure R2-only policy
- */
-let r2PolicyEnforced = false;
-
-export const enforceR2OnlyPolicy = () => {
-  if (r2PolicyEnforced) return;
-  r2PolicyEnforced = true;
-
-  const warning = 'WARNING: All images must be uploaded to Cloudflare R2 only. Supabase storage is not allowed for images.';
-  AppLog.warn('[r2OnlyUpload]', warning);
-  
-  // Override Supabase storage methods to prevent accidental usage
-  if (typeof window !== 'undefined') {
-    const storageErrorMessage = 'BLOCKED: Supabase storage upload attempted. Use uploadToR2Only() instead.';
-    
-    // Monitor for any Supabase storage calls
-    const originalFetch = window.fetch;
-    window.fetch = function(...args) {
-      const url = args[0] as string;
-      if (typeof url === 'string' && url.includes('/storage/v1/object/')) {
-        AppLog.error('[r2OnlyUpload]', storageErrorMessage);
-        throw new Error(storageErrorMessage);
-      }
-      return originalFetch.apply(this, args);
-    };
-  }
-};
-
 // TODO: This function is a stub and always returns true without deleting anything.
 // Implement actual deletion or remove callers that depend on it.
 /**
