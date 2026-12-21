@@ -1,3 +1,9 @@
+# Brief 241 — final ruling and report
+- [x] Exactly four authorised read-count exclusions changed; expected counts and test names unchanged.
+- [x] Four sequential suite parts committed before the next: 16,428 tests / 1,230 files / 0 failed.
+- [x] TypeScript passed; four fixture screenshot scenarios passed; final report and full source-surface inventory saved.
+- [ ] Real signed-in video upload, msg_send acceptance and playback need Ben's preview session; no database action, deployment or publishing performed.
+
 # Five rulings, 21:41 — suite verified; release held
 - [x] Sign-in helper history traced from the repository: five functions carried the faulty check before today (three since 19 Aug, one since 30 Oct, one since 11 Dec); 34 gained it today from 18:04. Reported to Ben.
 - [x] No type constraint tonight. Edge list (11) kept; Ben's eight database-written types listed apart as inferred; all three audiences recorded. Ben: paste the nine writer bodies tomorrow (statement in chat).
