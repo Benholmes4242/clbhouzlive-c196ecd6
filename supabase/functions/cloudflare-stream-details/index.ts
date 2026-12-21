@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts"
 import { corsFor } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { requireMember } from '../_shared/callerAuth.ts';
-import { canAccessStream, STREAM_UID } from '../_shared/mediaAccess.ts';
+import { canAccessStream, guardedStreamLookup, STREAM_UID } from '../_shared/mediaAccess.ts';
 serve(async (req) => {
   const corsHeaders = corsFor(req.headers.get('Origin'));
 
@@ -58,7 +58,11 @@ serve(async (req) => {
       )
     }
 
-    const cloudflareResponse = await fetch(
+    // Brief 230: the database decides first. A video it records as someone
+    // else's, and not on anything the caller can see, is refused here with no
+    // call to Cloudflare. Only an id the database has never seen goes on.
+    const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+    const looked = await guardedStreamLookup(svc, member.id, videoId, () => fetch(
       `https://api.cloudflare.com/client/v4/accounts/${accountId}/stream/${videoId}`,
       {
         method: 'GET',
@@ -67,7 +71,14 @@ serve(async (req) => {
           'Content-Type': 'application/json',
         },
       }
-    )
+    ));
+    if (looked.forbidden) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Forbidden' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+    const cloudflareResponse = looked.result;
 
     const cloudflareData = await cloudflareResponse.json()
 
@@ -83,7 +94,6 @@ serve(async (req) => {
 
     // Only a video the caller uploaded, or one on something they can see;
     // never the details of an arbitrary id.
-    const svc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
     if (!(await canAccessStream(svc, member.id, videoId, cloudflareData?.result?.creator))) {
       return new Response(
         JSON.stringify({ success: false, error: 'Forbidden' }),

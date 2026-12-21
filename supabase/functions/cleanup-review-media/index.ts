@@ -4,6 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { cleanupOwnedItem, type CleanupItem, type CleanupStatus } from '../_shared/reviewMediaOwnership.ts';
+import { streamOwnership } from '../_shared/mediaAccess.ts';
 export const VERSION = '2026-10-26-review-owner-v1';
 serve(async req => {
   const respond = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -40,7 +41,16 @@ serve(async req => {
       return (data?.length ?? 0) > 0;
     };
     const results = [];
+    // Brief 230: the database decides first. A video it records under another
+    // member is refused before Cloudflare is asked about its id.
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!serviceKey) return respond({ error: 'Server misconfigured' }, 500);
+    const svc = createClient(url, serviceKey, { auth: { persistSession: false } });
     for (const item of body.mediaItems as CleanupItem[]) {
+      if (item.media_type === 'video' && item.stream_id && await streamOwnership(svc, user.id, item.stream_id) === 'other') {
+        results.push({ id: item.id ?? null, stream_id: item.stream_id, media_url: item.media_url, status: 'refused' as CleanupStatus });
+        continue;
+      }
       const status = await cleanupOwnedItem(item, user.id, {
         mediaBase: Deno.env.get('R2_PUBLIC_BASE_URL') || 'https://media.clbhouz.co.uk',
         ownsRow: id => /^[0-9a-f-]{36}$/i.test(id) ? ownedReviewRows('id', id) : Promise.resolve(false),

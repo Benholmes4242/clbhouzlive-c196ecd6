@@ -97,3 +97,51 @@ export async function canAccessStream(
 }
 
 export const STREAM_UID = /^[a-f0-9]{32}$/i;
+
+// ---------------------------------------------------------------------------
+// Brief 230 item 6 (Ben's ruling, 21 Dec 2026: database first, then
+// Cloudflare). An id the database knows is decided there, with no outside
+// call. Only an id the database has never seen (a fresh upload not yet on a
+// post, review or draft) is checked against Cloudflare's uploader stamp.
+// ---------------------------------------------------------------------------
+
+/** Who the database says owns this video: every member it is recorded under. */
+export async function streamOwners(svc: Client, uid: string): Promise<string[]> {
+  const [posts, reviews, drafts] = await Promise.all([
+    svc.from('post_media').select('posts!inner(user_id)').eq('stream_id', uid).limit(20),
+    svc.from('course_review_media').select('owner_user_id').eq('stream_id', uid).limit(20),
+    svc.from('post_draft_media').select('post_drafts!inner(user_id)').eq('stream_id', uid).limit(20),
+  ]);
+  const owners: string[] = [];
+  if (!posts.error) for (const r of posts.data ?? []) if (r.posts?.user_id) owners.push(r.posts.user_id);
+  if (!reviews.error) for (const r of reviews.data ?? []) if (r.owner_user_id) owners.push(r.owner_user_id);
+  if (!drafts.error) for (const r of drafts.data ?? []) if (r.post_drafts?.user_id) owners.push(r.post_drafts.user_id);
+  return [...new Set(owners)];
+}
+
+/** For deleting: 'own' when the database records it under the caller, 'other'
+ * when only under someone else, 'unknown' when the database has never seen it. */
+export async function streamOwnership(svc: Client, callerId: string, uid: string): Promise<'own' | 'other' | 'unknown'> {
+  const owners = await streamOwners(svc, uid);
+  if (owners.includes(callerId)) return 'own';
+  return owners.length ? 'other' : 'unknown';
+}
+
+/** For reading details: the Brief 228 rule (own, or on something the caller
+ * can see) asked of the database alone. 'unknown' only when the database has
+ * no record of the id at all. */
+export async function streamKnownTo(svc: Client, callerId: string, uid: string): Promise<'allowed' | 'denied' | 'unknown'> {
+  if (await canAccessStream(svc, callerId, uid, null)) return 'allowed';
+  return (await streamOwners(svc, uid)).length ? 'denied' : 'unknown';
+}
+
+/** Runs the outside lookup only when the database does not already refuse. */
+export async function guardedStreamLookup<T>(
+  svc: Client,
+  callerId: string,
+  uid: string,
+  lookup: () => Promise<T>,
+): Promise<{ forbidden: true } | { forbidden: false; result: T }> {
+  if ((await streamKnownTo(svc, callerId, uid)) === 'denied') return { forbidden: true };
+  return { forbidden: false, result: await lookup() };
+}

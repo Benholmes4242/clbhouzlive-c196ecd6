@@ -1,5 +1,4 @@
-/** Brief 230: code-scan follow-ups to Brief 228. Item 6 (ownership before the
- * Cloudflare lookup) is held for a ruling and is not covered here. */
+/** Brief 230: code-scan follow-ups to Brief 228. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { liveFullAdmin, membershipLive } from '../../supabase/functions/_shared/adminLive';
@@ -212,5 +211,73 @@ describe('Brief 230 item 9: emails and logs', () => {
       const logs = fn(name).split('\n').filter((l) => /console\.(log|info|warn|error)\(/.test(l));
       for (const line of logs) expect(line, `${name}: ${line.trim()}`).not.toMatch(/\$\{[^}]*[eE]mail[^}]*\}|,\s*\w*[eE]mail\w*\s*[,)]/);
     }
+  });
+});
+
+/* ---- Item 6 (Ben's ruling, 21 Dec 2026: database first, then Cloudflare) ---- */
+import { vi } from 'vitest';
+import { guardedStreamLookup, streamKnownTo, streamOwnership } from '../../supabase/functions/_shared/mediaAccess';
+
+const UID = 'a'.repeat(32);
+type Rows = Record<string, unknown[]>;
+/** A stand-in database: each table answers with the rows given for it. */
+function fakeDb(rows: Rows) {
+  return {
+    from: (table: string) => {
+      const q: any = { select: () => q, eq: () => q, in: () => q, limit: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: rows[table] ?? [], error: null }).then(ok) };
+      return q;
+    },
+  };
+}
+const privatePostOf = (owner: string): Rows => ({ post_media: [{ posts: { user_id: owner, status: 'published', visibility: 'private', moderation_hidden: false } }] });
+
+describe('Brief 230 item 6: ownership is settled in the database before Cloudflare is asked', () => {
+  it('member A asking about member B\'s video is refused and Cloudflare is never called', async () => {
+    const cloudflare = vi.fn(async () => ({ ok: true }));
+    const out = await guardedStreamLookup(fakeDb(privatePostOf('member-b')), 'member-a', UID, cloudflare);
+    expect(out).toEqual({ forbidden: true });
+    expect(cloudflare).toHaveBeenCalledTimes(0);
+  });
+  it('the same holds for B\'s draft and B\'s review', async () => {
+    const cloudflare = vi.fn(async () => ({ ok: true }));
+    const draft = fakeDb({ post_draft_media: [{ post_drafts: { user_id: 'member-b' } }] });
+    expect(await guardedStreamLookup(draft, 'member-a', UID, cloudflare)).toEqual({ forbidden: true });
+    const review = fakeDb({ course_review_media: [{ owner_user_id: 'member-b' }], user_profiles: [{ id: 'member-b', is_public: false }] });
+    expect(await guardedStreamLookup(review, 'member-a', UID, cloudflare)).toEqual({ forbidden: true });
+    expect(cloudflare).toHaveBeenCalledTimes(0);
+  });
+  it('the owner, and a video on something the caller can see, go through (the Brief 228 rule)', async () => {
+    const cloudflare = vi.fn(async () => 'details');
+    expect(await guardedStreamLookup(fakeDb(privatePostOf('member-a')), 'member-a', UID, cloudflare)).toEqual({ forbidden: false, result: 'details' });
+    const open = fakeDb({ post_media: [{ posts: { user_id: 'member-b', status: 'published', visibility: 'anyone', moderation_hidden: false } }], user_profiles: [{ id: 'member-b', is_public: true }] });
+    expect(await streamKnownTo(open, 'member-a', UID)).toBe('allowed');
+    expect(cloudflare).toHaveBeenCalledTimes(1);
+  });
+  it('only an id the database has never seen reaches Cloudflare for the uploader stamp', async () => {
+    const cloudflare = vi.fn(async () => 'details');
+    expect(await streamKnownTo(fakeDb({}), 'member-a', UID)).toBe('unknown');
+    expect(await guardedStreamLookup(fakeDb({}), 'member-a', UID, cloudflare)).toEqual({ forbidden: false, result: 'details' });
+    expect(cloudflare).toHaveBeenCalledTimes(1);
+  });
+  it('for deleting, the database says own, other or unknown', async () => {
+    expect(await streamOwnership(fakeDb(privatePostOf('member-a')), 'member-a', UID)).toBe('own');
+    expect(await streamOwnership(fakeDb(privatePostOf('member-b')), 'member-a', UID)).toBe('other');
+    expect(await streamOwnership(fakeDb({}), 'member-a', UID)).toBe('unknown');
+  });
+  it('the three functions ask the database before any call to Cloudflare, and keep the Brief 228 check after it', () => {
+    for (const name of ['cloudflare-stream-details', 'cloudflare-stream-upload']) {
+      const src = fn(name);
+      const gate = src.indexOf('await guardedStreamLookup(svc, member.id, videoId, () => fetch(');
+      expect(gate, name).toBeGreaterThan(-1);
+      expect(src.indexOf('if (looked.forbidden) {'), name).toBeGreaterThan(gate);
+      expect(src.indexOf('status: 403', gate), name).toBeLessThan(src.indexOf('canAccessStream(svc, member.id, videoId,', gate));
+      // No fetch of a video id outside the guarded lookup.
+      expect(src.match(/\/stream\/\$\{videoId\}/g), name).toHaveLength(1);
+    }
+    const clean = fn('cleanup-review-media');
+    const refuse = clean.indexOf("await streamOwnership(svc, user.id, item.stream_id) === 'other'");
+    expect(refuse).toBeGreaterThan(-1);
+    expect(refuse).toBeLessThan(clean.indexOf('const status = await cleanupOwnedItem(item, user.id, {'));
+    expect(clean.indexOf("status: 'refused' as CleanupStatus", refuse)).toBeLessThan(clean.indexOf('const status = await cleanupOwnedItem('));
   });
 });

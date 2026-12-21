@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { corsFor } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { requireMember } from '../_shared/callerAuth.ts';
-import { canAccessStream, STREAM_UID } from '../_shared/mediaAccess.ts';
+import { canAccessStream, guardedStreamLookup, STREAM_UID } from '../_shared/mediaAccess.ts';
 const MAX_VIDEO_SIZE_BYTES = 4 * 1024 * 1024 * 1024;
 import { normalizeError } from "../_shared/normalize-error.ts";
 
@@ -155,7 +155,11 @@ serve(async (req) => {
 
       console.log("📥 Fetching Cloudflare Stream video details for ID:", videoId);
 
-      const response = await fetch(
+      // Brief 230: the database decides first. A video it records as someone
+      // else's, and not on anything the caller can see, is refused here with no
+      // call to Cloudflare. Only an id the database has never seen goes on.
+      const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+      const looked = await guardedStreamLookup(svc, member.id, videoId, () => fetch(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/stream/${videoId}`,
         {
           method: "GET",
@@ -163,7 +167,13 @@ serve(async (req) => {
             Authorization: `Bearer ${streamToken}`,
           },
         },
-      );
+      ));
+      if (looked.forbidden) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const response = looked.result;
 
       const result = await response.json();
       console.log("📥 Video details response:", {
@@ -185,7 +195,6 @@ serve(async (req) => {
       const video = result.result;
 
       // Only a video the caller uploaded, or one on something they can see.
-      const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
       if (!(await canAccessStream(svc, member.id, videoId, video.creator))) {
         return new Response(JSON.stringify({ error: "Forbidden" }), {
           status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
