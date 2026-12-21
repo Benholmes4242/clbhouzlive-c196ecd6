@@ -13148,6 +13148,28 @@ export type Database = {
           },
         ]
       }
+      retired_function_definitions: {
+        Row: {
+          definition: string
+          reason: string | null
+          retired_at: string
+          signature: string
+        }
+        ComputedFields: never
+        Insert: {
+          definition: string
+          reason?: string | null
+          retired_at?: string
+          signature: string
+        }
+        Update: {
+          definition?: string
+          reason?: string | null
+          retired_at?: string
+          signature?: string
+        }
+        Relationships: []
+      }
       review_responses: {
         Row: {
           business_id: string
