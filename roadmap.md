@@ -693,3 +693,12 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - [ ] Ben schedules the nightly job (statement pasted in chat) and confirms Philip's two rows close.
 - [ ] Signed-in live check of the connect flow and the cancel step.
 - [ ] Still open: nine notice-writer bodies then the nineteen-type constraint; System notices email and push; background retries; Echo deletion.
+
+## Two things (Ben, 21 Dec 2026, 09:17)
+- [x] Nightly close scheduled by Ben: whs-connect-sweep-nightly, jobid 189, '41 3 * * *', active.
+- [x] Five functions that carried the faulty sign-in helper: who writes the row traced from source for each; all five were in the 21:23 redeploy on 20 Dec.
+- [ ] Signed-in live check of email-my-rounds, send-member-invite and send-business-invite: waits on Ben exercising them from the app (no signed-in call can be made from here). generate-season-wrap and lookup-user-by-email have no caller in the app.
+- [ ] Housekeeping: fireInviteEmail (useBusinessTeam) ignores a failed send-business-invite, so the inviter sees success when no email went. Offered, not built.
+- [ ] Housekeeping: cron job onboarding-nudge-sequence carries its x-cron-secret in the command text instead of reading the vault. Ben's list; not urgent.
+- [ ] Housekeeping: generate-season-wrap and lookup-user-by-email are deployed with nothing calling them; decide keep or delete.
+- [ ] Not started, by instruction: the invite funnel has produced no members (17 WHS invites / 0 redeemed, 50 generic sends / 0 link joins, 1 member invite / 0 joins). Product question for its own look.
