@@ -12,7 +12,7 @@ import type { BoardRow } from '@/components/explore-tab-new/courseled/hooks/useB
 import { CommentCard } from '@/features/comments-v2/components/CommentCard';
 import type { CommentV2 } from '@/features/comments-v2/hooks/useCommentsV2';
 import { MessageBubble } from '@/pages/messaging-v2/MessageBubble';
-import type { FeedPost } from '@/types/feed';
+import type { FeedPost } from '@/components/media-system/types/media';
 import type { ThreadMessage } from '@/types/messaging';
 import '@/index.css';
 
