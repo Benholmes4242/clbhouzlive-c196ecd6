@@ -730,6 +730,4 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - Open: list every finding still open once both rescans finish.
 
 ## Brief 232 (21 Dec 2026)
-- Done: triangles in Top100CompareChart (gap badge and this-month line), authorised test lines swapped, brief232.test.tsx (5 checks), screenshot.
-- Waiting on Ben: Top100CoursesHubPanel.test.tsx line 196 expects the old arrow and is not on the authorised list; it fails until he rules.
-- Open after his answer: full suite in four parts, before/after counts, report.
+- Done: triangles on the Top 100 compare chart, authorised test lines, 5 new checks, suite 16,229 / 1,221 / 0, screenshot, report.
