@@ -723,3 +723,8 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - [x] Items 1-9 built and deployed; ten findings ignored as listed. Suite 16,209 / 1,219 / 0.
 - [ ] Not run live: expired-admin 403s, own-request skips, member 403 on fetch-news and cron-clean-attempts.
 - [ ] Code-level scan re-run started; list of open findings to follow.
+
+## Brief 231 (21 Dec 2026)
+- Done: items 1–4 built, 15 checks, suite 16,224 / 1,220 / 0, seven functions deployed 12:02 UTC, seven warning findings ignored with Ben's reasons.
+- Waiting on Ben: approval card for ignoring the swing reviews finding (critical level needs his approval).
+- Open: list every finding still open once both rescans finish.
