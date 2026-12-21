@@ -18,7 +18,7 @@ The email linked to www.clbhouz.co.uk/business/invite/accept?token=…. On the w
 - Deployed 09:46 UTC with send-business-invite. Unsigned probes: context 400 on an empty body, {"found":false} on an unknown token; pending 401; send 401.
 
 ## Suite
-`bunx vitest run --shard=N/4 --maxWorkers=2`. Before 16,126 / 1,216 / 0. After 16,145 / 1,217 / 0. +19: 18 in businessInviteJourney.test.tsx (new), 1 in weightCanonSweep.test.ts (its per-file case for the new landing page). No test changed, renamed or removed. Parts committed in turn: a741511450, 2fcc915149, 35487581fa, e76915593d.
+`bunx vitest run --shard=N/4 --maxWorkers=2`. Before 16,126 / 1,216 / 0. After 16,145 / 1,217 / 0. +19: 18 in businessInviteJourney.test.tsx (new), 1 in weightCanonSweep.test.ts (its per-folder case, now also covering src/features/business-invite). No test changed, renamed or removed. Parts committed in turn: a741511450, 2fcc915149, 35487581fa, e76915593d.
 
 ## Not checked
 The signed-in paths (resume after setup, accept) were not exercised live: they need a real invite and a real sign-in. Whether the email link opens the app directly on a phone depends on the mail provider's link tracking, which rewrites links and stops the phone handing them to the app.
