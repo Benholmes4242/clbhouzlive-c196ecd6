@@ -728,3 +728,8 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - Done: items 1–4 built, 15 checks, suite 16,224 / 1,220 / 0, seven functions deployed 12:02 UTC, seven warning findings ignored with Ben's reasons.
 - Waiting on Ben: approval card for ignoring the swing reviews finding (critical level needs his approval).
 - Open: list every finding still open once both rescans finish.
+
+## Brief 232 (21 Dec 2026)
+- Done: triangles in Top100CompareChart (gap badge and this-month line), authorised test lines swapped, brief232.test.tsx (5 checks), screenshot.
+- Waiting on Ben: Top100CoursesHubPanel.test.tsx line 196 expects the old arrow and is not on the authorised list; it fails until he rules.
+- Open after his answer: full suite in four parts, before/after counts, report.

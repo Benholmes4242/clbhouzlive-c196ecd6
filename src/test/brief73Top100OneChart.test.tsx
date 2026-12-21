@@ -41,22 +41,22 @@ describe('Brief 73 — one chart', () => {
     expect(container.querySelector('[data-ct118-lead]')?.textContent).toBe('The 8 Global courses with 2 or more golfer ratings, in official order. Tap a course to see why.');
   });
 
-  it('(c) baseline 2 places lower than memberRank shows ↑2 this month, tone up', () => {
+  it('(c) baseline 2 places lower than memberRank shows ▴2 this month, tone up', () => {
     const r = rows(8); const target = r[2];
     render(<Top100CompareChart rows={r} baseline={new Map([[target.id, target.memberRank + 2]])} onOpenCourse={vi.fn()} />);
     open(target.name);
     const move = document.querySelector('[data-compare-detail] .t100b-move') as HTMLElement;
-    expect(move.textContent).toBe('↑2 this month');
+    expect(move.textContent).toBe('▴2 this month');
     expect(move.getAttribute('data-tone')).toBe('up');
     expect(move.nextElementSibling?.className).toBe('t100b-view');
   });
 
-  it('(c) baseline 3 places higher than memberRank shows ↓3 this month, tone down', () => {
+  it('(c) baseline 3 places higher than memberRank shows ▾3 this month, tone down', () => {
     const r = rows(8); const target = r[5];
     render(<Top100CompareChart rows={r} baseline={new Map([[target.id, target.memberRank - 3]])} onOpenCourse={vi.fn()} />);
     open(target.name);
     const move = document.querySelector('[data-compare-detail] .t100b-move') as HTMLElement;
-    expect(move.textContent).toBe('↓3 this month');
+    expect(move.textContent).toBe('▾3 this month');
     expect(move.getAttribute('data-tone')).toBe('down');
   });
 
@@ -78,7 +78,7 @@ describe('Brief 73 — one chart', () => {
     const sheet = screen.getByRole('dialog');
     fireEvent.click(within(sheet).getByRole('button', { name: target.name }));
     const move = sheet.querySelector('[data-compare-detail] .t100b-move') as HTMLElement;
-    expect(move.textContent).toBe('↑4 this month');
+    expect(move.textContent).toBe('▴4 this month');
     expect(move.getAttribute('data-tone')).toBe('up');
   });
 });

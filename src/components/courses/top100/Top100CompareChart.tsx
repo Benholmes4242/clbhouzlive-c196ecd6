@@ -27,7 +27,7 @@ function Detail({ row, n, onOpen, baseline }: { row: ArgumentRow; n:number; onOp
   const move = baseline?.has(row.id) ? (baseline.get(row.id) as number) - row.memberRank : 0;
   return <div className="t100b-detail" data-compare-detail>
     <span className="t100b-thumb"><CourseImageFallback courseId={row.id} courseName={row.name} imageUrl={row.imageUrl} cssWidth={44} style={{ height: '100%' }} /></span>
-    <span className="t100b-detail-copy"><span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span><span className="t100b-why">{whyLine(row,n)}</span>{move > 0 ? <span className="t100b-move" data-tone="up">↑{move} this month</span> : move < 0 ? <span className="t100b-move" data-tone="down">↓{Math.abs(move)} this month</span> : null}<button type="button" className="t100b-view" onClick={e => { e.stopPropagation(); onOpen(row.id); }}>View course ›</button></span>
+    <span className="t100b-detail-copy"><span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span><span className="t100b-why">{whyLine(row,n)}</span>{move > 0 ? <span className="t100b-move" data-tone="up">▴{move} this month</span> : move < 0 ? <span className="t100b-move" data-tone="down">▾{Math.abs(move)} this month</span> : null}<button type="button" className="t100b-view" onClick={e => { e.stopPropagation(); onOpen(row.id); }}>View course ›</button></span>
   </div>;
 }
 /** A position's centre on the track, inset by the 6px half-width of the widest mark. */
@@ -40,7 +40,7 @@ function CompareRow({ row, n, selected, onSelect, onOpen, baseline }: { row: Arg
   const up = row.divergence > 0;
   const fill = agree ? '' : up ? 't100b-green' : 't100b-red';
   const tone = agree ? '' : up ? 't100b-up' : 't100b-down';
-  const gap = agree ? '=' : `${up ? '↑' : '↓'}${Math.abs(row.divergence)}`;
+  const gap = agree ? '=' : `${up ? '▴' : '▾'}${Math.abs(row.divergence)}`;
   const isSelected = selected===row.id;
   /* The wrapper owns the tap so the open panel stays tappable; the inner button carries the click by bubbling. */
   return <div className="t100b-rowwrap" data-compare-row={row.id} data-dim={selected!==null && !isSelected} data-selected={isSelected} onClick={() => onSelect(row.id)}><button type="button" className="t100b-crow" aria-label={row.name} aria-pressed={isSelected}>
