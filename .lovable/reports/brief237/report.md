@@ -10,7 +10,7 @@ Cause: both stand in for the composer's state with `setCourses: vi.fn()` created
 ## Changes
 1. Command centre: fourth Right now tile is "Monthly", round(mau / members x 100)%, "of all members", no delta, spark = each day's mau / members, dash with no members. "WAU/MAU" removed. At 390px "of all members" wraps to two lines inside the tile.
 2. Top 100 lists block: every list the read sends, in its order; locked bronze until earned, tier medal towards next_at, gold "{value} · gold". Earned lists stay as tiles. Hidden only with no lists.
-3. `tee_times` and `hole_stats` added to the checked actions. sportradar-sync redeployed 16:39 UTC: 401 signed out, 401 public key.
+3. `tee_times` and `hole_stats` added to the checked actions. sportradar-sync redeployed and called at 16:54 UTC: 401 signed out, 401 public key.
 4. Guard: `src/test/dbGuard.ts`, installed by `src/test/setup.ts`; one summary line a run from `src/test/dbGuardSummary.ts` (vitest.config.ts globalSetup).
 5. Review undo: snapshot by prefix with exact keys, each restored to its own key, caches the step created are dropped, prefixes invalidated. Nothing in the app calls this hook today; only tests do.
 6. Contact us wording, three places.
