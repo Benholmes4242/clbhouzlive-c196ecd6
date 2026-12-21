@@ -707,3 +707,10 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - Ben reported the Invite to team screen has no email path. Not reproduced: the project and the published build (id mxwemhws) both carry the "Invite by email" row, shown only once the field holds a complete address; cb79InvitePage 13/13 pass. Waiting on Ben: what he typed and saw, and the read-only permission check on business_invites.
 - Open either way: nothing is shown while an address is incomplete or mistyped (blank screen, disabled "Choose someone to invite"); needs a ruling before any change (signed-off CB79 screen).
 - Whether send-business-invite has ever sent an email is not provable from here: it had no sign-in check from 4 Jul to 19 Aug 17:51 (would have sent), was refused from then until 20 Dec 21:23; function logs visible here reach back minutes only.
+
+## Business invite journey (21 Dec 2026)
+- Done: web landing for the invite link, invite found again after sign-up, clearer email sentence, part-typed address line. Suite 16,145 / 1,217 / 0.
+- Waiting on Ben: a live run of the journey with a new address; whether link tracking is on at the mail provider.
+- Housekeeping (Ben runs): business_invites has two policies each for insert, select and update (bi_* and biz_invites_*), two scoped to public: consolidate to one each. anon holds INSERT on business_invites: revoke from public, anon, authenticated then grant to authenticated only.
+- Email design: do not start. Inventory of every email sent to Ben in chat on 21 Dec; markup frozen until his mock is signed off.
+- Security scans re-run 21 Dec: 11 database findings, 38 code findings, listed to Ben in chat. Nothing fixed.
