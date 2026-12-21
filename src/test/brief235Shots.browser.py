@@ -21,7 +21,8 @@ HONOURS = {'visible': True, 'own': True, 'connected': True, 'honours': [
 
 def race(kind, scope, label, position, courses, qualified, minimum, leader, gap, anyone=True):
     return {'kind': kind, 'scope_key': scope, 'label': label, 'position': position, 'courses': courses, 'qualified': qualified,
-            'minimum': minimum, 'leader_courses': leader, 'gap': gap, 'to_qualify': max(0, minimum - courses), 'anyone_qualified': anyone}
+            'minimum': minimum, 'leader_courses': leader, 'gap': None if position == 1 else gap,
+            'lead_by': gap if position == 1 else None, 'to_qualify': max(0, minimum - courses), 'anyone_qualified': anyone}
 
 BASE_TITLES = {'visible': True, 'year': 2027, 'first_year': 2027, 'racing': True, 'awarded_on': '2027-12-31', 'minimum_county': 3, 'minimum_top100': 5}
 OWN = {**BASE_TITLES, 'own': True, 'held': [], 'races': [

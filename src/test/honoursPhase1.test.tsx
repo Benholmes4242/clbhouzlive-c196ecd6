@@ -182,7 +182,7 @@ describe('Brief 224 (f) notification settings', () => {
     expect(CATEGORIES.find((c) => c.key === 'gamification')).toEqual({
       key: 'gamification', label: 'Crowns, records and honours', sub: 'Honours, crowns, course records and rate-a-course prompts',
       types: ['legend_earned', 'legend_lost', 'crown_taken', 'crown_lost', 'rate_course_prompt', 'rate_played_course', 'honour_earned',
-        'status_earned', 'status_risk', 'friend_status_top1'],
+        'status_earned', 'status_risk', 'friend_status_top1', 'title_entered', 'title_lead', 'title_lost_lead', 'title_won', 'friend_title_won'],
     });
   });
 });

@@ -17,8 +17,12 @@ export interface TitleRace {
   gap: number | null;
   to_qualify: number | null;
   anyone_qualified: boolean;
-  /** Not in the read today; printed only when the server sends it. */
+  /** Members qualified in this race. */
   qualified_count?: number | null;
+  /** Leader only: your courses minus second place's. 0 = level on courses,
+   *  ahead on helpful votes; null = nobody else in the race. */
+  lead_by?: number | null;
+  second_courses?: number | null;
 }
 
 export interface Top100Progress { scope_key: string; label: string; value: number; tier: string | null; bronze: number | null }

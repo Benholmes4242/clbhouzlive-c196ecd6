@@ -35,8 +35,10 @@ export const isLeading = (race: TitleRace): boolean => !!race.qualified && Numbe
 export function raceLine(race: TitleRace): string {
   const courses = Number(race.courses) || 0;
   if (isLeading(race)) {
-    const lead = race.gap == null ? null : Number(race.gap);
-    const tail = lead == null ? '' : lead > 0 ? ` · ${lead} ahead` : ' · level · ahead on helpful votes';
+    /* The lead comes from lead_by alone: gap is only sent below first place.
+       0 = level on courses; empty = nobody else in the race. */
+    const lead = race.lead_by == null ? null : Number(race.lead_by);
+    const tail = lead == null || !Number.isFinite(lead) ? '' : lead > 0 ? ` · ${lead} ahead` : ' · level, ahead on helpful votes';
     return `Leading · ${namedCourses(courses, race)}${tail}`;
   }
   const place = race.position != null ? ordinal(Number(race.position)) : '—';
@@ -58,8 +60,9 @@ export function closestToEntering(races: TitleRace[]): TitleRace | null {
 
 export function enteringLine(race: TitleRace): string {
   const lead = `${Number(race.courses) || 0} of ${race.minimum} to enter`;
-  if (!race.anyone_qualified) return `${lead} · nobody has qualified yet`;
-  return race.qualified_count != null && Number(race.qualified_count) > 0 ? `${lead} · ${race.qualified_count} in the race` : lead;
+  const count = race.qualified_count == null ? null : Number(race.qualified_count);
+  if (count == null) return race.anyone_qualified ? lead : `${lead} · nobody has qualified yet`;
+  return count > 0 ? `${lead} · ${count} in the race` : `${lead} · nobody has qualified yet`;
 }
 
 export const enterNote = (t: Pick<MemberTitles, 'minimum_county' | 'minimum_top100'>): string =>

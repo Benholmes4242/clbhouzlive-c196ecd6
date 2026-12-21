@@ -149,16 +149,19 @@ export function resolveKind(row: {
     const tier = d.tier === 'gold' || d.tier === 'silver' ? d.tier : 'bronze';
     return { left: 'honour', right: 'none', isSystem: true, honour: { kind: typeof d.kind === 'string' ? d.kind : 'courses_played', tier } };
   }
-  /* Brief 235: the gold title medal; losing the lead draws the locked medal with
-     the place "2", and entering a race the locked medal with data.position
-     (Ben's ruling, 21 Dec 2026; gold until the row carries a place). Title and
-     message print exactly as sent. */
+  /* Brief 235: the gold title medal. Entering a race and losing the lead draw
+     the locked medal with data.position, the place when the row was sent
+     (Ben's rulings, 21 Dec 2026). Without a place, entering keeps the gold
+     medal and losing the lead the locked medal with no figure: a place is
+     never invented. Title and message print exactly as sent. */
   if (isTitleNotifType(t)) {
     const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { position?: unknown };
     const place = Number(d.position);
-    const text = t === 'title_lost_lead' ? '2' : t === 'title_entered' && Number.isInteger(place) && place > 0 ? String(place) : null;
+    const placed = t === 'title_entered' || t === 'title_lost_lead';
+    const text = placed && d.position != null && Number.isInteger(place) && place > 0 ? String(place) : null;
     return { left: 'honour', right: 'none', isSystem: true, titled: true,
-      honour: text ? { kind: 'title', tier: 'gold', locked: true, text } : { kind: 'title', tier: 'gold' } };
+      honour: text ? { kind: 'title', tier: 'gold', locked: true, text }
+        : t === 'title_lost_lead' ? { kind: 'title', tier: 'gold', locked: true } : { kind: 'title', tier: 'gold' } };
   }
   if (isStatusNotifType(t)) {
     const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { tier?: unknown; pct?: unknown };

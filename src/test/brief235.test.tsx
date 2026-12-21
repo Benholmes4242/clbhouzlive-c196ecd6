@@ -36,7 +36,7 @@ import { HonoursSection } from '@/features/honours/HonoursSection';
 import { HonourEarnedGate } from '@/features/honours/HonourEarnedGate';
 import { HonourMedal } from '@/features/honours/HonourMedal';
 import { TitleSheet } from '@/features/titles/TitleSheet';
-import { parseTitleParam, titleProfileLink, ordinal, numberWord, raceLine, titlesPlan } from '@/features/titles/titleRules';
+import { parseTitleParam, titleProfileLink, ordinal, numberWord, raceLine, enteringLine, titlesPlan } from '@/features/titles/titleRules';
 import type { HonourRow, MemberHonours } from '@/features/honours/honourTypes';
 import type { MemberTitles, TitleDetail, TitleRace, TitleStanding, UnseenTitle } from '@/features/honours/titleTypes';
 import { MEDAL_GOLD } from '@/lib/tokens/medals';
@@ -56,7 +56,7 @@ const HONOURS: MemberHonours = { visible: true, own: true, connected: true, hono
   hrow('top100', 27, 'bronze', { label: 'Top 100 · GB&I', scope_key: 'gb-i' }),
 ] };
 const race = (over: Partial<TitleRace>): TitleRace => ({
-  kind: 'county', scope_key: 'kent', label: 'Kent', position: 1, courses: 6, qualified: true, minimum: 3, leader_courses: 6, gap: 1, to_qualify: 0, anyone_qualified: true, ...over,
+  kind: 'county', scope_key: 'kent', label: 'Kent', position: 1, courses: 6, qualified: true, minimum: 3, leader_courses: 6, gap: null, lead_by: 1, second_courses: 5, to_qualify: 0, anyone_qualified: true, ...over,
 });
 const KENT = race({});
 const GBI = race({ kind: 'top100', scope_key: 'gb-i', label: 'GB&I Top 100', position: 2, courses: 7, minimum: 5, leader_courses: 9, gap: 2 });
@@ -185,9 +185,12 @@ describe('Brief 235 §1 the Honours section', () => {
     const order = qa('[data-honours] .hon-sec > *').map((n) => (n.hasAttribute('data-honours-grid') ? 'grid' : n.hasAttribute('data-honours-top100-lists') ? 'lists' : n.hasAttribute('data-titles') ? 'titles' : 'other'));
     expect(order.filter((x) => x !== 'other')).toEqual(['grid', 'lists', 'titles']);
   });
-  it('leading and level reads "level · ahead on helpful votes"; a lone course is singular', () => {
-    expect(raceLine(race({ gap: 0 }))).toBe('Leading · 6 Kent courses · level · ahead on helpful votes');
-    expect(raceLine(race({ kind: 'top100', label: 'GB&I Top 100', courses: 9, gap: 3 }))).toBe('Leading · 9 courses · 3 ahead');
+  it('leading and level reads "level, ahead on helpful votes"; a lone course is singular', () => {
+    expect(raceLine(race({ lead_by: 0 }))).toBe('Leading · 6 Kent courses · level, ahead on helpful votes');
+    expect(raceLine(race({ kind: 'top100', label: 'GB&I Top 100', courses: 9, lead_by: 3 }))).toBe('Leading · 9 courses · 3 ahead');
+    /* Follow-up: the lead is lead_by alone; gap is never read for a leader, and an empty lead_by prints no tail. */
+    expect(raceLine(race({ lead_by: null, gap: 4 }))).toBe('Leading · 6 Kent courses');
+    expect(raceLine(race({ lead_by: undefined, gap: 0 }))).toBe('Leading · 6 Kent courses');
     expect(raceLine(race({ position: 3, courses: 1, gap: 1 }))).toBe('3rd · 1 course · 1 behind the leader');
     expect(raceLine(race({ position: null, qualified: false, courses: 2 }))).toBe('— · 2 courses · needs 3 to qualify');
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 103].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '103rd']);
@@ -241,6 +244,9 @@ describe('Brief 235 §1 the Honours section', () => {
     const plan = titlesPlan(titles({ races: [race({ position: null, courses: 2, qualified: false, anyone_qualified: true, qualified_count: 4 })] }), true)!;
     expect(plan.races).toHaveLength(1);
     expect(plan.races[0].state).toBe('entering');
+    expect(enteringLine(plan.races[0].race)).toBe('2 of 3 to enter · 4 in the race');
+    /* Follow-up: a count of 0 keeps "nobody has qualified yet", whatever anyone_qualified says. */
+    expect(enteringLine(race({ position: null, courses: 2, qualified: false, anyone_qualified: true, qualified_count: 0 }))).toBe('2 of 3 to enter · nobody has qualified yet');
   });
   it('(part 4) no reviews this year: the note alone', async () => {
     await section(titles({ races: [] }));
@@ -473,8 +479,8 @@ describe('Brief 235 §4 Activity', () => {
     expect(text(`[data-title-activity="${type}"] span`)).toBe('2027 · 14 Kent courses');
     expect(resolveKind(notif(type, DATA))).toMatchObject({ left: 'honour', titled: true, honour: { kind: 'title', tier: 'gold' } });
   });
-  it('title_lost_lead: the locked gold medal with the place "2"', () => {
-    mount(<LedgerRow row={notif('title_lost_lead', DATA, { title: 'Harriet W took the lead · Kent', message: 'You are 1 course behind · Top reviewer 2027' })} onMarkRead={vi.fn()} onLongPress={vi.fn()} />);
+  it('title_lost_lead: the locked gold medal with the place the row carries', () => {
+    mount(<LedgerRow row={notif('title_lost_lead', { ...DATA, position: 2 }, { title: 'Harriet W took the lead · Kent', message: 'You are 1 course behind · Top reviewer 2027' })} onMarkRead={vi.fn()} onLongPress={vi.fn()} />);
     const medal = q('[data-honour-medal="title"]')!;
     expect(medal.getAttribute('data-locked')).toBe('true');
     expect(medal.querySelector('[data-honour-medal-text]')!.textContent).toBe('2');
@@ -485,6 +491,11 @@ describe('Brief 235 §4 Activity', () => {
     expect(resolveKind(notif('title_entered', { ...DATA, position: 5 })).honour).toEqual({ kind: 'title', tier: 'gold', locked: true, text: '5' });
     expect(resolveKind(notif('title_entered', DATA)).honour).toEqual({ kind: 'title', tier: 'gold' });
     expect(resolveKind(notif('title_lead', { ...DATA, position: 1 })).honour).toEqual({ kind: 'title', tier: 'gold' });
+    /* Follow-up: lost lead reads the same place; won and lead stay gold; no place is ever invented. */
+    expect(resolveKind(notif('title_lost_lead', { ...DATA, position: 3 })).honour).toEqual({ kind: 'title', tier: 'gold', locked: true, text: '3' });
+    expect(resolveKind(notif('title_lost_lead', DATA)).honour).toEqual({ kind: 'title', tier: 'gold', locked: true });
+    expect(resolveKind(notif('title_won', { ...DATA, position: 1 })).honour).toEqual({ kind: 'title', tier: 'gold' });
+    expect(resolveKind(notif('friend_title_won', { ...DATA, position: 2 })).honour).toEqual({ kind: 'title', tier: 'gold' });
     mount(<LedgerRow row={notif('title_entered', { ...DATA, position: 5 })} onMarkRead={vi.fn()} onLongPress={vi.fn()} />);
     expect(q('[data-honour-medal="title"]')!.getAttribute('data-locked')).toBe('true');
     expect(text('[data-honour-medal-text]')).toBe('5');
