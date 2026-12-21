@@ -154,6 +154,8 @@ import SuspendedScreen from "@/components/SuspendedScreen";
 
 import { isNativeAppSync, isPreviewHost, waitForNativeBridge } from '@/utils/native/isNativeApp';
 import { isGateExemptPath } from '@/pages/gate/gateRoutes';
+import { isInviteAcceptPath } from '@/features/business-invite/inviteJourney';
+import { BusinessInviteResume } from '@/features/business-invite/BusinessInviteResume';
 // Brief 93 §1b: root overlays load on demand. Each mounts only once its store
 // has been opened in this session and stays mounted afterwards, so close
 // animations and keep-alive behaviour are unchanged.
@@ -525,6 +527,7 @@ const BusinessVerificationPage = lazy(() => import("./pages/BusinessVerification
 const BusinessTeamPage = lazy(() => import("./pages/BusinessTeamPage"));
 const BusinessInvitePage = lazy(() => import("./pages/BusinessInvitePage"));
 const BusinessInviteAcceptPage = lazy(() => import("./pages/BusinessInviteAcceptPage"));
+const BusinessInviteLanding = lazy(() => import("./pages/gate/BusinessInviteLanding"));
 const AdminInviteAcceptPage = lazy(() => import("./pages/AdminInviteAcceptPage"));
 const BusinessActivityPage = lazy(() => import("./pages/BusinessActivityPage"));
 const BusinessReviewsPage = lazy(() => import("./pages/BusinessReviewsPage"));
@@ -644,6 +647,11 @@ function AppRoutes() {
   // the AppDownloadGate except the exempt list (see gateRoutes.ts) — most
   // importantly /post/:postId, which keeps its real logged-out preview.
   if (webEnvStatus === 'pending') return <BootHold />;
+  // A team invite link opened on the web names the business and the inviter
+  // instead of dropping the invite on the homepage (see inviteJourney.ts).
+  if (webEnvStatus === 'web' && isInviteAcceptPath(location.pathname)) {
+    return <Suspense fallback={<BootHold />}><BusinessInviteLanding /></Suspense>;
+  }
   if (webEnvStatus === 'web' && !isGateExemptPath(location.pathname)) {
     return <AppDownloadGate />;
   }
@@ -655,6 +663,7 @@ function AppRoutes() {
       <NavigationRefSetter />
 
       {/* Guest browsing (Stage 1, switch OFF): route guard + join card host. */}
+      <BusinessInviteResume />
       <GuestRouteGuard />
       <GuestGateHost />
 

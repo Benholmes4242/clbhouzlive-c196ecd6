@@ -401,7 +401,13 @@ export default function BusinessInvitePage() {
             {results.map((u, i) => renderPersonRow(u.id, u, `@${u.username}`, i === 0))}
           </div>
         )}
-        {showSearchCard && !isEmail && !isSearching && results.length === 0 && null}
+        {/* A part-typed address finds nobody and is not yet an email: say so
+            rather than leave the screen empty. */}
+        {showSearchCard && !isEmail && !proOnly && results.length === 0 && query.trim().indexOf('@') > 0 && (
+          <p data-email-keep-typing style={{ margin: '14px 20px 0', fontSize: 13, lineHeight: 1.45, color: MUTE }}>
+            {t('business.team.sectionFive.keepTypingEmail', { defaultValue: 'Keep typing the full email address' })}
+          </p>
+        )}
         {showSearchCard && isEmail && !proOnly && (
           <div style={{ ...cardStyle, marginTop: 12 }}>
             <div className="flex items-center" style={{ gap: 12, padding: '11px 0' }}>

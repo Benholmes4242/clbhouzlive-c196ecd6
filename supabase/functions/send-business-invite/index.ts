@@ -102,7 +102,7 @@ serve(async (req) => {
     const acceptUrl = `${APP_URL}/business/invite/accept?token=${encodeURIComponent(invite.token || "")}`;
 
     const subject = `You've been invited to join ${businessName} on clbhouz`;
-    const text = `${inviterName} invited you to join ${businessName} on clbhouz as ${roleLabel}.\n\nAccept the invite: ${acceptUrl}\n\nThis link expires on ${new Date(invite.expires_at).toDateString()}.`;
+    const text = `${inviterName} invited you to join ${businessName} on clbhouz as ${roleLabel}.\n\nTeam invites are accepted in the clbhouz app. If you are new to clbhouz, create your account with this email address and the invite will be waiting for you.\n\nSee the invite: ${acceptUrl}\n\nThis link expires on ${new Date(invite.expires_at).toDateString()}.`;
 
     const html = `
 <!DOCTYPE html>
@@ -128,8 +128,8 @@ serve(async (req) => {
     </div>
     <div class="body">
       <p><strong>${escapeHtml(inviterName)}</strong> invited you to join <strong>${escapeHtml(businessName)}</strong> on clbhouz as <span class="role">${escapeHtml(roleLabel)}</span>.</p>
-      <p>Tap the button below to accept and join the team.</p>
-      <p style="text-align:center;"><a href="${escapeHtml(acceptUrl)}" class="cta">Accept invite</a></p>
+      <p>Team invites are accepted in the clbhouz app. The button below shows you how: if you are new to clbhouz, create your account with this email address and the invite will be waiting for you.</p>
+      <p style="text-align:center;"><a href="${escapeHtml(acceptUrl)}" class="cta">See your invite</a></p>
       <p class="muted">This link expires on ${new Date(invite.expires_at).toDateString()}. If you didn't expect this, you can ignore this email.</p>
     </div>
   </div>
