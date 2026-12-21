@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 
 import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
+import { headshotCaller } from './headshotAuth.ts';
 import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -87,6 +88,27 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Brief 229: who is calling is settled first and answered cleanly, before any
+  // file is read: 401 with no valid sign-in, 403 for a signed-in non-admin.
+  // The admin check itself is unchanged (any admin_memberships row).
+  const caller = await headshotCaller(
+    req.headers.get('Authorization'),
+    async (token) => {
+      const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+      return authError || !user ? null : user.id;
+    },
+    async (userId) => {
+      const { data: adminMembership } = await supabase
+        .from('admin_memberships').select('role').eq('user_id', userId).single();
+      return !!adminMembership;
+    },
+  );
+  if (!caller.ok) {
+    return new Response(JSON.stringify({ error: caller.error }), {
+      status: caller.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   try {
     const r2AccountId = Deno.env.get('CLOUDFLARE_ACCOUNT_ID');
     const r2AccessKeyId = Deno.env.get('R2_ACCESS_KEY_ID');
@@ -99,17 +121,6 @@ serve(async (req) => {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    // Auth check
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) throw new Error('No authorization header');
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) throw new Error('Authentication failed');
-
-    const { data: adminMembership } = await supabase
-      .from('admin_memberships').select('role').eq('user_id', user.id).single();
-    if (!adminMembership) throw new Error('Admin access required');
 
     const formData = await req.formData();
     const playerId = formData.get('playerId') as string | null;

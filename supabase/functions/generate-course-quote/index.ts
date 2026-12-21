@@ -4,26 +4,14 @@ import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
 import { requireMember } from '../_shared/callerAuth.ts';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { courseQuote, type QuoteStore } from './courseQuote.ts';
 const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
 
-serve(async (req) => {
-  const corsHeaders = corsFor(req.headers.get('Origin'));
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
-  // Brief 228 5k: a signed-in member, checked before anything else.
-  const member = await requireMember(req, corsHeaders);
-  if (member instanceof Response) return member;
+const MODEL = 'gpt-4o-mini';
 
-  try {
-    const { courseName, country } = await req.json();
-
-    if (!courseName || typeof courseName !== 'string' || courseName.length > 120) {
-      throw new Error('Course name is required');
-    }
-
-
+/** The AI call and clean-up, exactly as before Brief 229. */
+async function generateQuote(courseName: string): Promise<string> {
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -31,7 +19,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: MODEL,
         messages: [
           { 
             role: 'system', 
@@ -96,9 +84,61 @@ serve(async (req) => {
       quote = 'A golf experience like no other';
     }
 
-    console.log(`Generated quote: ${quote}`);
+    return quote;
+}
 
-    return new Response(JSON.stringify({ quote }), {
+// Brief 229: the stored quote, written by the server only.
+function quoteStore(): QuoteStore {
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  return {
+    async course(id) {
+      const { data, error } = await db.from('golf_courses').select('name, country').eq('id', id).maybeSingle();
+      if (error) throw new Error('Course lookup failed');
+      return data ? { name: data.name as string, country: (data.country as string | null) ?? null } : null;
+    },
+    async stored(id) {
+      const { data, error } = await db.from('course_ai_quotes').select('quote, generated_at').eq('course_id', id).maybeSingle();
+      if (error) throw new Error('Quote lookup failed');
+      return data ? { quote: data.quote as string, generated_at: data.generated_at as string } : null;
+    },
+    async insert(row) {
+      const { error } = await db.from('course_ai_quotes').insert(row);
+      if (!error) return 'inserted';
+      if (error.code === '23505') return 'exists';
+      throw new Error('Quote save failed');
+    },
+    async replaceIfOlder(row, cutoffIso) {
+      const { error } = await db.from('course_ai_quotes')
+        .update({ quote: row.quote, model: row.model, generated_at: row.generated_at })
+        .eq('course_id', row.course_id).lt('generated_at', cutoffIso);
+      if (error) throw new Error('Quote save failed');
+    },
+  };
+}
+
+serve(async (req) => {
+  const corsHeaders = corsFor(req.headers.get('Origin'));
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+  // Brief 228 5k: a signed-in member, checked before anything else.
+  const member = await requireMember(req, corsHeaders);
+  if (member instanceof Response) return member;
+
+  try {
+    // Brief 229: only the course id is read. Name and country come from the
+    // database; the request body is never logged.
+    const body = await req.json().catch(() => null);
+    const result = await courseQuote(body?.courseId, quoteStore(), generateQuote, MODEL);
+    if (result.status === 400) {
+      return new Response(JSON.stringify({ error: result.error }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify({ quote: result.quote }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {

@@ -289,8 +289,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
               {/* AI Quote or Location or Ranking Badges */}
               {showAIQuote ? (
                 <CourseCardAIQuote 
-                  courseName={course.name}
-                  country={course.country}
+                  courseId={course.id}
                   enabled={showAIQuote}
                   mobileTextScale={mobileTextScale}
                 />

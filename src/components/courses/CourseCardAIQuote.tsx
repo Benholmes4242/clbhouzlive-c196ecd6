@@ -3,15 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { callEdgeFunctionDebounced } from '@/utils/edgeFunctionHelper';
 
 interface CourseCardAIQuoteProps {
-  courseName: string;
-  country: string;
+  /** The card's golf course id; the server looks the course up itself. */
+  courseId: string;
   enabled: boolean;
   mobileTextScale?: 'small' | 'normal';
 }
 
 const CourseCardAIQuote: React.FC<CourseCardAIQuoteProps> = ({ 
-  courseName, 
-  country, 
+  courseId,
   enabled,
   mobileTextScale = 'normal'
 }) => {
@@ -21,7 +20,7 @@ const CourseCardAIQuote: React.FC<CourseCardAIQuoteProps> = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   
   const generateQuote = useCallback(async () => {
-    if (!enabled || !courseName) return;
+    if (!enabled || !courseId) return;
     
     // Cancel any ongoing request
     if (abortControllerRef.current) {
@@ -34,14 +33,11 @@ const CourseCardAIQuote: React.FC<CourseCardAIQuoteProps> = ({
     setIsLoading(true);
     
     try {
-      const debounceKey = `quote-${courseName}-${country}`;
+      const debounceKey = `quote-${courseId}`;
       
       const data = await callEdgeFunctionDebounced(
         'generate-course-quote',
-        { 
-          courseName,
-          country 
-        },
+        { courseId },
         debounceKey,
         2000, // 2 second debounce for quotes
         { 
@@ -65,7 +61,7 @@ const CourseCardAIQuote: React.FC<CourseCardAIQuoteProps> = ({
         setIsLoading(false);
       }
     }
-  }, [enabled, courseName, country, t]);
+  }, [enabled, courseId, t]);
 
   useEffect(() => {
     generateQuote();
