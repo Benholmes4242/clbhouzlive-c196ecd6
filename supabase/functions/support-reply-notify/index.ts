@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
 import { requireAdminRole } from '../_shared/callerAuth.ts';
+import { loadRecentAdminReply } from '../_shared/supportReply.ts';
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -36,12 +37,11 @@ serve(async (req) => {
       });
     }
 
-    const { ticketId, messageBody } = (await req.json().catch(() => ({}))) as {
-      ticketId?: string;
-      messageBody?: string;
-    };
-    if (!ticketId || !messageBody) {
-      return new Response(JSON.stringify({ ok: false, error: "Missing ticketId or messageBody" }), {
+    // Brief 236: only the ticket id is read from the request. The text of the
+    // email is the admin's own stored reply, loaded below.
+    const { ticketId } = (await req.json().catch(() => ({}))) as { ticketId?: string };
+    if (!ticketId || typeof ticketId !== "string") {
+      return new Response(JSON.stringify({ ok: false, error: "Missing ticketId" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -55,6 +55,14 @@ serve(async (req) => {
     if (ticketErr || !ticket) {
       return new Response(JSON.stringify({ ok: false, error: "Ticket not found" }), {
         status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const replyBody = await loadRecentAdminReply(supabaseAdmin, ticket.id, adminCaller.id);
+    if (replyBody === null) {
+      return new Response(JSON.stringify({ ok: false, error: "No reply to send" }), {
+        status: 409,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -96,7 +104,7 @@ serve(async (req) => {
           Our team has replied to your ticket <strong>${escapeHtml(ticket.subject)}</strong>.
         </p>
         <div style="padding:14px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:14px;line-height:1.6;white-space:pre-wrap;">
-          ${escapeHtml(messageBody)}
+          ${escapeHtml(replyBody)}
         </div>
         <p style="margin:20px 0 0 0;">
           <a href="${threadUrl}" style="display:inline-block;padding:10px 16px;background:#0F172A;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">

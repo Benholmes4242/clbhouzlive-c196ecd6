@@ -51,7 +51,7 @@ const handler = async (req: Request): Promise<Response> => {
       || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
       || "unknown";
 
-    console.log(`Invite request from IP: ${ip}`);
+    console.log('Invite request received');
 
     // Verify Turnstile token
     const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
@@ -68,7 +68,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const isValid = await verifyTurnstile(turnstileToken, turnstileSecret, ip);
     if (!isValid) {
-      console.warn(`Turnstile verification failed for IP: ${ip}`);
+      console.warn('Turnstile verification failed');
       return new Response(
         JSON.stringify({ ok: false, message: "Bot verification failed" }),
         { 

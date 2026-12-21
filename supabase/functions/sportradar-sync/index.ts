@@ -20,6 +20,7 @@ const getTourBaseUrl = (tour: string = 'pga') => `https://api.sportradar.com/gol
 import { isRetiredTourName, refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { readAllRows, writeChangedRows, writeSequentialRows, type SyncRow } from '../_shared/rowDiff.ts';
 import { ensurePlayerIds, getExistingPlayerIds } from '../_shared/playerBatch.ts';
+import { unknownTournament } from '../_shared/knownTournament.ts';
 
 function noteSyncWrite(supabase: any, table: string, counts: any) {
   if (!counts) return;
@@ -157,6 +158,12 @@ Deno.serve(async (req) => {
     const effectiveYear = year || seasonYear || new Date().getUTCFullYear();
     const effectiveTour = normaliseTourSlug(tourId || 'pga');
     if (refuseRetiredTour('sportradar-sync', effectiveTour)) return new Response(JSON.stringify({ error: 'Tour retired' }), { status: 410, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+    // Brief 236: a tournament id for the leaderboard, summary or scorecards
+    // must already be one of ours before any Sportradar request is made.
+    if (await unknownTournament(supabase, action, tournamentId)) {
+      return new Response(JSON.stringify({ error: 'Unknown tournament' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
     
     // Validate roundType - use 'rounds' for REST API path (not 'stroke')
     let effectiveRoundType = 'rounds';

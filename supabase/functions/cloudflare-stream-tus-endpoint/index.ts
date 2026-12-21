@@ -4,6 +4,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { creatorMetadata } from '../_shared/reviewMediaOwnership.ts';
+import { uploadDetails } from '../_shared/uploadDetails.ts';
 export const VERSION = '2026-10-26-review-owner-v1';
 import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 import { corsFor } from '../_shared/cors.ts';
@@ -88,7 +89,8 @@ serve(async (req) => {
     const encodedMetadata = encodeMetadata({
       name: fileName,
       maxDurationSeconds: maxDurationSeconds.toString(),
-      ...creatorMetadata(metadata),
+      // Brief 236: four caller details only, and the uploader from the session.
+      ...uploadDetails(creatorMetadata(metadata), user.id),
     });
 
     const response = await fetch(

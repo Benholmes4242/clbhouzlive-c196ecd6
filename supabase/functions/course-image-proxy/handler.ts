@@ -10,6 +10,8 @@ export const PROXY_HEADERS = {
 export interface ProxyDeps {
   lookupThumbnail: (courseId: string) => Promise<string | null>;
   fetchImpl: typeof fetch;
+  /** Brief 236: when given, a picture address it refuses is treated as no picture. */
+  isAllowed?: (url: string) => boolean;
 }
 const fail = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), { status, headers: { ...PROXY_HEADERS, 'Content-Type': 'application/json' } });
@@ -25,6 +27,7 @@ export async function handleProxy(req: Request, deps: ProxyDeps): Promise<Respon
   let target: URL;
   try { target = new URL(src); } catch { return fail(404, 'no thumbnail_image'); }
   if (target.protocol !== 'https:' && target.protocol !== 'http:') return fail(404, 'no thumbnail_image');
+  if (deps.isAllowed && !deps.isAllowed(target.toString())) return fail(404, 'no thumbnail_image');
   let upstream: Response;
   try { upstream = await deps.fetchImpl(target.toString(), { redirect: 'follow' }); } catch { return fail(502, 'upstream fetch failed'); }
   if (!upstream.ok) return fail(502, `upstream ${upstream.status}`);

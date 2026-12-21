@@ -17,6 +17,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { corsFor } from '../_shared/cors.ts';
 import { GOLFER_REASONS, GOLFER_REASON_LABEL } from '../_shared/verificationRevocationReasons.ts';
 import { membershipLive } from '../_shared/adminLive.ts';
+import { cutDecisionText } from '../_shared/decisionNote.ts';
 
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -103,7 +104,11 @@ serve(async (req) => {
     const adminUserId = userData.user.id;
     if (!(await isAdmin(adminUserId))) return json({ ok: false, error: "Forbidden" }, 403);
 
-    const { request_id, user_id, decision, reason, admin_note, player_id } = await req.json();
+    const input = await req.json();
+    const { request_id, user_id, decision, player_id } = input;
+    // Brief 236: trimmed and cut to 1,000 characters before any use below.
+    const reason = cutDecisionText(input.reason);
+    const admin_note = cutDecisionText(input.admin_note);
 
     if (decision === "needs_more_info") {
       // §5.5 — plainly, not an exception.
