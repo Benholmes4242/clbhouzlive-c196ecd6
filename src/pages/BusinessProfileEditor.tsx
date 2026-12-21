@@ -71,7 +71,7 @@ export default function BusinessProfileEditor() {
   );
   // Brief 200 §2: the strength line reads the existing 30-day Insights funnel; a
   // loading, empty or refused read (an editor without access) falls back to the plain line.
-  const funnelQuery = useBusinessInsightsFunnel(id, 30);
+  const funnelQuery = useBusinessInsightsFunnel(membership?.canViewInsights ? business?.id : undefined, 30);
   const funnel = funnelQuery.isSuccess && funnelQuery.data ? { opened: funnelQuery.data.opened.value, tapped: funnelQuery.data.tapped.value } : null;
   // CB78: editors may edit the profile. The live guard_business_protected_fields
   // trigger refuses name/slug/category/club/notification_preferences for anyone

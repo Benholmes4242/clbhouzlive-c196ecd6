@@ -28,7 +28,7 @@ const complete = () => ({ ...base(), name: 'Westerham Golf Club', category: 'Gol
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ update: (payload: unknown) => { fx.update(payload); return { eq: () => ({ select: async () => { if (fx.wait) await fx.wait; return { data: Array.from({ length: fx.rows }, () => ({ id: 'b1' })), error: null }; } }) }; } }) } }));
 vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'member' }, loading: false }) }));
 vi.mock('@/hooks/useBusinessProfile', () => ({ useBusinessProfile: () => ({ data: fx.loading ? undefined : fx.business ?? undefined, isLoading: fx.loading, error: fx.error, refetch: fx.refetch }) }));
-vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { role: fx.role }, isLoading: false }) }));
+vi.mock('@/hooks/useBusinessMembership', () => ({ useBusinessMembership: () => ({ data: { role: fx.role, canViewInsights: true }, isLoading: false }) }));
 vi.mock('@/hooks/useBusinessInsightsFunnel', () => ({ useBusinessInsightsFunnel: (id: string, days: number) => { fx.funnelArgs(id, days); return fx.funnel; } }));
 vi.mock('@/hooks/useBottomNavVisibility', () => ({ useHideBottomNav: () => {} }));
 vi.mock('@/hooks/useBusinessImageUpload', () => ({ useBusinessImageUpload: () => ({ uploadLogo: vi.fn(), uploadCover: vi.fn(), removeLogo: vi.fn(), removeCover: vi.fn() }) }));

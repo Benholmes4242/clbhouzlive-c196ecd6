@@ -1,6 +1,7 @@
 /** Brief 234: last code findings from the 13:27 scan, and the Insights 403. */
 import React from 'react';
 import { readFileSync } from 'node:fs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,9 +34,19 @@ vi.mock('@/components/manage/ManagePageShell', () => ({
     <div data-shell data-title={title}><div data-shell-subtitle>{subtitle}</div><div data-shell-below>{belowTitle}</div>{children}</div>
   ),
 }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ update: () => ({ eq: () => ({ select: async () => ({ data: [], error: null }) }) }) }) } }));
+vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user: { id: 'member' }, loading: false }) }));
+vi.mock('@/hooks/useBusinessImageUpload', () => ({ useBusinessImageUpload: () => ({ uploadLogo: vi.fn(), uploadCover: vi.fn(), removeLogo: vi.fn(), removeCover: vi.fn() }) }));
+vi.mock('@/components/business/RequestAccessModal', () => ({ RequestAccessModal: () => null }));
+vi.mock('@/components/business/RequestClubModal', () => ({ RequestClubModal: () => null }));
+vi.mock('@/components/map/MapPreview', () => ({ MapPreview: () => null }));
+vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }) }));
+vi.mock('@/config/maps', () => ({ MAP_CONFIG: { TOKEN: 'token', STYLE_URL: 'style' }, applyClbhouzMapStyle: vi.fn() }));
+vi.mock('mapbox-gl/dist/mapbox-gl.css', () => ({}));
 vi.mock('react-router-dom', async orig => ({ ...(await orig<typeof import('react-router-dom')>()), useNavigate: () => h.navigate }));
 
 import BusinessInsightsPageV2 from '@/pages/BusinessInsightsPageV2';
+import BusinessProfileEditor from '@/pages/BusinessProfileEditor';
 
 const fn = (name: string) => readFileSync(`supabase/functions/${name}/index.ts`, 'utf8');
 const overlays = (n: number, text = 'Hole 7') => Array.from({ length: n }, (_, i) => ({ id: String(i), text, x: 0, y: 0, scale: 1, style: 'plain' }));
@@ -129,5 +140,38 @@ describe('Brief 234 item 3a: the Insights page asks for the funnel only for a me
     draw();
     expect(h.funnelArgs).toHaveBeenCalledWith('biz-id', 30);
     expect(h.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('Brief 234 item 3b: the business editor asks for the funnel only for a member who may view it', () => {
+  const draw = () => render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/business/fairway-slug/edit']}>
+        <Routes><Route path="/business/:id/edit" element={<BusinessProfileEditor />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  beforeEach(() => {
+    h.funnelArgs.mockClear(); h.navigate.mockClear();
+    h.business = { data: { id: 'biz-id', name: 'Fairway Coffee', category: 'Restaurant / Cafe', country: 'England', is_verified: false, club_id: null, description: '', founded_year: null, address_label: '', address_line1: '', city: 'Sevenoaks', location: '', lat: null, lng: null, phone: '', email: '', website: '', booking_url: '', primary_action: null, show_opening_hours: false, opening_hours: null, amenities: [], social_links: {}, logo_url: null, cover_image_url: null }, isLoading: false, error: null, refetch: vi.fn() };
+    h.funnel = { isSuccess: false };
+  });
+  afterEach(cleanup);
+
+  it('a non-member: undefined is passed, never the route slug or business id', () => {
+    h.membership = { data: { role: null, canViewInsights: false }, isLoading: false };
+    draw();
+    expect(h.funnelArgs).toHaveBeenCalled();
+    expect(h.funnelArgs.mock.calls.every(([id]) => id === undefined)).toBe(true);
+  });
+  it('an editor without Insights access: undefined is passed', () => {
+    h.membership = { data: { role: 'editor', canViewInsights: false }, isLoading: false };
+    draw();
+    expect(h.funnelArgs.mock.calls.every(([id]) => id === undefined)).toBe(true);
+  });
+  it('a member who may view Insights: the business id is passed, not the route slug', () => {
+    h.membership = { data: { role: 'owner', canViewInsights: true }, isLoading: false };
+    draw();
+    expect(h.funnelArgs).toHaveBeenCalledWith('biz-id', 30);
   });
 });
