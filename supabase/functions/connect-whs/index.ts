@@ -344,8 +344,8 @@ Deno.serve(async (req) => {
   let sentAttemptId: unknown = null;
   try { sentAttemptId = (JSON.parse(rawBody ?? "") as { attempt_id?: unknown })?.attempt_id ?? null; } catch { /* reported at step 2 */ }
   const adoptedAttemptId = await adoptConnectAttempt(admin, user.id, sentAttemptId, Date.now());
-  // The row opened at tap time reads 'pending' until the member's details
-  // arrive here; from this point it reads 'started', like a row written here.
+  // The row opened at tap time carries a "waiting for details" note; the
+  // details are here now, so the note comes off. It reads 'started' throughout.
   if (adoptedAttemptId) await noteAttemptReachedDetails(admin, adoptedAttemptId);
   const tapAttemptId = adoptedAttemptId ?? await recordAttempt(admin, user.id);
   let attemptId = tapAttemptId;

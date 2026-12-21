@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { callConnectWhs, fetchWhsConnection, type ConnectConsent } from '@/lib/whs/api';
+import { callConnectWhs, cancelConnectAttempt, fetchWhsConnection, type ConnectConsent } from '@/lib/whs/api';
 import type { ConnectWhsSuccess } from '@/lib/whs/types';
 import { useSelectedCountry } from '@/lib/whs/useSelectedCountry';
 import { getCountryById, type WhsCountry } from '@/lib/whs/whsCountries';
@@ -171,6 +171,16 @@ export const WhsConnectScreen: React.FC<Props> = ({
      already ticked. "Sign in again" (reauth) is the same connection and takes
      no new consent. */
   const [consent, setConsent] = useState<ConnectConsent | null>(null);
+  /* The server opened a row for the tap on Connect. If the member steps back
+     or leaves before their details are sent, that row is closed as cancelled.
+     Once the details have gone, the server writes the outcome itself. */
+  const sentAttemptRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = consent?.attempt_id ?? null;
+    return () => {
+      if (id && sentAttemptRef.current !== id) cancelConnectAttempt(id);
+    };
+  }, [consent]);
 
   const immersive = layout === 'page';
 
@@ -292,6 +302,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
     analyticsEvents.track('whs_connect_submitted', { country: country?.id ?? null });
 
     try {
+      if (!reauth && consent?.attempt_id) sentAttemptRef.current = consent.attempt_id;
       const data = await callConnectWhs(membershipNumber, password, reauth ? null : consent);
       if (data.ok === false) {
         const code = data.error_code ?? 'internal_error';

@@ -288,3 +288,6 @@ verify_jwt = false
 
 [functions.whs-record-consent]
 verify_jwt = false
+
+[functions.whs-connect-cancel]
+verify_jwt = false

@@ -11,12 +11,15 @@
 // fails; connect-whs takes the same row over (adoptConnectAttempt) and writes
 // the final outcome on it, so one tap is one row.
 //
-// Stored values: outcome is 'pending' from the tap until the member's details
-// reach connect-whs (Ben, 20 Dec 2026, 21:41; the column has no check
-// constraint), then 'started', then the final outcome. error_code is one
-// connect-whs already writes, and the step reached is carried in
-// failure_reason as plain text. Every write is best effort: recording an
-// attempt never blocks or fails the member's request.
+// Stored values: outcome is 'started' from the tap (Ben's corrected ruling of
+// 21 Dec 2026: keep 'started', never 'pending'), then the final outcome.
+// error_code is one connect-whs already writes, and the step reached is
+// carried in failure_reason as plain text. A row that never reaches a final
+// outcome is closed as 'cancelled' (the member stepped back), 'abandoned'
+// (nothing arrived within ATTEMPT_ADOPT_WINDOW_MS) or 'expired' (the retry
+// ladder ran out), so no row stays open for ever; the column has no check
+// constraint and nothing in the app reads it. Every write is best effort:
+// recording an attempt never blocks or fails the member's request.
 // The two callers load the database client from different places, so the
 // helpers ask only for what they use.
 // deno-lint-ignore no-explicit-any
@@ -31,10 +34,14 @@ export const ATTEMPT_ADOPT_WINDOW_MS = 60 * 60 * 1000;
 /** What a row reads while the member is on the details screen. */
 export const STAGE_AWAITING_DETAILS = "step: permission recorded, details not yet submitted";
 
-/** A tap that has not yet reached the connect step. */
-export const ATTEMPT_PENDING = "pending";
-/** The connect step has the member's details and is working. */
+/** An open row, from the tap until its final outcome. */
 export const ATTEMPT_STARTED = "started";
+/** The member stepped back before sending their details. */
+export const ATTEMPT_CANCELLED = "cancelled";
+/** Nothing more arrived within the window: the member left. */
+export const ATTEMPT_ABANDONED = "abandoned";
+/** The retry ladder ran out without an answer. */
+export const ATTEMPT_EXPIRED = "expired";
 
 const log = (event: string, detail: unknown) =>
   console.error(JSON.stringify({ fn: "connect-attempt", event, detail: String(detail).slice(0, 300) }));
@@ -44,7 +51,7 @@ export async function startConnectAttempt(admin: SupabaseClient, userId: string)
   try {
     const { data, error } = await admin
       .from("whs_connect_attempts")
-      .insert({ user_id: userId, provider: "england_golf", outcome: ATTEMPT_PENDING })
+      .insert({ user_id: userId, provider: "england_golf", outcome: ATTEMPT_STARTED })
       .select("id")
       .single();
     if (error || !data) throw new Error(error?.message ?? "no row returned");
@@ -68,12 +75,12 @@ export async function noteAttemptAwaitingDetails(admin: SupabaseClient, attemptI
   }
 }
 
-/** The member's details reached the connect step: the row moves on from pending. */
+/** The member's details reached the connect step: the waiting note comes off. */
 export async function noteAttemptReachedDetails(admin: SupabaseClient, attemptId: string | null): Promise<void> {
   if (!attemptId) return;
   try {
     const { error } = await admin.from("whs_connect_attempts")
-      .update({ outcome: ATTEMPT_STARTED, failure_reason: null })
+      .update({ failure_reason: null })
       .eq("id", attemptId);
     if (error) throw new Error(error.message);
   } catch (err) {
@@ -106,6 +113,53 @@ export async function failConnectAttempt(
   }
 }
 
+/** Close one open row of the member's own. A row that already has a final
+ *  outcome is left exactly as it is. The step it reached stays in place. */
+async function closeOpenAttempt(admin: SupabaseClient, userId: string, attemptId: string, outcome: string): Promise<void> {
+  try {
+    const { error } = await admin.from("whs_connect_attempts")
+      .update({ outcome, finished_at: new Date().toISOString() })
+      .eq("id", attemptId)
+      .eq("user_id", userId)
+      .eq("outcome", ATTEMPT_STARTED)
+      .is("finished_at", null);
+    if (error) throw new Error(error.message);
+  } catch (err) {
+    log("attempt_close_failed", err);
+  }
+}
+
+/** The member stepped back from the connect flow before sending details. */
+export async function cancelConnectAttempt(admin: SupabaseClient, userId: string, attemptId: unknown): Promise<void> {
+  if (typeof attemptId !== "string" || !ATTEMPT_UUID.test(attemptId)) return;
+  await closeOpenAttempt(admin, userId, attemptId, ATTEMPT_CANCELLED);
+}
+
+/** The retry ladder for this attempt ended without an answer. */
+export async function expireConnectAttempt(admin: SupabaseClient, userId: string, attemptId: unknown): Promise<void> {
+  if (typeof attemptId !== "string" || !ATTEMPT_UUID.test(attemptId)) return;
+  await closeOpenAttempt(admin, userId, attemptId, ATTEMPT_EXPIRED);
+}
+
+/**
+ * Close every open row too old to be carried on (older than the window): the
+ * member left without cancelling. Run whenever a new attempt opens, so no
+ * schedule is needed and a dangling row lasts only until the next tap by
+ * anyone.
+ */
+export async function closeAbandonedAttempts(admin: SupabaseClient, nowMs: number): Promise<void> {
+  try {
+    const { error } = await admin.from("whs_connect_attempts")
+      .update({ outcome: ATTEMPT_ABANDONED, finished_at: new Date(nowMs).toISOString() })
+      .eq("outcome", ATTEMPT_STARTED)
+      .is("finished_at", null)
+      .lt("created_at", new Date(nowMs - ATTEMPT_ADOPT_WINDOW_MS).toISOString());
+    if (error) throw new Error(error.message);
+  } catch (err) {
+    log("attempt_sweep_failed", err);
+  }
+}
+
 /**
  * May connect-whs carry on with the row the consent step opened? Only the
  * member's own row, still open, opened within the window. Returns its id, or
@@ -127,7 +181,7 @@ export async function adoptConnectAttempt(
       .maybeSingle();
     if (error || !data) return null;
     const row = data as { id: string; user_id: string; outcome: string; finished_at: string | null; created_at: string };
-    if (row.user_id !== userId || (row.outcome !== ATTEMPT_PENDING && row.outcome !== ATTEMPT_STARTED) || row.finished_at !== null) return null;
+    if (row.user_id !== userId || row.outcome !== ATTEMPT_STARTED || row.finished_at !== null) return null;
     const at = Date.parse(row.created_at);
     if (!Number.isFinite(at) || at < nowMs - ATTEMPT_ADOPT_WINDOW_MS) return null;
     return row.id;

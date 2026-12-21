@@ -14,7 +14,7 @@ import {
 } from '../../supabase/functions/_shared/whsConnectLadder';
 import { FIRST_BACKGROUND_RUNG_NUMBER } from '../../supabase/functions/_shared/whsConnectRungs';
 import { SESSION_LADDER_GAPS_MS } from '../../supabase/functions/connect-whs/attemptRules';
-import { ATTEMPT_PENDING, ATTEMPT_STARTED, noteAttemptReachedDetails } from '../../supabase/functions/_shared/whsConnectAttempt';
+import { ATTEMPT_STARTED, noteAttemptReachedDetails } from '../../supabase/functions/_shared/whsConnectAttempt';
 import { ALERT_AUDIENCES, ALERT_TYPES, DATABASE_ALERT_TYPES_INFERRED, alertSeverity } from '../../supabase/functions/_shared/adminAlertRules';
 
 const NOW = Date.parse('2026-12-20T21:41:00Z');
@@ -86,13 +86,12 @@ describe('retry rows', () => {
 });
 
 describe('the row opened at tap time', () => {
-  it('reads pending, then started once the details arrive', async () => {
-    expect(ATTEMPT_PENDING).toBe('pending');
+  it('reads started throughout; the waiting note comes off once the details arrive', async () => {
     expect(ATTEMPT_STARTED).toBe('started');
     const updates: unknown[] = [];
     const db = { from: () => ({ update: (v: unknown) => { updates.push(v); return { eq: () => Promise.resolve({ error: null }) }; } }) };
     await noteAttemptReachedDetails(db, 'row-1');
-    expect(updates).toEqual([{ outcome: 'started', failure_reason: null }]);
+    expect(updates).toEqual([{ failure_reason: null }]);
   });
   it('does nothing without a row and never throws when the write is refused', async () => {
     let touched = false;

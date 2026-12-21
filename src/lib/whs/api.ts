@@ -348,6 +348,20 @@ export async function recordConsent(ticked_at: string, statement: string): Promi
   return typeof body.attempt_id === 'string' ? { consent_id: body.consent_id, attempt_id: body.attempt_id } : { consent_id: body.consent_id };
 }
 
+/** Tell the server the member stepped back before sending their details, so
+ *  the row opened for their tap is closed rather than left open. Best effort:
+ *  it never throws and never holds the screen. */
+export function cancelConnectAttempt(attempt_id: string): void {
+  void authHeaders()
+    .then((headers) => fetch(`${SUPABASE_URL}/functions/v1/whs-connect-cancel`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ attempt_id }),
+      keepalive: true,
+    }))
+    .catch(() => undefined);
+}
+
 export async function callConnectWhs(membership_number: string, password: string, consent?: ConnectConsent | null): Promise<ConnectWhsResponse> {
   const headers = await authHeaders();
   const res = await fetch(`${SUPABASE_URL}/functions/v1/connect-whs`, {

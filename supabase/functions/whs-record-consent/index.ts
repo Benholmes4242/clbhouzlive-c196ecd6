@@ -15,7 +15,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
 import { readLiveConsentDocuments, writeConsentRecord } from '../_shared/whsConsent.ts';
 import { checkConsent } from '../_shared/whsConsentRules.ts';
-import { failConnectAttempt, noteAttemptAwaitingDetails, startConnectAttempt } from '../_shared/whsConnectAttempt.ts';
+import { closeAbandonedAttempts, failConnectAttempt, noteAttemptAwaitingDetails, startConnectAttempt } from '../_shared/whsConnectAttempt.ts';
 
 const Body = z.object({ ticked_at: z.string().min(1).max(40), statement: z.string().min(1).max(2000) });
 
@@ -45,6 +45,8 @@ Deno.serve(async (req) => {
   const startedAt = Date.now();
   const admin = createClient(url, service, { auth: { persistSession: false } });
   const attemptId = await startConnectAttempt(admin, user.id);
+  // Older rows nobody came back to are closed now, so none stays open for ever.
+  await closeAbandonedAttempts(admin, startedAt);
 
   let parsed;
   try { parsed = Body.safeParse(await req.json()); } catch {
