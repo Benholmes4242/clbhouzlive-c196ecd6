@@ -702,3 +702,8 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - [ ] Housekeeping: cron job onboarding-nudge-sequence carries its x-cron-secret in the command text instead of reading the vault. Ben's list; not urgent.
 - [ ] Housekeeping: generate-season-wrap and lookup-user-by-email are deployed with nothing calling them; decide keep or delete.
 - [ ] Not started, by instruction: the invite funnel has produced no members (17 WHS invites / 0 redeemed, 50 generic sends / 0 link joins, 1 member invite / 0 joins). Product question for its own look.
+
+## Business invite by email (21 Dec 2026, 09:30)
+- Ben reported the Invite to team screen has no email path. Not reproduced: the project and the published build (id mxwemhws) both carry the "Invite by email" row, shown only once the field holds a complete address; cb79InvitePage 13/13 pass. Waiting on Ben: what he typed and saw, and the read-only permission check on business_invites.
+- Open either way: nothing is shown while an address is incomplete or mistyped (blank screen, disabled "Choose someone to invite"); needs a ruling before any change (signed-off CB79 screen).
+- Whether send-business-invite has ever sent an email is not provable from here: it had no sign-in check from 4 Jul to 19 Aug 17:51 (would have sent), was refused from then until 20 Dec 21:23; function logs visible here reach back minutes only.
