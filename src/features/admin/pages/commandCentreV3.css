@@ -37,3 +37,9 @@
 .admin-cc-v3 .coverage-bar { grid-column:1 / -1; height:4px; border-radius:999px; background:var(--cc3-track); position:relative; overflow:hidden; }
 .admin-cc-v3 .coverage-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:999px; }
 @media (prefers-reduced-motion:reduce) { .admin-cc-v3 .chev { transition:none; } }
+
+/* Brief 237: the Monthly tile's label and "of all members" are longer than the
+   other three tiles' text. The label keeps one line; the line under the value
+   wraps inside the tile rather than running out of it. */
+.admin-cc-v3 .tile[data-cc-tile="monthly"] .ml { letter-spacing:0; white-space:nowrap; overflow-wrap:normal; }
+.admin-cc-v3 .tile[data-cc-tile="monthly"] .d { white-space:normal; line-height:1.2; }
