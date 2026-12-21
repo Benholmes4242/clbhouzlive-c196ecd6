@@ -193,7 +193,7 @@ describe('BRIEF_TOP100_MONTHLY_MOVE — panel wiring', () => {
     f.baseline.mockReturnValue(new Map([['c4', 4]]));
     mountWithArgument();
     fireEvent.click(screen.getByRole('button', { name: 'Course 4' }));
-    expect(screen.getByText('↑2 this month')).toBeInTheDocument();
+    expect(screen.getByText('▴2 this month')).toBeInTheDocument();
   });
 
   it('an empty baseline renders no trend line', () => {
