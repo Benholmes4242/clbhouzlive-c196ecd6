@@ -75,7 +75,7 @@ async def main():
                 if part == 'cc':
                     tile = page.locator('[data-cc-tile="monthly"]')
                     await expect(tile.get_by_text('46%', exact=True)).to_be_visible()
-                    await expect(tile.get_by_text('of members', exact=True)).to_be_visible()
+                    await expect(tile.get_by_text('of users', exact=True)).to_be_visible()
                     # Brief 239: one line under the value, so all four spark lines sit level.
                     geo = await page.evaluate('''() => [...document.querySelectorAll('[data-cc-tile]')].map(t => { const r = e => e.getBoundingClientRect(); const d = t.querySelector('.d'), s = t.querySelector('svg:last-of-type'), l = t.querySelector('.lh'); return { k: t.dataset.ccTile, w: Math.round(r(t).width), lh: Math.round(r(l).height), d: Math.round(r(d).height), dOver: d.scrollWidth - d.clientWidth, over: t.scrollWidth - t.clientWidth, spark: Math.round(r(s).top - r(t).top), h: Math.round(r(t).height) }; })''')
                     print(width, geo)

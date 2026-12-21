@@ -14,6 +14,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
 import { liveFullAdmin } from '../_shared/adminLive.ts';
+import { decisionTextTooLong } from '../_shared/decisionNote.ts';
 import { REVOCATION_REASONS, REVOCATION_REASON_LABEL } from '../_shared/verificationRevocationReasons.ts';
 
 const supabaseAdmin = createClient(
@@ -73,8 +74,15 @@ serve(async (req) => {
     const adminUserId = userData.user.id;
     if (!(await isFullAdmin(adminUserId))) return json({ ok: false, error: "Forbidden" }, 403);
 
-    const { business_id, reason, admin_note, bypass_cooldown } = await req.json();
+    const { business_id, reason, admin_note: rawNote, bypass_cooldown } = await req.json();
     if (!business_id) return json({ ok: false, error: "Missing business_id" }, 400);
+
+    // Brief 240: the note is trimmed, and refused when longer than 1,000
+    // characters, before anything is read, written or sent.
+    if (decisionTextTooLong(rawNote)) {
+      return json({ ok: false, error: "admin_note must be 1,000 characters or fewer" }, 400);
+    }
+    const admin_note = typeof rawNote === "string" && rawNote.trim().length > 0 ? rawNote.trim() : null;
 
     // §1.3 — the reason is STRUCTURED and required. Revocation is not a mood.
     if (typeof reason !== "string" || !REVOCATION_REASONS.includes(reason as never)) {

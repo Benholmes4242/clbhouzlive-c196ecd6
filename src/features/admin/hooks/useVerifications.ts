@@ -5,6 +5,14 @@ import { refreshAdminQueues } from '@/features/admin/lib/adminQueueRefresh';
 import { isProKind } from '@/features/pro-verification/proRules';
 import { invalidateAmateurMembers } from '@/features/amateur-ranking/amateurMembersCache';
 
+/** Brief 240. The `error` sentence of a function's JSON reply, or null. */
+export function serverErrorText(bodyText: string): string | null {
+  try {
+    const said = JSON.parse(bodyText)?.error;
+    return typeof said === 'string' && said.trim().length > 0 ? said.trim() : null;
+  } catch { return null; }
+}
+
 export type BusinessDecision = 'approved' | 'rejected' | 'needs_more_info';
 export type GolferDecision = 'approved' | 'rejected';
 export type CourseClaimDecision = 'approved' | 'rejected' | 'needs_more_info';
@@ -242,7 +250,9 @@ export function useVerifications() {
       playerId?: string | null;
     }) => {
       // Shared edge-function error classifier (used by business + course_claim)
-      const classifyEdgeError = async (error: any) => {
+      // Brief 240: withServerWords carries the function's own sentence to the
+      // toast (course claims only), so a refusal reads as it was written.
+      const classifyEdgeError = async (error: any, withServerWords = false) => {
         const ctx = error?.context;
         const status = ctx?.status ?? error?.status;
         let bodyText = '';
@@ -252,6 +262,10 @@ export function useVerifications() {
           const e: any = new Error('already_actioned');
           e.alreadyActioned = true;
           return e;
+        }
+        if (withServerWords) {
+          const said = serverErrorText(bodyText);
+          if (said) return new Error(said);
         }
         return new Error(error?.message || 'Edge function error');
       };
@@ -300,7 +314,7 @@ export function useVerifications() {
             ? { request_id: id }
             : { request_id: id, admin_notes: adminNote || null },
         });
-        if (error) throw await classifyEdgeError(error);
+        if (error) throw await classifyEdgeError(error, true);
         if (data && data.ok === false) {
           const msg = String(data?.error || '').toLowerCase();
           if (msg.includes('not pending') || msg.includes('already')) {

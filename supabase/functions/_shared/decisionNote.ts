@@ -8,3 +8,8 @@ export function cutDecisionText(value: unknown): string | null {
   const cut = value.trim().slice(0, DECISION_TEXT_MAX_CHARS);
   return cut.length > 0 ? cut : null;
 }
+
+/** Brief 240. True when the trimmed text is longer than 1,000 characters. */
+export function decisionTextTooLong(value: unknown): boolean {
+  return typeof value === "string" && value.trim().length > DECISION_TEXT_MAX_CHARS;
+}

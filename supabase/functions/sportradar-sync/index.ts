@@ -21,6 +21,7 @@ import { isRetiredTourName, refuseRetiredTour } from '../_shared/tourRetirement.
 import { readAllRows, writeChangedRows, writeSequentialRows, type SyncRow } from '../_shared/rowDiff.ts';
 import { ensurePlayerIds, getExistingPlayerIds } from '../_shared/playerBatch.ts';
 import { unknownTournament } from '../_shared/knownTournament.ts';
+import { unknownPlayer } from '../_shared/knownPlayer.ts';
 
 function noteSyncWrite(supabase: any, table: string, counts: any) {
   if (!counts) return;
@@ -164,6 +165,12 @@ Deno.serve(async (req) => {
     // Sportradar request is made.
     if (await unknownTournament(supabase, action, tournamentId)) {
       return new Response(JSON.stringify({ error: 'Unknown tournament' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // Brief 240: a player profile is only fetched for a player id that is
+    // already one of ours, before any Sportradar request or database write.
+    if (await unknownPlayer(supabase, action, playerId)) {
+      return new Response(JSON.stringify({ error: 'Unknown player' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     
     // Validate roundType - use 'rounds' for REST API path (not 'stroke')

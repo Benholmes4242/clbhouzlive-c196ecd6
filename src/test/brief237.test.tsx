@@ -113,7 +113,7 @@ describe('Brief 237 item 1: the fourth Right now tile', () => {
     const tile = await dashboard(126);
     expect(tile.querySelector('.ml')!.textContent).toBe('Monthly');
     expect(tile.querySelector('.v')!.textContent).toBe('46%');
-    expect(tile.querySelector('.d')!.textContent).toBe('of members');
+    expect(tile.querySelector('.d')!.textContent).toBe('of users');
     expect(tile.querySelector('[data-cc-delta]')).toBeNull();
     expect(qa('[data-cc-tile]').map((t) => t.getAttribute('data-cc-tile'))).toEqual(['dau', 'wau', 'mau', 'monthly']);
     expect(document.body.textContent).not.toMatch(/WAU\/MAU|Sticky/);
@@ -146,7 +146,7 @@ describe('Brief 237 item 1: the fourth Right now tile', () => {
     h.active.daily = [{ date: '2026-12-20', dau: 1, wau: 1, mau: 4 }, { date: '2026-12-21', dau: 1, wau: 1, mau: 5 }];
     const tile = await dashboard(0);
     expect(tile.querySelector('.v')!.textContent).toBe('—');
-    expect(tile.querySelector('.d')!.textContent).toBe('of members');
+    expect(tile.querySelector('.d')!.textContent).toBe('of users');
     expect(tile.querySelector('svg')).toBeNull();
   });
   it('"WAU/MAU" appears nowhere in the app', () => {
