@@ -685,3 +685,11 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 - [x] Project typecheck passes; six affected files pass 165/165; independent review clean. Tour Hub recap untouched; global/courses/handicap editorial paths preserved.
 - [x] All quarters committed separately: 3,777/301 + 3,852/301 + 4,051/301 + 4,008/299 = 15,688/1,202, zero failures and uncaught errors. Delta from 15,694: four authorised additions, ten approved parity deletions, one approved rename; no test files added/deleted.
 - [ ] Separate Deno check: 13 pre-existing Supabase-client inference errors remain in daily-editorial-generation; frozen retained blocks not changed to suppress them.
+
+## Ruling 5 accepted with one change (21 Dec 2026, 08:47)
+- [x] Nightly server step `whs-connect-sweep` built, deployed and refusing callers without the job secret; next-tap close kept as backstop.
+- [x] Cancel step and sweep confirmed and pinned: member from the verified session only; sweep by age only.
+- [x] whs-record-consent, connect-whs, whs-connect-cancel deployed 08:55 UTC (retry columns live per Ben).
+- [ ] Ben schedules the nightly job (statement pasted in chat) and confirms Philip's two rows close.
+- [ ] Signed-in live check of the connect flow and the cancel step.
+- [ ] Still open: nine notice-writer bodies then the nineteen-type constraint; System notices email and push; background retries; Echo deletion.
