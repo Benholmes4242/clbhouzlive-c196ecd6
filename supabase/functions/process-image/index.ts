@@ -4,6 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
 import { requireMember } from '../_shared/callerAuth.ts';
 import { isAllowedMediaUrl, fetchAllowedMedia } from '../_shared/mediaUrl.ts';
+import { checkImageBytes, MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 // Filter configurations - maps filter IDs to Cloudflare Transform parameters
 // Since we're using Cloudflare Image Resizing, we'll apply filters via CSS-like transforms
 // For actual filter baking, we use canvas-based processing
@@ -158,8 +159,19 @@ serve(async (req) => {
 
     const imageBlob = await imageResponse.blob();
     const imageBuffer = await imageBlob.arrayBuffer();
+    // Brief 231: the bytes themselves must be an image we accept, within the
+    // size limit, before anything is built from them or stored. The type
+    // written into the result is the one read from the bytes.
+    const imageCheck = checkImageBytes(new Uint8Array(imageBuffer), MEMBER_IMAGE_TYPES, MEMBER_IMAGE_MAX_BYTES);
+    if (!imageCheck.ok) {
+      await supabase
+        .from('post_media')
+        .update({ processing_status: 'failed', processing_error: imageCheck.error })
+        .eq('id', mediaId);
+      return refuse(imageCheck.status, imageCheck.error);
+    }
     const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
-    const mimeType = imageBlob.type || 'image/jpeg';
+    const mimeType = imageCheck.type;
 
     console.log('📦 Image fetched, size:', imageBuffer.byteLength);
 

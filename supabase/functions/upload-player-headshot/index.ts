@@ -4,6 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import { corsFor } from '../_shared/cors.ts';
 import { refuseRetiredTour } from '../_shared/tourRetirement.ts';
 import { headshotCaller } from './headshotAuth.ts';
+import { membershipLive } from '../_shared/adminLive.ts';
 import { safeId, safeObjectName } from '../_shared/storageKey.ts';
 import { checkImageBytes, ADMIN_IMAGE_TYPES, ADMIN_IMAGE_MAX_BYTES } from '../_shared/uploadRules.ts';
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -101,7 +102,13 @@ serve(async (req) => {
     async (userId) => {
       const { data: adminMembership } = await supabase
         .from('admin_memberships').select('role').eq('user_id', userId).single();
-      return !!adminMembership;
+      if (!adminMembership) return false;
+      // Brief 231: any role still passes, an expired membership does not.
+      // A read that fails counts as expired.
+      const { data: expiry, error: expiryError } = await supabase
+        .from('admin_memberships').select('expires_at').eq('user_id', userId).maybeSingle();
+      if (expiryError || !expiry) return false;
+      return membershipLive({ role: adminMembership.role, expires_at: expiry.expires_at });
     },
   );
   if (!caller.ok) {

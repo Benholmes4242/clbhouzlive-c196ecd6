@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { corsFor } from '../_shared/cors.ts';
+import { liveFullAdmin } from '../_shared/adminLive.ts';
 
 // Module scope: helpers below the handler spread this, so it must NOT be
 // handler-scoped. Reassigned per request as the first line of the handler.
@@ -45,11 +46,12 @@ serve(async (req) => {
     // Verify caller is an admin
     const { data: adminMembership } = await supabaseAdmin
       .from('admin_memberships')
-      .select('role')
+      .select('role, expires_at')
       .eq('user_id', user.id)
-      .single();
+      .maybeSingle();
     
-    if (!adminMembership) {
+    // Brief 231: a full admin whose membership has not expired.
+    if (!liveFullAdmin(adminMembership)) {
       return new Response(JSON.stringify({ error: 'Admin access required' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

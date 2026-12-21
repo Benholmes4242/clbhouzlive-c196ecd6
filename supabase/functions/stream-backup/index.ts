@@ -4,6 +4,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 import { corsFor } from '../_shared/cors.ts';
+import { internalOrAdmin } from '../_shared/callerAuth.ts';
 interface StreamVideo {
   uid: string;
   status: { state: string };
@@ -107,6 +108,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Brief 231: nothing calls this. The internal secret, the service-role key
+  // or a full admin only. Fails closed.
+  const adminDenied = await internalOrAdmin(req, corsHeaders);
+  if (adminDenied) return adminDenied;
 
   try {
     console.log('🎬 Starting Stream backup job');

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 import { corsFor } from '../_shared/cors.ts';
+import { liveFullAdmin } from '../_shared/adminLive.ts';
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -11,7 +12,7 @@ const supabaseAdmin = createClient(
 async function isAdmin(userId: string): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from("admin_memberships")
-    .select("role")
+    .select("role, expires_at")
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -20,8 +21,8 @@ async function isAdmin(userId: string): Promise<boolean> {
     return false;
   }
 
-  // Actual roles in DB are "full" and "limited"
-  return !!data && ["full", "limited"].includes(data.role);
+  // Brief 231: a full admin whose membership has not expired, nobody else.
+  return liveFullAdmin(data);
 }
 
 serve(async (req) => {
