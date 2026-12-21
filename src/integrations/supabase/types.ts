@@ -9364,6 +9364,73 @@ export type Database = {
           },
         ]
       }
+      member_titles: {
+        Row: {
+          awarded_at: string
+          courses: number
+          helpful: number
+          kind: string
+          scope_key: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          awarded_at?: string
+          courses: number
+          helpful?: number
+          kind: string
+          scope_key: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          awarded_at?: string
+          courses?: number
+          helpful?: number
+          kind?: string
+          scope_key?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "member_titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       mentions: {
         Row: {
           created_at: string
@@ -16145,6 +16212,167 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sr_tournaments"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      title_events: {
+        Row: {
+          courses: number | null
+          created_at: string
+          event: string
+          gap: number | null
+          id: number
+          kind: string
+          notified_at: string | null
+          other_user_id: string | null
+          scope_key: string
+          seen_at: string | null
+          silent: boolean
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          courses?: number | null
+          created_at?: string
+          event: string
+          gap?: number | null
+          id?: number
+          kind: string
+          notified_at?: string | null
+          other_user_id?: string | null
+          scope_key: string
+          seen_at?: string | null
+          silent?: boolean
+          user_id: string
+          year: number
+        }
+        Update: {
+          courses?: number | null
+          created_at?: string
+          event?: string
+          gap?: number | null
+          id?: number
+          kind?: string
+          notified_at?: string | null
+          other_user_id?: string | null
+          scope_key?: string
+          seen_at?: string | null
+          silent?: boolean
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "title_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "title_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "title_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "title_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "title_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      title_standings: {
+        Row: {
+          courses: number
+          helpful: number
+          kind: string
+          position: number
+          qualified: boolean
+          reached_at: string
+          scope_key: string
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          courses: number
+          helpful?: number
+          kind: string
+          position: number
+          qualified: boolean
+          reached_at: string
+          scope_key: string
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          courses?: number
+          helpful?: number
+          kind?: string
+          position?: number
+          qualified?: boolean
+          reached_at?: string
+          scope_key?: string
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "title_standings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "featured_creators"
+            referencedColumns: ["actor_id"]
+          },
+          {
+            foreignKeyName: "title_standings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_golfer_blurbs"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "title_standings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "title_standings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "title_standings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_top100_progress_view"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -23600,6 +23828,7 @@ export type Database = {
         Returns: string
       }
       auto_flip_season: { Args: Record<PropertyKey, never>; Returns: undefined }
+      award_titles: { Args: { p_year: number }; Returns: number }
       backfill_course_top100_memberships: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -24234,6 +24463,10 @@ export type Database = {
         Returns: number
       }
       emit_status_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      emit_title_notifications: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
@@ -26963,6 +27196,7 @@ export type Database = {
         }[]
       }
       get_member_status: { Args: { p_user_id: string }; Returns: Json }
+      get_member_titles: { Args: { p_user_id: string }; Returns: Json }
       get_message_badge_count: { Args: { p_user_id: string }; Returns: number }
       get_my_coach: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_coach_requests: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -28715,6 +28949,14 @@ export type Database = {
           name: string
         }[]
       }
+      get_title_courses_to_review: {
+        Args: { p_kind: string; p_limit?: number; p_scope_key: string }
+        Returns: Json
+      }
+      get_title_detail: {
+        Args: { p_kind: string; p_scope_key: string; p_year?: number }
+        Returns: Json
+      }
       get_top_ten_block: { Args: { p_owner: string }; Returns: Json }
       get_top_ten_chart: {
         Args: { p_cohort?: string; p_limit?: number }
@@ -29170,6 +29412,7 @@ export type Database = {
       }
       get_unseen_honours: { Args: Record<PropertyKey, never>; Returns: Json }
       get_unseen_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_unseen_titles: { Args: Record<PropertyKey, never>; Returns: Json }
       get_user_business_ids: {
         Args: { p_user_profile_id: string }
         Returns: string[]
@@ -30258,6 +30501,7 @@ export type Database = {
         Args: { p_seen_at?: string; p_surface_key: string }
         Returns: string
       }
+      mark_titles_seen: { Args: { p_ids: number[] }; Returns: number }
       mark_today_visited: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -30934,6 +31178,10 @@ export type Database = {
         }[]
       }
       refresh_page_path_map: { Args: Record<PropertyKey, never>; Returns: Json }
+      refresh_titles: {
+        Args: { p_silent?: boolean; p_year: number }
+        Returns: number
+      }
       refresh_top_ten_current: { Args: { p_user: string }; Returns: undefined }
       refresh_toughest_courses_cache: {
         Args: { p_limit?: number; p_min_rounds?: number }
@@ -31173,6 +31421,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      run_titles: { Args: Record<PropertyKey, never>; Returns: string }
       run_welcome_dms: { Args: { p_limit?: number }; Returns: Json }
       save_checked_poster: {
         Args: { p_media_id: string; p_poster_url?: string }
@@ -32112,6 +32361,13 @@ export type Database = {
         Args: { p_friend_id: string; p_new_status: string; p_user_id: string }
         Returns: undefined
       }
+      title_list_short: { Args: { p_scope: string }; Returns: string }
+      title_member_name: { Args: { p_user: string }; Returns: string }
+      title_scope_label: {
+        Args: { p_kind: string; p_scope: string }
+        Returns: string
+      }
+      title_year_now: { Args: Record<PropertyKey, never>; Returns: number }
       toggle_comment_like_v2: {
         Args: {
           p_actor_id?: string
