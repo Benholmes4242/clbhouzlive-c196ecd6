@@ -3775,6 +3775,50 @@ export type Database = {
           },
         ]
       }
+      course_ai_quotes: {
+        Row: {
+          course_id: string
+          generated_at: string
+          model: string | null
+          quote: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          generated_at?: string
+          model?: string | null
+          quote: string
+        }
+        Update: {
+          course_id?: string
+          generated_at?: string
+          model?: string | null
+          quote?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_ai_quotes_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: true
+            referencedRelation: "course_pooling_watch"
+            referencedColumns: ["golf_course_id"]
+          },
+          {
+            foreignKeyName: "course_ai_quotes_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: true
+            referencedRelation: "golf_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_ai_quotes_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: true
+            referencedRelation: "stat_browse_base"
+            referencedColumns: ["course_id"]
+          },
+        ]
+      }
       course_change_log: {
         Row: {
           admin_user_id: string
