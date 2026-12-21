@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { compressImage } from '@/uploads/imageCompression';
 import { getImageDimensions } from '@/utils/imageDimensions';
 import type { MessageAttachment } from '@/types/messaging';
+import { MessageVideoTooLargeError, isVideoTooLarge, makeVideoPoster, readVideoMeta, videoExtFromMime } from './messageVideo';
 
 function makeUuid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -46,9 +47,10 @@ function asFile(input: File | Blob, fallbackName: string): File {
 export async function uploadMessageMedia(params: {
   conversationId: string;
   file: File | Blob;
-  kind: 'image' | 'voice';
+  kind: 'image' | 'voice' | 'video';
 }): Promise<MessageAttachment> {
   const { conversationId, file, kind } = params;
+  if (kind === 'video') return uploadMessageVideo(conversationId, file);
 
   let blob: Blob = file;
   let mime = file.type || (kind === 'image' ? 'image/jpeg' : 'audio/webm');
@@ -96,4 +98,41 @@ export async function uploadMessageMedia(params: {
     attachment.duration = null;
   }
   return attachment;
+}
+
+/** Brief 241 — a video is uploaded as it is (no compression), with its poster
+ * beside it as {conversationId}/{uuid}-poster.jpg. Over 50 MB is not uploaded. */
+async function uploadMessageVideo(conversationId: string, file: File | Blob): Promise<MessageAttachment> {
+  if (isVideoTooLarge(file.size)) throw new MessageVideoTooLargeError();
+  const mime = file.type || 'video/mp4';
+  const uuid = makeUuid();
+  const path = `${conversationId}/${uuid}.${videoExtFromMime(mime)}`;
+  const src = URL.createObjectURL(file);
+  try {
+    const meta = await readVideoMeta(src);
+    const { error } = await supabase.storage
+      .from('message-media')
+      .upload(path, file, { contentType: mime, upsert: false });
+    if (error) throw error;
+
+    // The poster is optional: if it can't be made or stored, the video goes without one.
+    let poster: string | null = null;
+    try {
+      const frame = await makeVideoPoster(uuid, src);
+      if (frame) {
+        const posterPath = `${conversationId}/${uuid}-poster.jpg`;
+        const { error: posterError } = await supabase.storage
+          .from('message-media')
+          .upload(posterPath, frame, { contentType: 'image/jpeg', upsert: false });
+        if (!posterError) poster = posterPath;
+      }
+    } catch { /* no poster */ }
+
+    return {
+      path, kind: 'video', w: meta.width, h: meta.height, duration: meta.duration,
+      poster, size: file.size, uploadStatus: 'uploaded',
+    };
+  } finally {
+    try { URL.revokeObjectURL(src); } catch { /* noop */ }
+  }
 }

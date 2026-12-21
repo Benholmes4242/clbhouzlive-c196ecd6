@@ -210,7 +210,7 @@ export const Composer: React.FC<Props> = ({
     (async () => {
       for (const att of attachments) {
         try {
-          await sendMedia({ file: att.file, kind: 'image' });
+          await sendMedia({ file: att.file, kind: att.kind });
         } catch (e) {
           console.warn('[composer] sendMedia failed', e);
         } finally {
@@ -234,7 +234,7 @@ export const Composer: React.FC<Props> = ({
     setPicking(true);
     try {
       const picked = await pickMediaFiles({
-        accept: 'image/*',
+        accept: 'image/*,video/*',
         multiple: true,
         maxFiles: 10,
       });

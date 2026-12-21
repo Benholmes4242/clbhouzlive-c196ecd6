@@ -8,6 +8,7 @@ import { cachedProMember } from './proMembersCache';
 import { useVerifiedMembers } from './useVerifiedMembers';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { BusinessName } from './BusinessName';
+import { MemberStatusMark } from './StatusMark';
 import './pro-label.css';
 import '@/features/member-badge/member-badge.css';
 
@@ -63,5 +64,5 @@ export function ProMemberName({ userId, businessId, children, style, className, 
   const Row = isValidElement(children) && (children.type === 'div' || children.type === 'p') ? 'div' : 'span';
   const text = textOfNode(children);
   if (businessId) return <BusinessName businessId={businessId} verified={verified}>{name}</BusinessName>;
-  return <Row className="pro-member-name">{name}{userId && members.has(userId) ? <ProLabel userId={userId} name={text} surface="name" /> : userId && amateurs.has(userId) ? <ProLabel kind="am" userId={userId} name={text} surface="name" /> : userId && !proLoading && !amLoading && (verified || verifiedMembers.has(userId)) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}</Row>;
+  return <Row className="pro-member-name">{name}{userId && members.has(userId) ? <ProLabel userId={userId} name={text} surface="name" /> : userId && amateurs.has(userId) ? <ProLabel kind="am" userId={userId} name={text} surface="name" /> : <>{userId && !proLoading && !amLoading && (verified || verifiedMembers.has(userId)) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}<MemberStatusMark userId={userId} name={text} /></>}</Row>;
 }

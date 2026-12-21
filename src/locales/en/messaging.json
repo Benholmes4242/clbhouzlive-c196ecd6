@@ -1,5 +1,6 @@
 {
   "a11y": {
+    "playVideo": "Play video",
     "attachImage": "Attach image",
     "back": "Back",
     "conversationActions": "Conversation actions",

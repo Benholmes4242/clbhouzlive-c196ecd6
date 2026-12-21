@@ -227,13 +227,15 @@ export function useSendMessage(conversationId: string) {
   );
 
   const sendMedia = useCallback(
-    async (params: { file: File | Blob; kind: 'image' | 'voice'; body?: string | null }) => {
+    async (params: { file: File | Blob; kind: 'image' | 'voice' | 'video'; body?: string | null }) => {
       if (!actor || !conversationId) throw new Error('No active actor or conversation');
       const clientId = makeClientId();
       const localUrl = URL.createObjectURL(params.file);
       const media: PendingMediaPayload = { kind: params.kind, file: params.file, body: params.body ?? null, localUrl };
       const optimisticAttachment: MessageAttachment = {
         path: '', kind: params.kind, localUrl, uploadStatus: 'uploading', w: null, h: null,
+        // Brief 241: a video's size travels with its pending bubble, for the 50 MB line.
+        ...(params.kind === 'video' ? { size: params.file.size } : {}),
       };
       const optimistic: ThreadMessage = {
         ...baseOptimistic(clientId),

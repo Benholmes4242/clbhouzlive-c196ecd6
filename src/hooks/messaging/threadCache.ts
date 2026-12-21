@@ -151,7 +151,7 @@ export interface PendingTextPayload {
   metadata?: ThreadMessage['metadata'];
 }
 export interface PendingMediaPayload {
-  kind: 'image' | 'voice';
+  kind: 'image' | 'voice' | 'video';
   file: File | Blob;
   body?: string | null;
   localUrl: string;

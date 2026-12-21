@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { messageActions } from './messageActionRules';
 import { MessageImage } from './MessageImage';
 import { VoiceNote } from './VoiceNote';
+import { MessageVideo } from './MessageVideo';
 import { MediaPreviewViewer } from '@/components/shared/media/MediaPreviewViewer';
 import { getSignedUrl } from '@/hooks/messaging/useSignedUrl';
 import type { OrderedMediaItem } from '@/components/shared/media/types';
@@ -175,8 +176,19 @@ export const MessageBubble: React.FC<Props> = ({
   const voices = atts.filter((a) => a.kind === 'voice');
   const hasBody = !!message.body?.trim();
   const reply = message.reply_preview;
-  const imageOnly = images.length > 0 && voices.length === 0 && !hasBody && !reply;
-  const voiceOnly = voices.length > 0 && images.length === 0 && !hasBody && !reply;
+  /* Brief 241: a video is drawn and framed as a photo is. */
+  const videos = atts.filter((a) => a.kind === 'video').map((a): MessageAttachment => ({
+    ...a, uploadStatus: message.status === 'failed' ? 'failed' : message.status === 'sending' ? 'uploading' : message.status === 'sent' ? 'uploaded' : a.uploadStatus,
+  }));
+  const imageOnly = images.length + videos.length > 0 && voices.length === 0 && !hasBody && !reply;
+  const voiceOnly = voices.length > 0 && images.length + videos.length === 0 && !hasBody && !reply;
+
+  const openVideo = async (att: MessageAttachment) => {
+    const url = att.localUrl ?? (att.path ? await getSignedUrl(att.path) : null);
+    if (!url) return;
+    const poster = att.poster ? await getSignedUrl(att.poster) : null;
+    setViewer({ items: [{ id: att.path || att.localUrl || 'video', type: 'video', previewUrl: url, thumbnailUrl: poster ?? undefined, order: 0 }], index: 0 });
+  };
 
   const openViewer = async (list: MessageAttachment[], tappedIndex: number, fallbackUrl: string) => {
     const resolved = await Promise.all(
@@ -278,6 +290,15 @@ export const MessageBubble: React.FC<Props> = ({
             isOutgoing={isOutgoing}
             radius={imageOnly ? borderRadius : '12px'}
             onOpen={(url) => void openViewer(images, i, url)}
+            onRetry={() => { if (onRetry && message.client_id) onRetry(message.client_id); }}
+          />
+        ))}
+        {videos.map((att, i) => (
+          <MessageVideo
+            key={att.path || att.localUrl || `video-${i}`}
+            attachment={att}
+            radius={imageOnly ? borderRadius : '12px'}
+            onOpen={() => void openVideo(att)}
             onRetry={() => { if (onRetry && message.client_id) onRetry(message.client_id); }}
           />
         ))}

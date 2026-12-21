@@ -8,6 +8,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProLabel } from '@/features/pro-verification/ProLabel';
+import { MemberStatusMark } from '@/features/pro-verification/StatusMark';
 import { useCoachResults } from '@/features/coach/hooks';
 import { formatCoachChange, type CoachResults } from '@/features/coach/contracts';
 import { coachChangeTone } from '@/features/coach/coaching108Rules';
@@ -41,7 +42,7 @@ export function TeamPersonRow({ userId, displayName, username, photoUrl, sub, te
   const target = username || userId;
   return <button type="button" className="biz110-row club115-team-row" data-club115-team-row={userId} data-team-person-row={userId} onClick={() => navigate(`/profile/${target}`)}>
     <span className="club115-team-avatar">{photoUrl ? <img src={photoUrl} alt="" /> : getInitialsFromName(name)}</span>
-    <span className="club115-team-copy"><span className="club115-team-name"><b>{name}</b>{(teaching || tour) && <ProLabel size="small" userId={userId} name={name} surface={surface} />}</span><span className="biz110-row-sub">{sub}</span></span>
+    <span className="club115-team-copy"><span className="club115-team-name"><b>{name}</b>{teaching || tour ? <ProLabel size="small" userId={userId} name={name} surface={surface} /> : <MemberStatusMark userId={userId} name={name} />}</span><span className="biz110-row-sub">{sub}</span></span>
     {show && results?.avg_change != null ? <span className="biz110-figure" data-club115-team-result><b className={`coach-change-${coachChangeTone(results.avg_change)}`}>{formatCoachChange(results.avg_change)}</b><small>{results.n} {results.n === 1 ? 'GOLFER' : 'GOLFERS'}</small></span> : <span className="club115-team-chevron" aria-hidden>›</span>}
   </button>;
 }
