@@ -104,3 +104,4 @@ Report the suite total before and after, and name the source of any delta. A cou
 - Your courses opened-content and pure rule ownership live in YourCourseOpenContent.tsx and yourCoursesOpenRules.ts; their headers preserve YC1 independence and the existing batched-read basis.
 <!-- LOVABLE:END -->
 - A new job only triggers an existing mechanism, never reimplements it; copies drift or double-fire.
+- Yearly-title UI (block, sheets, wording, the one own-figure orange) lives in `src/features/titles`; its reads and types sit beside useHonours.ts, because the honours folder guards allow no orange and no new tappable file.

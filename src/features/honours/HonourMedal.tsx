@@ -28,6 +28,8 @@ const GLYPHS: Record<string, React.ReactNode> = {
   albatrosses: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="5.6" /><circle cx="12" cy="12" r="2.6" /></>,
   /* eagle */
   eagles: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="5.2" /></>,
+  /* rosette (Brief 235): the yearly title */
+  title: <><circle cx="12" cy="9" r="5.5" /><path d="M8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6" /><path d="M12 6.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z" /></>,
 };
 
 export const HONOUR_MEDAL_SIZES = [30, 34, 40, 60, 88, 104] as const;
@@ -38,18 +40,21 @@ interface Props {
   tier: HonourTier | null;
   size: number;
   locked?: boolean;
+  /** Brief 235: a figure ("2", "2nd") drawn in the tone instead of the glyph. */
+  text?: string;
 }
 
-export const HonourMedal: React.FC<Props> = ({ kind, tier, size, locked = false }) => {
+export const HonourMedal: React.FC<Props> = ({ kind, tier, size, locked = false, text }) => {
   const tone = tier ? tierTone(tier) : LOCKED_TONE;
   const glyph = Math.round(size * 0.42);
   return (
     <span className={`hon-medal${locked ? ' is-locked' : ''}`} data-honour-medal={kind} data-tier={tier ?? 'none'} data-locked={locked ? 'true' : undefined}
       style={{ width: size, height: size, ['--tone' as string]: tone }}>
-      <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none" stroke={tone} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {GLYPHS[kind] ?? GLYPHS.courses_played}
-      </svg>
-      {locked && <span className="hon-mlock">
+      {text ? <span className="hon-mtext" data-honour-medal-text style={{ color: tone, fontSize: Math.round(size * 0.3) }}>{text}</span>
+        : <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none" stroke={tone} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {GLYPHS[kind] ?? GLYPHS.courses_played}
+        </svg>}
+      {locked && !text && <span className="hon-mlock">
         <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="rgba(248,250,252,0.62)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" />
         </svg>

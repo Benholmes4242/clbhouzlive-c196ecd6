@@ -25,6 +25,7 @@ import './profile98.css';
 import { CoachingSection } from '@/features/coach/CoachingSection';
 import { HonoursSection } from '@/features/honours/HonoursSection';
 import type { HonourTarget } from '@/features/honours/honourRules';
+import type { TitleTarget } from '@/features/titles/titleRules';
 
 interface Props {
   userId: string;
@@ -56,6 +57,9 @@ interface Props {
   onConnectHandicap?: () => void;
   honourIntent?: HonourTarget | null;
   onHonourIntentConsumed?: () => void;
+  /** Brief 235: `?title=` deep link, passed straight to the Honours section. */
+  titleIntent?: TitleTarget | null;
+  onTitleIntentConsumed?: () => void;
 }
 
 const windowMonths = (oldestMs: number) => Math.max(1, Math.round((Date.now() - oldestMs) / (86_400_000 * 30.4375)));
@@ -87,7 +91,7 @@ export const ProfileOverviewTab: React.FC<Props> = ({
   friendshipUpdating, onFriendAction, onOpenRound, onOpenHandicap, onManageTopTen,
   onAddCourse, initialCourseId, initialCommentId, initialParentCommentId,
   topTenVisibility, shareIdentity, onEditClubs, onSetHomeClub,
-  showHonours = false, onConnectHandicap, honourIntent, onHonourIntentConsumed,
+  showHonours = false, onConnectHandicap, honourIntent, onHonourIntentConsumed, titleIntent, onTitleIntentConsumed,
 }) => {
   const { data: connection } = useWhsConnection(userId);
   const { data: trend } = useHandicapTrend(connection?.id);
@@ -168,7 +172,8 @@ export const ProfileOverviewTab: React.FC<Props> = ({
       </Section86>}
 
       {showHonours && !proMember && <HonoursSection userId={userId} isSelf={isSelf} onConnect={onConnectHandicap ?? (() => {})}
-        intent={honourIntent} onIntentConsumed={onHonourIntentConsumed} />}
+        intent={honourIntent} onIntentConsumed={onHonourIntentConsumed}
+        titleIntent={titleIntent} onTitleIntentConsumed={onTitleIntentConsumed} />}
 
       <ProfileTopTenRail userId={userId} isOwnProfile={isSelf} onManage={onManageTopTen} onAddCourse={onAddCourse}
         initialCourseId={initialCourseId} initialCommentId={initialCommentId} initialParentCommentId={initialParentCommentId}

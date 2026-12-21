@@ -68,6 +68,11 @@ export function closestNextWithFill(rows: HonourRow[], limit = 3): ClosestRow[] 
   return out;
 }
 
+/** Brief 235: a Top 100 list not yet earned, under the grid on your own profile. */
+export function top100ListLine(value: number, bronze: number): string {
+  const v = Number(value) || 0;
+  return v > 0 ? `${v} of ${bronze} · ${Math.max(0, bronze - v)} to bronze` : `0 of ${bronze} · none yet`;
+}
 export const closestLine = (c: ClosestRow): string => `${c.value} of ${c.nextAt} · ${c.gap} to ${c.nextTier}`;
 export const fraction = (value: number, of: number): number => (of > 0 ? Math.max(0, Math.min(1, value / of)) : 0);
 /** A progress bar's fill, as a CSS width. */

@@ -173,6 +173,17 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
   }
 
+  // --- yearly titles (Brief 235) -----------------------------------------
+  // Your own row opens your profile with that title's sheet; a friend's win
+  // opens the friend's profile and the same sheet.
+  if (type === 'title_entered' || type === 'title_lead' || type === 'title_lost_lead' || type === 'title_won' || type === 'friend_title_won') {
+    const friend = type === 'friend_title_won' ? (data.friend_id ?? row.actor_user_id) : null;
+    if (type === 'friend_title_won' && !friend) return '';
+    const base = friend ? `/profile/${friend}` : '/profile';
+    if (!data.kind || !data.scope_key || !data.year) return friend ? base : '/profile?tab=overview&honours=1';
+    return `${base}?tab=overview&title=${encodeURIComponent(`${data.kind}:${data.scope_key}:${data.year}`)}`;
+  }
+
   // --- status marks (Brief 227) ------------------------------------------
   // Your own tier or at-risk row opens Your next line on your Handicap tab;
   // a friend reaching Top 1% opens that friend's profile. Never a crown type.

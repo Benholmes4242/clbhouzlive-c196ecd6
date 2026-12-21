@@ -115,6 +115,17 @@ export function routeForNotif(input: NotifRouteInput): string {
     return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
   }
 
+  // --- yearly titles (Brief 235) -----------------------------------------
+  // Same deep link as the Activity row: the title's sheet on your own
+  // profile, or on the friend's for a friend's win.
+  if (type === 'title_entered' || type === 'title_lead' || type === 'title_lost_lead' || type === 'title_won' || type === 'friend_title_won') {
+    const friend = type === 'friend_title_won' ? (data.friend_id ?? actor_user_id) : null;
+    if (type === 'friend_title_won' && !friend) return FALLBACK;
+    const base = friend ? `/profile/${friend}` : '/profile';
+    if (!data.kind || !data.scope_key || !data.year) return friend ? base : '/profile?tab=overview&honours=1';
+    return `${base}?tab=overview&title=${encodeURIComponent(`${data.kind}:${data.scope_key}:${data.year}`)}`;
+  }
+
   // --- status marks (Brief 227) ------------------------------------------
   // Your own tier or at-risk row opens Your next line on your Handicap tab;
   // a friend reaching Top 1% opens that friend's profile. Never a crown type.

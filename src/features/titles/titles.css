@@ -1,0 +1,40 @@
+/* Brief 235 — Honours Phase 4, from honours_phase4_mock.html. Scoped by tt-.
+   Built on honours.css (hon-*). The one orange is your own figure in a race
+   sheet (.tt-own); nothing changes size when pressed. */
+
+/* ---- profile block ---- */
+.tt-block { margin-top:20px; border-top:1px solid rgba(255,255,255,.08); padding-top:14px; min-width:0; }
+.tt-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:4px; min-width:0; }
+.tt-count { font-size:12.5px; color:rgba(248,250,252,.62); font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tt-row { display:block; width:100%; min-width:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+.tt-row-in { display:flex; align-items:center; gap:12px; padding:7px 0; min-width:0; }
+.tt-grow { flex:1; min-width:0; }
+.tt-row .tt-grow > b { display:block; font-size:14px; font-weight:600; color:#F8FAFC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tt-row .tt-grow > span.tt-line { display:block; font-size:12px; color:rgba(248,250,252,.62); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.tt-chev { margin-left:auto; flex:none; color:rgba(248,250,252,.42); font-size:18px; line-height:1; padding-left:6px; }
+.tt-sub { margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,.08); min-width:0; }
+.tt-note { margin:8px 0 0; font-size:12.5px; color:rgba(248,250,252,.62); line-height:1.45; }
+.tt-shell { display:flex; align-items:center; gap:12px; padding:7px 0; min-width:0; }
+.tt-sk { display:block; background:rgba(255,255,255,.06); border-radius:8px; }
+
+/* ---- the title sheet ---- */
+.tt-body { margin:12px 0 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.72); font-variant-numeric:tabular-nums; }
+.tt-body.held { margin-top:14px; }
+.tt-slist { border-top:1px solid rgba(255,255,255,.08); min-width:0; }
+.tt-srow-btn { display:block; width:100%; min-width:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+.tt-srow { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); min-width:0; }
+.tt-srow.me { background:rgba(255,255,255,.03); }
+.tt-spos { width:16px; flex:none; text-align:center; font-size:12.5px; font-weight:700; color:rgba(248,250,252,.62); font-variant-numeric:tabular-nums; }
+.tt-av { display:inline-grid; place-items:center; flex:none; width:30px; height:30px; border-radius:34%; background:#27272E; font-size:12px; font-weight:600; color:rgba(248,250,252,.72); }
+.tt-srow .tt-grow > b { display:block; font-size:13.5px; font-weight:600; color:#F8FAFC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tt-tie { display:block; font-size:11.5px; color:rgba(248,250,252,.62); font-weight:400; margin-top:1px; }
+.tt-fig { margin-left:auto; flex:none; font-size:14px; font-weight:700; color:#F8FAFC; font-variant-numeric:tabular-nums; }
+.tt-fig.tt-own { color:#F7931E; }
+.tt-rule { margin-top:16px; background:#16161A; border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+.tt-rule b { font-size:13px; font-weight:700; color:#F8FAFC; }
+.tt-rule span { font-size:12.5px; color:rgba(248,250,252,.62); line-height:1.5; }
+.tt-empty { margin:14px 0 0; font-size:13px; line-height:1.5; color:rgba(248,250,252,.72); }
+.tt-course { display:block; width:100%; min-width:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+
+/* ---- the win moment ---- */
+.tt-earned .hon-glow { background:radial-gradient(closest-side,rgba(214,168,75,.24),transparent); }

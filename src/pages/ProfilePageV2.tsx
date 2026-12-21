@@ -132,6 +132,7 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
 import { parseHonourParam } from '@/features/honours/honourRules';
+import { parseTitleParam } from '@/features/titles/titleRules';
 import { useMemberStatus } from '@/features/honours/useStatus';
 import { useStatusHeroReady } from '@/features/honours/useStatusHeroReady';
 import { StatusLine } from '@/features/status/StatusLine';
@@ -348,6 +349,12 @@ const ProfilePageV2Content: React.FC = () => {
   const honourIntent = useMemo(() => parseHonourParam(searchParams.get('honour')), [searchParams]);
   const consumeHonourIntent = useCallback(() => {
     const next = new URLSearchParams(searchParams); next.delete('honour');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+  // Brief 235: `?title={kind}:{scope_key}:{year}` opens that title's sheet, on anyone's profile.
+  const titleIntent = useMemo(() => parseTitleParam(searchParams.get('title')), [searchParams]);
+  const consumeTitleIntent = useCallback(() => {
+    const next = new URLSearchParams(searchParams); next.delete('title');
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
   useEffect(() => {
@@ -1053,6 +1060,8 @@ const ProfilePageV2Content: React.FC = () => {
           onConnectHandicap={() => navigate('/manage/handicap')}
           honourIntent={isSelf ? honourIntent : null}
           onHonourIntentConsumed={consumeHonourIntent}
+          titleIntent={titleIntent}
+          onTitleIntentConsumed={consumeTitleIntent}
         /> : null;
       case 'videos':
         return isCreator && creator.data && profile?.id ? <ProfileVideosTab key={profile.id} userId={profile.id} viewerId={user?.id} summary={creator.data} /> : null;

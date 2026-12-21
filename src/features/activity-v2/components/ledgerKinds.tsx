@@ -39,7 +39,7 @@ export interface KindSpec {
   bold?: 'course_name' | 'club_name' | 'business_name' | 'achievement_name' | 'badge_title';
   isSystem?: boolean;
   /** Brief 225: the medal an honour_earned row draws on its left. */
-  honour?: { kind: string; tier: 'bronze' | 'silver' | 'gold' };
+  honour?: { kind: string; tier: 'bronze' | 'silver' | 'gold'; locked?: boolean; text?: string };
   /** Brief 227: the plate a status_earned or status_risk row draws on its left. */
   status?: { tier: 'top1' | 'top5' | 'top10'; pct?: string };
   /** Brief 227: the row is its title over its message, exactly as sent. */
@@ -122,6 +122,9 @@ export const HONOUR_NOTIF_TYPE = 'honour_earned';
 /** Brief 227: your own status rows, and a friend reaching Top 1%. Not crown types; they never fold. */
 export const STATUS_NOTIF_TYPES = ['status_earned', 'status_risk'] as const;
 export const FRIEND_STATUS_NOTIF_TYPE = 'friend_status_top1';
+/** Brief 235: the yearly-title rows. Titled like status rows; they never fold. */
+export const TITLE_NOTIF_TYPES = ['title_entered', 'title_lead', 'title_lost_lead', 'title_won', 'friend_title_won'] as const;
+export const isTitleNotifType = (t: string): boolean => (TITLE_NOTIF_TYPES as readonly string[]).includes(t);
 export const isStatusNotifType = (t: string): boolean => (STATUS_NOTIF_TYPES as readonly string[]).includes(t);
 
 export function isCrownNotifType(t: string): boolean {
@@ -145,6 +148,17 @@ export function resolveKind(row: {
     const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { kind?: unknown; tier?: unknown };
     const tier = d.tier === 'gold' || d.tier === 'silver' ? d.tier : 'bronze';
     return { left: 'honour', right: 'none', isSystem: true, honour: { kind: typeof d.kind === 'string' ? d.kind : 'courses_played', tier } };
+  }
+  /* Brief 235: the gold title medal; losing the lead draws the locked medal with
+     the place "2", and entering a race the locked medal with data.position
+     (Ben's ruling, 21 Dec 2026; gold until the row carries a place). Title and
+     message print exactly as sent. */
+  if (isTitleNotifType(t)) {
+    const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { position?: unknown };
+    const place = Number(d.position);
+    const text = t === 'title_lost_lead' ? '2' : t === 'title_entered' && Number.isInteger(place) && place > 0 ? String(place) : null;
+    return { left: 'honour', right: 'none', isSystem: true, titled: true,
+      honour: text ? { kind: 'title', tier: 'gold', locked: true, text } : { kind: 'title', tier: 'gold' } };
   }
   if (isStatusNotifType(t)) {
     const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { tier?: unknown; pct?: unknown };

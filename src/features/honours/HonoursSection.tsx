@@ -12,6 +12,10 @@ import { useMemberHonours } from './useHonours';
 import { closestLine, closestNext, barWidth, closestNextWithFill, earnedInOrder, honourKey, type ClosestRow, type HonourTarget } from './honourRules';
 import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
+import { useMemberTitles } from './useTitles';
+import { TitlesBlock, TitlesShell, Top100Lists } from '@/features/titles/TitlesBlock';
+import { TitleSheet } from '@/features/titles/TitleSheet';
+import { titlesPlan, type TitleTarget } from '@/features/titles/titleRules';
 import './honours.css';
 
 /** Not connected and nothing earned: the four the mock shows, figure "?". */
@@ -31,6 +35,9 @@ interface Props {
   /** `?honour=` deep link, already parsed; consumed once the section is up. */
   intent?: HonourTarget | null;
   onIntentConsumed?: () => void;
+  /** Brief 235: `?title=` deep link, already parsed; anyone's profile. */
+  titleIntent?: TitleTarget | null;
+  onTitleIntentConsumed?: () => void;
 }
 
 const scopeOf = (row: { scope_key?: string | null }) => row.scope_key ?? '';
@@ -57,8 +64,11 @@ const ClosestRows: React.FC<{ rows: ClosestRow[]; first: boolean; onOpen: (row: 
   </div>
 );
 
-export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, intent, onIntentConsumed }) => {
+export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, intent, onIntentConsumed, titleIntent, onTitleIntentConsumed }) => {
   const query = useMemberHonours(userId);
+  /* Brief 235 §1c: started with the honours read, so the section settles once. */
+  const titlesQuery = useMemberTitles(userId);
+  const [titleOpen, setTitleOpen] = React.useState<TitleTarget | null>(null);
   const [open, setOpen] = React.useState<{ kind: string; scope: string; seed?: HonourRow } | null>(null);
   const data = query.data;
 
@@ -82,14 +92,33 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intentKey, isSelf, data?.visible]);
 
-  if (query.isPending) {
+  /* Brief 235 §6: `?title=` opens its sheet once Honours is up, on anyone's profile. */
+  const titleIntentKey = titleIntent ? `${titleIntent.kind}:${titleIntent.scope}:${titleIntent.year}` : null;
+  const settled = !query.isPending && !titlesQuery.isPending;
+  React.useEffect(() => {
+    if (!titleIntent || !settled || !data?.visible) return;
+    let timer: number;
+    const tryOpen = () => {
+      if (somethingElseIsOpen()) {
+        timer = window.setTimeout(tryOpen, 800);
+        return;
+      }
+      setTitleOpen(titleIntent);
+      onTitleIntentConsumed?.();
+    };
+    timer = window.setTimeout(tryOpen, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [titleIntentKey, settled, data?.visible]);
+
+  if (query.isPending || titlesQuery.isPending) {
     return (
       <Section86 testId="honours">
         <div data-honours="loading" aria-hidden="true">
           <Head86 kicker="Honours" title="" />
           <div className="hon-sec"><Grid>{SHELLS.map((i) => (
             <div className="hon-shell" key={i} data-honour-shell><span className="hon-sk sq" /><span className="hon-sk ln" /><span className="hon-sk ln2" /></div>
-          ))}</Grid></div>
+          ))}</Grid><TitlesShell year={new Date().getFullYear()} /></div>
         </div>
       </Section86>
     );
@@ -99,8 +128,13 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const own = isSelf && data.own !== false;
   const earned = earnedInOrder(data.honours);
   const connected = data.connected !== false;
-  /* Someone else with nothing earned: no section at all. */
-  if (!own && earned.length === 0) return null;
+  const titles = titlesQuery.data ?? null;
+  const titlesOwn = own && titles?.own !== false;
+  const plan = titlesPlan(titles, titlesOwn);
+  /* Lists already earned stay as tiles in the grid. */
+  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => p.tier == null && Number(p.bronze) > 0) : [];
+  /* Someone else with nothing earned, held or led: no section at all. */
+  if (!own && earned.length === 0 && !plan) return null;
 
   const openRow = (row: HonourRow) => setOpen({ kind: row.kind, scope: scopeOf(row), seed: row });
   const tiles = earned.map((row) => (
@@ -117,7 +151,7 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   let body: React.ReactNode;
   if (!own) {
     state = 'visitor';
-    body = <Grid>{tiles}</Grid>;
+    body = tiles.length > 0 ? <Grid>{tiles}</Grid> : null;
   } else if (!connected) {
     state = 'unconnected';
     body = <>
@@ -155,8 +189,14 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
     <Section86 testId="honours">
       <div data-honours={state}>
         <Head86 kicker="Honours" title="" meta={earned.length > 0 ? <span className="hon-count" data-honours-count>{earned.length} earned</span> : undefined} />
-        <div className="hon-sec">{body}</div>
+        <div className="hon-sec">
+          {body}
+          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => setOpen({ kind: 'top100', scope: p.scope_key,
+            seed: data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key) })} />}
+          {plan && <TitlesBlock titles={titles} own={titlesOwn} onOpen={setTitleOpen} />}
+        </div>
       </div>
+      {titleOpen && <TitleSheet kind={titleOpen.kind} scope={titleOpen.scope} year={titleOpen.year} onClose={() => setTitleOpen(null)} />}
       {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)} />}
     </Section86>
   );

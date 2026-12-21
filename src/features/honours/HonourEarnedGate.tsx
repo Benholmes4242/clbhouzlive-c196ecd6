@@ -22,6 +22,9 @@ import { statusKeys, useUnseenStatus } from './useStatus';
 import { StatusEarnedSheet } from '@/features/status/StatusEarnedSheet';
 import { STATUS_NEXT_LINK, statusBestFirst } from '@/features/status/statusRules';
 import { somethingElseIsOpen } from './honourSheetAvailability';
+import type { UnseenTitle } from './titleTypes';
+import { markTitlesSeen, titlesKeys, useUnseenTitles } from './useTitles';
+import { TitleEarnedSheet } from '@/features/titles/TitleEarnedSheet';
 import './honours.css';
 
 const WAIT_MS = 800;
@@ -59,7 +62,7 @@ export const HonourEarnedSheet: React.FC<{ event: UnseenHonour; userId: string; 
   );
 };
 
-type Moment = { type: 'status'; key: string; event: UnseenStatus } | { type: 'honour'; key: string; event: UnseenHonour };
+type Moment = { type: 'title'; key: string; event: UnseenTitle } | { type: 'status'; key: string; event: UnseenStatus } | { type: 'honour'; key: string; event: UnseenHonour };
 
 export const HonourEarnedGate: React.FC = () => {
   const { user } = useSupabaseSession();
@@ -69,6 +72,8 @@ export const HonourEarnedGate: React.FC = () => {
   const location = useLocation();
   const unseen = useUnseenHonours(!!userId);
   const unseenStatus = useUnseenStatus(!!userId);
+  /* Brief 235 §3: unseen titles are read alongside and come first; they are rarer. */
+  const unseenTitles = useUnseenTitles(!!userId);
   const [current, setCurrent] = React.useState<Moment | null>(null);
   /** Shown in this session: never offered twice, whatever a refetch returns. */
   const shown = React.useRef<Set<string>>(new Set());
@@ -81,6 +86,7 @@ export const HonourEarnedGate: React.FC = () => {
       if (document.hidden) return;
       void client.invalidateQueries({ queryKey: honoursKeys.unseen });
       void client.invalidateQueries({ queryKey: statusKeys.unseen });
+      void client.invalidateQueries({ queryKey: titlesKeys.unseen });
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -91,18 +97,25 @@ export const HonourEarnedGate: React.FC = () => {
   React.useEffect(() => {
     if (userId && followed) void client.invalidateQueries({ queryKey: honoursKeys.unseen });
   }, [userId, followed, client]);
+  const followedTitle = new URLSearchParams(location.search).get('title');
+  React.useEffect(() => {
+    if (userId && followedTitle) void client.invalidateQueries({ queryKey: titlesKeys.unseen });
+  }, [userId, followedTitle, client]);
 
   /* Status first, best tier first, then honours. Honours wait for the status
      read to settle, so a slow status read can never be overtaken. */
+  const titlesSettled = !unseenTitles.isPending && !unseenTitles.isFetching;
   const statusSettled = !unseenStatus.isPending && !unseenStatus.isFetching;
   const queue = React.useMemo(
     () => {
-      const status: Moment[] = statusBestFirst(unseenStatus.data ?? []).map((event) => ({ type: 'status', key: `status:${event.id}`, event }));
-      const honours: Moment[] = statusSettled ? bestFirst(unseen.data ?? []).map((event) => ({ type: 'honour', key: `honour:${event.id}`, event })) : [];
-      return [...status, ...honours].filter((moment) => !shown.current.has(moment.key));
+      /* Titles first, in the server's order; status and honours wait for that read. */
+      const titles: Moment[] = (unseenTitles.data ?? []).map((event) => ({ type: 'title', key: `title:${event.id}`, event }));
+      const status: Moment[] = titlesSettled ? statusBestFirst(unseenStatus.data ?? []).map((event) => ({ type: 'status', key: `status:${event.id}`, event })) : [];
+      const honours: Moment[] = titlesSettled && statusSettled ? bestFirst(unseen.data ?? []).map((event) => ({ type: 'honour', key: `honour:${event.id}`, event })) : [];
+      return [...titles, ...status, ...honours].filter((moment) => !shown.current.has(moment.key));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [unseen.data, unseenStatus.data, statusSettled, current],
+    [unseen.data, unseenStatus.data, unseenTitles.data, statusSettled, titlesSettled, current],
   );
   const next = queue[0] ?? null;
   const nextKey = next?.key ?? null;
@@ -116,6 +129,11 @@ export const HonourEarnedGate: React.FC = () => {
     shown.current.add(next.key);
     setCurrent(next);
     /* Seen as it is shown, not when it is dismissed. */
+    if (next.type === 'title') {
+      void markTitlesSeen([next.event.id]);
+      void analyticsEvents.track('title_earned_shown', { kind: next.event.kind, scope: next.event.scope_key, year: next.event.year });
+      return;
+    }
     void markHonoursSeen([next.event.id]);
     if (next.type === 'status') void analyticsEvents.track('status_earned_shown', { tier: next.event.tier });
     else void analyticsEvents.track('honour_earned_shown', { kind: next.event.kind, scope: next.event.scope_key ?? '', tier: next.event.tier });
@@ -124,6 +142,10 @@ export const HonourEarnedGate: React.FC = () => {
 
   if (!userId || !current) return null;
   const close = () => setCurrent(null);
+  if (current.type === 'title') {
+    return <TitleEarnedSheet event={current.event} userId={userId} onClose={close}
+      onSee={() => { close(); afterSheetHistorySettled(() => navigate(HONOURS_SECTION_LINK)); }} />;
+  }
   if (current.type === 'status') {
     return <StatusEarnedSheet event={current.event} userId={userId} onClose={close}
       onSee={() => { close(); afterSheetHistorySettled(() => navigate(STATUS_NEXT_LINK)); }} />;

@@ -303,7 +303,8 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   const sharePrompt = useSharePromptFor(row.notif_id);
 
   /* Brief 225: an honour row is its title over its message, with the time on the right. */
-  const isHonour = spec.left === 'honour';
+  const isTitleRow = spec.left === 'honour' && !!spec.titled;
+  const isHonour = spec.left === 'honour' && !isTitleRow;
   /* Brief 227: status rows and a friend's Top 1% read the same way. */
   const isTitled = isHonour || !!spec.titled;
   const isUnread = !row.is_read;
@@ -373,7 +374,8 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
       });
     }
     if (isHonour) void analyticsEvents.track('honour_activity_tap');
-    if (spec.titled) void analyticsEvents.track('status_activity_tap', { type: row.notif_type });
+    if (isTitleRow) void analyticsEvents.track('title_activity_tap', { type: row.notif_type });
+    else if (spec.titled) void analyticsEvents.track('status_activity_tap', { type: row.notif_type });
     if (isUnread) onMarkRead(row.notif_id);
     const url = getActivityLink(row);
     if (!url) return;
@@ -420,7 +422,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   } else if (isTour) {
     leftVisual = <div data-testid="activity-tour-tile" style={{width:40,height:40,borderRadius:12,background:ACT.GREEN_SOFT,color:ACT.GREEN,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><TrophyIcon width={18} height={18} aria-hidden /></div>;
   } else if (spec.left === 'honour' && spec.honour) {
-    leftVisual = <HonourMedal kind={spec.honour.kind} tier={spec.honour.tier} size={40} />;
+    leftVisual = <HonourMedal kind={spec.honour.kind} tier={spec.honour.tier} size={40} locked={spec.honour.locked} text={spec.honour.text} />;
   } else if (spec.left === 'status' && spec.status) {
     leftVisual = <span className="st-aplate" data-status-activity-plate><StatusPlate tier={spec.status.tier} pct={spec.status.pct} size="large" /></span>;
   } else if (spec.left === 'tile' && spec.tile) {
@@ -583,7 +585,7 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
     >
       {leftVisual}
       <div style={{ flex: 1, minWidth: 0 }}>
-        {isRound ? <ActivityRoundContent actor={row.actor_display_name ?? row.actor_username ?? 'Someone'} wrapActor={wrapActor} summary={roundSummary} time={relativeTime(row.created_at)} /> : isTitled ? <div className="hon-arow" {...(isHonour ? { 'data-honour-activity': true } : { 'data-status-activity': row.notif_type })}><b>{row.title ?? ''}</b>{row.message ? <span>{row.message}</span> : null}</div> : <>
+        {isRound ? <ActivityRoundContent actor={row.actor_display_name ?? row.actor_username ?? 'Someone'} wrapActor={wrapActor} summary={roundSummary} time={relativeTime(row.created_at)} /> : isTitled ? <div className="hon-arow" {...(isHonour ? { 'data-honour-activity': true } : isTitleRow ? { 'data-title-activity': row.notif_type } : { 'data-status-activity': row.notif_type })}><b>{row.title ?? ''}</b>{row.message ? <span>{row.message}</span> : null}</div> : <>
         <div
           data-activity-sentence
           style={{
