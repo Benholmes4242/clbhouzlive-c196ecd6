@@ -731,3 +731,8 @@ Queued, unchanged: switch of the seven server functions onto whs_connection_secr
 
 ## Brief 232 (21 Dec 2026)
 - Done: triangles on the Top 100 compare chart, authorised test lines, 5 new checks, suite 16,229 / 1,221 / 0, screenshot, report.
+
+## Brief 233 (21 Dec 2026)
+- Done: items 1–5 built, 16 checks, suite 16,245 / 1,222 / 0, thirteen functions deployed 12:51 UTC, four findings ignored with Ben's reasons.
+- Waiting on Ben: ruling on two held ignores (domain code made with Math.random; decline_golfer_verification_invite with no sign-in); his own check of the five admin screens.
+- Open: start the code-level scan once this work is saved, then list every open finding.
