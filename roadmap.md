@@ -1,3 +1,11 @@
+# Brief 245 — built components, profile integration held
+- [x] Pro glyphs/rank rules, placeholder fill, pro sheets, Top coach line/card/checklist and Activity plate built; 37 new checks.
+- [x] Full suite: 16,483 tests / 1,232 files / 0 failed; +37 brief245 and +1 generated weight-scope case. Four sequential save records preserved.
+- [x] Explicit TypeScript check passed; nine requested fixture states rechecked beside the mock; report saved.
+- [ ] Ben: rule on the pinned HONOUR_ORDER and pro-profile/hero test lines listed in the report before profile mounting can change.
+- [ ] Ben: resolve closest-first brief versus pro fill-order mock; current fixture follows the brief.
+- [ ] Profile mounting, sheet destinations, Top coach deep-link/card and Add a golfer integration wait on those rulings; live-member/device checks not performed.
+
 # Brief 241 — final ruling and report
 - [x] Exactly four authorised read-count exclusions changed; expected counts and test names unchanged.
 - [x] Four sequential suite parts committed before the next: 16,428 tests / 1,230 files / 0 failed.
