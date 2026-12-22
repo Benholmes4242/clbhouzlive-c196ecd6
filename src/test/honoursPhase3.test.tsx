@@ -178,7 +178,7 @@ describe('Brief 227 §3 the hero line', () => {
     /* The hero never reads status itself, and the business hero never receives the line. */
     expect(read('src/components/profile/hero/ProfileHero.tsx')).not.toMatch(/useMemberStatus|features\/status/);
     expect(read('src/components/profile/hero/ProfileCoverBand.tsx')).toMatch(/\{socialLine\}\s*\{statusLine\}/);
-    expect(read('src/components/business/hero/BusinessProfileHero.tsx')).not.toContain('statusLine');
+    expect(read('src/components/business/hero/BusinessProfileHero.tsx')).not.toMatch(/\bStatusLine\b|useMemberStatus|features\/status\//);
   });
 });
 

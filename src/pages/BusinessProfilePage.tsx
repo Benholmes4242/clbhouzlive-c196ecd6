@@ -83,6 +83,7 @@ import { DeleteBusinessDialog } from '@/components/business/DeleteBusinessDialog
 import { canDeleteBusiness } from '@/lib/business/clbhouzAccount';
 import { ListingStatusPanel } from '@/features/business-listing/ListingStatusPanel';
 import { clubPlaceLine, clubTeamGates } from '@/components/business/hero/ClubProfileHero';
+import { ClubHeroStatus } from '@/features/course-status/CourseHeroStatus';
 import { ClubTeamSection } from '@/components/business/club/ClubTeamSection';
 import { useClubProAskState } from '@/features/business/proClub/hooks';
 import { clubProCardKind } from '@/features/business/proClub/api';
@@ -538,6 +539,7 @@ const BusinessProfilePage: React.FC = () => {
           onMessage={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id, 'message', user.id); startConversation({ actorType: 'business', actorId: business.id }); }}
           messageDisabled={isStartingDM} about={bioText || null}
           glass={glass} tiles={tiles} clubTeam={clubTeam} onOpenCoaching={scrollToCoachResults}
+          courseLine={<ClubHeroStatus businessId={business.id} enabled={isClub} />}
         />
       ) : (
         <BusinessProfileHero

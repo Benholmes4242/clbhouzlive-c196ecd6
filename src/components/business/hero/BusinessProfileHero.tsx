@@ -35,13 +35,15 @@ interface Props {
   tiles?: ReactNode;
   clubTeam?: ClubHeroTeam | null;
   soonAction?: { label: string; onTap: () => void } | null;
+  /** Brief 247 §4: the club's course line, built by the page from the course status feature. */
+  courseLine?: ReactNode;
 }
 
 export function BusinessProfileHero({
   name, nameRef, logoUrl, coverUrl, verified, placeLine, onAvatarTap, followers, posts,
   onFollowers, onPosts, isFollowing, onFollowToggle, secondAction, onMessage, messageDisabled,
   renderMore, team, about, coachingResults, onOpenCoaching, glass, tiles: clubTiles,
-  clubTeam, soonAction,
+  clubTeam, soonAction, courseLine,
 }: Props) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false); const [overflow, setOverflow] = useState(false);
@@ -68,7 +70,7 @@ export function BusinessProfileHero({
     <ProfileCoverBand displayName={name} nameRef={nameRef} verified={verified === true} coverUrl={coverUrl ?? null} subline={placeLine || null} onAvatarTap={onAvatarTap}
       avatar={logoUrl && !brokenLogo ? <img className="biz110-logo" src={logoUrl} alt="" onError={() => setBrokenLogo(true)} /> : <span className="biz110-initials">{getInitialsFromName(name)}</span>}
       socialLine={social.length ? <div className="pf98-social" data-biz110-social>{social.map((part, i) => <span key={part.id}>{i > 0 && <span className="pf98-social-sep">·</span>}<button type="button" data-biz110-stat={part.id} onClick={part.tap}><b>{part.value.toLocaleString('en-GB')}</b> {part.label}</button></span>)}</div> : null}
-      glass={glass} />
+      statusLine={courseLine} glass={glass} />
     {clubTeam ? <div className="pf98-actions biz110-actions biz110-team club115-actions" data-biz110-actions data-club115-actions="team" style={{ gridTemplateColumns: clubGrid }}>
       {!!clubTeam.onYourCourses && !clubTeam.listingLocked && <button type="button" className="pf98-action pf98-action-solid" data-biz110-action="your-courses" onClick={clubTeam.onYourCourses}>
         <span className="club115-courses-full">{t('business.clubHero.yourCourses', { defaultValue: 'Your courses' })}</span><span className="club115-courses-short">{t('business.clubHero.courses', { defaultValue: 'Courses' })}</span>

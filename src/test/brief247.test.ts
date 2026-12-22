@@ -207,7 +207,7 @@ describe('Brief 247 §2 the plate beside course names', () => {
   it.each([
     'src/features/search-v2/components/CourseRow.tsx', 'src/components/courses/CourseSearchSheet.tsx', 'src/components/courses/CourseDirectorySheet.tsx',
     'src/components/courses/CourseListRow.tsx', 'src/components/courses/BrowseCourseCard.tsx', 'src/components/courses/browse/ClbhouzTenSection.tsx',
-    'src/components/courses/browse/ClbhouzTenSheet.tsx',
+    'src/components/courses/browse/ClbhouzTenSheet.tsx', 'src/components/courses/browse/RegionRails.tsx',
     'src/components/courses/top100/Top100CompareChart.tsx', 'src/components/courses/top100/YourHundredSection.tsx',
   ])('%s wraps its course name', (path) => {
     expect(readFileSync(path, 'utf8')).toContain('<CourseNameStatus ');
@@ -260,6 +260,14 @@ describe('Brief 247 §3 the course card', () => {
 });
 
 describe('Brief 247 §4 the club profile line', () => {
+  it('the club profile hands the line to the hero slot; the hero itself reads nothing and never draws the golfer line', () => {
+    const page = readFileSync('src/pages/BusinessProfilePage.tsx', 'utf8');
+    expect(page).toContain("import { ClubHeroStatus } from '@/features/course-status/CourseHeroStatus';");
+    expect(page.match(/courseLine=\{<ClubHeroStatus businessId=\{business\.id\} enabled=\{isClub\} \/>\}/g)).toHaveLength(1);
+    const hero = readFileSync('src/components/business/hero/BusinessProfileHero.tsx', 'utf8');
+    expect(hero).toContain('statusLine={courseLine} glass={glass} />');
+    expect(hero).not.toMatch(/features\/status\/|features\/course-status|useMemberStatus|useBusinessCourseStatus/);
+  });
   it('one claimed course: the plain line, and the tap opens that course\'s card', async () => {
     h.answers.get_business_course_status = { tier: 'top10', pct: '10%', course_id: 'c-red', course_name: 'St George\'s Hill (Red & Blue)', named: false, place: 26, pool: 285 };
     h.answers.get_course_status = { ...MORFONTAINE, place: 26 };
