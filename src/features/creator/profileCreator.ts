@@ -28,8 +28,9 @@ export function useProfileVideos(userId: string, kind: VideoKind, signedIn: bool
     if (error) throw error; return data ?? [];
   }, getNextPageParam: page => page.length === 30 ? page[page.length - 1]?.created_at : undefined });
 }
-export function creatorTab(param: string | null, creator: boolean, pending: boolean, isVerifiedPro = false): string | null {
-  // Brief 246: pending creator qualification cannot paint a video grid on a pro's Overview.
+export function creatorTab(param: string | null, creator: boolean, pending: boolean, isVerifiedPro = false, proPending = false): string | null {
+  // Brief 246: separate qualification reads must settle before choosing an implicit tab.
+  if (!param && proPending) return null;
   if (!param && isVerifiedPro) return 'overview';
   if (!param && pending) return null;
   if (!param) return creator ? 'videos' : 'activity';

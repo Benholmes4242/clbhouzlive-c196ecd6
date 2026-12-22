@@ -6,7 +6,14 @@ import { profileTabs, defaultProfileTab, resolveProfileTab } from '@/lib/profile
 import { creatorTab } from '@/features/creator/profileCreator';
 import { useDeepLinkTabScroll } from '@/hooks/useDeepLinkTabScroll';
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+let addedScrollIntoView = false;
+afterEach(() => {
+  cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  if (addedScrollIntoView) {
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    addedScrollIntoView = false;
+  }
+});
 const cases = [
   { name: 'teaching pro creator', input: { isVerifiedPro: true, isCreator: true }, order: ['overview', 'videos', 'activity', 'courses'], default: 'overview' },
   { name: 'tour pro creator', input: { isVerifiedPro: true, isTourPro: true, isCreator: true, showTour: true }, order: ['overview', 'videos', 'activity', 'tour', 'courses'], default: 'overview' },
@@ -49,6 +56,10 @@ function ScrollProbe({ tab }: { tab: string | null }) {
 it.each([null, 'overview', 'videos'])('pro creator scroll follows the shared default (?tab=%s)', tab => {
   const scroll = vi.fn();
   const observer = vi.fn();
+  if (typeof Element.prototype.scrollIntoView !== 'function') {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: () => {}, configurable: true, writable: true });
+    addedScrollIntoView = true;
+  }
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scroll);
   vi.stubGlobal('ResizeObserver', class { constructor() { observer(); } observe() {} disconnect() {} });
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(0); return 1; });
@@ -60,4 +71,17 @@ it.each([null, 'overview', 'videos'])('pro creator scroll follows the shared def
     expect(scroll).not.toHaveBeenCalled();
     expect(observer).not.toHaveBeenCalled();
   }
+});
+
+it('creator settled, pro loading: implicit tab stays on the skeleton, not Videos', () => {
+  expect(creatorTab(null, true, false, false, true)).toBeNull();
+  expect(creatorTab('videos', true, false, false, true)).toBe('videos');
+});
+it('creator settled, pro settles as pro: implicit tab becomes Overview', () => {
+  expect(creatorTab(null, true, false, false, true)).toBeNull();
+  expect(creatorTab(null, true, false, true, false)).toBe('overview');
+});
+it('creator settled, pro settles as non-pro: implicit tab becomes Videos', () => {
+  expect(creatorTab(null, true, false, false, true)).toBeNull();
+  expect(creatorTab(null, true, false, false, false)).toBe('videos');
 });

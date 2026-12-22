@@ -449,7 +449,9 @@ const ProfilePageV2Content: React.FC = () => {
   // The URL is the source of the tab. A navigation to /profile?tab=handicap
   // while the profile is already mounted (the hero index cell, the /handicap
   // redirect, a sheet link) must switch tabs, not be ignored.
-  const chosenCreatorTab = creatorTab(searchParams.get('tab'), isCreator, creatorPending, !!proMember);
+  // Brief 246 ruling: hide implicit tab order and hold content while personal pro qualification loads.
+  const proTabPending = getProfileType(profile?.user_type).isPersonal && profilePros.isLoading && !searchParams.get('tab');
+  const chosenCreatorTab = creatorTab(searchParams.get('tab'), isCreator, creatorPending, !!proMember, proTabPending);
   const urlTab = resolveProfileTab({ tab: searchParams.get('tab'), isCreator, isTourPro, isVerifiedPro: !!proMember });
   useEffect(() => {
     setActiveSection((cur) => (cur === urlTab ? cur : urlTab));
@@ -1354,7 +1356,7 @@ const ProfilePageV2Content: React.FC = () => {
           ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
           ownerGender={(profile as { gender?: string | null }).gender ?? null}
         /> : <>
-          <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} />
+          {!proTabPending && <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} />}
           <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-0 px-0' : 'pt-4 px-4')}>
             {getCurrentContent()}
           </div>

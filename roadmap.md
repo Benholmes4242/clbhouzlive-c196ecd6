@@ -1,8 +1,9 @@
 # Brief 246 — pros open on Overview
 - [x] Shared tab/default rules and creator skeleton use verified pro identity.
 - [x] Three fixture tab bars checked and screenshots inspected; Overview/Videos taps pass.
-- [ ] STOP: focused run 107 passed / 3 failed; brief246.test.ts:52 says "scrollIntoView does not exist". No existing test changed. New scroll-test setup needs Ben's approval before any rerun.
-- [ ] Four sequential suite parts held on that unexpected failure. Report gives the previous full baseline and focused counts.
+- [x] Approved setup-only scroll stand-in and separate pro-read first-paint hold written; no assertion changed.
+- [ ] STOP: brief246.test.ts:64 — "Cannot redefine property: ResizeObserver"; focused 110 passed / 3 failed. Four suite parts held for setup-only approval.
+- [ ] Screenshot refresh unavailable: preinstalled Chromium executable missing; previous three captures retained, not reverified.
 
 # Brief 245 — approved rulings applied
 - [x] Rulings 1–4: pro order, pro Overviews, separate Top coach hero branch, fixed three-kind Closest next; golfer status gate unchanged.

@@ -1,3 +1,76 @@
+# Brief 246 rulings — 22 Dec 2026
+
+## Current result: scoped STOP
+
+The approved scrollIntoView stand-in and separate pro-read first-paint hold are saved. Platform build check after these edits: **build OK, 2026-12-22T08:50:19Z**. The three added qualification checks pass. The full suite is held because the focused run encountered a different setup error; nothing has been changed or rerun to bypass it.
+
+```text
+FAIL src/test/brief246.test.ts > pro creator scroll follows the shared default (?tab=null)
+FAIL src/test/brief246.test.ts > pro creator scroll follows the shared default (?tab=overview)
+FAIL src/test/brief246.test.ts > pro creator scroll follows the shared default (?tab=videos)
+TypeError: Cannot redefine property: ResizeObserver
+❯ src/test/brief246.test.ts:64:6
+vi.stubGlobal('ResizeObserver', class { constructor() { observer(); } observe() {} disconnect() {} });
+```
+
+The shared setup defines ResizeObserver as writable but not configurable (`src/test/setup.ts:32–35`). This new stop is at the unchanged ResizeObserver stub in Brief 246. Proposed setup-only correction, **not applied**: replace that stub with assignment to the writable property and restore its previous value in afterEach, in brief246.test.ts only. This requires Ben's approval; no shared setup or assertion needs changing.
+
+## Point 2 — exact locations
+
+- `src/pages/ProfilePageV2.tsx:452–454`: for a viewed personal profile with no explicit tab, proTabPending holds the content decision while useProMembers is loading. The creator read may already have settled.
+- `src/features/creator/profileCreator.ts:31–38`: the optional proPending argument returns null before any implicit Overview/Videos decision. Existing `getCurrentContent` (`src/pages/ProfilePageV2.tsx:1039`) maps null to the existing CreatorContentSkeleton. Explicit `?tab=videos` ignores the pro-loading hold and preserves its existing creator-pending behaviour.
+- `src/pages/ProfilePageV2.tsx:1359`: the tab bar is omitted while proTabPending; no temporary Videos-first order and no new visual are introduced. Once pro qualification settles, existing profileTabs rules produce Overview/Videos for a pro creator and Videos/Overview for a non-pro creator.
+
+## Every test change
+
+Only `src/test/brief246.test.ts` changed. No existing assertion changed anywhere, no test was deleted or renamed, and no other test file changed.
+
+- Lines 9–16: track whether this test added scrollIntoView; after restoring spies, remove it only when added.
+- Lines 59–62: if jsdom lacks scrollIntoView, define a configurable, writable stand-in before spying.
+- Lines 76–79: **creator settled, pro loading: implicit tab stays on the skeleton, not Videos** — null content choice, explicit Videos preserved.
+- Lines 80–83: **creator settled, pro settles as pro: implicit tab becomes Overview**.
+- Lines 84–87: **creator settled, pro settles as non-pro: implicit tab becomes Videos**.
+
+The three new checks exercise the shared content decision, not a full live-profile render. All three passed. The original nineteen cases and their assertions remain unchanged.
+
+## Counts and commands
+
+Last completed full suite: **16,484 tests / 1,232 files / 0 failed** (Brief 245 rulings). Previous Brief 246 focused run: **107 passed / 3 failed / 110 total / 5 files**; Brief 246 contained 19 cases.
+
+Current command:
+
+```text
+bunx vitest run src/test/brief246.test.ts src/test/profile98.test.tsx src/test/profileScrollStage2.test.tsx src/test/cr2CreatorProfile.test.tsx src/test/tourPro114.test.tsx --maxWorkers=2
+```
+
+Current result: **110 passed / 3 failed / 113 total / 5 files** (4 passed, 1 failed). Brief 246: **19 passed / 3 failed / 22 total**. Four unchanged existing files: **91 passed / 0 failed**. The +3 focused delta is exactly the three newly named qualification checks. Database guard: **0 database requests, 0 realtime connections**.
+
+Full-suite after total is **not measured**. Expected scope against Brief 245 is 16,506 / 1,233 (+22 / +1 solely brief246.test.ts); this is not an executed or passing count. No generated-count difference has been verified.
+
+Requested `bunx vitest run --shard=N/4 --maxWorkers=2` remains held. No part has started for Brief 246; each must be saved and committed before the next starts when the stop is approved.
+
+## Tab-bar screenshots
+
+The requested refresh was attempted with the existing fixture and real ProfileTabSwitcher, shared rules and styles. Browser launch failed before opening a page:
+
+```text
+BrowserType.launch: Executable doesn't exist at /nix/store/27ns78r02fs9i181ygsgd1nng4ka060n-playwright-browsers-with-overrides/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell
+```
+
+No new screenshots were captured; no browser was installed or substituted. The three previous fixture images below are retained **unchanged, from the previous Brief 246 check**, not proof of today's asynchronous first-paint hold. The browser script and exact failure log are saved alongside this report. Live signed-in first-paint behaviour remains unverified.
+
+![Previous teaching pro creator fixture](teaching-pro-creator.png)
+
+![Previous tour pro creator fixture](tour-pro-creator.png)
+
+![Previous non-pro creator fixture](non-pro-creator.png)
+
+No SQL, database changes, migrations, deployments, publishing, security scan or Fix all action.
+
+---
+
+## Previous pre-ruling report (historical)
+
 # Brief 246 — Pros open on Overview, Videos second
 
 ## Result and STOP
