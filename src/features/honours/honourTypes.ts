@@ -5,7 +5,9 @@ export type HonourTier = 'bronze' | 'silver' | 'gold';
 
 export type HonourKind =
   | 'courses_played' | 'top100' | 'courses_rated' | 'hole_photos' | 'eagles'
-  | 'holes_in_one' | 'albatrosses' | 'course_records' | 'crowns' | 'course_regular';
+  | 'holes_in_one' | 'albatrosses' | 'course_records' | 'crowns' | 'course_regular'
+  /* Brief 245: tour pros and teaching pros. */
+  | 'wins' | 'top10s' | 'world_rank' | 'golfers_coached' | 'golfers_improved';
 
 export interface HonourRow {
   kind: HonourKind | string;
@@ -21,6 +23,10 @@ export interface HonourRow {
   next_at: number | null;
   holders: number | null;
   rarity_pct: number | null;
+  /** Brief 245: true only for world_rank, where the value is a place. */
+  lower_is_better?: boolean | null;
+  /** Brief 245: a verified pro's own not-yet-started pro honour (value 0, no tier). */
+  placeholder?: boolean | null;
 }
 
 export interface MemberHonours {
@@ -51,6 +57,18 @@ export interface HonourItem {
   crowns?: HonourCrown[] | null;
   rounds?: number | null;
   next_best?: number | null;
+  /* Brief 245: wins and top10s. */
+  event_name?: string | null;
+  tour_name?: string | null;
+  finish?: string | null;
+  venue?: string | null;
+  /* Brief 245: golfers coached and improved; name is null when the golfer keeps it off. */
+  name?: string | null;
+  avatar_url?: string | null;
+  start_index?: number | null;
+  now_index?: number | null;
+  change?: number | null;
+  ended_at?: string | null;
 }
 
 export interface HonourDetail extends HonourRow {
@@ -59,6 +77,14 @@ export interface HonourDetail extends HonourRow {
   tier_dates: Partial<Record<HonourTier, string | null>> | null;
   total_items: number;
   items: HonourItem[];
+  /* Brief 245: world_rank. */
+  current_rank?: number | null;
+  best_rank_date?: string | null;
+  source?: string | null;
+  /* Brief 245: golfers coached and improved. */
+  average_change?: number | null;
+  /** Brief 245: every event the pro has played, when the read sends it. */
+  total_events?: number | null;
 }
 
 export interface UnseenHonour {

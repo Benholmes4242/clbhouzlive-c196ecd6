@@ -10,9 +10,12 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { HonourMedal } from './HonourMedal';
 import { DETAIL_PAGE, useHonourDetail } from './useHonours';
 import {
-  TIERS, barWidth, explainer, itemRight, itemSub, listEyebrow, monthYear, rarityLine, seeAllLabel,
-  sheetSub, showsProgress, showsRarity, showsTierRows, thresholdLine, tierName, tierRank,
+  IMPROVED_EXPLAINER, RANK_SOURCE_LINE, TIERS, averageChangeLine, barWidth, changeText, explainer, golferInitials, golferLine, golferName,
+  isGolfersHonour, isProHonour, isResultsHonour, itemRight, itemSub, listEyebrow, monthOnly, monthYear, proSheetButton, rankBox, rankProgress,
+  rarityLine, seeAllLabel, sheetSub, showsProgress, showsRarity, showsTierRows, thresholdLine, tierName, tierRank,
 } from './honourRules';
+import { chipLabel, finishTone } from '@/features/pro-profile/proProfileRules';
+import '@/features/pro-profile/pro-profile.css';
 import type { HonourItem, HonourRow } from './honourTypes';
 import './honours.css';
 
@@ -24,6 +27,10 @@ interface Props {
   seed?: HonourRow;
   isSelf: boolean;
   onClose: () => void;
+  /** Brief 245: the pro's results, ranking and coaching results, opened by the page. */
+  onOpenResults?: () => void;
+  onOpenRanking?: () => void;
+  onOpenCoaching?: () => void;
 }
 
 /** The Top 100 page opens on the list it last showed; point that at this one. */
@@ -43,7 +50,7 @@ const Thumb: React.FC<{ kind: string; item: HonourItem }> = ({ kind, item }) => 
     style={{ width: 40, height: 40, borderRadius: 10, flex: 'none' }} />;
 };
 
-export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf, onClose }) => {
+export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf, onClose, onOpenResults, onOpenRanking, onOpenCoaching }) => {
   const navigate = useNavigate();
   const [all, setAll] = React.useState(false);
   const first = useHonourDetail(userId, kind, scope, { all: false });
@@ -62,10 +69,18 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
   const value = Number(head?.value) || 0;
   const nextAt = head?.next_at == null ? null : Number(head.next_at);
   const rarity = head && showsRarity(kind) ? rarityLine(head) : null;
-  const explain = explainer(kind, own);
-  const items = detail?.items ?? [];
+  const proKind = isProHonour(kind);
+  const rank = kind === 'world_rank';
+  const rankGap = rank && head ? rankProgress(head) : null;
+  /* Brief 245: the box under the tiers carries the ranking's weeks, or the average change. */
+  const boxLead = rank ? (detail ? rankBox({ value, current_rank: detail.current_rank, best_rank_date: detail.best_rank_date }) : null)
+    : kind === 'golfers_improved' ? averageChangeLine(detail?.average_change) : rarity;
+  const explain = rank ? (boxLead ? RANK_SOURCE_LINE : null) : kind === 'golfers_improved' ? (own && detail ? IMPROVED_EXPLAINER : null) : explainer(kind, own);
+  const items = rank ? [] : detail?.items ?? [];
+  const proAction = rank ? onOpenRanking : isResultsHonour(kind) ? onOpenResults : onOpenCoaching;
+  const proButton = proKind && detail && proAction ? proSheetButton(kind, own, Number(detail.total_events) || 0) : null;
   const total = Number(detail?.total_items) || 0;
-  const showButton = !!detail && (kind === 'top100' ? true : total > DETAIL_PAGE && !(all && full.data));
+  const showButton = !proKind && !!detail && (kind === 'top100' ? true : total > DETAIL_PAGE && !(all && full.data));
 
   return (
     <BottomSheet open onClose={onClose} scrollBody ariaLabelledBy={titleId}>
@@ -79,7 +94,14 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
           </div>
         </div>
 
-        {own && showsProgress(kind) && head?.next_tier && nextAt != null && nextAt > 0 && (
+        {own && rankGap && nextAt != null && (
+          <div className="hon-dprog" data-honour-progress>
+            <div className="hon-dl"><span>{rankGap.left}</span><b>{rankGap.right}</b></div>
+            <span className="hon-bar big" aria-hidden="true"><i style={{ width: barWidth(nextAt, value) }} /></span>
+          </div>
+        )}
+
+        {own && !rank && showsProgress(kind) && head?.next_tier && nextAt != null && nextAt > 0 && (
           <div className="hon-dprog" data-honour-progress>
             <div className="hon-dl"><span>{tierName(head.next_tier)} at {nextAt}</span><b>{Math.max(0, nextAt - value)} to go</b></div>
             <span className="hon-bar big" aria-hidden="true"><i style={{ width: barWidth(value, nextAt) }} /></span>
@@ -103,9 +125,9 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
           </div>
         )}
 
-        {(rarity || explain) && (
+        {(boxLead || explain) && (
           <div className="hon-rarity" data-honour-rarity>
-            {rarity && <b>{rarity}</b>}
+            {boxLead && <b>{boxLead}</b>}
             {explain && <span>{explain}</span>}
           </div>
         )}
@@ -119,13 +141,34 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
           <div className="hon-ilist" data-honour-items>
             {items.map((item, i) => (
               <div className="hon-irow" key={`${item.course_id ?? ''}:${item.date ?? ''}:${i}`} data-honour-item>
-                <Thumb kind={kind} item={item} />
-                <div className="hon-grow"><b>{item.course_name ?? ''}</b><span>{itemSub(kind, item)}</span></div>
-                <em>{itemRight(kind, item)}</em>
+                {isResultsHonour(kind) ? <>
+                  <span className={`pro-profile-finish pro-finish-${finishTone(item.finish ?? null)}`} data-honour-finish={finishTone(item.finish ?? null)}>{chipLabel(item.finish ?? null)}</span>
+                  <div className="hon-grow"><b>{item.event_name ?? ''}</b><span>{item.tour_name ?? ''}</span></div>
+                  <em>{monthOnly(item.date)}</em>
+                </> : isGolfersHonour(kind) ? <>
+                  <span className="hon-av" data-honour-golfer-avatar aria-hidden="true">{item.name && item.avatar_url
+                    ? <img src={item.avatar_url} alt="" loading="lazy" /> : golferInitials(item.name)}</span>
+                  <div className="hon-grow"><b data-honour-golfer>{golferName(item.name)}</b><span>{golferLine(item)}</span></div>
+                  <em className="hon-change" data-honour-change>{changeText(item.change)}</em>
+                </> : <>
+                  <Thumb kind={kind} item={item} />
+                  <div className="hon-grow"><b>{item.course_name ?? ''}</b><span>{itemSub(kind, item)}</span></div>
+                  <em>{itemRight(kind, item)}</em>
+                </>}
               </div>
             ))}
           </div>
         </>}
+
+        {proButton && proAction && (
+          <div className="hon-btns">
+            <Pressable as="button" className="hon-btn ghost wide" innerClassName="hon-btn-in" data-honour-pro-button
+              onPress={() => {
+                void analyticsEvents.track('honour_sheet_see_all', { kind, scope, own });
+                onClose(); afterSheetHistorySettled(proAction);
+              }}>{proButton}</Pressable>
+          </div>
+        )}
 
         {showButton && (
           <div className="hon-btns">

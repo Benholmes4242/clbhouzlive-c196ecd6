@@ -9,7 +9,7 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { HonourMedal } from './HonourMedal';
 import { HonourSheet } from './HonourSheet';
 import { useMemberHonours } from './useHonours';
-import { closestLine, closestNext, barWidth, closestNextWithFill, earnedInOrder, honourKey, top100ListRow, type ClosestRow, type HonourTarget } from './honourRules';
+import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, fillFor, grouped, honourKey, lowerIsBetter, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
 import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
 import { useMemberTitles } from './useTitles';
@@ -38,6 +38,14 @@ interface Props {
   /** Brief 235: `?title=` deep link, already parsed; anyone's profile. */
   titleIntent?: TitleTarget | null;
   onTitleIntentConsumed?: () => void;
+  /** Brief 245: a verified pro's kind. A pro is never shown the connect state. */
+  pro?: ProHonourKind | null;
+  /** Brief 245: the owner's Top coach checklist, drawn between the tiles and Closest next. */
+  checklist?: React.ReactNode;
+  /** Brief 245: where a pro honour's sheet button goes. */
+  onOpenResults?: () => void;
+  onOpenRanking?: () => void;
+  onOpenCoaching?: () => void;
 }
 
 const scopeOf = (row: { scope_key?: string | null }) => row.scope_key ?? '';
@@ -57,14 +65,14 @@ const ClosestRows: React.FC<{ rows: ClosestRow[]; first: boolean; onOpen: (row: 
         <span className="hon-grow">
           <b>{c.row.label}</b>
           <span className="hon-nline">{closestLine(c)}</span>
-          <span className="hon-bar" aria-hidden="true"><i style={{ width: barWidth(c.value, c.nextAt) }} /></span>
+          <span className="hon-bar" aria-hidden="true"><i style={{ width: closestBar(c) }} /></span>
         </span>
       </Pressable>
     ))}
   </div>
 );
 
-export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, intent, onIntentConsumed, titleIntent, onTitleIntentConsumed }) => {
+export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, intent, onIntentConsumed, titleIntent, onTitleIntentConsumed, pro = null, checklist, onOpenResults, onOpenRanking, onOpenCoaching }) => {
   const query = useMemberHonours(userId);
   /* Brief 235 §1c: started with the honours read, so the section settles once. */
   const titlesQuery = useMemberTitles(userId);
@@ -127,7 +135,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
 
   const own = isSelf && data.own !== false;
   const earned = earnedInOrder(data.honours);
-  const connected = data.connected !== false;
+  /* Brief 245: a pro has no handicap to connect, so never the connect state. */
+  const connected = !!pro || data.connected !== false;
   const titles = titlesQuery.data ?? null;
   const titlesOwn = own && titles?.own !== false;
   const plan = titlesPlan(titles, titlesOwn);
@@ -142,8 +151,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
       data-honour-tile={honourKey(row)} aria-label={`${row.label}, ${row.value}, ${row.tier}`}
       onPress={() => { void analyticsEvents.track('honour_tile_tap', { kind: row.kind, scope: scopeOf(row), own }); openRow(row); }}>
       <HonourMedal kind={row.kind} tier={row.tier} size={60} />
-      <b className="hon-fig">{row.value}</b>
-      <span className="hon-lab">{row.label}</span>
+      <b className="hon-fig">{lowerIsBetter(row) ? grouped(Number(row.value) || 0) : row.value}</b>
+      <span className="hon-lab">{tileLabel(row)}</span>
     </Pressable>
   ));
 
@@ -171,16 +180,22 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
     </>;
   } else if (earned.length === 0) {
     state = 'none';
-    const rows = closestNextWithFill(data.honours);
-    body = <>
+    const rows = closestNextWithFill(data.honours, 3, fillFor(pro));
+    body = checklist ? <>
+      <p className="hon-none" data-honours-none>None yet. Here is where you stand.</p>
+      <div className="hon-next nofirst" data-honours-checklist>{checklist}</div>
+      {rows.length > 0 && <ClosestRows rows={rows} first onOpen={openRow} />}
+    </> : <>
       <p className="hon-none" data-honours-none>None yet. These are the closest.</p>
       {rows.length > 0 && <ClosestRows rows={rows} first={false} onOpen={openRow} />}
     </>;
   } else {
     state = 'earned';
-    const rows = closestNext(data.honours);
+    /* Brief 245: a pro's list is filled from their own kinds, placeholders included. */
+    const rows = pro ? closestNextWithFill(data.honours, 3, fillFor(pro)) : closestNext(data.honours);
     body = <>
       <Grid>{tiles}</Grid>
+      {checklist && <div className="hon-next" data-honours-checklist>{checklist}</div>}
       {rows.length > 0 && <ClosestRows rows={rows} first onOpen={openRow} />}
     </>;
   }
@@ -197,7 +212,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
         </div>
       </div>
       {titleOpen && <TitleSheet kind={titleOpen.kind} scope={titleOpen.scope} year={titleOpen.year} onClose={() => setTitleOpen(null)} />}
-      {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)} />}
+      {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)}
+        onOpenResults={onOpenResults} onOpenRanking={onOpenRanking} onOpenCoaching={onOpenCoaching} />}
     </Section86>
   );
 };

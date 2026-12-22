@@ -1,0 +1,44 @@
+/* Brief 245 — Honours Phase 5, Top coach, from honours_phase5_mock.html. Scoped by tc-.
+   The brand colour sits only on the viewing coach's own figures (.tc-own); nothing changes size when pressed. */
+.tc-plate { display:inline-flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box; height:16px; padding:0 5px; border-radius:5.4px; border:1px solid transparent; line-height:1; white-space:nowrap;
+  background:linear-gradient(180deg,#26272B 0%,#0E0E10 55%,#050506 100%) padding-box,linear-gradient(135deg,#FFFFFF 0%,#B9BEC6 38%,#FFFFFF 62%,#8A9099 100%) border-box; }
+.tc-foil { font-size:8px; font-weight:700; letter-spacing:.06em; line-height:1; background-image:linear-gradient(180deg,#FFFFFF 0%,#E4E7EC 55%,#FFFFFF 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+.tc-plate[data-size="large"] { height:20px; padding:0 7px; border-radius:6.5px; }
+.tc-plate[data-size="large"] .tc-foil { font-size:10px; }
+/* The Activity mark: the plate squared to the medal's size. */
+.tc-sq { width:40px; height:40px; border-radius:13px; padding:0; text-align:center; display:inline-grid; place-items:center; }
+.tc-sq .tc-foil { font-size:7.5px; line-height:1.05; white-space:normal; }
+
+/* ---- the hero line: the status line's own geometry ---- */
+.tc-line { display:block; max-width:100%; min-width:0; margin:8px 0 0; padding:0; border:0; background:transparent; color:rgba(248,250,252,.72); font:inherit; text-align:left; }
+.tc-line-in { display:flex; align-items:center; gap:7px; min-width:0; font-size:12.5px; font-weight:600; line-height:1.3; }
+.tc-line-text { min-width:0; overflow-wrap:anywhere; }
+.tc-chev { display:inline-flex; flex:none; margin-left:-2px; }
+
+/* ---- the card ---- */
+.tc-sheet { padding:6px 18px calc(22px + env(safe-area-inset-bottom, 0px)); color:#F8FAFC; min-width:0; }
+.tc-top { display:flex; justify-content:space-between; align-items:center; }
+.tc-tt { margin:12px 0 0; font-size:21px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
+.tc-body { margin:6px 0 0; font-size:14px; line-height:1.5; color:rgba(248,250,252,.72); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.tc-body b { color:#F8FAFC; font-weight:700; }
+.tc-ladder { margin-top:14px; border-top:1px solid rgba(255,255,255,.08); }
+.tc-ladder > div { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:13px; font-weight:600; color:#F8FAFC; min-width:0; }
+.tc-pw { width:34px; display:inline-flex; flex:none; }
+.tc-ladder em { margin-left:auto; font-style:normal; color:rgba(248,250,252,.62); font-weight:400; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tc-src { margin:10px 0 0; font-size:12px; color:rgba(248,250,252,.62); line-height:1.45; }
+
+/* ---- the checklist, inside Honours ---- */
+.tc-chk { margin-top:12px; border-top:1px solid rgba(255,255,255,.08); }
+.tc-chk > div { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:13.5px; font-weight:600; color:#F8FAFC; min-width:0; }
+.tc-ic { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; flex:none; background:#27272E; }
+.tc-ic[data-met="true"] { background:#F8FAFC; }
+.tc-grow { flex:1; min-width:0; overflow-wrap:anywhere; }
+.tc-grow > span { display:block; font-size:12px; color:rgba(248,250,252,.62); font-weight:400; margin-top:2px; }
+.tc-chk em { margin-left:auto; font-style:normal; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tc-note { margin:12px 0 0; font-size:12.5px; color:rgba(248,250,252,.62); line-height:1.45; }
+.tc-add { display:flex; margin:12px 0 0; }
+
+/* The viewing coach's own figures, and nothing else. */
+.tc-own { color:#F7931E; }
+.tc-body b.tc-own { color:#F7931E; }
+.tc-ladder em.tc-own { color:#F7931E; font-weight:600; }

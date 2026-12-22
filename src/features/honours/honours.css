@@ -72,6 +72,11 @@
 .hon-btns { display:flex; gap:8px; margin-top:14px; min-width:0; }
 .hon-sheet-sk { display:block; border-radius:8px; background:rgba(255,255,255,.06); }
 
+/* Brief 245: a coached golfer's row. The change is the golfer's own figure, so it stays white. */
+.hon-av { width:40px; height:40px; flex:none; border-radius:34%; display:inline-grid; place-items:center; overflow:hidden; background:#2E3340; color:rgba(248,250,252,.72); font-size:14px; font-weight:600; }
+.hon-av > img { width:100%; height:100%; object-fit:cover; display:block; }
+.hon-irow em.hon-change { color:#F8FAFC; }
+
 /* ---- the earned moment ---- */
 .hon-earned { position:relative; text-align:center; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
 .hon-earned h3 { margin:16px 0 0; font-size:24px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }

@@ -28,6 +28,16 @@ const GLYPHS: Record<string, React.ReactNode> = {
   albatrosses: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="5.6" /><circle cx="12" cy="12" r="2.6" /></>,
   /* eagle */
   eagles: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="5.2" /></>,
+  /* Brief 245, from the Phase 5 mock's icon set. trophy */
+  wins: <><path d="M8 4h8v5a4 4 0 01-8 0V4z" /><path d="M8 6H5.5a2.5 2.5 0 002.8 3.6M16 6h2.5a2.5 2.5 0 01-2.8 3.6" /><path d="M12 13v4M9 20h6" /></>,
+  /* three bars */
+  top10s: <path d="M5 20v-7h4v7M10 20V7h4v13M15 20v-4.5h4V20" />,
+  /* globe */
+  world_rank: <><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c2.6 2.4 2.6 13.6 0 16M12 4c-2.6 2.4-2.6 13.6 0 16" /></>,
+  /* two people */
+  golfers_coached: <><circle cx="9" cy="9" r="3" /><path d="M3.5 19a5.5 5.5 0 0111 0" /><circle cx="16.5" cy="10" r="2.4" /><path d="M15.2 14.3A4.6 4.6 0 0120.5 19" /></>,
+  /* falling line with arrow */
+  golfers_improved: <><path d="M4 7l5.5 5.5 3.5-3.5L20 16" /><path d="M15 16h5v-5" /></>,
   /* rosette (Brief 235): the yearly title */
   title: <><circle cx="12" cy="9" r="5.5" /><path d="M8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6" /><path d="M12 6.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z" /></>,
 };

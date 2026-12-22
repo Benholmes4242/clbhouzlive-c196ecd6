@@ -21,10 +21,19 @@ export const HONOUR_ORDER = [
 
 export const honourKey = (row: { kind: string; scope_key?: string | null }): string =>
   row.kind === 'top100' ? `top100:${row.scope_key || 'global'}` : row.kind;
+/** Brief 245: the pro kinds come first within a tier, ahead of HONOUR_ORDER. */
+export const PRO_HONOUR_ORDER = ['wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached'] as const;
+export const isProHonour = (kind: string): boolean => (PRO_HONOUR_ORDER as readonly string[]).includes(kind);
 const orderOf = (row: { kind: string; scope_key?: string | null }): number => {
+  const pro = (PRO_HONOUR_ORDER as readonly string[]).indexOf(row.kind);
+  if (pro >= 0) return pro;
   const at = (HONOUR_ORDER as readonly string[]).indexOf(honourKey(row));
-  return at < 0 ? HONOUR_ORDER.length : at;
+  return PRO_HONOUR_ORDER.length + (at < 0 ? HONOUR_ORDER.length : at);
 };
+/** Brief 245: world_rank is a place, so a smaller figure is the better one. */
+export const lowerIsBetter = (row: { kind: string; lower_is_better?: boolean | null }): boolean => row.lower_is_better === true;
+/** "2,000". */
+export const grouped = (n: number): string => Number(n).toLocaleString('en-GB');
 
 /** Earned tiles only: gold, then silver, then bronze; the fixed order within. */
 export function earnedInOrder(rows: HonourRow[]): HonourRow[] {
@@ -38,14 +47,16 @@ const asClosest = (row: HonourRow): ClosestRow | null => {
   const nextAt = Number(row.next_at);
   if (!(nextAt > 0) || !row.next_tier) return null;
   const value = Number(row.value) || 0;
-  return { row, value, nextAt, nextTier: row.next_tier, gap: Math.max(0, nextAt - value) };
+  return { row, value, nextAt, nextTier: row.next_tier, gap: Math.max(0, lowerIsBetter(row) ? value - nextAt : nextAt - value) };
 };
+/** How close a row is to its next tier: next_at / value where lower is better. */
+export const closeness = (c: ClosestRow): number => (lowerIsBetter(c.row) ? fraction(c.nextAt, c.value) : c.value / c.nextAt);
 
 /** Up to three: value / next_at descending, then the smaller gap first. */
 export function closestNext(rows: HonourRow[], limit = 3): ClosestRow[] {
   return rows.map(asClosest)
     .filter((c): c is ClosestRow => c != null && c.value > 0)
-    .sort((a, b) => b.value / b.nextAt - a.value / a.nextAt || a.gap - b.gap || orderOf(a.row) - orderOf(b.row))
+    .sort((a, b) => closeness(b) - closeness(a) || a.gap - b.gap || orderOf(a.row) - orderOf(b.row))
     .slice(0, limit);
 }
 
@@ -53,9 +64,15 @@ export function closestNext(rows: HonourRow[], limit = 3): ClosestRow[] {
  *  from the member's own rows at their first threshold. A fill kind the
  *  payload does not carry has no threshold to show, so it is left out. */
 export const CLOSEST_FILL = ['courses_played', 'courses_rated', 'hole_photos'] as const;
-export function closestNextWithFill(rows: HonourRow[], limit = 3): ClosestRow[] {
+/** Brief 245: a pro's fill. Placeholder rows (value 0) count here and nowhere else. */
+export const TOUR_PRO_FILL = ['wins', 'top10s', 'world_rank'] as const;
+export const TEACHING_PRO_FILL = ['golfers_coached', 'golfers_improved', 'courses_rated'] as const;
+export type ProHonourKind = 'tour_pro' | 'teaching_pro';
+export const fillFor = (pro: ProHonourKind | null | undefined): readonly string[] =>
+  (pro === 'tour_pro' ? TOUR_PRO_FILL : pro === 'teaching_pro' ? TEACHING_PRO_FILL : CLOSEST_FILL);
+export function closestNextWithFill(rows: HonourRow[], limit = 3, fill: readonly string[] = CLOSEST_FILL): ClosestRow[] {
   const out = closestNext(rows, limit);
-  for (const kind of CLOSEST_FILL) {
+  for (const kind of fill) {
     if (out.length >= limit) break;
     if (out.some((c) => c.row.kind === kind)) continue;
     const row = rows.find((r) => r.kind === kind);
@@ -63,7 +80,7 @@ export function closestNextWithFill(rows: HonourRow[], limit = 3): ClosestRow[] 
     const nextAt = Number(row.next_at ?? row.bronze);
     if (!(nextAt > 0)) continue;
     const value = Number(row.value) || 0;
-    out.push({ row, value, nextAt, nextTier: row.next_tier ?? 'bronze', gap: Math.max(0, nextAt - value) });
+    out.push({ row, value, nextAt, nextTier: row.next_tier ?? 'bronze', gap: Math.max(0, lowerIsBetter(row) ? value - nextAt : nextAt - value) });
   }
   return out;
 }
@@ -90,7 +107,15 @@ export function top100ListRow(p: { value: number; tier: string | null; bronze: n
   }
   return { tier, locked: false, line: `${value} · ${tier}`, bar: barWidth(1, 1) };
 }
-export const closestLine = (c: ClosestRow): string => `${c.value} of ${c.nextAt} · ${c.gap} to ${c.nextTier}`;
+export function closestLine(c: ClosestRow): string {
+  if (lowerIsBetter(c.row)) return `Best ${grouped(c.value)} · ${c.nextTier} is inside ${grouped(c.nextAt)}`;
+  if (c.row.kind === 'wins' && c.value === 0) return `0 of ${c.nextAt} · your first win is ${c.nextTier}`;
+  return `${c.value} of ${c.nextAt} · ${c.gap} to ${c.nextTier}`;
+}
+/** A closest-next bar's fill: next_at / value where lower is better. */
+export const closestBar = (c: ClosestRow): string => (lowerIsBetter(c.row) ? barWidth(c.nextAt, c.value) : barWidth(c.value, c.nextAt));
+/** The tile's caption; the world ranking shortens to fit the tile. */
+export const tileLabel = (row: { kind: string; label: string }): string => (row.kind === 'world_rank' ? 'Best world rank' : row.label);
 export const fraction = (value: number, of: number): number => (of > 0 ? Math.max(0, Math.min(1, value / of)) : 0);
 /** A progress bar's fill, as a CSS width. */
 export const barWidth = (value: number, of: number): string => `${Math.round(fraction(value, of) * 100)}%`; // honours-threshold-guard: a percentage, not a tier
@@ -107,6 +132,10 @@ const UNITS: Record<string, [string, string]> = {
   course_records: ['record', 'records'],
   crowns: ['crown', 'crowns'],
   course_regular: ['course', 'courses'],
+  wins: ['win', 'wins'],
+  top10s: ['top 10', 'top 10s'],
+  golfers_coached: ['golfer', 'golfers'],
+  golfers_improved: ['golfer', 'golfers'],
 };
 export function unit(kind: string, n: number): string {
   const pair = UNITS[kind] ?? ['', ''];
@@ -127,10 +156,11 @@ export function sheetSub(d: { kind: string; tier: HonourTier | null; value: numb
     return `${lead} · ${counted('crowns', value)} at ${courses} ${courses === 1 ? 'course' : 'courses'}`;
   }
   if (d.kind === 'albatrosses') return `${lead} · ${value}`;
+  if (d.kind === 'world_rank') return value > 0 ? `${lead} · best ${grouped(value)}` : lead;
   return `${lead} · ${counted(d.kind, value)}`;
 }
 
-export const thresholdLine = (kind: string, threshold: number): string => counted(kind, threshold);
+export const thresholdLine = (kind: string, threshold: number): string => (kind === 'world_rank' ? `inside ${grouped(threshold)}` : counted(kind, threshold));
 
 /* ------------------------------------------------------------------ rarity */
 export function rarityLine(d: { tier: HonourTier | null; holders: number | null; rarity_pct: number | null }): string | null {
@@ -151,7 +181,7 @@ export const showsTierRows = (kind: string): boolean => kind !== 'albatrosses';
 /** Ruling 4: Course regular is held, not built up: no progress block even with a next threshold. */
 export const showsProgress = (kind: string): boolean => kind !== 'course_regular';
 /** Ruling 5: Crowns, Course records and Course regular carry the explainer only. */
-export const showsRarity = (kind: string): boolean => kind !== 'crowns' && kind !== 'course_records' && kind !== 'course_regular';
+export const showsRarity = (kind: string): boolean => kind !== 'crowns' && kind !== 'course_records' && kind !== 'course_regular' && !isProHonour(kind);
 
 export function explainer(kind: string, own: boolean): string | null {
   switch (kind) {
@@ -263,6 +293,7 @@ export function itemRight(kind: string, item: HonourItem, now: Date = new Date()
 
 export function seeAllLabel(kind: string, total: number): string {
   if (kind === 'top100') return 'See the list';
+  if (kind === 'wins' || kind === 'top10s') return total > 0 ? `See all ${total} ${total === 1 ? 'event' : 'events'}` : 'See all events';
   if (kind === 'crowns') return `See all ${total} ${total === 1 ? 'course' : 'courses'}`;
   return `See all ${counted(kind, total)}`;
 }
@@ -296,3 +327,67 @@ export const honourParam = (kind: string, scope?: string | null): string => (sco
 export const honourProfileLink = (kind: string, scope?: string | null): string =>
   `/profile?tab=overview&honour=${honourParam(kind, scope)}`;
 export const HONOURS_SECTION_LINK = '/profile?tab=overview&honours=1';
+
+/* ------------------------------------------------- Brief 245: pros' sheets */
+const MINUS = '\u2212';
+/** A handicap index: one decimal, a plus handicap shown with its plus. */
+export const indexText = (n: number | null | undefined): string => {
+  if (n == null || !Number.isFinite(Number(n))) return '';
+  const v = Number(n);
+  return v < 0 ? `+${Math.abs(v).toFixed(1)}` : v.toFixed(1);
+};
+/** A change in index: down reads "−5.8", up "+1.2". */
+export const changeText = (n: number | null | undefined): string => {
+  if (n == null || !Number.isFinite(Number(n))) return '';
+  const v = Number(n);
+  return v < 0 ? `${MINUS}${Math.abs(v).toFixed(1)}` : v > 0 ? `+${v.toFixed(1)}` : '0.0';
+};
+export const isResultsHonour = (kind: string): boolean => kind === 'wins' || kind === 'top10s';
+export const isGolfersHonour = (kind: string): boolean => kind === 'golfers_coached' || kind === 'golfers_improved';
+/** "Rob Pryce" → "RP"; a golfer who keeps their name off shows "?". */
+export function golferInitials(name: string | null | undefined): string {
+  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '?';
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+}
+export const golferName = (name: string | null | undefined): string => String(name ?? '').trim() || 'A golfer';
+/** "18.2 → 12.4 · since Mar 2026". */
+export function golferLine(item: HonourItem): string {
+  const span = [indexText(item.start_index), indexText(item.now_index)].filter(Boolean).join(' → ');
+  const since = monthYear(item.date);
+  return [span, since ? `since ${since}` : ''].filter(Boolean).join(' · ');
+}
+/** "Oct", with the year when it is not this year. */
+export function monthOnly(iso: string | null | undefined, now: Date = new Date()): string {
+  const p = dateParts(iso);
+  if (!p) return '';
+  const thisYear = dateParts(now.toISOString())?.y;
+  return `${MONTHS[p.m]}${p.y === thisYear ? '' : ` ${p.y}`}`;
+}
+/** The world ranking sheet's progress pair: "Gold inside 300" / "367 places to go". */
+export function rankProgress(d: { value: number; next_tier: HonourTier | null; next_at: number | null }): { left: string; right: string } | null {
+  const nextAt = Number(d.next_at);
+  const value = Number(d.value) || 0;
+  if (!d.next_tier || !(nextAt > 0) || !(value > 0)) return null;
+  const gap = Math.max(0, value - nextAt);
+  return { left: `${tierName(d.next_tier)} inside ${grouped(nextAt)}`, right: `${grouped(gap)} ${gap === 1 ? 'place' : 'places'} to go` };
+}
+export const RANK_SOURCE_LINE = 'From the Official World Golf Ranking, updated every week.';
+/** "Now 675 · best 667 in the week of 14 Sep 2026". */
+export function rankBox(d: { value: number; current_rank?: number | null; best_rank_date?: string | null }): string | null {
+  const best = Number(d.value) || 0;
+  if (!(best > 0)) return null;
+  const week = fullDate(d.best_rank_date);
+  const bestPart = `best ${grouped(best)}${week ? ` in the week of ${week}` : ''}`;
+  const now = Number(d.current_rank);
+  return now > 0 ? `Now ${grouped(now)} · ${bestPart}` : bestPart[0].toUpperCase() + bestPart.slice(1);
+}
+export const IMPROVED_EXPLAINER = 'A golfer counts when their handicap went down between starting with you and now, or the day you stopped coaching them.';
+export const averageChangeLine = (n: number | null | undefined): string | null => (n == null || !Number.isFinite(Number(n)) ? null : `Average change ${changeText(n)}`);
+/** The button under a pro honour's sheet; null when that viewer gets none. */
+export function proSheetButton(kind: string, own: boolean, events: number): string | null {
+  if (kind === 'world_rank') return own ? 'See your ranking' : null;
+  if (isResultsHonour(kind)) return seeAllLabel(kind, events);
+  if (isGolfersHonour(kind)) return own ? 'See your coaching results' : 'See coaching results';
+  return null;
+}

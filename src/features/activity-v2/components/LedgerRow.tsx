@@ -27,6 +27,8 @@ import { getActorRouteByType } from '@/types/actor';
 import { resolveKind, composeCommentBody, ACT, CROWN_NOTIF_TYPES, type KindSpec } from './ledgerKinds';
 import { HonourMedal } from '@/features/honours/HonourMedal';
 import { StatusPlate } from '@/features/honours/StatusPlate';
+import { TopCoachSquare } from '@/features/top-coach/TopCoachPlate';
+import { TOP_COACH_KIND } from '@/features/top-coach/topCoachRules';
 import '@/features/status/status.css';
 const GAME_TYPES = new Set<string>(CROWN_NOTIF_TYPES);
 import { activityRoundId, type ActivityRoundSummary } from '../hooks/useActivityRoundSummaries';
@@ -422,7 +424,9 @@ export const LedgerRow: React.FC<Props> = ({ row, roundSummary, onMarkRead, onLo
   } else if (isTour) {
     leftVisual = <div data-testid="activity-tour-tile" style={{width:40,height:40,borderRadius:12,background:ACT.GREEN_SOFT,color:ACT.GREEN,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><TrophyIcon width={18} height={18} aria-hidden /></div>;
   } else if (spec.left === 'honour' && spec.honour) {
-    leftVisual = <HonourMedal kind={spec.honour.kind} tier={spec.honour.tier} size={40} locked={spec.honour.locked} text={spec.honour.text} />;
+    /* Brief 245: becoming Top coach draws the squared plate, not a medal. */
+    leftVisual = spec.honour.kind === TOP_COACH_KIND ? <TopCoachSquare />
+      : <HonourMedal kind={spec.honour.kind} tier={spec.honour.tier} size={40} locked={spec.honour.locked} text={spec.honour.text} />;
   } else if (spec.left === 'status' && spec.status) {
     leftVisual = <span className="st-aplate" data-status-activity-plate><StatusPlate tier={spec.status.tier} pct={spec.status.pct} size="large" /></span>;
   } else if (spec.left === 'tile' && spec.tile) {
