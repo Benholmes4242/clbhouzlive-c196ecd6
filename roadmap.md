@@ -1,3 +1,9 @@
+# Brief 246 — pros open on Overview
+- [x] Shared tab/default rules and creator skeleton use verified pro identity.
+- [x] Three fixture tab bars checked and screenshots inspected; Overview/Videos taps pass.
+- [ ] STOP: focused run 107 passed / 3 failed; brief246.test.ts:52 says "scrollIntoView does not exist". No existing test changed. New scroll-test setup needs Ben's approval before any rerun.
+- [ ] Four sequential suite parts held on that unexpected failure. Report gives the previous full baseline and focused counts.
+
 # Brief 245 — approved rulings applied
 - [x] Rulings 1–4: pro order, pro Overviews, separate Top coach hero branch, fixed three-kind Closest next; golfer status gate unchanged.
 - [x] Full suite: 16,484 tests / 1,232 files / 0 failed; four sequential runner commits, each before the next.

@@ -406,7 +406,7 @@ const ProfilePageV2Content: React.FC = () => {
   const creatorPending = creatorEnabled && creator.isPending;
   const isCreator = getProfileType(profile?.user_type).isPersonal && creator.isSuccess && creator.data?.is_creator === true;
   const initialTab = useMemo(() => resolveProfileTab({
-    tab: searchParams.get('tab'), isCreator, isTourPro,
+    tab: searchParams.get('tab'), isCreator, isTourPro, isVerifiedPro: !!proMember,
     hasTopTenComment: !!searchParams.get('top_ten_comment'),
   }), []);
 
@@ -449,8 +449,8 @@ const ProfilePageV2Content: React.FC = () => {
   // The URL is the source of the tab. A navigation to /profile?tab=handicap
   // while the profile is already mounted (the hero index cell, the /handicap
   // redirect, a sheet link) must switch tabs, not be ignored.
-  const chosenCreatorTab = creatorTab(searchParams.get('tab'), isCreator, creatorPending);
-  const urlTab = resolveProfileTab({ tab: searchParams.get('tab'), isCreator, isTourPro });
+  const chosenCreatorTab = creatorTab(searchParams.get('tab'), isCreator, creatorPending, !!proMember);
+  const urlTab = resolveProfileTab({ tab: searchParams.get('tab'), isCreator, isTourPro, isVerifiedPro: !!proMember });
   useEffect(() => {
     setActiveSection((cur) => (cur === urlTab ? cur : urlTab));
   }, [urlTab]);
@@ -498,7 +498,7 @@ const ProfilePageV2Content: React.FC = () => {
   const heldCoach = useCoachHeroLine(profileUserId, heroReady, !heldStatus && isTeachingPro && holdsTopCoach(coachStatus.data) ? coachStatus.data : null);
   useIslandBackName(personalRoot && heroReady ? displayName : null, heroNameRef);
   useDeepLinkTabScroll(tabBarRef, initialTab, heroReady, !statusScrollOwnsArrival.current && !(initialTab === 'handicap' && !isSelf),
-    mountTabParam.current, defaultProfileTab({ isCreator, isTourPro }));
+    mountTabParam.current, defaultProfileTab({ isCreator, isTourPro, isVerifiedPro: !!proMember }));
   useLayoutEffect(() => {
     const el = bioRef.current;
     if (!el || bioExpanded) return;
@@ -589,9 +589,9 @@ const ProfilePageV2Content: React.FC = () => {
     void analyticsEvents.track('pro_profile_viewed', { pro_id: proMember.user_id, source: null });
   }, [isTourPro, proMember, isSelf]);
   const tabs = useMemo(() => profileTabs({
-    isTourPro, isCreator, showRounds: showRoundsTab, showHandicap: showHandicapTab,
+    isTourPro, isCreator, isVerifiedPro: !!proMember, showRounds: showRoundsTab, showHandicap: showHandicapTab,
     showRanking: showRankingTab, showTour: showTourTab, showOverview: !isTourPro || tourOverviewVisible,
-  }), [isTourPro, isCreator, showRoundsTab, showHandicapTab, showRankingTab, showTourTab, tourOverviewVisible]);
+  }), [isTourPro, isCreator, proMember, showRoundsTab, showHandicapTab, showRankingTab, showTourTab, tourOverviewVisible]);
 
   useEffect(() => {
     if (!profile?.id || profilePros.isLoading) return;
@@ -600,10 +600,10 @@ const ProfilePageV2Content: React.FC = () => {
     if (isPersonal && proMember == null && amateurSummary.isPending) return;
     if (isTourPro && !isSelf && !proResultsGate.settled) return;
     if (tourTopTenLoading) return;
-    if ((activeSection === 'overview' && isTourPro && !tourOverviewVisible) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
+    if ((activeSection === 'overview' && isTourPro && !isCreator && !tourOverviewVisible) || (activeSection === 'tour' && !showTourTab) || (activeSection === 'ranking' && !showRankingTab) || (activeSection === 'handicap' && isSelf && !showHandicapTab)) {
       setSearchParams({ tab: isTourPro && !tourOverviewVisible ? 'activity' : 'overview' }, { replace: true });
     }
-  }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, tourOverviewVisible, tourTopTenLoading, setSearchParams]);
+  }, [activeSection, profile?.id, profilePros.isLoading, isPersonal, proMember, isCreator, amateurSummary.isPending, isTourPro, proResultsGate.settled, showTourTab, showRankingTab, isSelf, showHandicapTab, tourOverviewVisible, tourTopTenLoading, setSearchParams]);
 
   useEffect(() => {
     if (searchParams.get('tab') !== 'videos' || creatorPending || !profile?.id || isCreator) return;
@@ -628,7 +628,7 @@ const ProfilePageV2Content: React.FC = () => {
     const next = new URLSearchParams(searchParams);
     next.delete('tab');
     setSearchParams(next, { replace: true });
-    setActiveSection(resolveProfileTab({ tab: null, isCreator, isTourPro }));
+    setActiveSection(resolveProfileTab({ tab: null, isCreator, isTourPro, isVerifiedPro: !!proMember }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection, profile?.id, isSelf, profilePros.isLoading, proMember]);
 
@@ -642,7 +642,7 @@ const ProfilePageV2Content: React.FC = () => {
     const next = new URLSearchParams(searchParams);
     next.delete('tab');
     setSearchParams(next, { replace: true });
-    setActiveSection(resolveProfileTab({ tab: null, isCreator, isTourPro }));
+    setActiveSection(resolveProfileTab({ tab: null, isCreator, isTourPro, isVerifiedPro: !!proMember }));
     if (canCompareInPlace) compareBus.emit({ targetUserId: profile.id, from: 'profile' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection, authLoading, isSelf, profile?.id, profileUserId]);
@@ -842,7 +842,7 @@ const ProfilePageV2Content: React.FC = () => {
 
   const handleTabChange = (tab: string) => {
     setActiveSection(tab);
-    const defaultTab = defaultProfileTab({ isCreator, isTourPro });
+    const defaultTab = defaultProfileTab({ isCreator, isTourPro, isVerifiedPro: !!proMember });
     setSearchParams(tab === defaultTab ? {} : { tab }, { replace: true });
   };
 
@@ -1035,7 +1035,8 @@ const ProfilePageV2Content: React.FC = () => {
 
   const getCurrentContent = () => {
     if (chosenCreatorTab === null) return <CreatorContentSkeleton />;
-    switch (urlTab === 'videos' ? 'videos' : activeSection) {
+    // Brief 246: the settled pro default wins on this paint, before the URL-sync effect runs.
+    switch (!searchParams.get('tab') && proMember ? urlTab : urlTab === 'videos' ? 'videos' : activeSection) {
       case 'overview':
         if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }}
           honours={profile?.id ? <HonoursSection userId={profile.id} isSelf={isSelf} onConnect={() => {}} pro="tour_pro"

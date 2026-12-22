@@ -345,6 +345,7 @@ export function homeTileCaptions(input: {
 }
 
 export function profileTabs(input: {
+  isVerifiedPro?: boolean;
   isTourPro?: boolean;
   isCreator?: boolean;
   showRounds?: boolean;
@@ -361,17 +362,19 @@ export function profileTabs(input: {
     tabs.splice(at >= 0 ? at + 1 : tabs.length, 0, { id: 'rounds', label: 'Rounds' });
   }
   if (input.showHandicap) tabs.push({ id: 'handicap', label: 'Handicap' });
-  if (input.showOverview !== false) tabs.unshift({ id: 'overview', label: 'Overview' });
-  if (input.isCreator && !input.isTourPro) tabs.unshift({ id: 'videos', label: 'Videos' });
+  const proCreator = input.isCreator && (input.isVerifiedPro || input.isTourPro);
+  if (input.showOverview !== false || proCreator) tabs.unshift({ id: 'overview', label: 'Overview' });
+  if (input.isCreator) tabs.splice(proCreator ? 1 : 0, 0, { id: 'videos', label: 'Videos' });
   return tabs;
 }
 
 /** The tab a profile opens on with no ?tab= — the one source for the page AND the deep-link scroll hook. */
-export function defaultProfileTab(input: { isCreator?: boolean; isTourPro?: boolean }): string {
-  return input.isCreator && !input.isTourPro ? 'videos' : 'overview';
+export function defaultProfileTab(input: { isCreator?: boolean; isTourPro?: boolean; isVerifiedPro?: boolean }): string {
+  return input.isCreator && !input.isVerifiedPro && !input.isTourPro ? 'videos' : 'overview';
 }
 
 export function resolveProfileTab(input: {
+  isVerifiedPro?: boolean;
   tab?: string | null;
   isCreator?: boolean;
   isTourPro?: boolean;
