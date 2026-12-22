@@ -207,7 +207,7 @@ describe('Brief 247 §2 the plate beside course names', () => {
   it.each([
     'src/features/search-v2/components/CourseRow.tsx', 'src/components/courses/CourseSearchSheet.tsx', 'src/components/courses/CourseDirectorySheet.tsx',
     'src/components/courses/CourseListRow.tsx', 'src/components/courses/BrowseCourseCard.tsx', 'src/components/courses/browse/ClbhouzTenSection.tsx',
-    'src/components/courses/browse/ClbhouzTenSheet.tsx', 'src/components/courses/browse/RegionRails.tsx',
+    'src/components/courses/browse/ClbhouzTenSheet.tsx',
     'src/components/courses/top100/Top100CompareChart.tsx', 'src/components/courses/top100/YourHundredSection.tsx',
   ])('%s wraps its course name', (path) => {
     expect(readFileSync(path, 'utf8')).toContain('<CourseNameStatus ');

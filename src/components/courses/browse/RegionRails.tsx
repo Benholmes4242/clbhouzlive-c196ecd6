@@ -1,5 +1,4 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 /**
  * Region rails under the tile (BRIEF_WHATS_BEEN_PLAYED §4, signed-off
  * region-rails mock, revised by BRIEF_WHATS_BEEN_PLAYED_V3: home nation, one
@@ -190,7 +189,7 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
         <span data-card-fade="" style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_CARD_FADE }} />
         <span data-rail-count="" className="played206-pill" style={{ ...LAYER }}>{summary.chip}</span>
         <span className="played206-bottom" style={{ ...LAYER }}>
-          <CourseNameStatus courseId={course.id} name={course.name}><b data-card-name="" className="played206-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b></CourseNameStatus>
+          <b data-card-name="" className="played206-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b>
           <span data-card-location="" className="played206-place">{playedCardLocation(course, homeCountry)}</span>
           {golfer || figures ? <span data-card-row="" className="played206-row">
             {golfer ? <span data-card-golfer="" className="played206-who">
