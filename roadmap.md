@@ -1,3 +1,12 @@
+# Brief 247 — Honours Phase 6: courses and clubs
+- [x] Course hero line, list plates (nine components), course card, Insights rating status, club moment, business Activity rows built in src/features/course-status.
+- [x] Fourteen fixture states pass in the browser; screenshots beside the mock saved.
+- [x] Full suite, four parts each saved before the next: 16,561 tests / 1,234 files / 0 failed (before 16,507 / 1,233); +53 brief247, +1 generated weight-sweep case. No existing test changed.
+- [ ] STOP item 4: honoursPhase3.test.tsx:181 keeps `statusLine` out of the business hero; club profile line built, not wired.
+- [ ] STOP item 2: brief207.test.tsx:103 and :136 pin the rail cards' requests; plate held off Picked for you / Further afield cards.
+- [ ] Push route for the two club types is in source, not deployed (Ben deploys).
+- [ ] Real signed-in club checks (team read, moment, Activity row, share sheet) need Ben's session.
+
 # Brief 246 — pros open on Overview
 - [x] Shared tab/default rules and creator skeleton use verified pro identity.
 - [x] Three fixture tab bars checked and screenshots inspected; Overview/Videos taps pass.
