@@ -5319,6 +5319,221 @@ export type Database = {
           },
         ]
       }
+      course_status: {
+        Row: {
+          at_risk: boolean
+          at_risk_since: string | null
+          at_risk_tier: string | null
+          avg_rating: number
+          course_id: string
+          place: number
+          pool: number
+          rating_sum: number
+          ratings: number
+          score: number
+          tier: string | null
+          tier_since: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_risk?: boolean
+          at_risk_since?: string | null
+          at_risk_tier?: string | null
+          avg_rating: number
+          course_id: string
+          place: number
+          pool: number
+          rating_sum: number
+          ratings: number
+          score: number
+          tier?: string | null
+          tier_since?: string | null
+          updated_at?: string
+        }
+        Update: {
+          at_risk?: boolean
+          at_risk_since?: string | null
+          at_risk_tier?: string | null
+          avg_rating?: number
+          course_id?: string
+          place?: number
+          pool?: number
+          rating_sum?: number
+          ratings?: number
+          score?: number
+          tier?: string | null
+          tier_since?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_status_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: true
+            referencedRelation: "course_pooling_watch"
+            referencedColumns: ["golf_course_id"]
+          },
+          {
+            foreignKeyName: "course_status_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: true
+            referencedRelation: "golf_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_status_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: true
+            referencedRelation: "stat_browse_base"
+            referencedColumns: ["course_id"]
+          },
+        ]
+      }
+      course_status_events: {
+        Row: {
+          course_id: string
+          created_at: string
+          from_tier: string | null
+          id: string
+          kind: string
+          notified_at: string | null
+          place: number | null
+          pool: number | null
+          silent: boolean
+          to_tier: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          from_tier?: string | null
+          id?: string
+          kind: string
+          notified_at?: string | null
+          place?: number | null
+          pool?: number | null
+          silent?: boolean
+          to_tier?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          from_tier?: string | null
+          id?: string
+          kind?: string
+          notified_at?: string | null
+          place?: number | null
+          pool?: number | null
+          silent?: boolean
+          to_tier?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_status_events_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "course_pooling_watch"
+            referencedColumns: ["golf_course_id"]
+          },
+          {
+            foreignKeyName: "course_status_events_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "golf_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_status_events_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "stat_browse_base"
+            referencedColumns: ["course_id"]
+          },
+        ]
+      }
+      course_status_meta: {
+        Row: {
+          fingerprint: string | null
+          id: number
+          in_top1: number | null
+          in_top10: number | null
+          in_top5: number | null
+          n_top1: number
+          n_top10: number
+          n_top5: number
+          out_top1: number | null
+          out_top10: number | null
+          out_top5: number | null
+          pool: number
+          prior_mean: number | null
+          prior_weight: number | null
+          refreshed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint?: string | null
+          id?: number
+          in_top1?: number | null
+          in_top10?: number | null
+          in_top5?: number | null
+          n_top1?: number
+          n_top10?: number
+          n_top5?: number
+          out_top1?: number | null
+          out_top10?: number | null
+          out_top5?: number | null
+          pool?: number
+          prior_mean?: number | null
+          prior_weight?: number | null
+          refreshed_at?: string | null
+        }
+        Update: {
+          fingerprint?: string | null
+          id?: number
+          in_top1?: number | null
+          in_top10?: number | null
+          in_top5?: number | null
+          n_top1?: number
+          n_top10?: number
+          n_top5?: number
+          out_top1?: number | null
+          out_top10?: number | null
+          out_top5?: number | null
+          pool?: number
+          prior_mean?: number | null
+          prior_weight?: number | null
+          refreshed_at?: string | null
+        }
+        Relationships: []
+      }
+      course_status_seen: {
+        Row: {
+          event_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_status_seen_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "course_status_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_tee_sets: {
         Row: {
           course_rating: number
@@ -24338,6 +24553,14 @@ export type Database = {
       count_shared_rounds_batch:
         | { Args: { p_target_ids: string[] }; Returns: Json }
         | { Args: { p_target_ids: string[]; p_user_id: string }; Returns: Json }
+      course_status_club_name: {
+        Args: { p_business_id: string; p_course_id: string }
+        Returns: string
+      }
+      course_status_setting: {
+        Args: { p_default: number; p_key: string }
+        Returns: number
+      }
       create_business_account: {
         Args: {
           p_category?: string
@@ -24491,6 +24714,10 @@ export type Database = {
           p_subject_user_id: string
         }
         Returns: string
+      }
+      emit_course_status_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       emit_honour_notifications: {
         Args: Record<PropertyKey, never>
@@ -25207,6 +25434,10 @@ export type Database = {
       }
       get_business_course_activity: {
         Args: { p_business_id: string; p_days?: number }
+        Returns: Json
+      }
+      get_business_course_status: {
+        Args: { p_business_id: string }
         Returns: Json
       }
       get_business_engagement: {
@@ -25956,6 +26187,16 @@ export type Database = {
           your_best: number
           your_best_at: string
           your_rounds: number
+        }[]
+      }
+      get_course_status: { Args: { p_course_id: string }; Returns: Json }
+      get_course_status_team: { Args: { p_business_id: string }; Returns: Json }
+      get_course_statuses: {
+        Args: { p_course_ids: string[] }
+        Returns: {
+          course_id: string
+          pct: string
+          tier: string
         }[]
       }
       get_course_sub_regions: {
@@ -29452,6 +29693,10 @@ export type Database = {
         Args: { p_actor_id?: string; p_actor_type?: string; p_user_id: string }
         Returns: number
       }
+      get_unseen_course_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_unseen_honours: { Args: Record<PropertyKey, never>; Returns: Json }
       get_unseen_status: { Args: Record<PropertyKey, never>; Returns: Json }
       get_unseen_titles: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -30545,6 +30790,10 @@ export type Database = {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
+      mark_course_status_seen: {
+        Args: { p_event_id: string }
+        Returns: boolean
+      }
       mark_honours_seen: { Args: { p_ids: number[] }; Returns: number }
       mark_message_read: { Args: { p_message_id: string }; Returns: undefined }
       mark_own_feed_posts_seen: {
@@ -30973,6 +31222,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      possessive: { Args: { p: string }; Returns: string }
       post_is_round: { Args: { p_post_id: string }; Returns: boolean }
       post_proof_liked: {
         Args: { p_actor_ids: string[]; p_post_id: string; p_since: string }
@@ -31185,6 +31435,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      refresh_course_status: { Args: { p_force?: boolean }; Returns: string }
       refresh_course_tee_sets: {
         Args: Record<PropertyKey, never>
         Returns: Json
