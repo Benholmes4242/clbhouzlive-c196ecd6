@@ -29,13 +29,15 @@ const SRC = readFileSync('supabase/functions/upload-country-flags/index.ts', 'ut
 const ENV: Record<string, string> = { SUPABASE_URL: 'https://example.test', SUPABASE_ANON_KEY: 'public-key', SUPABASE_SERVICE_ROLE_KEY: 'service-key' };
 
 let handler: (req: Request) => Promise<Response>;
-const fetchSpy = vi.fn(async () => new Response('nope', { status: 503, statusText: 'Service Unavailable' }));
+const FUNCTION_MODULE = '../../supabase/functions/upload-country-flags/index';
+const fetchSpy = vi.fn(async (..._args: unknown[]) => new Response('nope', { status: 503, statusText: 'Service Unavailable' }));
 
 async function load() {
   vi.resetModules();
   vi.stubGlobal('Deno', { env: { get: (k: string) => ENV[k] }, serve: (fn: typeof handler) => { handler = fn; } });
   vi.stubGlobal('fetch', fetchSpy);
-  await import('../../supabase/functions/upload-country-flags/index');
+  // Loaded by a path held in a variable: the app's typecheck must not follow it into Deno code.
+  await import(/* @vite-ignore */ FUNCTION_MODULE);
 }
 const call = (headers: Record<string, string> = {}, method = 'POST') =>
   handler(new Request('https://example.test/functions/v1/upload-country-flags', { method, headers }));
