@@ -1,71 +1,100 @@
-# Brief 246 rulings — 22 Dec 2026
+# Brief 246 rulings 2 — final report, 22 Dec 2026
 
-## Current result: scoped STOP
+## Final result
 
-The approved scrollIntoView stand-in and separate pro-read first-paint hold are saved. Platform build check after these edits: **build OK, 2026-12-22T08:50:19Z**. The three added qualification checks pass. The full suite is held because the focused run encountered a different setup error; nothing has been changed or rerun to bypass it.
+Both approved rulings are applied. The personal-profile tab bar stays mounted and holds its space while pro qualification loads, but is hidden from view and assistive technology and is inert. When the read settles, the same bar becomes visible in place with the settled order. The four-part suite passed completely.
 
-```text
-FAIL src/test/brief246.test.ts > pro creator scroll follows the shared default (?tab=null)
-FAIL src/test/brief246.test.ts > pro creator scroll follows the shared default (?tab=overview)
-FAIL src/test/brief246.test.ts > pro creator scroll follows the shared default (?tab=videos)
-TypeError: Cannot redefine property: ResizeObserver
-❯ src/test/brief246.test.ts:64:6
+- **Before:** 16,484 tests / 1,232 files / 0 failed (final Brief 245 approved-rulings records).
+- **After:** **16,507 tests / 1,233 files / 0 failed**.
+- **Delta:** +23 tests / +1 file, solely `src/test/brief246.test.ts`; by-file and test-instance reconciliation found 23 additions and no removals or other count changes.
+- Latest focused run: **114 passed / 0 failed / 5 files**; `brief246.test.ts` has **23/23 passing**.
+- Latest platform build entry before this report: **build OK, 2026-12-22T09:20:14Z**.
+- Screenshots were explicitly not needed this round; none were captured. Older images below are historical only.
+- No SQL, migration, database change, deployment, publication, security scan or “Fix all” action.
+
+## Ruling 1 — local ResizeObserver assignment and restoration
+
+Only `src/test/brief246.test.ts` changed. `src/test/setup.ts` and every other test file stayed unchanged.
+
+Before (previous line 64):
+
+```ts
 vi.stubGlobal('ResizeObserver', class { constructor() { observer(); } observe() {} disconnect() {} });
 ```
 
-The shared setup defines ResizeObserver as writable but not configurable (`src/test/setup.ts:32–35`). This new stop is at the unchanged ResizeObserver stub in Brief 246. Proposed setup-only correction, **not applied**: replace that stub with assignment to the writable property and restore its previous value in afterEach, in brief246.test.ts only. This requires Ben's approval; no shared setup or assertion needs changing.
+After (current lines 70–72):
 
-## Point 2 — exact locations
-
-- `src/pages/ProfilePageV2.tsx:452–454`: for a viewed personal profile with no explicit tab, proTabPending holds the content decision while useProMembers is loading. The creator read may already have settled.
-- `src/features/creator/profileCreator.ts:31–38`: the optional proPending argument returns null before any implicit Overview/Videos decision. Existing `getCurrentContent` (`src/pages/ProfilePageV2.tsx:1039`) maps null to the existing CreatorContentSkeleton. Explicit `?tab=videos` ignores the pro-loading hold and preserves its existing creator-pending behaviour.
-- `src/pages/ProfilePageV2.tsx:1359`: the tab bar is omitted while proTabPending; no temporary Videos-first order and no new visual are introduced. Once pro qualification settles, existing profileTabs rules produce Overview/Videos for a pro creator and Videos/Overview for a non-pro creator.
-
-## Every test change
-
-Only `src/test/brief246.test.ts` changed. No existing assertion changed anywhere, no test was deleted or renamed, and no other test file changed.
-
-- Lines 9–16: track whether this test added scrollIntoView; after restoring spies, remove it only when added.
-- Lines 59–62: if jsdom lacks scrollIntoView, define a configurable, writable stand-in before spying.
-- Lines 76–79: **creator settled, pro loading: implicit tab stays on the skeleton, not Videos** — null content choice, explicit Videos preserved.
-- Lines 80–83: **creator settled, pro settles as pro: implicit tab becomes Overview**.
-- Lines 84–87: **creator settled, pro settles as non-pro: implicit tab becomes Videos**.
-
-The three new checks exercise the shared content decision, not a full live-profile render. All three passed. The original nineteen cases and their assertions remain unchanged.
-
-## Counts and commands
-
-Last completed full suite: **16,484 tests / 1,232 files / 0 failed** (Brief 245 rulings). Previous Brief 246 focused run: **107 passed / 3 failed / 110 total / 5 files**; Brief 246 contained 19 cases.
-
-Current command:
-
-```text
-bunx vitest run src/test/brief246.test.ts src/test/profile98.test.tsx src/test/profileScrollStage2.test.tsx src/test/cr2CreatorProfile.test.tsx src/test/tourPro114.test.tsx --maxWorkers=2
+```ts
+savedResizeObserver = window.ResizeObserver;
+class ResizeObserverProbe { constructor() { observer(); } observe() {} unobserve() {} disconnect() {} }
+window.ResizeObserver = ResizeObserverProbe;
 ```
 
-Current result: **110 passed / 3 failed / 113 total / 5 files** (4 passed, 1 failed). Brief 246: **19 passed / 3 failed / 22 total**. Four unchanged existing files: **91 passed / 0 failed**. The +3 focused delta is exactly the three newly named qualification checks. Database guard: **0 database requests, 0 realtime connections**.
+The saved value is restored in `afterEach` at lines 19–22. `unobserve()` completes the browser observer shape required by TypeScript; it changes no assertion or behaviour under test. The approved `scrollIntoView` stand-in and its cleanup are unchanged.
 
-Full-suite after total is **not measured**. Expected scope against Brief 245 is 16,506 / 1,233 (+22 / +1 solely brief246.test.ts); this is not an executed or passing count. No generated-count difference has been verified.
+## Ruling 2 — tab bar holds its space while pending
 
-Requested `bunx vitest run --shard=N/4 --maxWorkers=2` remains held. No part has started for Brief 246; each must be saved and committed before the next starts when the stop is approved.
+- `src/pages/ProfilePageV2.tsx:96–124`: `ProfileTabSwitcher` accepts `proTabPending`. While true, its existing `nav` receives `visibility: hidden`, `aria-hidden="true"` and `inert`; while false those properties are absent. Visibility hiding preserves the bar's layout space.
+- `src/pages/ProfilePageV2.tsx:1364`: the previous conditional removal was replaced by an always-rendered switcher with `proTabPending={proTabPending}`. Nothing else in the content layout moved.
+- `src/features/creator/profileCreator.ts:31–38` remains the content hold from the prior ruling: an implicit tab stays undecided while pro qualification is pending, so the existing CreatorContentSkeleton shows instead of Videos. Explicit `?tab=videos` is unaffected.
 
-## Tab-bar screenshots
+Before (previous line 1359):
 
-The requested refresh was attempted with the existing fixture and real ProfileTabSwitcher, shared rules and styles. Browser launch failed before opening a page:
-
-```text
-BrowserType.launch: Executable doesn't exist at /nix/store/27ns78r02fs9i181ygsgd1nng4ka060n-playwright-browsers-with-overrides/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell
+```tsx
+{!proTabPending && <ProfileTabSwitcher … />}
 ```
 
-No new screenshots were captured; no browser was installed or substituted. The three previous fixture images below are retained **unchanged, from the previous Brief 246 check**, not proof of today's asynchronous first-paint hold. The browser script and exact failure log are saved alongside this report. Live signed-in first-paint behaviour remains unverified.
+After (current line 1364):
 
-![Previous teaching pro creator fixture](teaching-pro-creator.png)
+```tsx
+<ProfileTabSwitcher … proTabPending={proTabPending} />
+```
 
-![Previous tour pro creator fixture](tour-pro-creator.png)
+## Test added for ruling 2
 
-![Previous non-pro creator fixture](non-pro-creator.png)
+`src/test/brief246.test.ts:95–108`, **“pro pending keeps the tab bar rendered, hidden and inert until settled”**, renders the real switcher and asserts:
 
-No SQL, database changes, migrations, deployments, publishing, security scan or Fix all action.
+```ts
+expect(bar).not.toBeNull();
+expect(bar).not.toBeVisible();
+expect(bar).toHaveAttribute('aria-hidden', 'true');
+expect(bar).toHaveAttribute('inert');
+```
+
+After rerendering settled, the same bar must satisfy:
+
+```ts
+expect(bar).toBeVisible();
+expect(bar).not.toHaveAttribute('aria-hidden');
+expect(bar).not.toHaveAttribute('inert');
+```
+
+No existing assertion was added, removed or changed in this round; no test was deleted or renamed. The only edited test file remains Brief 246's own file. An intermediate JSX parse error in this `.ts` file was completed as `React.createElement`, with identical assertions, before the passing focused run.
+
+## Full-suite commands and records
+
+Each command was run separately with two workers. Each JSON and log was committed before the next command started.
+
+| Part | Command | Tests | Files | Failed | Record commit |
+|---|---|---:|---:|---:|---|
+| 1 | `bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/brief246-rulings2-shard-1.json` | 3,979 | 309 | 0 | `acb1013365` |
+| 2 | `bunx vitest run --shard=2/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/brief246-rulings2-shard-2.json` | 4,051 | 309 | 0 | `0934a38f98` |
+| 3 | `bunx vitest run --shard=3/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/brief246-rulings2-shard-3.json` | 4,278 | 309 | 0 | `0e33774388` |
+| 4 | `bunx vitest run --shard=4/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/brief246-rulings2-shard-4.json` | 4,199 | 306 | 0 | `0539f27c9d` |
+| **Total** | | **16,507** | **1,233** | **0** | |
+
+Source/setup commits: `b2d2b9f11c` (approved behaviour and test setup) and `f0c6f9d3e1` (observer type completion). Focused evidence is `rulings2-focused.log`; the four result files are `rulings2-shard-N.json`; full reconciliation is `rulings2-reconciliation.txt`.
+
+## Rule audit
+
+The rule is that a verified pro creator's personal profile opens on Overview with Videos second, never painting Videos first while pro qualification is unresolved; a non-pro creator retains Videos first.
+
+- Own `/profile` and viewed `/profile/:username` both enter `ProfileWrapped`, which re-exports `ProfilePageV2`; both use the switcher and pending hold above. Teaching pros and tour pros share this path.
+- Explicit tab redirects and links, including `?tab=videos`, do not set `proTabPending` and retain their requested destination.
+- The production search found no other personal-profile tab bar or caller of `profileTabs`, `defaultProfileTab`, `resolveProfileTab` or `creatorTab`. The shared deep-link scroll hook reads the same default helper.
+- Business profiles do not implement this personal-pro rule. No background job or database function paints profile tabs; none was changed.
+
+Live signed-in asynchronous first-paint behaviour remains unverified here; the checks use the real switcher and shared rules in test fixtures, not a real member session.
 
 ---
 

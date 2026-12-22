@@ -3,7 +3,7 @@
 - [x] Three fixture tab bars checked and screenshots inspected; Overview/Videos taps pass.
 - [x] Approved setup-only scroll stand-in and separate pro-read first-paint hold written; no existing assertion changed.
 - [x] Rulings 2: ResizeObserver saved/assigned/restored locally; pending tab bar stays mounted, hidden and inert. Focused 114/114 passed.
-- [ ] Run four sequential full-suite parts, saving each before the next; report before/after counts. Screenshots not requested this round.
+- [x] Four sequential full-suite parts saved before the next: 16,507 tests / 1,233 files / 0 failed (before 16,484 / 1,232); +23 solely brief246. Build OK; report updated. Screenshots not requested this round.
 
 # Brief 245 — approved rulings applied
 - [x] Rulings 1–4: pro order, pro Overviews, separate Top coach hero branch, fixed three-kind Closest next; golfer status gate unchanged.
