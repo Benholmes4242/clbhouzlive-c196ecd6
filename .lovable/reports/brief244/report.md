@@ -2,19 +2,29 @@
 
 No database change, no deploy, nothing run against the database.
 
-## STOP — `src/test/wagrAmBadge.test.tsx`, lines 31 and 41 (13 tests fail, not edited)
-Both lines wait for the amateur read that Brief 244 removes, and the brief only allows dropping a name while keeping the expected count.
-- Line 31: `await waitFor(() => expect(h.rpc.mock.calls.filter(([name]) => name !== 'get_verified_members' && name !== 'get_status_marks')).toHaveLength(1));` — tool: `AssertionError: expected [] to have a length of 1 but got +0` (5 tests, "shared verified marks").
-- Line 41: `await waitFor(() => expect(h.rpc).toHaveBeenCalledTimes(1));` — tool: `AssertionError: expected "spy" to be called 1 times, but got 0 times` (8 tests, InlineProMemberName and ProMemberName "selects only").
-The one counted read in each was `get_verified_amateurs`. Clearing them needs the expected count changed from 1 to 0 on those two lines (or the two waits removed).
+## Stop ruling applied (Ben, 22 Dec 2026, 07:06 UTC)
 
-## Held back — deleting `useAmateurMembers.ts` and `amateurMembersCache.ts`
-Nothing in the app imports either file any more. They are still in the project because three listed test files import `invalidateAmateurMembers` in their set-up, which is not one of the four allowed kinds of change:
-- `src/test/brief40VerifiedTick.test.tsx:14` (import) and `:19` (call)
-- `src/test/brief241.test.tsx:51` (import) and `:71` (call)
-- `src/test/wagrAmBadge.test.tsx:14` (import) and `:21` (call)
-`amateurMembersCache.test.tsx` is kept for the same reason. With leave to remove those six lines, both files and that test file go.
-Also untouched: 24 other test files carry a stand-in line for `useAmateurMembers` that now does nothing.
+- `src/test/wagrAmBadge.test.tsx:31`: `.toHaveLength(1)` → `.toHaveLength(0)`; `:41`: `toHaveBeenCalledTimes(1)` → `toHaveBeenCalledTimes(0)`. The amateur read those lines counted no longer happens.
+- Deleted `src/features/amateur-ranking/useAmateurMembers.ts`, `src/features/amateur-ranking/amateurMembersCache.ts` and `src/test/amateurMembersCache.test.tsx` (7 tests, all on the deleted cache).
+- Removed exactly the six set-up lines that imported or called `invalidateAmateurMembers`: `brief40VerifiedTick.test.tsx:14,19`, `brief241.test.tsx:51,71`, `wagrAmBadge.test.tsx:14,21`. Nothing else in those files.
+- Approved as built: the removed "cover-band PRO wins when both identities are supplied" case and the two extra `SettingsWagrCard` copy lines (40 and 45).
+- Left in place, not authorised to remove: 30 test files still carry a `vi.mock('@/features/amateur-ranking/useAmateurMembers', …)` line for a file that no longer exists. They pass; the line does nothing.
+
+### Final suite (`bunx vitest run --shard=N/4 --maxWorkers=2`, each part saved before the next)
+
+| Part | Files | Tests | Failed | Save |
+|---|---|---|---|---|
+| 1 | 308 | 3,941 | 0 | `41d1a1769a` |
+| 2 | 308 | 4,043 | 0 | `9fbe4a1749` |
+| 3 | 308 | 4,263 | 0 | `757d7c082f` |
+| 4 | 307 | 4,198 | 0 | `89aa12d626` |
+
+**16,445 tests / 1,231 files / 0 failed.** Against the stopped run (16,452 / 1,232 / 13 failed): −7 tests and −1 file are `amateurMembersCache.test.tsx`; the 13 failures were all `wagrAmBadge.test.tsx` and now pass. Against Brief 243 (16,435 / 1,231 / 0): +20 `brief244.test.tsx`, −7 `amateurMembersCache.test.tsx`, −3 AM-only cases removed in the first pass (listed below) = +10.
+
+### Security (Brief 243 follow-up)
+
+- `public.business_members` Error (`lov_finding_6e52bc4fb8b65327`): recorded as ignored with Ben's `security_fix_19` reason; the tool reported "No security findings remain active".
+- `business_verification_requests` (`lov_finding_6f215a5876edf171`): the re-ignore with the revised `security_fix_20` reason was refused: "already ignored; no action needed". The finding still carries the first version's reason; it has to show as restored before the new reason can be recorded.
 
 ## Files changed (17 app files)
 - `pro-verification/ProLabel.tsx` — no `kind`; PRO only. `ProMemberName` no longer reads amateurs.
@@ -69,7 +79,7 @@ Command: `bunx vitest run --shard=N/4 --maxWorkers=2`, each part saved before th
 | 3 | `5ea7513131` | 308 | 4,272 | 0 | 382 |
 | 4 | `217b414b83` | 308 | 4,202 | 0 | 408 |
 
-Before (Brief 243): 16,435 / 1,231 / 0. After: **16,452 / 1,232 / 13 failed**.
+Before (Brief 243): 16,435 / 1,231 / 0. First run: 16,452 / 1,232 / 13 failed. After the stop ruling: **16,445 / 1,231 / 0 failed** (see the top of this report).
 Difference +17 tests, +1 file: +20 `brief244.test.tsx`; −1 `memberBadgeCard.test.tsx`; −2 `wagrAmBadge.test.tsx`.
 
 ## Screenshot
