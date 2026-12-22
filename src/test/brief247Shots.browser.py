@@ -41,7 +41,7 @@ PARTS = {
     's7': (7, 390, '[data-course-team-card="risk"]', '[data-shot]'), 's8': (8, 390, '[data-course-team-card="not_in"]', '[data-shot]'),
     's9': (9, 390, '[data-course-team-card="loading"]', '[data-shot]'), 's10': (10, 390, '[data-course-status-moment]', '[data-course-status-moment]'),
     's11': (11, 390, '[data-shot-activity]', '[data-shot]'), 's13': (None, 390, '[data-course-team-card="top1"]', '[data-shot]'),
-    's14': (None, 390, '[data-course-team-card="unrated"]', '[data-shot]'), 's12': (None, 360, '[data-shot-long] [data-course-status-mark]', '[data-shot]'),
+    's14': (None, 390, '[data-course-team-card="unrated"]', '[data-shot]'), 's15': (3, 390, '[data-rail-card] [data-course-status-mark]', '[data-shot]'), 's12': (None, 360, '[data-shot-long] [data-course-status-mark]', '[data-shot]'),
 }
 SHEETS = ('s4', 's10')
 
@@ -106,6 +106,14 @@ async def main():
                     box = await mark.bounding_box(); assert round(box['height']) == 16, box
             if part == 's5':
                 await expect(page.locator('.st-line-text')).to_have_text('Red & Blue · Top 10% of courses on clbhouz')
+            if part == 's5':
+                name = await page.locator('.pf98-name').bounding_box()
+                line = await page.locator('[data-course-status-line]').bounding_box()
+                assert line['y'] > name['y'], (name, line)
+            if part == 's15':
+                assert await page.locator('[data-rail-card]').count() == 2
+                assert await page.locator('[data-rail-card] [data-course-status-mark]').count() == 1
+                box = await page.locator('[data-rail-card] [data-status-plate]').bounding_box(); assert round(box['height']) == 16, box
             if part == 's12':
                 for row in await page.locator('[data-course-name-status]').all():
                     plate = await row.locator('[data-status-plate]').bounding_box(); wrap = await row.bounding_box()
@@ -120,7 +128,7 @@ async def main():
                 gap = 48
                 sheet = Image.new('RGB', (left.width + gap + right.width, max(left.height, right.height)), (5, 5, 6))
                 sheet.paste(left, (0, 0)); sheet.paste(right, (left.width + gap, 0))
-                sheet.save(OUT / f'brief247-state-{number}-mock-left-build-right.png')
+                sheet.save(OUT / (f'brief247-rail-card-mock-3-left-build-right.png' if part == 's15' else f'brief247-state-{number}-mock-left-build-right.png'))
             print('PASS', part)
             await context.close()
         await browser.close()

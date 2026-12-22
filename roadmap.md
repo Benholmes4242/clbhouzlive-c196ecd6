@@ -1,6 +1,7 @@
 # Brief 247 — Honours Phase 6: courses and clubs
 - [x] Course hero line, list plates (nine components), course card, Insights rating status, club moment, business Activity rows built in src/features/course-status.
 - [x] Fourteen fixture states pass in the browser; screenshots beside the mock saved.
+- [x] Rulings of 22 Dec applied: club profile line wired, plate back on the rail cards, process-push-queue deployed. Suite 16,563 tests / 1,234 files / 0 failed (+2 in brief247.test.ts).
 - [x] Full suite, four parts each saved before the next: 16,561 tests / 1,234 files / 0 failed (before 16,507 / 1,233); +53 brief247, +1 generated weight-sweep case. No existing test changed.
 - [ ] STOP item 4: honoursPhase3.test.tsx:181 keeps `statusLine` out of the business hero; club profile line built, not wired.
 - [ ] STOP item 2: brief207.test.tsx:103 and :136 pin the rail cards' requests; plate held off Picked for you / Further afield cards.

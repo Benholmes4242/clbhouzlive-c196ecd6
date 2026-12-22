@@ -1,3 +1,60 @@
+# Brief 247 — rulings of 22 Dec 2026: final result
+
+Suite, four parts, each saved before the next (`bunx vitest run --shard=N/4 --maxWorkers=2`):
+
+| Part | Tests | Files | Failed | Saved as |
+|---|---|---|---|---|
+| 1 | 3,979 | 309 | 0 | df71ef9510 |
+| 2 | 4,051 | 309 | 0 | f4f73650c0 |
+| 3 | 4,278 | 309 | 0 | 13c53d560b |
+| 4 | 4,255 | 307 | 0 | a6e022554e |
+| **Total** | **16,563** | **1,234** | **0** | |
+
+Before (Brief 247 second run): 16,561 / 1,234 / 0. Delta +2, both in `src/test/brief247.test.ts` (53 → 55): one new check that the club profile hands the line to the hero slot, and the `RegionRails.tsx` row back in the "wraps its course name" list. No other file's count moved. TypeScript check clean.
+
+## 1. Club profile line (wired)
+
+`src/test/honoursPhase3.test.tsx:181`, the one assertion changed:
+
+- Before: `expect(read('src/components/business/hero/BusinessProfileHero.tsx')).not.toContain('statusLine');`
+- After: `expect(read('src/components/business/hero/BusinessProfileHero.tsx')).not.toMatch(/\bStatusLine\b|useMemberStatus|features\/status\//);`
+
+It still fails if the business hero names the golfer `StatusLine`, `useMemberStatus` or anything under `features/status/`.
+
+- `src/components/business/hero/BusinessProfileHero.tsx`: new optional `courseLine` node, passed to the cover band's existing status slot. The hero reads nothing itself and imports nothing new.
+- `src/pages/BusinessProfilePage.tsx`: the club hero gets `courseLine={<ClubHeroStatus businessId={business.id} enabled={isClub} />}`. The non-club hero gets nothing, so a business with no claimed course makes no read.
+- Named line, muted course name and dot, tap opens that course's card, nothing with no tier: as built and tested before (`ClubHeroStatus`).
+
+Mock 5 versus the build (the build's hero geometry wins, per the standing dimension ruling): the mock draws "Golf club · Surrey" under the name with the line under that; the app's club hero carries that sub line as the kicker above the name and the followers line under the name, so the status line is the last line under the name block, the same slot a golfer's status line uses.
+
+## 2. Rail cards (plate back)
+
+- `src/components/courses/browse/RegionRails.tsx`: the card name is wrapped in `CourseNameStatus` again (Picked for you and Further afield both draw `PlayedCard`).
+- `src/test/brief207.test.tsx`, lines added (setup only, no assertion changed), at lines 23 24 :
+  - `// Brief 247 ruling 2: the rail card's status plate read answers with no statuses, so it is not a card-media request.`
+  - `vi.mock('@/features/course-status/useCourseStatuses', () => ({ useCourseStatuses: () => ({ courses: new Map(), isLoading: false }) }));`
+
+## 3. Insights rating status — accepted, unchanged.
+
+## 4. Deploy
+
+Deployed: **process-push-queue** only. It is the only function that imports `supabase/functions/_shared/notifRoute.ts` (`_shared/whsErasure.ts` only names it in a comment). Not verified with a live push.
+
+## 5. Media and review tiles — accepted, no plate.
+
+## Screenshots (fixture data)
+
+- `brief247-state-5-mock-left-build-right.png`: the line in the real club hero, beside mock 5.
+- `brief247-rail-card-mock-3-left-build-right.png`: a Picked for you card with a Top 10% plate and one without, beside mock 3 (the mock has no rail card of its own).
+
+All fourteen earlier states plus the new rail card pass in the browser with no page error and no sideways overflow.
+
+## Not checked
+
+A real club profile signed in, a live push for the two club types, and the plate on real Courses-page rails.
+
+---
+
 # Brief 247 — Honours Phase 6: courses and clubs
 
 App code only. No database change, no migration, no function deployed, nothing published, "Fix all" not tapped. `feed_config` and `get_suggested_feed_v3` untouched. No brand orange in any new file. Nothing added to `buttonBaseClassGuard`'s KNOWN list.
