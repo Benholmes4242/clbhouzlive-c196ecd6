@@ -48,7 +48,6 @@ import { useStatusMembers } from '@/features/pro-verification/useStatusMembers';
 import { STATUS_MEMBERS_CHUNK, cachedStatusMember, invalidateStatusMembers, readStatusMembers } from '@/features/pro-verification/statusMembersCache';
 import { invalidateVerifiedMembers } from '@/features/pro-verification/verifiedMembersCache';
 import { invalidateProMembers } from '@/features/pro-verification/proMembersCache';
-import { invalidateAmateurMembers } from '@/features/amateur-ranking/amateurMembersCache';
 import { uploadMessageMedia } from '@/hooks/messaging/uploadMessageMedia';
 import { MESSAGE_VIDEO_MAX_BYTES, MESSAGE_VIDEO_TOO_LARGE_LINE, MessageVideoTooLargeError, isVideoTooLarge, videoExtFromMime } from '@/hooks/messaging/messageVideo';
 import { __resetPendingStore, getPendingMessages } from '@/hooks/messaging/threadCache';
@@ -68,7 +67,7 @@ const plate = (c: Element) => c.querySelector('[data-status-mark]');
 const settle = () => act(async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); });
 
 beforeEach(() => {
-  invalidateStatusMembers(); invalidateVerifiedMembers(); invalidateProMembers(); invalidateAmateurMembers(); __resetPendingStore();
+  invalidateStatusMembers(); invalidateVerifiedMembers(); invalidateProMembers(); __resetPendingStore();
   h.pros.clear(); h.ams.clear(); h.verified.clear(); h.tiers.clear();
   h.failMarks = false; h.own = false; h.poster = true; h.posterUploadFails = false; h.meta = { duration: 83.4, width: 720, height: 1280 };
   for (const f of [h.rpc, h.upload, h.pick, h.viewer, h.signed]) f.mockReset();

@@ -11,12 +11,11 @@ import { ProOrVerifiedMark } from '@/features/pro-verification/ProOrVerifiedMark
 import { ProfileCoverBand } from '@/components/profile/hero/ProfileCoverBand';
 import { cachedVerifiedMember, invalidateVerifiedMembers, readVerifiedMembers } from '@/features/pro-verification/verifiedMembersCache';
 import { invalidateProMembers } from '@/features/pro-verification/proMembersCache';
-import { invalidateAmateurMembers } from '@/features/amateur-ranking/amateurMembersCache';
 import { useUserActions } from '@/hooks/admin/useUserDetails';
 
 const rows = (ids: string[], set: Set<string>, extra = {}) => ids.filter(id => set.has(id)).map(user_id => ({ user_id, ...extra }));
 beforeEach(() => {
-  invalidateVerifiedMembers(); invalidateProMembers(); invalidateAmateurMembers();
+  invalidateVerifiedMembers(); invalidateProMembers();
   h.pros.clear(); h.ams.clear(); h.verified.clear(); h.fail = false; h.rpc.mockReset(); h.invoke.mockReset();
   h.rpc.mockImplementation(async (name: string, args: { p_user_ids: string[] }) => {
     if (name === 'get_verified_members') return h.fail ? { data: null, error: new Error('missing') } : { data: rows(args.p_user_ids, h.verified), error: null };

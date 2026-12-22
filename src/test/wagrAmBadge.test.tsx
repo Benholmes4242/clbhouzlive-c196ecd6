@@ -11,14 +11,13 @@ vi.mock('@/components/ui/SquircleAvatar', () => ({ SquircleAvatar: () => <span /
 vi.mock('@/features/admin/hooks/useUsers', () => ({ useEgIssueUserIds: () => ({ data: [] }) }));
 vi.mock('@/features/admin/hooks/useAdminVerified', () => ({ useAdminVerified: () => ({ data: undefined }), adminVerifiedCount: () => 0 }));
 vi.mock('@/features/admin/components/AdminVerifiedCard', () => ({ AdminVerifiedCard: () => null }));
-import { invalidateAmateurMembers } from '@/features/amateur-ranking/amateurMembersCache';
 import { ProOrVerifiedMark } from '@/features/pro-verification/ProOrVerifiedMark';
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
 import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { ProfileCoverBand } from '@/components/profile/hero/ProfileCoverBand';
 import MembersList from '@/features/admin/components/MembersList';
 beforeEach(() => {
-  invalidateAmateurMembers(); h.pros = new Set(['pro', 'both']); h.rpc.mockReset();
+  h.pros = new Set(['pro', 'both']); h.rpc.mockReset();
   h.rpc.mockImplementation(async (_name, args) => ({ data: args.p_user_ids.filter((id: string) => ['am', 'both'].includes(id)).map((user_id: string) => ({ user_id })), error: null }));
 });
 afterEach(cleanup);
@@ -28,7 +27,7 @@ describe('shared verified marks', () => {
     ['plain', false, null, false], ['both', true, 'pro', false],
   ] as const)('%s verified=%s selects one authoritative mark', async (id, verified, kind, tick) => {
     const view = render(<ProOrVerifiedMark userId={id} verified={verified} />);
-    await waitFor(() => expect(h.rpc.mock.calls.filter(([name]) => name !== 'get_verified_members' && name !== 'get_status_marks')).toHaveLength(1));
+    await waitFor(() => expect(h.rpc.mock.calls.filter(([name]) => name !== 'get_verified_members' && name !== 'get_status_marks')).toHaveLength(0));
     await waitFor(() => expect(view.container.querySelector('.pro-label')?.getAttribute('data-kind') ?? null).toBe(kind));
     expect(view.container.querySelectorAll('.pro-label')).toHaveLength(kind ? 1 : 0);
     expect(view.container.querySelector('svg') !== null).toBe(tick);
@@ -38,7 +37,7 @@ for (const Component of [InlineProMemberName, ProMemberName]) {
   describe(Component.name, () => {
     it.each([['pro', 'pro'], ['am', null], ['plain', null], ['both', 'pro']] as const)('%s selects only %s', async (id, kind) => {
       const view = render(<Component userId={id}><span data-testid="original-name" /></Component>);
-      await waitFor(() => expect(h.rpc).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(h.rpc).toHaveBeenCalledTimes(0));
       await waitFor(() => expect(view.container.querySelector('.pro-label')?.getAttribute('data-kind') ?? null).toBe(kind));
       expect(view.container.querySelectorAll('.pro-label')).toHaveLength(kind ? 1 : 0);
       expect(view.getByTestId('original-name')).toBeInTheDocument();
