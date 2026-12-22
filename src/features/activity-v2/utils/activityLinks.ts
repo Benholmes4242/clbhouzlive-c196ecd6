@@ -188,6 +188,10 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
   // Your own tier or at-risk row opens Your next line on your Handicap tab;
   // a friend reaching Top 1% opens that friend's profile. Never a crown type.
   if (type === 'status_earned' || type === 'status_risk') return '/profile?tab=handicap&status=next';
+  // Brief 247: a club's course status rows open that club's Insights.
+  if (type === 'course_status_earned' || type === 'course_status_risk') {
+    return data.business_id ? `/business/${data.business_id}/insights` : '';
+  }
   if (type === 'friend_status_top1') {
     const friend = data.friend_id ?? row.actor_user_id;
     return friend ? `/profile/${friend}` : '';

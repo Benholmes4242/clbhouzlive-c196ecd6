@@ -7,6 +7,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -260,9 +261,11 @@ export const CourseDirectorySheet: React.FC<Props> = ({ open, onClose, initialCo
                     className="w-full text-left py-3"
                     style={{ borderBottom: `1px solid ${HAIRLINE_INK_8}` }}
                   >
-                    <span className="block truncate" style={{ fontSize: 14, fontWeight: 700, color: INK }}>
-                      {r.name}
-                    </span>
+                    <CourseNameStatus courseId={r.id} name={r.name}>
+                      <span className="block truncate" style={{ fontSize: 14, fontWeight: 700, color: INK }}>
+                        {r.name}
+                      </span>
+                    </CourseNameStatus>
                     <span
                       className="block truncate"
                       style={{ fontSize: 12, color: INK_MUTE, marginTop: 2 }}
@@ -313,12 +316,14 @@ export const CourseDirectorySheet: React.FC<Props> = ({ open, onClose, initialCo
                       />
                     )}
                     <span className="flex-1 min-w-0">
-                      <span
-                        className="block truncate"
-                        style={{ fontSize: 14, fontWeight: 700, color: INK }}
-                      >
-                        {c.course_name}
-                      </span>
+                      <CourseNameStatus courseId={c.course_id} name={c.course_name}>
+                        <span
+                          className="block truncate"
+                          style={{ fontSize: 14, fontWeight: 700, color: INK }}
+                        >
+                          {c.course_name}
+                        </span>
+                      </CourseNameStatus>
                       <span
                         className="block truncate"
                         style={{ fontSize: 12, color: INK_MUTE, marginTop: 2 }}
@@ -402,12 +407,14 @@ export const CourseDirectorySheet: React.FC<Props> = ({ open, onClose, initialCo
                   />
                 )}
                 <span className="flex-1 min-w-0">
-                  <span
-                    className="block truncate"
-                    style={{ fontSize: 14, fontWeight: 700, color: INK }}
-                  >
-                    {row.name}
-                  </span>
+                  <CourseNameStatus courseId={row.id} name={row.name}>
+                    <span
+                      className="block truncate"
+                      style={{ fontSize: 14, fontWeight: 700, color: INK }}
+                    >
+                      {row.name}
+                    </span>
+                  </CourseNameStatus>
                   <span
                     className="block truncate"
                     style={{ fontSize: 12, color: INK_MUTE, marginTop: 2 }}

@@ -25,6 +25,10 @@ import { somethingElseIsOpen } from './honourSheetAvailability';
 import type { UnseenTitle } from './titleTypes';
 import { markTitlesSeen, titlesKeys, useUnseenTitles } from './useTitles';
 import { TitleEarnedSheet } from '@/features/titles/TitleEarnedSheet';
+import { CourseStatusMoment } from '@/features/course-status/CourseStatusMoment';
+import { markCourseStatusSeen, useUnseenCourseStatus } from '@/features/course-status/useCourseStatus';
+import { insightsLink } from '@/features/course-status/courseStatusRules';
+import type { UnseenCourseStatus } from '@/features/course-status/courseStatusTypes';
 import './honours.css';
 
 const WAIT_MS = 800;
@@ -62,7 +66,8 @@ export const HonourEarnedSheet: React.FC<{ event: UnseenHonour; userId: string; 
   );
 };
 
-type Moment = { type: 'title'; key: string; event: UnseenTitle } | { type: 'status'; key: string; event: UnseenStatus } | { type: 'honour'; key: string; event: UnseenHonour };
+type Moment = { type: 'title'; key: string; event: UnseenTitle } | { type: 'status'; key: string; event: UnseenStatus } | { type: 'honour'; key: string; event: UnseenHonour }
+  | { type: 'course'; key: string; event: UnseenCourseStatus };
 
 export const HonourEarnedGate: React.FC = () => {
   const { user } = useSupabaseSession();
@@ -74,6 +79,9 @@ export const HonourEarnedGate: React.FC = () => {
   const unseenStatus = useUnseenStatus(!!userId);
   /* Brief 235 §3: unseen titles are read alongside and come first; they are rarer. */
   const unseenTitles = useUnseenTitles(!!userId);
+  /* Brief 247 §6: a club's course status, read once per app open for the signed-in
+     member whatever account they act as; it comes after the member's own moments. */
+  const unseenCourse = useUnseenCourseStatus(!!userId);
   const [current, setCurrent] = React.useState<Moment | null>(null);
   /** Shown in this session: never offered twice, whatever a refetch returns. */
   const shown = React.useRef<Set<string>>(new Set());
@@ -112,10 +120,13 @@ export const HonourEarnedGate: React.FC = () => {
       const titles: Moment[] = (unseenTitles.data ?? []).map((event) => ({ type: 'title', key: `title:${event.id}`, event }));
       const status: Moment[] = titlesSettled ? statusBestFirst(unseenStatus.data ?? []).map((event) => ({ type: 'status', key: `status:${event.id}`, event })) : [];
       const honours: Moment[] = titlesSettled && statusSettled ? bestFirst(unseen.data ?? []).map((event) => ({ type: 'honour', key: `honour:${event.id}`, event })) : [];
-      return [...titles, ...status, ...honours].filter((moment) => !shown.current.has(moment.key));
+      const honoursSettled = !unseen.isPending && !unseen.isFetching;
+      const course: Moment[] = titlesSettled && statusSettled && honoursSettled && unseenCourse.data
+        ? [{ type: 'course', key: `course:${unseenCourse.data.event_id}`, event: unseenCourse.data }] : [];
+      return [...titles, ...status, ...honours, ...course].filter((moment) => !shown.current.has(moment.key));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [unseen.data, unseenStatus.data, unseenTitles.data, statusSettled, titlesSettled, current],
+    [unseen.data, unseenStatus.data, unseenTitles.data, unseenCourse.data, unseen.isPending, unseen.isFetching, statusSettled, titlesSettled, current],
   );
   const next = queue[0] ?? null;
   const nextKey = next?.key ?? null;
@@ -134,6 +145,11 @@ export const HonourEarnedGate: React.FC = () => {
       void analyticsEvents.track('title_earned_shown', { kind: next.event.kind, scope: next.event.scope_key, year: next.event.year });
       return;
     }
+    if (next.type === 'course') {
+      void markCourseStatusSeen(next.event.event_id);
+      void analyticsEvents.track('course_status_moment_shown', { tier: next.event.tier });
+      return;
+    }
     void markHonoursSeen([next.event.id]);
     if (next.type === 'status') void analyticsEvents.track('status_earned_shown', { tier: next.event.tier });
     else void analyticsEvents.track('honour_earned_shown', { kind: next.event.kind, scope: next.event.scope_key ?? '', tier: next.event.tier });
@@ -145,6 +161,11 @@ export const HonourEarnedGate: React.FC = () => {
   if (current.type === 'title') {
     return <TitleEarnedSheet event={current.event} userId={userId} onClose={close}
       onSee={() => { close(); afterSheetHistorySettled(() => navigate(HONOURS_SECTION_LINK)); }} />;
+  }
+  if (current.type === 'course') {
+    const business = current.event.business_id;
+    return <CourseStatusMoment event={current.event} onClose={close}
+      onSee={() => { close(); if (business) afterSheetHistorySettled(() => navigate(insightsLink(business))); }} />;
   }
   if (current.type === 'status') {
     return <StatusEarnedSheet event={current.event} userId={userId} onClose={close}

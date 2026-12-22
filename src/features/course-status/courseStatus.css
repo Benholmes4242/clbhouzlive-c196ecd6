@@ -1,0 +1,24 @@
+/* Brief 247 — Honours Phase 6, from the signed-off courses and clubs mock.
+   Scoped by cs-. The plate, the hero line, the sheet, the next-line card and
+   the Activity plate reuse the golfer status styles (st-); only what the mock
+   adds for courses lives here. A club's figures are white: no brand colour. */
+/* ---- hero line: the muted course name a multi-course club leads with ---- */
+.cs-cn { color:rgba(248,250,252,.62); }
+/* ---- plate beside a course name ---- */
+.cs-name { display:flex; align-items:center; gap:7px; min-width:0; max-width:100%; }
+.cs-name > :first-child { min-width:0; }
+.cs-name[data-flow="inline"] { display:inline-flex; vertical-align:top; }
+.cs-mark { display:inline-flex; align-items:center; flex:none; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* ---- the course card ---- */
+.cs-dlist { margin-top:10px; border-top:1px solid rgba(255,255,255,.08); }
+.cs-dlist > div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:13.5px; min-width:0; }
+.cs-dlist > div > span { color:rgba(248,250,252,.72); min-width:0; }
+.cs-dlist > div > b { font-weight:600; font-variant-numeric:tabular-nums; color:#F8FAFC; flex:none; }
+/* ---- Insights, team only ---- */
+.cs-team { padding:16px 0 4px; min-width:0; }
+.cs-team-eyebrow { display:block; padding:0 16px; font-size:11px; font-weight:700; letter-spacing:.14em; color:rgba(248,250,252,.62); }
+.cs-team .st-nl-fig > b, .cs-team .st-sl[data-you="true"] { color:#F8FAFC; }
+.cs-team .st-you { background:#F8FAFC; }
+.cs-team .hon-btns { margin-top:14px; }
+/* ---- the moment ---- */
+.cs-moment-top { position:relative; }

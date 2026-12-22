@@ -122,6 +122,9 @@ export const HONOUR_NOTIF_TYPE = 'honour_earned';
 /** Brief 227: your own status rows, and a friend reaching Top 1%. Not crown types; they never fold. */
 export const STATUS_NOTIF_TYPES = ['status_earned', 'status_risk'] as const;
 export const FRIEND_STATUS_NOTIF_TYPE = 'friend_status_top1';
+/** Brief 247: a club's course status rows, in the business's own Activity only. They draw the same plate. */
+export const COURSE_STATUS_NOTIF_TYPES = ['course_status_earned', 'course_status_risk'] as const;
+export const isCourseStatusNotifType = (t: string): boolean => (COURSE_STATUS_NOTIF_TYPES as readonly string[]).includes(t);
 /** Brief 235: the yearly-title rows. Titled like status rows; they never fold. */
 export const TITLE_NOTIF_TYPES = ['title_entered', 'title_lead', 'title_lost_lead', 'title_won', 'friend_title_won'] as const;
 export const isTitleNotifType = (t: string): boolean => (TITLE_NOTIF_TYPES as readonly string[]).includes(t);
@@ -163,7 +166,7 @@ export function resolveKind(row: {
       honour: text ? { kind: 'title', tier: 'gold', locked: true, text }
         : t === 'title_lost_lead' ? { kind: 'title', tier: 'gold', locked: true } : { kind: 'title', tier: 'gold' } };
   }
-  if (isStatusNotifType(t)) {
+  if (isStatusNotifType(t) || isCourseStatusNotifType(t)) {
     const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { tier?: unknown; pct?: unknown };
     const tier = d.tier === 'top1' || d.tier === 'top5' || d.tier === 'top10' ? d.tier
       : d.pct === '1%' ? 'top1' : d.pct === '5%' ? 'top5' : 'top10';

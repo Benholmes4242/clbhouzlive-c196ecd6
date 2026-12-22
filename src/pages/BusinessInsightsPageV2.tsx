@@ -31,6 +31,7 @@ import { InsightsPostsSection } from '@/components/business/insights/InsightsPos
 import { InsightsReviewsSection } from '@/components/business/insights/InsightsReviewsSection';
 import { InsightsCourseSection } from '@/components/business/insights/InsightsCourseSection';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
+import { CourseStatusTeam } from '@/features/course-status/CourseStatusTeam';
 import { ManagePageShell } from '@/components/manage/ManagePageShell';
 import { Button } from '@/components/ui/button';
 import { useHideBottomNav } from '@/hooks/useBottomNavVisibility';
@@ -136,6 +137,8 @@ const BusinessInsightsPageV2 = () => {
   return (
     <ManagePageShell title="Insights" subtitle={business.name} belowTitle={rangePicker}>
       <div data-insights-page>
+        {/* Brief 247 §5: rating status, team only. Its own read; refused, failed or empty draws nothing. */}
+        <CourseStatusTeam businessId={business.id} />
         {/* §1 headline + §2 From seen to acted. Nothing until the first read
             settles or if it fails; period switches keep the previous figures. */}
         {funnel && !funnelError && (
