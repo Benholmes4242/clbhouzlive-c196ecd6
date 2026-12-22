@@ -5,13 +5,19 @@ import { cleanup, render } from '@testing-library/react';
 import { profileTabs, defaultProfileTab, resolveProfileTab } from '@/lib/profile/profile98Rules';
 import { creatorTab } from '@/features/creator/profileCreator';
 import { useDeepLinkTabScroll } from '@/hooks/useDeepLinkTabScroll';
+import { ProfileTabSwitcher } from '@/pages/ProfilePageV2';
 
 let addedScrollIntoView = false;
+let savedResizeObserver: typeof window.ResizeObserver | undefined;
 afterEach(() => {
   cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals();
   if (addedScrollIntoView) {
     delete (Element.prototype as Partial<Element>).scrollIntoView;
     addedScrollIntoView = false;
+  }
+  if (savedResizeObserver) {
+    window.ResizeObserver = savedResizeObserver;
+    savedResizeObserver = undefined;
   }
 });
 const cases = [
@@ -61,7 +67,9 @@ it.each([null, 'overview', 'videos'])('pro creator scroll follows the shared def
     addedScrollIntoView = true;
   }
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scroll);
-  vi.stubGlobal('ResizeObserver', class { constructor() { observer(); } observe() {} disconnect() {} });
+  savedResizeObserver = window.ResizeObserver;
+  class ResizeObserverProbe { constructor() { observer(); } observe() {} disconnect() {} }
+  window.ResizeObserver = ResizeObserverProbe;
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(0); return 1; });
   render(React.createElement(ScrollProbe, { tab }));
   if (tab === 'videos') {
@@ -84,4 +92,17 @@ it('creator settled, pro settles as pro: implicit tab becomes Overview', () => {
 it('creator settled, pro settles as non-pro: implicit tab becomes Videos', () => {
   expect(creatorTab(null, true, false, false, true)).toBeNull();
   expect(creatorTab(null, true, false, false, false)).toBe('videos');
+});
+it('pro pending keeps the tab bar rendered, hidden and inert until settled', () => {
+  const tabs = [{ id: 'overview', label: 'Overview' }, { id: 'videos', label: 'Videos' }];
+  const view = render(React.createElement(ProfileTabSwitcher, { tabs, active: 'overview', onChange: () => {}, proTabPending: true }));
+  const bar = view.container.querySelector('nav');
+  expect(bar).not.toBeNull();
+  expect(bar).not.toBeVisible();
+  expect(bar).toHaveAttribute('aria-hidden', 'true');
+  expect(bar).toHaveAttribute('inert');
+  view.rerender(React.createElement(ProfileTabSwitcher, { tabs, active: 'overview', onChange: () => {}, proTabPending: false }));
+  expect(bar).toBeVisible();
+  expect(bar).not.toHaveAttribute('aria-hidden');
+  expect(bar).not.toHaveAttribute('inert');
 });

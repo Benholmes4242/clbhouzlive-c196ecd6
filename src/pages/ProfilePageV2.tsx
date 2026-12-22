@@ -98,7 +98,8 @@ export const ProfileTabSwitcher: React.FC<{
   active: string;
   onChange: (id: string) => void;
   tabBarRef?: React.Ref<HTMLElement | null>;
-}> = ({ tabs, active, onChange, tabBarRef }) => {
+  proTabPending?: boolean;
+}> = ({ tabs, active, onChange, tabBarRef, proTabPending = false }) => {
   const scrolling = tabs.length >= 6;
   React.useEffect(() => {
     if (!scrolling || typeof document === 'undefined') return;
@@ -112,8 +113,12 @@ export const ProfileTabSwitcher: React.FC<{
   }, [active, scrolling]);
   return (
     <nav ref={tabBarRef as React.Ref<HTMLElement>} aria-label="Profile sections" data-pf98-switcher={scrolling ? 'scroll' : 'equal'}
+      aria-hidden={proTabPending || undefined} {...(proTabPending ? { inert: '' } : {})}
       className={`ov48-switcher cp82-switcher pf98-switcher${scrolling ? ' pf98-switcher-scroll' : ''}`}
-      style={scrolling ? { scrollMarginTop: 'var(--chrome-clearance)' } : { gridTemplateColumns: `repeat(${tabs.length},minmax(0,1fr))`, scrollMarginTop: 'var(--chrome-clearance)' }}>
+      style={{
+        ...(scrolling ? { scrollMarginTop: 'var(--chrome-clearance)' } : { gridTemplateColumns: `repeat(${tabs.length},minmax(0,1fr))`, scrollMarginTop: 'var(--chrome-clearance)' }),
+        ...(proTabPending ? { visibility: 'hidden' as const } : {}),
+      }}>
       {tabs.map((tab) => <button key={tab.id} type="button" data-pf98-tab={tab.id} aria-pressed={active === tab.id} onClick={() => onChange(tab.id)}>{tab.label}</button>)}
     </nav>
   );
@@ -1356,7 +1361,7 @@ const ProfilePageV2Content: React.FC = () => {
           ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
           ownerGender={(profile as { gender?: string | null }).gender ?? null}
         /> : <>
-          {!proTabPending && <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} />}
+          <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} proTabPending={proTabPending} />
           <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-0 px-0' : 'pt-4 px-4')}>
             {getCurrentContent()}
           </div>

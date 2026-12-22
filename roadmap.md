@@ -1,9 +1,9 @@
 # Brief 246 — pros open on Overview
 - [x] Shared tab/default rules and creator skeleton use verified pro identity.
 - [x] Three fixture tab bars checked and screenshots inspected; Overview/Videos taps pass.
-- [x] Approved setup-only scroll stand-in and separate pro-read first-paint hold written; no assertion changed.
-- [ ] STOP: brief246.test.ts:64 — "Cannot redefine property: ResizeObserver"; focused 110 passed / 3 failed. Four suite parts held for setup-only approval.
-- [ ] Screenshot refresh unavailable: preinstalled Chromium executable missing; previous three captures retained, not reverified.
+- [x] Approved setup-only scroll stand-in and separate pro-read first-paint hold written; no existing assertion changed.
+- [x] Rulings 2: ResizeObserver saved/assigned/restored locally; pending tab bar stays mounted, hidden and inert. Focused 114/114 passed.
+- [ ] Run four sequential full-suite parts, saving each before the next; report before/after counts. Screenshots not requested this round.
 
 # Brief 245 — approved rulings applied
 - [x] Rulings 1–4: pro order, pro Overviews, separate Top coach hero branch, fixed three-kind Closest next; golfer status gate unchanged.
