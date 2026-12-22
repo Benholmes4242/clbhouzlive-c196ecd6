@@ -9,7 +9,7 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { HonourMedal } from './HonourMedal';
 import { HonourSheet } from './HonourSheet';
 import { useMemberHonours } from './useHonours';
-import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, fillFor, grouped, honourKey, lowerIsBetter, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
+import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, grouped, honourKey, lowerIsBetter, proClosestNext, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
 import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
 import { useMemberTitles } from './useTitles';
@@ -180,7 +180,7 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
     </>;
   } else if (earned.length === 0) {
     state = 'none';
-    const rows = closestNextWithFill(data.honours, 3, fillFor(pro));
+    const rows = pro ? proClosestNext(data.honours, pro) : closestNextWithFill(data.honours);
     body = checklist ? <>
       <p className="hon-none" data-honours-none>None yet. Here is where you stand.</p>
       <div className="hon-next nofirst" data-honours-checklist>{checklist}</div>
@@ -191,8 +191,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
     </>;
   } else {
     state = 'earned';
-    /* Brief 245: a pro's list is filled from their own kinds, placeholders included. */
-    const rows = pro ? closestNextWithFill(data.honours, 3, fillFor(pro)) : closestNext(data.honours);
+    /* Brief 245 ruling: a pro's list is their own three kinds, in their fixed order. */
+    const rows = pro ? proClosestNext(data.honours, pro) : closestNext(data.honours);
     body = <>
       <Grid>{tiles}</Grid>
       {checklist && <div className="hon-next" data-honours-checklist>{checklist}</div>}

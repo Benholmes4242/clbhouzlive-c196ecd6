@@ -287,9 +287,9 @@ describe('Brief 235 §1 the Honours section', () => {
     await waitFor(() => expect(q('[data-title-sheet="top100:gb-i:2027"]')).not.toBeNull());
     expect(h.rpc).toHaveBeenCalledWith('get_title_detail', { p_kind: 'top100', p_scope_key: 'gb-i', p_year: 2027 });
   });
-  it('a pro keeps no Honours section: the existing !proMember rule still guards it', () => {
+  it('a pro keeps their Honours section', () => {
     const tab = readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx', 'utf8');
-    expect(tab).toContain('{showHonours && !proMember && <HonoursSection');
+    expect(tab).toContain('{showHonours && <HonoursSection');
   });
 });
 

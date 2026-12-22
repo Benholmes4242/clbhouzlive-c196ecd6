@@ -12,8 +12,9 @@ export const tierTone = (tier: HonourTier): string => (tier === 'gold' ? MEDAL_G
 /** The not-connected tiles' flat tone. */
 export const LOCKED_TONE = 'rgba(248,250,252,0.28)';
 
-/** The fixed order inside a tier (Brief 225 §3.1). */
+/** The fixed order inside a tier (Brief 225 §3.1); Brief 245 puts the pro kinds first. */
 export const HONOUR_ORDER = [
+  'wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached',
   'course_records', 'crowns', 'course_regular', 'courses_played',
   'top100:global', 'top100:gb-i', 'top100:europe', 'top100:usa',
   'courses_rated', 'hole_photos', 'holes_in_one', 'albatrosses', 'eagles',
@@ -21,14 +22,12 @@ export const HONOUR_ORDER = [
 
 export const honourKey = (row: { kind: string; scope_key?: string | null }): string =>
   row.kind === 'top100' ? `top100:${row.scope_key || 'global'}` : row.kind;
-/** Brief 245: the pro kinds come first within a tier, ahead of HONOUR_ORDER. */
+/** Brief 245: the pro kinds, the first five of HONOUR_ORDER. */
 export const PRO_HONOUR_ORDER = ['wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached'] as const;
 export const isProHonour = (kind: string): boolean => (PRO_HONOUR_ORDER as readonly string[]).includes(kind);
 const orderOf = (row: { kind: string; scope_key?: string | null }): number => {
-  const pro = (PRO_HONOUR_ORDER as readonly string[]).indexOf(row.kind);
-  if (pro >= 0) return pro;
   const at = (HONOUR_ORDER as readonly string[]).indexOf(honourKey(row));
-  return PRO_HONOUR_ORDER.length + (at < 0 ? HONOUR_ORDER.length : at);
+  return at < 0 ? HONOUR_ORDER.length : at;
 };
 /** Brief 245: world_rank is a place, so a smaller figure is the better one. */
 export const lowerIsBetter = (row: { kind: string; lower_is_better?: boolean | null }): boolean => row.lower_is_better === true;
@@ -64,15 +63,27 @@ export function closestNext(rows: HonourRow[], limit = 3): ClosestRow[] {
  *  from the member's own rows at their first threshold. A fill kind the
  *  payload does not carry has no threshold to show, so it is left out. */
 export const CLOSEST_FILL = ['courses_played', 'courses_rated', 'hole_photos'] as const;
-/** Brief 245: a pro's fill. Placeholder rows (value 0) count here and nowhere else. */
-export const TOUR_PRO_FILL = ['wins', 'top10s', 'world_rank'] as const;
-export const TEACHING_PRO_FILL = ['golfers_coached', 'golfers_improved', 'courses_rated'] as const;
 export type ProHonourKind = 'tour_pro' | 'teaching_pro';
-export const fillFor = (pro: ProHonourKind | null | undefined): readonly string[] =>
-  (pro === 'tour_pro' ? TOUR_PRO_FILL : pro === 'teaching_pro' ? TEACHING_PRO_FILL : CLOSEST_FILL);
-export function closestNextWithFill(rows: HonourRow[], limit = 3, fill: readonly string[] = CLOSEST_FILL): ClosestRow[] {
+/** Brief 245 ruling (22 Dec 2026): a pro's Closest next is exactly their three
+ *  kinds in this fixed order, never ranked by closeness and never another honour. */
+export const TOUR_PRO_CLOSEST = ['top10s', 'world_rank', 'wins'] as const;
+export const TEACHING_PRO_CLOSEST = ['golfers_coached', 'golfers_improved', 'courses_rated'] as const;
+/** A kind already at gold is left out; nought rows (placeholders included) go last. */
+export function proClosestNext(rows: HonourRow[], pro: ProHonourKind): ClosestRow[] {
+  const out: ClosestRow[] = [];
+  for (const kind of pro === 'tour_pro' ? TOUR_PRO_CLOSEST : TEACHING_PRO_CLOSEST) {
+    const row = rows.find((r) => r.kind === kind);
+    if (!row || row.tier === 'gold') continue;
+    const nextAt = Number(row.next_at ?? row.bronze);
+    if (!(nextAt > 0)) continue;
+    const value = Number(row.value) || 0;
+    out.push({ row, value, nextAt, nextTier: row.next_tier ?? 'bronze', gap: Math.max(0, lowerIsBetter(row) ? value - nextAt : nextAt - value) });
+  }
+  return [...out.filter((c) => c.value > 0), ...out.filter((c) => !(c.value > 0))];
+}
+export function closestNextWithFill(rows: HonourRow[], limit = 3): ClosestRow[] {
   const out = closestNext(rows, limit);
-  for (const kind of fill) {
+  for (const kind of CLOSEST_FILL) {
     if (out.length >= limit) break;
     if (out.some((c) => c.row.kind === kind)) continue;
     const row = rows.find((r) => r.kind === kind);

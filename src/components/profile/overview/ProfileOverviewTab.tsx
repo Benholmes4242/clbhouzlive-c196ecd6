@@ -54,6 +54,9 @@ interface Props {
   onSetHomeClub: () => void;
   /** Brief 225: golfer profiles only. False while pro status is unknown, and for pros. */
   showHonours?: boolean;
+  /** Brief 245: a teaching pro's own Top coach checklist, and where a pro honour's sheet button goes. */
+  honoursChecklist?: React.ReactNode;
+  onOpenHonourCoaching?: () => void;
   onConnectHandicap?: () => void;
   honourIntent?: HonourTarget | null;
   onHonourIntentConsumed?: () => void;
@@ -91,7 +94,7 @@ export const ProfileOverviewTab: React.FC<Props> = ({
   friendshipUpdating, onFriendAction, onOpenRound, onOpenHandicap, onManageTopTen,
   onAddCourse, initialCourseId, initialCommentId, initialParentCommentId,
   topTenVisibility, shareIdentity, onEditClubs, onSetHomeClub,
-  showHonours = false, onConnectHandicap, honourIntent, onHonourIntentConsumed, titleIntent, onTitleIntentConsumed,
+  showHonours = false, honoursChecklist, onOpenHonourCoaching, onConnectHandicap, honourIntent, onHonourIntentConsumed, titleIntent, onTitleIntentConsumed,
 }) => {
   const { data: connection } = useWhsConnection(userId);
   const { data: trend } = useHandicapTrend(connection?.id);
@@ -171,7 +174,8 @@ export const ProfileOverviewTab: React.FC<Props> = ({
         </div>
       </Section86>}
 
-      {showHonours && !proMember && <HonoursSection userId={userId} isSelf={isSelf} onConnect={onConnectHandicap ?? (() => {})}
+      {showHonours && <HonoursSection userId={userId} isSelf={isSelf} onConnect={onConnectHandicap ?? (() => {})}
+        pro={proMember?.pro_kind ?? null} checklist={honoursChecklist} onOpenCoaching={onOpenHonourCoaching}
         intent={honourIntent} onIntentConsumed={onHonourIntentConsumed}
         titleIntent={titleIntent} onTitleIntentConsumed={onTitleIntentConsumed} />}
 

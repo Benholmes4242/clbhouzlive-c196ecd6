@@ -173,7 +173,7 @@ describe('Brief 227 §3 the hero line', () => {
     expect(page).toContain('const statusShown = isPersonal && !profilePros.isLoading && !proMember && !!profile?.id;');
     expect(page).toContain('status: statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null,');
     expect(page).toContain('const heldStatus = statusHero.status;');
-    expect(page).toMatch(/statusLine=\{heldStatus \? <StatusLine status=\{heldStatus\}[\s\S]{0,260}: undefined\}/);
+    expect(page).toMatch(/statusLine=\{heldStatus \? <StatusLine status=\{heldStatus\}[\s\S]{0,260}: heldCoach \? <TopCoachLine status=\{heldCoach\}[\s\S]{0,260}: undefined\}/);
     expect(page).toContain("analyticsEvents.track('status_line_tap', { own: isSelf, tier: heldStatus.tier })");
     /* The hero never reads status itself, and the business hero never receives the line. */
     expect(read('src/components/profile/hero/ProfileHero.tsx')).not.toMatch(/useMemberStatus|features\/status/);

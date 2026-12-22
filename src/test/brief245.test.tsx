@@ -37,8 +37,8 @@ import { HonoursSection } from '@/features/honours/HonoursSection';
 import { HonourSheet } from '@/features/honours/HonourSheet';
 import { HonourMedal } from '@/features/honours/HonourMedal';
 import {
-  HONOUR_ORDER, PRO_HONOUR_ORDER, TEACHING_PRO_FILL, TOUR_PRO_FILL, closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder,
-  fillFor, proSheetButton, rankBox, rankProgress, sheetSub, showsRarity, thresholdLine, tileLabel,
+  HONOUR_ORDER, PRO_HONOUR_ORDER, TEACHING_PRO_CLOSEST, TOUR_PRO_CLOSEST, closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder,
+  proClosestNext, proSheetButton, rankBox, rankProgress, sheetSub, showsRarity, thresholdLine, tileLabel,
 } from '@/features/honours/honourRules';
 import type { HonourDetail, HonourRow, MemberHonours } from '@/features/honours/honourTypes';
 import { MEDAL_BRONZE, MEDAL_GOLD, MEDAL_SILVER } from '@/lib/tokens/medals';
@@ -144,9 +144,10 @@ describe('Brief 245 §1 glyphs and order', () => {
       'gold:wins', 'gold:courses_played',
       'bronze:wins', 'bronze:top10s', 'bronze:world_rank', 'bronze:golfers_improved', 'bronze:golfers_coached', 'bronze:course_records', 'bronze:courses_rated',
     ]);
-    /* The golfers' order is untouched. */
-    expect(HONOUR_ORDER[0]).toBe('course_records');
-    expect(HONOUR_ORDER).toHaveLength(13);
+    /* Ruling, 22 Dec 2026: the five sit inside HONOUR_ORDER, ahead of the golfers' thirteen in their own order. */
+    expect(HONOUR_ORDER.slice(0, 5)).toEqual([...PRO_HONOUR_ORDER]);
+    expect(HONOUR_ORDER[5]).toBe('course_records');
+    expect(HONOUR_ORDER).toHaveLength(18);
   });
 });
 
@@ -206,31 +207,39 @@ describe('Brief 245 §2 lower is better: the world ranking', () => {
 });
 
 describe('Brief 245 §3 closest next for pros', () => {
-  it('the fill lists: a tour pro, a teaching pro, and a golfer as before', () => {
-    expect([...TOUR_PRO_FILL]).toEqual(['wins', 'top10s', 'world_rank']);
-    expect([...TEACHING_PRO_FILL]).toEqual(['golfers_coached', 'golfers_improved', 'courses_rated']);
-    expect(fillFor('tour_pro')).toBe(TOUR_PRO_FILL);
-    expect(fillFor('teaching_pro')).toBe(TEACHING_PRO_FILL);
-    expect([...fillFor(null)]).toEqual(['courses_played', 'courses_rated', 'hole_photos']);
+  it("a pro's three kinds, in their fixed order; a golfer's fill as before", () => {
+    expect([...TOUR_PRO_CLOSEST]).toEqual(['top10s', 'world_rank', 'wins']);
+    expect([...TEACHING_PRO_CLOSEST]).toEqual(['golfers_coached', 'golfers_improved', 'courses_rated']);
+    expect(closestNextWithFill([row('courses_played', 0, null), row('courses_rated', 0, null), row('hole_photos', 0, null), row('wins', 0, null)]).map((c) => c.row.kind))
+      .toEqual(['courses_played', 'courses_rated', 'hole_photos']);
+  });
+  it('the fixed order is not closeness: no other honour appears, gold is skipped and nought rows go last', () => {
+    /* Mock 1: Top 100 is closer than either, and still is not in a pro's list. */
+    expect(proClosestNext(TOUR, 'tour_pro').map((c) => c.row.kind)).toEqual(['top10s', 'world_rank', 'wins']);
+    /* A nought Top 10s row drops behind the ranking; two nought rows keep the fixed order. */
+    expect(proClosestNext([placeholder('top10s'), row('world_rank', 4284, null), placeholder('wins')], 'tour_pro').map((c) => c.row.kind)).toEqual(['world_rank', 'top10s', 'wins']);
+    /* Gold has nothing next. */
+    expect(proClosestNext([row('top10s', 30, 'gold'), row('world_rank', 250, 'gold'), row('wins', 1, 'bronze')], 'tour_pro').map((c) => c.row.kind)).toEqual(['wins']);
+    expect(proClosestNext([row('golfers_improved', 12, 'silver'), row('courses_rated', 26, 'bronze'), row('golfers_coached', 13, 'bronze'), row('courses_played', 99, 'silver')], 'teaching_pro').map((c) => c.row.kind))
+      .toEqual(['golfers_coached', 'golfers_improved', 'courses_rated']);
+    expect(proClosestNext([row('courses_played', 99, 'silver')], 'teaching_pro')).toEqual([]);
   });
   it('placeholder rows count for the fill only: never a tile, never ranked ahead of a started honour', () => {
     expect(earnedInOrder(TOUR).map((r) => r.kind)).not.toContain('wins');
     expect(closestNext(TOUR).map((c) => c.row.kind)).not.toContain('wins');
-    /* Three started honours fill the list by closeness, so the nought row is not reached. */
-    expect(closestNextWithFill(TOUR, 3, fillFor('tour_pro')).map((c) => c.row.kind)).toEqual(['top100', 'world_rank', 'top10s']);
-    const filled = closestNextWithFill(TOUR.filter((r) => r.kind !== 'top100'), 3, fillFor('tour_pro'));
-    expect(filled.map((c) => c.row.kind)).toEqual(['world_rank', 'top10s', 'wins']);
+    const filled = proClosestNext(TOUR, 'tour_pro');
+    expect(filled.map((c) => c.row.kind)).toEqual(['top10s', 'world_rank', 'wins']);
     expect(closestLine(filled[2])).toBe('0 of 1 · your first win is bronze');
     expect(closestBar(filled[2])).toBe('0%');
     expect(closestLine(closestNext([row('top10s', 3, 'bronze')])[0])).toBe('3 of 10 · 7 to silver');
     expect(closestLine(closestNext([row('wins', 1, 'bronze')])[0])).toBe('1 of 3 · 2 to silver');
   });
   it('a tour pro with honours: tiles, then Closest next filled with Wins at nought', async () => {
-    section(honours(TOUR.filter((r) => r.kind !== 'top100')), { pro: 'tour_pro' });
+    section(honours(TOUR), { pro: 'tour_pro' });
     await waitFor(() => expect(q('[data-honours="earned"]')).not.toBeNull());
-    expect(qa('[data-honour-tile]').map((t) => t.getAttribute('data-honour-tile'))).toEqual(['world_rank', 'top10s']);
-    expect(text('[data-honours-count]')).toBe('2 earned');
-    expect(qa('[data-honour-closest]').map((r) => r.getAttribute('data-honour-closest'))).toEqual(['world_rank', 'top10s', 'wins']);
+    expect(qa('[data-honour-tile]').map((t) => t.getAttribute('data-honour-tile'))).toEqual(['world_rank', 'top10s', 'top100:gb-i']);
+    expect(text('[data-honours-count]')).toBe('3 earned');
+    expect(qa('[data-honour-closest]').map((r) => r.getAttribute('data-honour-closest'))).toEqual(['top10s', 'world_rank', 'wins']);
     expect(q('[data-honour-closest="wins"] .hon-nline')!.textContent).toBe('0 of 1 · your first win is bronze');
     expect(q('[data-honour-closest="world_rank"] .hon-nline')!.textContent).toBe('Best 667 · gold is inside 300');
     expect((q('[data-honour-closest="world_rank"] .hon-bar > i') as HTMLElement).style.width).toBe('45%');
@@ -241,8 +250,8 @@ describe('Brief 245 §3 closest next for pros', () => {
     section(honours([row('top10s', 1, null), row('world_rank', 4284, null), placeholder('wins')]), { pro: 'tour_pro' });
     await waitFor(() => expect(q('[data-honours="none"]')).not.toBeNull());
     expect(text('[data-honours-none]')).toBe('None yet. These are the closest.');
-    expect(qa('[data-honour-closest]').map((r) => r.querySelector('.hon-nline')!.textContent).sort()).toEqual([
-      '0 of 1 · your first win is bronze', '1 of 3 · 2 to bronze', 'Best 4,284 · bronze is inside 2,000',
+    expect(qa('[data-honour-closest]').map((r) => r.querySelector('.hon-nline')!.textContent)).toEqual([
+      '1 of 3 · 2 to bronze', 'Best 4,284 · bronze is inside 2,000', '0 of 1 · your first win is bronze',
     ]);
     expect(q('[data-honours-count]')).toBeNull();
   });
@@ -518,7 +527,7 @@ describe('Brief 245 §7 the Top coach checklist', () => {
     expect(order).toEqual(['honoursGrid', 'honoursChecklist', 'honoursClosest']);
     expect(q('[data-honours-checklist]')!.className).toBe('hon-next');
     expect(qa('[data-honour-closest]').map((r) => r.querySelector('.hon-nline')!.textContent)).toEqual([
-      '13 of 15 · 2 to silver', '26 of 50 · 24 to silver', '12 of 25 · 13 to gold',
+      '13 of 15 · 2 to silver', '12 of 25 · 13 to gold', '26 of 50 · 24 to silver',
     ]);
   });
   it('nothing earned: "None yet. Here is where you stand." above the checklist, then Closest next with its heading (mock 6)', async () => {

@@ -211,7 +211,7 @@ describe('Brief 225 §3.1 tile order, labels and taps', () => {
     ]);
   });
   it('the fixed order is the one in the brief', () => {
-    expect([...HONOUR_ORDER]).toEqual(['course_records', 'crowns', 'course_regular', 'courses_played', 'top100:global', 'top100:gb-i', 'top100:europe', 'top100:usa', 'courses_rated', 'hole_photos', 'holes_in_one', 'albatrosses', 'eagles']);
+    expect([...HONOUR_ORDER]).toEqual(['wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached', 'course_records', 'crowns', 'course_regular', 'courses_played', 'top100:global', 'top100:gb-i', 'top100:europe', 'top100:usa', 'courses_rated', 'hole_photos', 'holes_in_one', 'albatrosses', 'eagles']);
   });
   it("a tile shows the server's label and value at medal 60, and a tap opens its sheet", async () => {
     h.answers.get_honour_detail = detail();
@@ -588,10 +588,10 @@ describe('Brief 225 §4.7 the deep link', () => {
     const page = readFileSync('src/pages/ProfilePageV2.tsx', 'utf8');
     expect(page).toContain("parseHonourParam(searchParams.get('honour'))");
     expect(page).toContain("searchParams.get('honours') !== '1'");
-    expect(page).toContain('showHonours={isPersonal && !profilePros.isLoading && !proMember}');
+    expect(page).toContain('showHonours={isPersonal && !profilePros.isLoading}');
     expect(page).toContain("onConnectHandicap={() => navigate('/manage/handicap')}");
     const tab = readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx', 'utf8');
-    expect(tab).toContain('{showHonours && !proMember && <HonoursSection');
+    expect(tab).toContain('{showHonours && <HonoursSection');
     expect(tab.indexOf('testId="form-friends"')).toBeLessThan(tab.indexOf('<HonoursSection'));
     expect(tab.indexOf('<HonoursSection')).toBeLessThan(tab.indexOf('<ProfileTopTenRail'));
     expect(readFileSync('src/components/profile/handicap/whs/sections/NotConnectedSection.tsx', 'utf8')).toContain("navigate('/manage/handicap')");

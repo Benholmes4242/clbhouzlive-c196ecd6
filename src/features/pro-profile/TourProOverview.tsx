@@ -1,7 +1,7 @@
 /** Brief 114 Overview owns analytical sections, not the Tour result list.
  * Page-collected reads fail closed. Existing collection/Ask controllers retain
  * all editing, gates and deep links; completion remains above result sections. */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Head86,Section86,Shell87 } from '@/components/courses/course-detail/about/lower86Bits';
 import { profileTitles } from '@/components/profile/sections/profileSectionTitles';
 import { ProOwnerSections } from './ProOwnerSections';
@@ -15,7 +15,7 @@ import { ProfileTopTenRail, type TopTenShareIdentity } from '@/components/profil
 import './tour-pro114.css';
 /** Brief 156: the rail sits after results, before bag/partners/Ask — the golfer position. */
 export type TourProTopTen={onManage?:()=>void;onAddCourse?:()=>void;initialCourseId?:string|null;initialCommentId?:string|null;initialParentCommentId?:string|null;topTenVisibility?:string|null;ownerName?:string|null;shareIdentity?:TopTenShareIdentity};
-export function TourProOverview({state,pro,name,owner,viewerId,onSeeAllResults,topTen}:{state:TourPro114State;pro:ProMember;name:string;owner:boolean;viewerId?:string;onSeeAllResults:()=>void;topTen?:TourProTopTen}){
+export function TourProOverview({state,pro,name,owner,viewerId,onSeeAllResults,topTen,honours}:{state:TourPro114State;pro:ProMember;name:string;owner:boolean;viewerId?:string;onSeeAllResults:()=>void;topTen?:TourProTopTen;/** Brief 245: the page's honours block, after This week and before the results. */honours?:ReactNode}){
  const first=name.trim().split(/\s+/)[0]||name;
  const [detail,setDetail]=useState<ProEvent|null>(null);
  const season=seasonRows114(state.rows,state.year),cuts=season.filter(e=>!['MC','WD','DQ'].includes(e.finish?.toUpperCase()??'')).length;
@@ -23,6 +23,7 @@ export function TourProOverview({state,pro,name,owner,viewerId,onSeeAllResults,t
  const last10=sortedEvents(state.allRows.filter(e=>e.finish!=null)).slice(0,10);
  const resultContent=<>
  {state.gate.visible&&state.linked&&state.live.isSuccess&&!state.live.isError&&state.live.data&&<LinkedLiveCard data={state.live.data} playerId={state.playerId} name={name} tour={pro.pro_tour??'Tour'} owner={owner} first={first}/>}
+ {honours}
  {state.gate.visible&&state.linked&&state.stats.isSuccess&&!state.stats.isError&&<HowProPlays data={state.stats.data} owner={owner} first={first}/>}
  {state.resultsPending?<><Shell87 testId="pro-ranking" card={180}/><Shell87 testId="pro-form" card={150}/></>:state.gate.visible&&<>
  {ranks&&<Section86 testId="pro-ranking"><div data-tp114-ranking><Head86 kicker={`${state.year} SEASON`} title={profileTitles.proRanking114(ranks.movement,state.year,ranks.january)}/><div className="tp114-card"><svg className="tp114-chart" viewBox="0 0 330 120" aria-label="World ranking across the season" role="img">{[14,59,104].map(y=><line key={y} className="grid" x1={0} x2={330} y1={y} y2={y}/>)}<path className="line" d={ranks.points.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ')}/><circle className="start" cx={ranks.points[0].x} cy={ranks.points[0].y} r={3.5}/><text className="start-label" x={ranks.points[0].x} y={ranks.points[0].y+16}>#{ranks.start}</text><circle className="best" cx={ranks.best.x} cy={ranks.best.y} r={4}/><text className="best-label" x={ranks.best.x} y={ranks.best.y-9} textAnchor="middle">#{ranks.best.rank}</text>{ranks.points.slice(-1).map(p=><g key="end"><circle className="end" cx={p.x} cy={p.y} r={4}/><text x={p.x} y={p.y+17} textAnchor="end">#{p.rank}</text></g>)}</svg><div className="tp114-axis">{['Jan','Apr','Jul','Oct','Dec'].map(m=><span key={m}>{m}</span>)}</div><div className="tp114-caps"><div><b>#{ranks.start}</b><span>{ranks.january?'Start':'1 Jan'}</span></div><div><b className="tp114-up">#{ranks.best.rank}</b><span>{ranks.careerHigh?'Career high':'Best this year'}</span></div><div><b>#{ranks.end}</b><span>{ranks.january?'End':'Now'}</span></div></div><p className="tp114-foot">{profileTitles.proRankingFoot114(owner,first,ranks.careerHigh,ranks.best.event?.event_name??null,ranks.january?state.year:null)}</p></div></div></Section86>}

@@ -139,6 +139,14 @@ import { StatusLine } from '@/features/status/StatusLine';
 import { StatusSheet } from '@/features/status/StatusSheet';
 import { STATUS_NEXT_LINK, holdsTier } from '@/features/status/statusRules';
 import { afterSheetHistorySettled } from '@/components/ui/sheetHistory';
+import { HonoursSection } from '@/features/honours/HonoursSection';
+import { useCoachStatus, coachStatusKey } from '@/features/top-coach/useCoachStatus';
+import { useCoachHeroLine } from '@/features/top-coach/useCoachHeroLine';
+import { TOP_COACH_KIND, holdsTopCoach, showsChecklist } from '@/features/top-coach/topCoachRules';
+import { TopCoachLine } from '@/features/top-coach/TopCoachLine';
+import { TopCoachCard } from '@/features/top-coach/TopCoachCard';
+import { TopCoachChecklist } from '@/features/top-coach/TopCoachChecklist';
+import { TopCoachAddGolfer } from '@/features/top-coach/TopCoachAddGolfer';
 import { defaultProfileTab, profileTabs, resolveProfileTab } from '@/lib/profile/profile98Rules';
 import { getPrimaryScrollElement } from '@/lib/getScrollParent';
 import '@/components/profile/overview/profile98.css';
@@ -267,6 +275,9 @@ const ProfilePageV2Content: React.FC = () => {
   const profilePros = useProMembers(getProfileType(profile?.user_type).isPersonal ? [profileUserId] : []);
   const proMember = profileUserId ? profilePros.members.get(profileUserId) : undefined;
   const isTourPro = proMember?.pro_kind === 'tour_pro';
+  // Brief 245: Top coach is a verified teaching pro's only; the read never runs for anyone else.
+  const isTeachingPro = proMember?.pro_kind === 'teaching_pro';
+  const coachStatus = useCoachStatus(profileUserId, isTeachingPro);
   // Pending requests are private; never read another member's request.
   const ownProRequest = useQuery({
     queryKey: ['profile-pro-pending', profileUserId], enabled: isSelf && !!profileUserId,
@@ -346,7 +357,10 @@ const ProfilePageV2Content: React.FC = () => {
   }, [searchParams, setSearchParams]);
   // Brief 225: `?honour={kind}` or `?honour=top100:{scope}` opens that honour's sheet on the
   // Overview (the section consumes it); `?honours=1` scrolls to the section, like coaching above.
-  const honourIntent = useMemo(() => parseHonourParam(searchParams.get('honour')), [searchParams]);
+  // Brief 245: `?honour=top_coach` opens the Top coach card instead, so the section never sees it.
+  const honourLink = useMemo(() => parseHonourParam(searchParams.get('honour')), [searchParams]);
+  const coachCardIntent = honourLink?.kind === TOP_COACH_KIND;
+  const honourIntent = coachCardIntent ? null : honourLink;
   const consumeHonourIntent = useCallback(() => {
     const next = new URLSearchParams(searchParams); next.delete('honour');
     setSearchParams(next, { replace: true });
@@ -472,13 +486,16 @@ const ProfilePageV2Content: React.FC = () => {
   const statusShown = isPersonal && !profilePros.isLoading && !proMember && !!profile?.id;
   const statusHero = useStatusHeroReady({
     userId: profileUserId, profileReady,
-    eligibilityReady: !isPersonal || !profilePros.isLoading,
+    /* Brief 245: a teaching pro's hero also waits for the Top coach read, inside the same 800ms. */
+    eligibilityReady: (!isPersonal || !profilePros.isLoading) && (!isTeachingPro || (coachStatus.isFetched && !coachStatus.isFetching)),
     eligible: statusShown,
     statusSettled: memberStatus.isFetched && !memberStatus.isFetching,
     status: statusShown && holdsTier(memberStatus.data) ? memberStatus.data : null,
   });
   const heroReady = profileReady && statusHero.ready;
   const heldStatus = statusHero.status;
+  // Brief 245: the Top coach line takes the same slot and the same first-paint freeze; never beside a held golfer status.
+  const heldCoach = useCoachHeroLine(profileUserId, heroReady, !heldStatus && isTeachingPro && holdsTopCoach(coachStatus.data) ? coachStatus.data : null);
   useIslandBackName(personalRoot && heroReady ? displayName : null, heroNameRef);
   useDeepLinkTabScroll(tabBarRef, initialTab, heroReady, !statusScrollOwnsArrival.current && !(initialTab === 'handicap' && !isSelf),
     mountTabParam.current, defaultProfileTab({ isCreator, isTourPro }));
@@ -492,6 +509,18 @@ const ProfilePageV2Content: React.FC = () => {
     return () => ro.disconnect();
   }, [profile?.bio, bioExpanded, heroReady]);
   const [statusSheetOpen, setStatusSheetOpen] = useState(false);
+  const [coachCardOpen, setCoachCardOpen] = useState(false);
+  const [coachAddGolferOpen, setCoachAddGolferOpen] = useState(false);
+  const openCoachingResults = useCallback(() => { setActiveSection('overview'); setSearchParams({ tab: 'overview', coaching: '1' }, { replace: true }); }, [setSearchParams]);
+  // `?honour=top_coach` (the Activity row) opens the card on your own profile once the read has answered.
+  useEffect(() => {
+    if (!coachCardIntent || !profile?.id || profilePros.isLoading) return;
+    if (isSelf && isTeachingPro) {
+      if (!coachStatus.isFetched) return;
+      if (holdsTopCoach(coachStatus.data)) setCoachCardOpen(true);
+    }
+    consumeHonourIntent();
+  }, [coachCardIntent, profile?.id, profilePros.isLoading, isSelf, isTeachingPro, coachStatus.isFetched, coachStatus.data, consumeHonourIntent]);
   // `?status=next` on your own profile opens the Handicap tab scrolled to Your next line.
   useEffect(() => {
     if (searchParams.get('status') !== 'next' || authLoading || !profile?.id) return;
@@ -1008,7 +1037,13 @@ const ProfilePageV2Content: React.FC = () => {
     if (chosenCreatorTab === null) return <CreatorContentSkeleton />;
     switch (urlTab === 'videos' ? 'videos' : activeSection) {
       case 'overview':
-        if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }} topTen={{
+        if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }}
+          honours={profile?.id ? <HonoursSection userId={profile.id} isSelf={isSelf} onConnect={() => {}} pro="tour_pro"
+            intent={isSelf ? honourIntent : null} onIntentConsumed={consumeHonourIntent}
+            titleIntent={titleIntent} onTitleIntentConsumed={consumeTitleIntent}
+            onOpenResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }}
+            onOpenRanking={() => { setActiveSection('overview'); setSearchParams({ tab: 'overview', pro_rank: '1' }, { replace: true }); }} /> : undefined}
+          topTen={{
           onManage: isSelf ? () => { setTopTenTab('manage'); setShowTopTenModal(true); } : undefined,
           onAddCourse: isSelf ? () => { setTopTenTab('add'); setShowTopTenModal(true); } : undefined,
           initialCourseId: deepLinkTopTen.current?.courseId ?? null,
@@ -1056,7 +1091,10 @@ const ProfilePageV2Content: React.FC = () => {
           } : undefined}
           onEditClubs={() => navigate(editRoute)}
           onSetHomeClub={() => openHomeClubPicker({ keyboardSearch: true, appearance: 'editProfile' })}
-          showHonours={isPersonal && !profilePros.isLoading && !proMember}
+          showHonours={isPersonal && !profilePros.isLoading}
+          honoursChecklist={isSelf && isTeachingPro && showsChecklist(coachStatus.data)
+            ? <TopCoachChecklist status={coachStatus.data} onAddGolfer={() => setCoachAddGolferOpen(true)} /> : undefined}
+          onOpenHonourCoaching={openCoachingResults}
           onConnectHandicap={() => navigate('/manage/handicap')}
           honourIntent={isSelf ? honourIntent : null}
           onHonourIntentConsumed={consumeHonourIntent}
@@ -1185,6 +1223,9 @@ const ProfilePageV2Content: React.FC = () => {
             statusLine={heldStatus ? <StatusLine status={heldStatus} onOpen={() => {
               void analyticsEvents.track('status_line_tap', { own: isSelf, tier: heldStatus.tier });
               setStatusSheetOpen(true);
+            }} /> : heldCoach ? <TopCoachLine status={heldCoach} onOpen={() => {
+              void analyticsEvents.track('top_coach_line_tap', { own: isSelf });
+              setCoachCardOpen(true);
             }} /> : undefined}
             bio={isPrivateAndLocked ? null : profile.bio || null}
             bioRef={bioRef}
@@ -1440,6 +1481,18 @@ const ProfilePageV2Content: React.FC = () => {
             setStatusSheetOpen(false);
             afterSheetHistorySettled(() => navigate(STATUS_NEXT_LINK));
           }} />
+      )}
+      {/* Brief 245: the Top coach card, from the hero line or the Activity row; and the checklist's add-a-golfer flow. */}
+      {coachCardOpen && profile && holdsTopCoach(coachStatus.data ?? heldCoach) && (
+        <TopCoachCard status={(coachStatus.data ?? heldCoach)!} own={isSelf && (coachStatus.data ?? heldCoach)!.own !== false}
+          firstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
+          onClose={() => setCoachCardOpen(false)} onSeeResults={openCoachingResults} />
+      )}
+      {coachAddGolferOpen && isSelf && profile && (
+        <TopCoachAddGolfer coachUserId={profile.id} onClose={() => {
+          setCoachAddGolferOpen(false);
+          void queryClient.invalidateQueries({ queryKey: coachStatusKey(profile.id) });
+        }} />
       )}
     </PageRoot>
   );
