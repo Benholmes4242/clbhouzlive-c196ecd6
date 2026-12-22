@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { normalizeError } from '../_shared/normalize-error.ts';
 
 import { corsFor } from '../_shared/cors.ts';
+import { requireAdmin } from '../_shared/callerAuth.ts';
 interface CountryFlag {
   code: string;
   name: string;
@@ -14,6 +15,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Brief 243: full admins only, before any GitHub request, R2 upload or write.
+  const adminCaller = await requireAdmin(req, corsHeaders);
+  if (adminCaller instanceof Response) return adminCaller;
 
   try {
     const supabaseClient = createClient(
