@@ -3144,6 +3144,40 @@ export type Database = {
           },
         ]
       }
+      coach_status: {
+        Row: {
+          average_change: number | null
+          held_quarter: string | null
+          held_since: string | null
+          improved: number
+          measured: number
+          meets: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          average_change?: number | null
+          held_quarter?: string | null
+          held_since?: string | null
+          improved?: number
+          measured?: number
+          meets?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          average_change?: number | null
+          held_quarter?: string | null
+          held_since?: string | null
+          improved?: number
+          measured?: number
+          meets?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       coaches: {
         Row: {
           academy: string | null
@@ -25441,6 +25475,7 @@ export type Database = {
         Args: { p_business_id?: string; p_coach_user_id?: string }
         Returns: Json
       }
+      get_coach_status: { Args: { p_user_id: string }; Returns: Json }
       get_competition_boards: {
         Args: {
           p_limit?: number
@@ -30375,6 +30410,18 @@ export type Database = {
         Args: { p_kind: string; p_scope: string }
         Returns: string
       }
+      honour_low_next_at: {
+        Args: { p_b: number; p_g: number; p_s: number; p_value: number }
+        Returns: number
+      }
+      honour_low_next_tier: {
+        Args: { p_b: number; p_g: number; p_s: number; p_value: number }
+        Returns: string
+      }
+      honour_low_tier: {
+        Args: { p_b: number; p_g: number; p_s: number; p_value: number }
+        Returns: string
+      }
       honour_tier_rank: { Args: { p_tier: string }; Returns: number }
       honour_unit: { Args: { p_kind: string; p_n: number }; Returns: string }
       honour_visible: {
@@ -31429,6 +31476,7 @@ export type Database = {
         }[]
       }
       run_titles: { Args: Record<PropertyKey, never>; Returns: string }
+      run_top_coach: { Args: Record<PropertyKey, never>; Returns: string }
       run_welcome_dms: { Args: { p_limit?: number }; Returns: Json }
       save_checked_poster: {
         Args: { p_media_id: string; p_poster_url?: string }
@@ -32404,6 +32452,7 @@ export type Database = {
         Returns: boolean
       }
       toggle_pro_score_watch: { Args: { p_pro_id: string }; Returns: boolean }
+      top_coach_quarter_label: { Args: { p_q: string }; Returns: string }
       top_ten_block_json: {
         Args: { p_owner: string; p_viewer: string }
         Returns: Json
