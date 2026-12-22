@@ -3,10 +3,8 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { AlertCircle } from 'lucide-react';
-import { ProLabel } from '@/features/pro-verification/ProLabel';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeWagrError, wagrError, type WagrLookup } from './wagrSettingsRules';
-import { invalidateAmateurMembers } from './amateurMembersCache';
 import './wagr-settings.css';
 import '@/features/edit-profile/edit-profile-167.css';
 import '@/components/settings/settings-169.css';
@@ -42,7 +40,6 @@ export function WagrLinkSheet({ userId, open, onClose }: { userId: string; open:
     try {
       const result = await supabase.functions.invoke('wagr-link', { body: { action: 'request', input: input.trim() } });
       if (result.error || result.data?.error) { setError(await invokeWagrError(result.error, result.data)); return; }
-      invalidateAmateurMembers();
       await cache.invalidateQueries({ queryKey: ['wagr-link', userId] });
       onClose();
     } catch { setError(wagrError()); } finally { setSaving(false); }
@@ -69,7 +66,7 @@ export function WagrLinkSheet({ userId, open, onClose }: { userId: string; open:
     <div className="ep7-sbody">
       <label className="ep7-tile ep7-fld"><span className="ep7-lab">Your WAGR profile</span><span className="ep7-in"><input value={input} onChange={event => { setFound(null); setError(''); setInput(event.target.value); }} placeholder="wagr.com/player/your-name-12345" autoCorrect="off" autoCapitalize="none" spellCheck={false} inputMode="url" disabled={saving} /></span></label>
       {error ? <p className="ep7-note" data-kind="bad" role="alert"><AlertCircle size={15} aria-hidden="true" /><span>{error}</span></p> : <>
-        {found && <div className="ep7-tile s9-found" data-testid="wagr-found"><ProLabel size="large" kind="am" /><span className="s9-found-lb"><b>{found.profile.name}</b><small>{found.profile.country}{found.profile.country ? ' · ' : ''}{found.profile.rank == null ? 'not currently ranked' : `world amateur rank ${found.profile.rank.toLocaleString('en-GB')}`}</small></span></div>}
+        {found && <div className="ep7-tile s9-found" data-testid="wagr-found"><span className="s9-found-lb"><b>{found.profile.name}</b><small>{found.profile.country}{found.profile.country ? ' · ' : ''}{found.profile.rank == null ? 'not currently ranked' : `world amateur rank ${found.profile.rank.toLocaleString('en-GB')}`}</small></span></div>}
         <p className="ep7-note">We check it's really you before anything shows on your profile. You'll get a notification when it's done.</p>
       </>}
       <button type="button" className="ep7-wbtn s9-btn" disabled={!ready || saving} onClick={send}>Send for checking</button>

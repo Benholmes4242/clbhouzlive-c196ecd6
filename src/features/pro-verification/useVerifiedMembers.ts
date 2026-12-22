@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cachedVerifiedMember, readVerifiedMembers, subscribeVerifiedMembers } from './verifiedMembersCache';
 
-/** Brief 40: same lifecycle as useAmateurMembers; failed reads settle
+/** Brief 40: same lifecycle as useProMembers; failed reads settle
  * without identity rather than throwing into the member-name UI. */
 export function useVerifiedMembers(userIds: readonly (string | null | undefined)[]) {
   const key = JSON.stringify([...new Set(userIds.filter((id): id is string => !!id))].sort());

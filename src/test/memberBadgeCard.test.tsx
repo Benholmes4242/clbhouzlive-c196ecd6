@@ -86,21 +86,6 @@ describe('member badge card variants', () => {
     expect(card()?.querySelector('[data-mbc-facts]')).toBeNull();
     expect(card()?.querySelector('.mbc-title')?.textContent).toBe('Tour professional');
   });
-  it('amateur: title, name only, body, rank and green improvement', async () => {
-    const year = new Date().getFullYear();
-    h.rpc = { amateur_results_visible: true };
-    h.tables = { amateur_rank_summary: { data: { rank: 412 } }, amateur_rank_history: { data: [{ id: 1, week: year * 100 + 2, rank: 450 }] } };
-    mount(<ProLabel kind="am" userId="ellie" name="golfingwithellie" />);
-    fireEvent.click(screen.getByRole('button', { name: 'AM, what this means' }));
-    expect(card()?.querySelector('.mbc-title')?.textContent).toBe('Elite amateur');
-    expect(card()?.querySelector('.mbc-who')?.textContent).toBe('golfingwithellie');
-    expect(card()?.querySelector('.mbc-body')?.textContent).toBe('Ranked on the World Amateur Golf Ranking, the official list for the top amateurs in the game. Their ranking and results come straight from WAGR.');
-    await waitFor(() => expect(card()?.querySelectorAll('.mbc-fact b')).toHaveLength(2));
-    const move = card()!.querySelectorAll('.mbc-fact b')[1] as HTMLElement;
-    expect(move.textContent).toBe('▲ 38');
-    expect(move.style.color).toBe('rgb(52, 215, 127)');
-    expect(card()?.querySelector('[data-mbc-profile]')?.textContent).toBe('Open their profile ›');
-  });
 });
 
 describe('member badge figure rules', () => {

@@ -131,16 +131,16 @@ describe('Brief 241 item 1: the plate beside a name', () => {
       expect(container.textContent).toBe(`Sam Golfer${pct}`);
       expect(container.querySelector('.pro-label')).toBeNull();
     });
-    it(`${title}: AM shows without a plate, and PRO shows without a plate`, async () => {
+    it(`${title}: a WAGR link shows the plate and no AM, and PRO shows without a plate`, async () => {
       h.tiers.set('am', 'top1'); h.tiers.set('pro', 'top1'); h.ams.add('am'); h.pros.add('pro');
       const { container } = render(<>{['am', 'pro'].map(id => <div key={id} data-id={id}><Comp userId={id}>Name</Comp></div>)}</>);
       const cell = (id: string) => container.querySelector(`[data-id="${id}"]`)!;
-      await waitFor(() => expect(cell('am').querySelector('.pro-label')).not.toBeNull());
+      await waitFor(() => expect(plate(cell('am'))).not.toBeNull());
       await waitFor(() => expect(cell('pro').querySelector('.pro-label')).not.toBeNull());
       await settle();
-      expect(cell('am').querySelector('.pro-label')!.getAttribute('data-kind')).toBe('am');
+      expect(cell('am').querySelector('.pro-label')).toBeNull();
       expect(cell('pro').querySelector('.pro-label')!.getAttribute('data-kind')).toBe('pro');
-      expect(plate(cell('am'))).toBeNull();
+      expect(plate(cell('am'))!.getAttribute('data-status-mark')).toBe('top1');
       expect(plate(cell('pro'))).toBeNull();
     });
     it(`${title}: the verified tick and the plate show together, tick first`, async () => {

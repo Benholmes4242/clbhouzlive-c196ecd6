@@ -68,9 +68,9 @@ describe('Brief 53 verification contract', () => {
     it.each(['pro', 'am', 'verified', 'none'])(`${surface}: %s precedence`, kind => {
       if (kind === 'pro') h.pros.add('id'); if (kind === 'am') h.ams.add('id'); if (kind !== 'none') h.verified.add('id');
       const { container } = mount(<Comp userId="id">Account</Comp>);
-      expect(container.querySelectorAll('.pro-label')).toHaveLength(kind === 'pro' || kind === 'am' ? 1 : 0);
-      expect(screen.queryAllByRole('img', { name: 'Verified' })).toHaveLength(kind === 'verified' ? 1 : 0);
-      if (kind === 'pro' || kind === 'am') expect(container.querySelector('.pro-label')?.getAttribute('data-kind')).toBe(kind);
+      expect(container.querySelectorAll('.pro-label')).toHaveLength(kind === 'pro' ? 1 : 0);
+      expect(screen.queryAllByRole('img', { name: 'Verified' })).toHaveLength(kind === 'verified' || kind === 'am' ? 1 : 0);
+      if (kind === 'pro') expect(container.querySelector('.pro-label')?.getAttribute('data-kind')).toBe(kind);
     });
   }
   for (const surface of ['ConversationRow', 'ThreadV2Page']) {
@@ -78,8 +78,8 @@ describe('Brief 53 verification contract', () => {
       if (kind === 'pro') h.pros.add('id'); if (kind === 'am') h.ams.add('id'); if (kind === 'verified') h.verified.add('id');
       const c = conversation('id', kind.includes('business') ? 'business' : 'personal', kind !== 'unverified-business'); h.conversation = c;
       const { container } = mount(surface === 'ConversationRow' ? <ConversationRow conversation={c} /> : <ThreadV2Page />);
-      expect(container.querySelectorAll('.pro-label')).toHaveLength(kind === 'pro' || kind === 'am' ? 1 : 0);
-      expect(screen.queryAllByRole('img', { name: 'Verified' })).toHaveLength(kind === 'verified' || kind === 'business' ? 1 : 0);
+      expect(container.querySelectorAll('.pro-label')).toHaveLength(kind === 'pro' ? 1 : 0);
+      expect(screen.queryAllByRole('img', { name: 'Verified' })).toHaveLength(kind === 'verified' || kind === 'business' || kind === 'am' ? 1 : 0);
     });
   }
   it('search verified club has a tick', async () => {

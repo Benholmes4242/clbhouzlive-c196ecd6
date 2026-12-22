@@ -11,22 +11,22 @@ import { badgeCardCopy, badgeProfileButton, type BadgeKind } from './memberBadge
 import { useMemberBadgeFacts } from './useMemberBadgeFacts';
 import './member-badge.css';
 
-export function MemberBadgeCard({ userId, name, labelKind, anchorRef, onClose, hideProfileButton }: {
-  userId: string; name: string; labelKind: 'pro' | 'am';
+export function MemberBadgeCard({ userId, name, anchorRef, onClose, hideProfileButton }: {
+  userId: string; name: string;
   anchorRef: React.RefObject<HTMLElement | null>; onClose: () => void; hideProfileButton?: boolean;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { members } = useProMembers(labelKind === 'pro' ? [userId] : []);
+  const { members } = useProMembers([userId]);
   const pro = members.get(userId) ?? null;
-  const kind: BadgeKind | null = labelKind === 'am' ? 'amateur' : pro ? pro.pro_kind : null;
+  const kind: BadgeKind | null = pro ? pro.pro_kind : null;
   const facts = useMemberBadgeFacts(userId, kind);
   const copy = kind ? badgeCardCopy(kind, name, { club: pro?.pro_club, tour: pro?.pro_tour }) : null;
   const onOwnPage = hideProfileButton || location.pathname === `/profile/${userId}`;
   const shown = facts.isSuccess ? facts.data : [];
-  return <GlanceShell onClose={onClose} anchorRef={anchorRef} label={copy?.title ?? (labelKind === 'am' ? 'AM' : 'PRO')} placement="anchored">
+  return <GlanceShell onClose={onClose} anchorRef={anchorRef} label={copy?.title ?? 'PRO'} placement="anchored">
     <div className="member-badge-card" data-member-badge-card={kind ?? 'pending'}>
-      <div className="mbc-kicker"><ProLabel size="large" kind={labelKind} /><span>Verified by clbhouz</span></div>
+      <div className="mbc-kicker"><ProLabel size="large" /><span>Verified by clbhouz</span></div>
       {copy ? <>
         <div className="mbc-title">{copy.title}</div>
         <div className="mbc-who">{copy.who}</div>

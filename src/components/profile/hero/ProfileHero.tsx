@@ -2,7 +2,6 @@
 import React from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
 import type { ProMember } from '@/features/pro-verification/proMembersCache';
-import { useAmateurMembers } from '@/features/amateur-ranking/useAmateurMembers';
 import { useAmateurSummary, useAmateurHistory } from '@/features/amateur-ranking/useAmateurRanking';
 import { rankingMovement } from '@/features/amateur-ranking/rankingTabRules';
 import { proKindLabel } from '@/features/pro-verification/proRules';
@@ -130,7 +129,6 @@ export const ProfileHero: React.FC<Props> = ({
   const viewerChip = useHandicapChipState(!isSelf && viewerUserId ? viewerUserId : undefined);
   const { data: percentile } = useHandicapPercentile(isSelf ? userId : undefined);
   const roundsQ = useProfileRounds(userId);
-  const { members: amateurs } = useAmateurMembers([userId]);
   const amateurSummary = useAmateurSummary(userId, !proMember);
   const amateurHistory = useAmateurHistory(userId, !proMember && amateurSummary.isSuccess && !!amateurSummary.data);
   const amateurRank = !proMember && amateurSummary.isSuccess ? amateurSummary.data?.rank : null;
@@ -212,7 +210,7 @@ export const ProfileHero: React.FC<Props> = ({
   return (
     <div className="pf98" data-hero-wrap="">
       <ProfileCoverBand coverUrl={cover} onAvatarTap={onAvatarTap} displayName={displayName} nameRef={nameRef}
-        isCreator={isCreator} isPro={!!proMember} isAmateur={amateurs.has(userId)} badgeUserId={userId}
+        isCreator={isCreator} isPro={!!proMember} badgeUserId={userId}
         subline={kickerNode}
         socialLine={socialLine} statusLine={statusLine} glass={proGlass ?? glass}
         avatar={<SquircleAvatar size={56} src={avatarUrl ?? undefined} alt={displayName} userId={userId} hideRing className="w-full h-full" />} />

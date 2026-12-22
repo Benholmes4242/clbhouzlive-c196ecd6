@@ -39,7 +39,7 @@ describe('BRIEF_ONE_MARK_PER_MEMBER', () => {
         expect(s).not.toMatch(/<VerifiedBadge\b/);
       });
       it('verified pro: PRO only, no tick', () => { const m = marks(idFor(false, 'pro')); expect(m.labels).toBe(1); expect(m.tick).toBe(0); expect(m.text).toBe('PRO'); });
-      it('verified amateur: AM only, no tick', () => { const m = marks(idFor(false, 'am')); expect(m.labels).toBe(1); expect(m.tick).toBe(0); expect(m.text).toBe('AM'); });
+      it('verified member with a WAGR link: tick only, no AM', () => { const m = marks(idFor(false, 'am')); expect(m.labels).toBe(0); expect(m.tick).toBeGreaterThan(0); expect(m.text).not.toContain('AM'); });
       it('verified member who is neither: tick only', () => { const m = marks(idFor(false, 'member')); expect(m.labels).toBe(0); expect(m.tick).toBeGreaterThan(0); });
       if (!file.endsWith('CreatorsRow.tsx')) it('verified business (even with a pro id): tick only', () => { const m = marks(idFor(true, 'pro')); expect(m.labels).toBe(0); expect(m.tick).toBeGreaterThan(0); });
     });

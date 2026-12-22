@@ -1,6 +1,5 @@
 import { cloneElement, isValidElement, useRef, useState, type ReactNode, type CSSProperties, type ReactElement } from 'react';
 import { useProMembers } from './useProMembers';
-import { useAmateurMembers } from '@/features/amateur-ranking/useAmateurMembers';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { MemberBadgeCard } from '@/features/member-badge/MemberBadgeCard';
 import { textOfNode } from '@/features/member-badge/memberBadgeRules';
@@ -16,13 +15,15 @@ import '@/features/member-badge/member-badge.css';
  * role=button (it often sits inside a tile that is already a button or link),
  * stopping the event so the parent never opens. No id — the account island,
  * settings and admin — keeps the static badge. */
-export function ProLabel({ size = 'small', kind = 'pro', userId, name, surface = 'unknown', hideProfileButton }: {
-  size?: 'large' | 'small'; kind?: 'pro' | 'am';
+export function ProLabel({ size = 'small', userId, name, surface = 'unknown', hideProfileButton }: {
+  size?: 'large' | 'small';
   userId?: string | null; name?: string; surface?: string; hideProfileButton?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
-  const word = kind === 'am' ? 'AM' : 'PRO';
+  /* Brief 244: this label is PRO only. */
+  const word = 'PRO';
+  const kind = 'pro';
   const inner = <span className="pro-label-text">{word}</span>;
   if (!userId) return <span className="pro-label" data-size={size} data-kind={kind}>{inner}</span>;
   const stopOnly = (event: { stopPropagation(): void }) => { event.stopPropagation(); };
@@ -30,8 +31,8 @@ export function ProLabel({ size = 'small', kind = 'pro', userId, name, surface =
     event.preventDefault();
     event.stopPropagation();
     if (open) return;
-    const pro = kind === 'pro' ? cachedProMember(userId) : null;
-    void analyticsEvents.track('member_badge_opened', { kind: kind === 'am' ? 'amateur' : pro?.pro_kind ?? 'tour_pro', surface });
+    const pro = cachedProMember(userId);
+    void analyticsEvents.track('member_badge_opened', { kind: pro?.pro_kind ?? 'tour_pro', surface });
     setOpen(true);
   };
   return <>
@@ -44,7 +45,7 @@ export function ProLabel({ size = 'small', kind = 'pro', userId, name, surface =
     </span>
     {/* The card portals to <body>, but React still bubbles its events through this
         tree into the tile around the badge; this wrapper is the wall. */}
-    {open && <span style={{ display: 'contents' }} onClick={stopOnly} onPointerDown={stopOnly} onPointerUp={stopOnly} onTouchStart={stopOnly} onTouchEnd={stopOnly} onMouseDown={stopOnly} onMouseUp={stopOnly} onKeyDown={stopOnly}><MemberBadgeCard userId={userId} name={name ?? ''} labelKind={kind} anchorRef={ref} onClose={() => setOpen(false)} hideProfileButton={hideProfileButton} /></span>}
+    {open && <span style={{ display: 'contents' }} onClick={stopOnly} onPointerDown={stopOnly} onPointerUp={stopOnly} onTouchStart={stopOnly} onTouchEnd={stopOnly} onMouseDown={stopOnly} onMouseUp={stopOnly} onKeyDown={stopOnly}><MemberBadgeCard userId={userId} name={name ?? ''} anchorRef={ref} onClose={() => setOpen(false)} hideProfileButton={hideProfileButton} /></span>}
   </>;
 }
 
@@ -54,7 +55,6 @@ export function ProLabel({ size = 'small', kind = 'pro', userId, name, surface =
  * Plain text callers may supply style/className for the fallback name span. */
 export function ProMemberName({ userId, businessId, children, style, className, verified }: { userId?: string | null; businessId?: string | null; children: ReactNode; style?: CSSProperties; className?: string; verified?: boolean | null }) {
   const { members, isLoading: proLoading } = useProMembers([userId]);
-  const { members: amateurs, isLoading: amLoading } = useAmateurMembers([userId]);
   const { members: verifiedMembers } = useVerifiedMembers([userId]);
   const name = isValidElement(children)
     ? style || className ? cloneElement(children as ReactElement<{ style?: CSSProperties; className?: string }>, {
@@ -64,5 +64,5 @@ export function ProMemberName({ userId, businessId, children, style, className, 
   const Row = isValidElement(children) && (children.type === 'div' || children.type === 'p') ? 'div' : 'span';
   const text = textOfNode(children);
   if (businessId) return <BusinessName businessId={businessId} verified={verified}>{name}</BusinessName>;
-  return <Row className="pro-member-name">{name}{userId && members.has(userId) ? <ProLabel userId={userId} name={text} surface="name" /> : userId && amateurs.has(userId) ? <ProLabel kind="am" userId={userId} name={text} surface="name" /> : <>{userId && !proLoading && !amLoading && (verified || verifiedMembers.has(userId)) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}<MemberStatusMark userId={userId} name={text} /></>}</Row>;
+  return <Row className="pro-member-name">{name}{userId && members.has(userId) ? <ProLabel userId={userId} name={text} surface="name" /> : <>{userId && !proLoading && (verified || verifiedMembers.has(userId)) ? <VerifiedBadge size="sm" className="member-verified-tick" /> : null}<MemberStatusMark userId={userId} name={text} /></>}</Row>;
 }

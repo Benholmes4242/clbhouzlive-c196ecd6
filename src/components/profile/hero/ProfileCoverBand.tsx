@@ -53,7 +53,6 @@ interface Props {
   nameRef?: React.Ref<HTMLHeadingElement>;
   isCreator?: boolean;
   isPro?: boolean;
-  isAmateur?: boolean;
   badgeUserId?: string;
   /** Brief 110: explicit business verification bypasses the personal tick lookup. */
   verified?: boolean;
@@ -81,13 +80,13 @@ function TickedName({ name }: { name: string }) {
 
 export const ProfileCoverBand: React.FC<Props> = ({
   coverUrl, avatar, onAvatarTap, displayName, nameRef, isCreator = false,
-  isPro = false, isAmateur = false, badgeUserId, verified, subline, onAddHomeClub,
+  isPro = false, badgeUserId, verified, subline, onAddHomeClub,
   addHomeClubLabel, socialLine, statusLine, glass,
 }) => {
   const [broken, setBroken] = React.useState(false);
   React.useEffect(() => setBroken(false), [coverUrl]);
   const { members: verifiedMembers } = useVerifiedMembers(verified === undefined ? [badgeUserId] : []);
-  const showTick = verified !== undefined ? verified : !isPro && !isAmateur && !!badgeUserId && verifiedMembers.has(badgeUserId);
+  const showTick = verified !== undefined ? verified : !isPro && !!badgeUserId && verifiedMembers.has(badgeUserId);
   const showCover = !!coverUrl && !broken;
 
   return (
@@ -115,11 +114,10 @@ export const ProfileCoverBand: React.FC<Props> = ({
             {avatar}
           </button>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className={isPro || isAmateur ? 'pro-identity-row' : isCreator ? 'profile-creator-identity' : undefined}>
+            <div className={isPro ? 'pro-identity-row' : isCreator ? 'profile-creator-identity' : undefined}>
               <h1 ref={nameRef} className="pf98-name">{showTick ? <TickedName name={displayName} /> : displayName}</h1>
-              {(isPro || isAmateur) && <span className="identity-badges">
-                {isPro && <ProLabel size="large" userId={badgeUserId} name={displayName} surface="profile" hideProfileButton />}
-                {isAmateur && !isPro && <ProLabel size="large" kind="am" userId={badgeUserId} name={displayName} surface="profile" hideProfileButton />}
+              {isPro && <span className="identity-badges">
+                <ProLabel size="large" userId={badgeUserId} name={displayName} surface="profile" hideProfileButton />
               </span>}
             </div>
             {socialLine}

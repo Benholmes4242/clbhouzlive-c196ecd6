@@ -92,15 +92,12 @@ describe('Members badge source contract', () => {
     }
   });
 
-  it('renders the exact outer class, default PRO, optional AM and small size', () => {
+  it('renders the exact outer class, PRO only and small size', () => {
     const { container, rerender } = render(createElement(ProLabel));
     expect(container.firstElementChild?.className).toBe('pro-label');
     expect(container.firstElementChild?.textContent).toBe('PRO');
     expect(container.firstElementChild?.getAttribute('data-kind')).toBe('pro');
     expect(container.firstElementChild?.firstElementChild?.className).toBe('pro-label-text');
-    rerender(createElement(ProLabel, { kind: 'am' }));
-    expect(container.firstElementChild?.textContent).toBe('AM');
-    expect(container.firstElementChild?.getAttribute('data-kind')).toBe('am');
     rerender(createElement(ProLabel, { size: 'small' }));
     expect(container.firstElementChild?.getAttribute('data-size')).toBe('small');
   });

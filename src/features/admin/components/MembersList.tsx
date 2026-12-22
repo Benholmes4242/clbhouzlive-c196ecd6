@@ -14,7 +14,6 @@ import { useEgIssueUserIds } from '../hooks/useUsers';
 import { Button } from '@/components/ui/button';
 import { ProMemberName } from '@/features/pro-verification/ProLabel';
 import { useProMembers } from '@/features/pro-verification/useProMembers';
-import { useAmateurMembers } from '@/features/amateur-ranking/useAmateurMembers';
 import type { ProMember } from '@/features/pro-verification/proMembersCache';
 import { useAdminVerified, adminVerifiedCount } from '../hooks/useAdminVerified';
 import { AdminVerifiedCard } from './AdminVerifiedCard';
@@ -160,7 +159,7 @@ function Chips({ o, verifiedCount, toConnectCount, active, onPick, loading }: { 
     </Button>;
   })}</div>;
 }
-function MemberRow({ m, pro, amateur, chip, now, onOpen }: { m: MembersOverviewMember; pro?: ProMember; amateur?: boolean; chip: ChipFilter | null; now: number; onOpen: () => void }) {
+function MemberRow({ m, pro, chip, now, onOpen }: { m: MembersOverviewMember; pro?: ProMember; chip: ChipFilter | null; now: number; onOpen: () => void }) {
   const name = m.display_name ?? m.username ?? 'Member';
   const seenColor = lastSeenColor(m, now);
   const seenTone = seenColor === CC3.good ? 'good' : seenColor === CC3.bad ? 'bad' : seenColor === CC3.ink ? 'ink' : 'faint';
@@ -208,7 +207,6 @@ export default function MembersList({ overview, loading, onOpenMember }: { overv
   }), sort, now);
   const header = linked ? LINKED_FILTERS[linked].label : CHIP_HEADER[chip ?? 'all'];
   const { members: pros } = useProMembers(chip === 'verified' ? [] : rows.slice(0, shown).map(m => m.user_id));
-  const { members: amateurs } = useAmateurMembers(chip === 'verified' ? [] : rows.slice(0, shown).map(m => m.user_id));
   const more = rows.length - shown;
   return <>
     <style>{`.members-v3-search::placeholder{color:var(--cc3-faint)}.members-v3-search::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}`}</style>
@@ -227,7 +225,7 @@ export default function MembersList({ overview, loading, onOpenMember }: { overv
         <span style={PANEL_META}>{SORT_CAP[sort]}</span>
       </div>
       {loading ? Array.from({ length: 5 }, (_, i) => <RowSkeleton key={i} />) : rows.length === 0 ? <div style={{ padding: '24px 14px 26px', textAlign: 'center', borderTop: `1px solid ${CC3.hair}` }}><div style={{ fontSize: 13, fontWeight: 600, color: CC3.ink }}>No members match</div><div style={{ fontSize: 11, color: CC3.faint, marginTop: 2 }}>try a name, @handle or club</div></div> : <>
-        {rows.slice(0, shown).map(m => <MemberRow key={m.user_id} m={m} pro={pros.get(m.user_id)} amateur={amateurs.has(m.user_id)} chip={chip} now={now} onOpen={() => onOpenMember(m.user_id)} />)}
+        {rows.slice(0, shown).map(m => <MemberRow key={m.user_id} m={m} pro={pros.get(m.user_id)} chip={chip} now={now} onOpen={() => onOpenMember(m.user_id)} />)}
         {more > 0 && <Button variant={null} size={null} type="button" onClick={() => setShown(s => s + PAGE)} style={{ width: '100%', height: 40, borderRadius: 0, borderTop: `1px solid ${CC3.hair}`, background: 'transparent', ...NUM, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: CC3.faint }}>{more} more</Button>}
       </>}
     </section>}

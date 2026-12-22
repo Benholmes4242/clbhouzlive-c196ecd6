@@ -6,13 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import { parseAdminOpError } from '@/features/admin/lib/parseAdminOpError';
 import { invalidateVerifiedMembers } from '@/features/pro-verification/verifiedMembersCache';
 import { invalidateProMembers } from '@/features/pro-verification/proMembersCache';
-import { invalidateAmateurMembers } from '@/features/amateur-ranking/amateurMembersCache';
 
 /** Brief 40: a verification change refreshes every member mark at once. */
 function invalidateMemberMarks() {
   invalidateVerifiedMembers();
   invalidateProMembers();
-  invalidateAmateurMembers();
 }
 
 export interface UserStats {

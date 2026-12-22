@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
 import { refreshAdminQueues } from '@/features/admin/lib/adminQueueRefresh';
 import { isProKind } from '@/features/pro-verification/proRules';
-import { invalidateAmateurMembers } from '@/features/amateur-ranking/amateurMembersCache';
 
 /** Brief 240. The `error` sentence of a function's JSON reply, or null. */
 export function serverErrorText(bodyText: string): string | null {
@@ -217,7 +216,6 @@ export async function fetchVerifications(): Promise<VerificationRow[]> {
 export async function reviewWagrClaim(userId: string, approve: boolean, note: string) {
   const reviewed = await supabase.rpc('admin_review_wagr_link', { p_user: userId, p_approve: approve, p_note: note });
   if (reviewed.error) throw reviewed.error;
-  invalidateAmateurMembers();
   if (approve) {
     const synced = await supabase.functions.invoke('sync-amateur-rankings', { body: { user_id: userId } });
     if (synced.error || synced.data?.errored > 0) throw new Error(synced.error?.message ?? 'Approved, but the WAGR sync failed.');

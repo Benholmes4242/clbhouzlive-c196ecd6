@@ -43,16 +43,16 @@ it('useVerifiedMembers batches ids into one get_verified_members call and caches
 });
 
 for (const [title, Comp] of [['InlineProMemberName', InlineProMemberName], ['ProMemberName', ProMemberName]] as const) {
-  it(`${title}: verified tick, PRO only, AM only, nothing`, async () => {
+  it(`${title}: verified tick, PRO only, no AM for a WAGR link, nothing`, async () => {
     h.verified.add('v'); h.verified.add('p'); h.verified.add('m'); h.pros.add('p'); h.ams.add('m');
     const { container } = render(<>{['v', 'p', 'm', 'n'].map(id => <div key={id} data-id={id}><Comp userId={id}>Name</Comp></div>)}</>);
     const cell = (id: string) => container.querySelector(`[data-id="${id}"]`) as HTMLElement;
     await waitFor(() => expect(tick(cell('v'))).not.toBeNull());
     await waitFor(() => expect(label(cell('p'))).not.toBeNull());
-    await waitFor(() => expect(label(cell('m'))).not.toBeNull());
+    await waitFor(() => expect(tick(cell('m'))).not.toBeNull());
     expect(label(cell('v'))).toBeNull();
     expect(tick(cell('p'))).toBeNull(); expect(cell('p').querySelector('.pro-label')?.getAttribute('data-kind')).toBe('pro');
-    expect(tick(cell('m'))).toBeNull(); expect(cell('m').querySelector('.pro-label')?.getAttribute('data-kind')).toBe('am');
+    expect(tick(cell('m'))).not.toBeNull(); expect(cell('m').querySelector('.pro-label')).toBeNull();
     expect(tick(cell('n'))).toBeNull(); expect(label(cell('n'))).toBeNull();
   });
 }

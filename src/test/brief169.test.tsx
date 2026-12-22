@@ -193,7 +193,7 @@ describe('Brief 169 (7) WAGR sheet', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(600); });
     expect(send()).toBeEnabled();
     expect(screen.getByTestId('wagr-found')).toHaveTextContent('Oliver Holmes'); expect(screen.getByTestId('wagr-found')).toHaveTextContent('England · world amateur rank 1,204');
-    expect(screen.getByTestId('wagr-found').querySelector('.pro-label')).toHaveAttribute('data-kind', 'am');
+    expect(screen.getByTestId('wagr-found').querySelector('.pro-label')).toBeNull();
   });
   it('a link that is not a WAGR profile shows the red note and keeps Send disabled', async () => {
     vi.useFakeTimers(); mount();

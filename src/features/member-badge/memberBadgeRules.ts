@@ -2,7 +2,8 @@
  * Figures come only from existing reads; null figures are dropped, never invented. */
 import { TOPAR_UNDER_DARK } from '@/features/tourhub/_shared/tokens';
 
-export type BadgeKind = 'teaching_pro' | 'tour_pro' | 'amateur';
+/** Brief 244: two forms only; a WAGR link has no card of its own. */
+export type BadgeKind = 'teaching_pro' | 'tour_pro';
 export const BADGE_MOVE_GREEN = '#34D77F';
 export const BADGE_MOVE_RED = TOPAR_UNDER_DARK;
 export const BADGE_FACTS_STALE_MS = 600_000;
@@ -12,9 +13,8 @@ export interface BadgeFact { value: string; label: string; color?: string }
 const BODY: Record<BadgeKind, string> = {
   teaching_pro: "A qualified golf coach, checked by clbhouz before the badge goes on. Teaching pros don't carry a handicap, so they don't appear on member leaderboards.",
   tour_pro: 'A professional who plays for prize money on a tour, checked by clbhouz. Their results come straight from the Official World Golf Ranking.',
-  amateur: 'Ranked on the World Amateur Golf Ranking, the official list for the top amateurs in the game. Their ranking and results come straight from WAGR.',
 };
-const TITLE: Record<BadgeKind, string> = { teaching_pro: 'Teaching professional', tour_pro: 'Tour professional', amateur: 'Elite amateur' };
+const TITLE: Record<BadgeKind, string> = { teaching_pro: 'Teaching professional', tour_pro: 'Tour professional' };
 
 export function badgeCardCopy(kind: BadgeKind, name: string, extra: { club?: string | null; tour?: string | null } = {}) {
   const tail = kind === 'teaching_pro' ? extra.club : kind === 'tour_pro' ? extra.tour : null;

@@ -24,7 +24,7 @@ beforeEach(() => {
 afterEach(cleanup);
 describe('shared verified marks', () => {
   it.each([
-    ['pro', true, 'pro', false], ['am', true, 'am', false], ['plain', true, null, true],
+    ['pro', true, 'pro', false], ['am', true, null, true], ['plain', true, null, true],
     ['plain', false, null, false], ['both', true, 'pro', false],
   ] as const)('%s verified=%s selects one authoritative mark', async (id, verified, kind, tick) => {
     const view = render(<ProOrVerifiedMark userId={id} verified={verified} />);
@@ -36,7 +36,7 @@ describe('shared verified marks', () => {
 });
 for (const Component of [InlineProMemberName, ProMemberName]) {
   describe(Component.name, () => {
-    it.each([['pro', 'pro'], ['am', 'am'], ['plain', null], ['both', 'pro']] as const)('%s selects only %s', async (id, kind) => {
+    it.each([['pro', 'pro'], ['am', null], ['plain', null], ['both', 'pro']] as const)('%s selects only %s', async (id, kind) => {
       const view = render(<Component userId={id}><span data-testid="original-name" /></Component>);
       await waitFor(() => expect(h.rpc).toHaveBeenCalledTimes(1));
       await waitFor(() => expect(view.container.querySelector('.pro-label')?.getAttribute('data-kind') ?? null).toBe(kind));
@@ -49,29 +49,16 @@ for (const Component of [InlineProMemberName, ProMemberName]) {
     });
   });
 }
-it('cover-band AM occupies the large badge slot, with no creator badge', () => {
-  const view = render(<ProfileCoverBand coverUrl={null} avatar={null} displayName="Member" subline={null} isAmateur isCreator />);
-  const group = view.container.querySelector('.identity-badges');
-  expect(group?.firstElementChild).toHaveAttribute('data-kind', 'am');
-  expect(group?.firstElementChild).toHaveAttribute('data-size', 'large');
-  expect(group?.children).toHaveLength(1);
-  expect(view.container.querySelector('.profile-creator-label')).toBeNull();
-});
 it('plain cover-band members have no badge group', () => {
   const view = render(<ProfileCoverBand coverUrl={null} avatar={null} displayName="Member" subline={null} />);
   expect(view.container.querySelector('.identity-badges')).toBeNull();
 });
-it('cover-band PRO wins when both identities are supplied', () => {
-  const view = render(<ProfileCoverBand coverUrl={null} avatar={null} displayName="Member" subline={null} isAmateur isPro />);
-  expect(view.container.querySelectorAll('.pro-label')).toHaveLength(1);
-  expect(view.container.querySelector('.pro-label')).toHaveAttribute('data-kind', 'pro');
-});
-it('the admin list reads the visible ids and gives an amateur AM while preserving the index', async () => {
+it('the admin list gives a WAGR-linked member no AM and makes no amateur read, preserving the index', async () => {
   const member: MembersOverviewMember = { user_id: 'am', display_name: 'Member', username: 'member', photo_url: null, home_club: null, index: 5.5, created_at: '2025-01-01', last_seen_at: null, connected: true, rounds_total: 0, admin_role: null, is_new: false, is_quiet: false, is_suspended: false, is_verified: false, email: null, weeks_8: Array(8).fill(false) };
   const overview: MembersOverview = { total: 1, recency: { d1: 0, d7: 0, d14: 0, d30: 0, older: 1 }, connected: 1, no_handicap: 0, new_7d: 0, quiet: 0, members: [member], team: [], invites: [], computed_at: '' };
   const view = render(<MemoryRouter><MembersList overview={overview} loading={false} onOpenMember={vi.fn()} /></MemoryRouter>);
-  await waitFor(() => expect(view.container.querySelector('.pro-label')).toHaveAttribute('data-kind', 'am'));
-  expect(view.container.querySelector('.pro-label')).toHaveAttribute('data-size', 'small');
-  expect(h.rpc).toHaveBeenCalledWith('get_verified_amateurs', { p_user_ids: ['am'] });
+  await waitFor(() => expect(view.container.textContent).toContain('Member'));
+  expect(view.container.querySelector('.pro-label')).toBeNull();
+  expect(h.rpc).not.toHaveBeenCalledWith('get_verified_amateurs', { p_user_ids: ['am'] });
   expect(view.container.textContent).toContain('5.5');
 });

@@ -54,7 +54,7 @@ it('WAGR pending failed lookup preserves name without a rank', async () => {
 it('WAGR verified figures retain plain rank, ordinal best and events', async () => {
   h.link = { status: 'verified', last_synced_at: null }; const v = mount(<SettingsWagrCard userId="member" />);
   await screen.findByText('312th'); expect(v.container.querySelector('[data-figure="World rank"] b')?.textContent).toBe('318'); expect(v.container.querySelector('[data-figure="Events"] b')?.textContent).toBe('36');
-  expect(screen.getByText('Linked · first update on its way')).toBeInTheDocument(); expect(v.container.querySelector('.pro-label')).toHaveAttribute('data-kind', 'am');
+  expect(screen.getByText('Linked · first update on its way')).toBeInTheDocument(); expect(v.container.querySelector('.pro-label')).toBeNull();
 });
 it('WAGR unknown figures display dashes rather than invented values', async () => {
   h.link = { status: 'verified' }; h.summary = { rank: null, best_rank: null, counting_events: null }; const v = mount(<SettingsWagrCard userId="member" />);

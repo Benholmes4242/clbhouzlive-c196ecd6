@@ -3,12 +3,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { parseWorldRank } from '@/features/pro-profile/proProfileRules';
-import { BADGE_FACTS_STALE_MS, amateurFacts, amateurYearMove, tourFacts, type BadgeFact, type BadgeKind } from './memberBadgeRules';
+import { BADGE_FACTS_STALE_MS, tourFacts, type BadgeFact, type BadgeKind } from './memberBadgeRules';
 
 export function useMemberBadgeFacts(userId: string, kind: BadgeKind | null) {
   return useQuery({
     queryKey: ['member-badge-facts', userId, kind],
-    enabled: !!userId && (kind === 'tour_pro' || kind === 'amateur'),
+    enabled: !!userId && kind === 'tour_pro',
     staleTime: BADGE_FACTS_STALE_MS,
     queryFn: async (): Promise<BadgeFact[]> => {
       const year = new Date().getFullYear();
@@ -22,14 +22,7 @@ export function useMemberBadgeFacts(userId: string, kind: BadgeKind | null) {
         ]);
         return tourFacts(rank.error ? null : parseWorldRank(rank.data)?.rank ?? null, events.error ? null : events.count ?? null);
       }
-      const visible = await supabase.rpc('amateur_results_visible', { p_user: userId });
-      if (visible.error || visible.data !== true) return [];
-      const [summary, history] = await Promise.all([
-        supabase.from('amateur_rank_summary').select('rank').eq('user_id', userId).maybeSingle(),
-        supabase.from('amateur_rank_history').select('id,week,rank').eq('user_id', userId).gte('week', year * 100).lt('week', (year + 1) * 100),
-      ]);
-      const rank = summary.error ? null : (summary.data?.rank ?? null);
-      return amateurFacts(rank, history.error ? null : amateurYearMove(history.data ?? [], rank, year));
+      return [];
     },
   });
 }

@@ -4,11 +4,10 @@
  * with role=button (it often sits inside a tile that is already a button or
  * link) that stops the event, so the row behind it never opens, and it opens
  * the existing status sheet for that member. Order of marks is owned here:
- * a pro shows PRO only, an elite amateur AM only, anyone else their plate. */
+ * a pro shows PRO only, anyone else their plate (Brief 244: a WAGR link changes nothing). */
 import { lazy, Suspense, useState } from 'react';
 import { StatusPlate } from '@/features/honours/StatusPlate';
 import type { StatusTier } from '@/features/honours/statusTypes';
-import { useAmateurMembers } from '@/features/amateur-ranking/useAmateurMembers';
 import { useProMembers } from './useProMembers';
 import { useStatusMembers } from './useStatusMembers';
 import './status-mark.css';
@@ -41,14 +40,13 @@ export function StatusMark({ tier, userId, name, size = 'small' }: { tier: Statu
   </>;
 }
 
-/** The plate for a member id, or nothing: nothing for a pro or an elite
- * amateur, nothing while either of those reads is still out, nothing when
+/** The plate for a member id, or nothing: nothing for a pro, nothing while
+ * the pro read is still out, nothing when
  * no tier is held or the status read failed. */
 export function MemberStatusMark({ userId, name, size }: { userId?: string | null; name?: string; size?: 'small' | 'large' }) {
   const { members: pros, isLoading: proLoading } = useProMembers([userId]);
-  const { members: amateurs, isLoading: amLoading } = useAmateurMembers([userId]);
   const { members: tiers } = useStatusMembers([userId]);
-  if (!userId || proLoading || amLoading || pros.has(userId) || amateurs.has(userId)) return null;
+  if (!userId || proLoading || pros.has(userId)) return null;
   const tier = tiers.get(userId);
   return tier ? <StatusMark tier={tier} userId={userId} name={name} size={size} /> : null;
 }
