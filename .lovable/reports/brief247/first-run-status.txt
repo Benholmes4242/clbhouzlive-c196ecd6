@@ -1,0 +1,12 @@
+shard 1 exit=0
+fbe9543d98 Brief 247: record suite part 1 of 4
+part 1 tests 3979 failed 0 files 309 failedFiles 0
+shard 2 exit=1
+2fe308de33 Brief 247: record suite part 2 of 4
+part 2 tests 4051 failed 59 files 309 failedFiles 1
+shard 3 exit=1
+9e3cf590bd Brief 247: record suite part 3 of 4
+part 3 tests 4278 failed 2 files 309 failedFiles 1
+shard 4 exit=1
+75e418128f Brief 247: record suite part 4 of 4
+part 4 tests 4254 failed 6 files 307 failedFiles 2
