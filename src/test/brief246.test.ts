@@ -68,7 +68,7 @@ it.each([null, 'overview', 'videos'])('pro creator scroll follows the shared def
   }
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scroll);
   savedResizeObserver = window.ResizeObserver;
-  class ResizeObserverProbe { constructor() { observer(); } observe() {} disconnect() {} }
+  class ResizeObserverProbe { constructor() { observer(); } observe() {} unobserve() {} disconnect() {} }
   window.ResizeObserver = ResizeObserverProbe;
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(0); return 1; });
   render(React.createElement(ScrollProbe, { tab }));
