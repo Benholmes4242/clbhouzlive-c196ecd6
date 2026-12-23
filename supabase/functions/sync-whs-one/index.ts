@@ -11,6 +11,11 @@
 //    on last_attempted_at, so the cooldown holds whatever the screen does.
 // Either way: a deleted connection is never the one read, and a parked
 // connection makes no request to England Golf.
+//
+// Operator path (Ben, 23 Dec 2026): when NO member session is established, a
+// caller presenting the vault-held secret may name a member. That lives wholly
+// in ./operator.ts; this file never reads the request body, and a signed-in
+// member never reaches that code.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
@@ -22,6 +27,7 @@ import {
 import { fetchAndUpsertRounds } from "../_shared/whs-fetch-core.ts";
 import { isParked } from "../_shared/whsSyncParking.ts";
 import { OPEN_TRIGGER, OPEN_REFRESH_AFTER_MS, openRefreshDecision } from "../_shared/whsOpenRefresh.ts";
+import { operatorSync, type SyncRunResult } from "./operator.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -63,6 +69,10 @@ Deno.serve(async (req) => {
 
   const user = await getAuthenticatedUser(req);
   if (!user) {
+    // No member is established, so there is no member to act for. Only here
+    // may the operator secret be looked at; null means it was absent or wrong.
+    const operator = await operatorSync(req, adminClient, runSync);
+    if (operator) return operator;
     return reply({ ok: false, error: "not_authenticated" }, 401);
   }
 
@@ -97,6 +107,17 @@ Deno.serve(async (req) => {
     if (!count) return reply({ ok: true, skipped: "cooldown" });
   }
 
+  const result = await runSync(admin, conn);
+  return reply(result.body, result.status);
+});
+
+function done(body: Record<string, unknown>, status = 200, newRounds: number | null = null): SyncRunResult {
+  return { body, status, newRounds };
+}
+
+/** The one sync, shared by the member path above and the operator path. */
+// deno-lint-ignore no-explicit-any
+async function runSync(admin: SupabaseClient, conn: any): Promise<SyncRunResult> {
   // A manual sync is ADDITIVE: it fetches sooner, it never reschedules. This
   // path must NEVER write next_sync_after - that field is owned solely by the
   // sweep (sync-whs-due). Stamping it here pushed the member past the next
@@ -112,7 +133,7 @@ Deno.serve(async (req) => {
   try {
     password = await decryptVaultSecret(admin, conn.vault_secret_id);
   } catch (err) {
-    return reply({ ok: false, error: "decrypt_failed" }, 500);
+    return done({ ok: false, error: "decrypt_failed" }, 500);
   }
 
   let token: string;
@@ -123,7 +144,7 @@ Deno.serve(async (req) => {
     // A lapsed pre-auth token is OURS, not the member's: skip, write nothing.
     if (err instanceof EgApiError && err.kind === "preauth_expired") {
       console.error(`[sync-whs-one] SKIP preauth_expired conn=${conn.id} — row left untouched: ${err.message}`);
-      return reply({ ok: false, error: "eg_connection_refreshing" }, 503);
+      return done({ ok: false, error: "eg_connection_refreshing" }, 503);
     }
     if (err instanceof EgApiError && err.kind === "auth_failed") {
       console.warn(JSON.stringify({ fn: "sync-whs-one", event: "eg_auth", kind: "auth_failed", conn: conn.id, upstream_body: (err.upstreamBody ?? "").slice(0, 500) }));
@@ -135,13 +156,13 @@ Deno.serve(async (req) => {
           consecutive_failures: conn.consecutive_failures + 1,
         })
         .eq("id", conn.id);
-      return reply({
+      return done({
         ok: false,
         error: "credentials_invalid",
         message: "Your stored England Golf password no longer works. Please disconnect and reconnect.",
       }, 401);
     }
-    return reply({ ok: false, error: "eg_unavailable" }, 503);
+    return done({ ok: false, error: "eg_unavailable" }, 503);
   }
 
   try {
@@ -150,7 +171,7 @@ Deno.serve(async (req) => {
     // App-facing contract unchanged: a scores or friends fetch failure is a
     // failed manual sync (500 sync_failed), and the connection is not marked ok.
     if (!core.scoresFetched || !core.friendsFetched) {
-      return reply({ ok: false, error: "sync_failed" }, 500);
+      return done({ ok: false, error: "sync_failed" }, 500);
     }
     const handicapChanged = core.handicapIndex != null
       ? await insertHandicapSnapshotIfChanged(admin, conn.id, core.handicapIndex)
@@ -172,16 +193,16 @@ Deno.serve(async (req) => {
       })
       .eq("id", conn.id);
 
-    return reply({
+    return done({
       ok: true,
       handicap_index: core.handicapIndex,
       handicap_changed: handicapChanged,
       scores_upserted: scoresUpserted,
       friends_upserted: friendsUpserted,
       holes_enriched: holesEnriched,
-    });
+    }, 200, core.newRows.length);
   } catch (err) {
     console.error("[sync-whs-one] sync failed:", err);
-    return reply({ ok: false, error: "sync_failed" }, 500);
+    return done({ ok: false, error: "sync_failed" }, 500);
   }
-});
+}
