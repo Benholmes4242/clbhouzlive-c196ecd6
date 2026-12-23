@@ -926,6 +926,81 @@ export type Database = {
         }
         Relationships: []
       }
+      analytics_daily: {
+        Row: {
+          day: string
+          event_name: string
+          events: number
+          guests: number
+          members: number
+          sessions: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          event_name: string
+          events?: number
+          guests?: number
+          members?: number
+          sessions?: number
+        }
+        Update: {
+          day?: string
+          event_name?: string
+          events?: number
+          guests?: number
+          members?: number
+          sessions?: number
+        }
+        Relationships: []
+      }
+      analytics_daily_acquisition: {
+        Row: {
+          day: string
+          referrer_host: string
+          sessions: number
+          utm_source: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          referrer_host?: string
+          sessions?: number
+          utm_source?: string
+        }
+        Update: {
+          day?: string
+          referrer_host?: string
+          sessions?: number
+          utm_source?: string
+        }
+        Relationships: []
+      }
+      analytics_daily_screen: {
+        Row: {
+          day: string
+          members: number
+          path: string
+          sessions: number
+          views: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          members?: number
+          path: string
+          sessions?: number
+          views?: number
+        }
+        Update: {
+          day?: string
+          members?: number
+          path?: string
+          sessions?: number
+          views?: number
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string
@@ -12637,6 +12712,22 @@ export type Database = {
           },
         ]
       }
+      pro_profile_view_first_seen: {
+        Row: {
+          first_seen: string
+          pro_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          first_seen: string
+          pro_id: string
+        }
+        Update: {
+          first_seen?: string
+          pro_id?: string
+        }
+        Relationships: []
+      }
       pro_question_useful: {
         Row: {
           created_at: string
@@ -24108,6 +24199,7 @@ export type Database = {
           total: number
         }[]
       }
+      aggregate_analytics_day: { Args: { p_day: string }; Returns: undefined }
       aggregate_business_daily_metrics: {
         Args: { target_date?: string }
         Returns: undefined
@@ -31411,6 +31503,10 @@ export type Database = {
       propose_coach_dates: {
         Args: { p_end?: string; p_link_id: string; p_start: string }
         Returns: Json
+      }
+      prune_analytics_events: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       prune_featured_rounds_history: {
         Args: Record<PropertyKey, never>
