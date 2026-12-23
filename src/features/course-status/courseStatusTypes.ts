@@ -61,4 +61,6 @@ export interface UnseenCourseStatus {
   place?: number | null;
   pool?: number | null;
   window_months?: number | null;
+  /** Brief 248: 'claimed' when the course already held the status as the club arrived. */
+  reason?: 'moved' | 'claimed' | null;
 }

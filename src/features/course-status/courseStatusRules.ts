@@ -90,4 +90,7 @@ export function scoreScalePosition(c: TeamCourseStatus): number {
 
 export const momentTitle = (e: { club_name?: string | null; tier: StatusTier; pct?: string | null }): string =>
   `${(e.club_name ?? '').trim() || 'Your course'} is Top ${statusPct(e.tier, e.pct)}`;
+/** Brief 248: a club arriving to a course that already holds a status. */
+export const momentClaimed = (e: { reason?: string | null }): boolean => e.reason === 'claimed';
+export const momentCourse = (e: { course_name?: string | null }): string => shortName(e.course_name) || 'Your course';
 export const momentPlace = (e: { place?: number | null; pool?: number | null }): string => `${placeText(e.place)} of the ${poolText(e.pool)} courses`;

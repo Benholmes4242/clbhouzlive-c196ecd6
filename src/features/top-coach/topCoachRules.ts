@@ -26,35 +26,26 @@ export function dayBefore(iso: string | null | undefined): string {
 export const holdsTopCoach = (status: CoachStatus | null | undefined): status is CoachStatus =>
   !!status && status.visible !== false && status.held === true;
 
-export const heroLine = (status: CoachStatus): string => ['Top coach', status.quarter_label ?? ''].filter(Boolean).join(' · ');
+/** Brief 248: Top coach is worked out live, so no quarter is printed anywhere;
+ *  the read still sends its quarter fields and nothing here reads them. */
+export const heroLine = (_status?: CoachStatus): string => 'Top coach';
 export const cardTitle = (own: boolean): string => (own ? "You're a Top coach" : 'Top coach');
 /** The average change as a size: "5.4". */
 export const averageSize = (n: number | null | undefined): string => (n == null || !Number.isFinite(Number(n)) ? '' : Math.abs(Number(n)).toFixed(1));
 export const pctText = (n: number | null | undefined): string => (n == null || !Number.isFinite(Number(n)) ? '' : `${Math.round(Number(n))}%`);
 
 export const CARD_ROWS = ['5+ golfers with a measured change', '60%+ of them improved'] as const; // the mock's two rows, as worded for sign-off
-export const VISITOR_NOTE = "Every coach on clbhouz is checked on 1 January, April, July and October, against the last 12 months. A golfer's change comes from their official handicap record while they were coached.";
-export function ownNote(status: CoachStatus): string {
-  const day = checkDay(status.next_check);
-  const before = dayBefore(status.next_check);
-  return day ? `Next check ${day}, against the 12 months to ${before}. Keep both to stay Top coach.` : 'Keep both to stay Top coach.';
-}
+export const VISITOR_NOTE = "Every coach on clbhouz is checked live against the last 12 months. A golfer's change comes from their official handicap record while they were coached.";
+export const ownNote = (_status?: CoachStatus): string => 'Checked live against the last 12 months. Keep both to stay Top coach.';
 
-export function checklistEyebrow(status: CoachStatus): string {
-  const day = checkDay(status.next_check);
-  return day ? `Top coach · Next check ${day}` : 'Top coach';
-}
+export const checklistEyebrow = (_status?: CoachStatus): string => 'Top coach · Checked live';
 export const checksOf = (status: CoachStatus | null | undefined): CoachCheck[] => (Array.isArray(status?.checks) ? (status!.checks as CoachCheck[]).slice(0, 2) : []);
 /** The owner's checklist is drawn only with both checks to show. */
 export const showsChecklist = (status: CoachStatus | null | undefined): status is CoachStatus =>
   !!status && status.visible !== false && status.own !== false && checksOf(status).length === 2;
-/** The line under the two checks; null when not on track. */
-export function trackNote(status: CoachStatus): string | null {
-  if (status.on_track !== true) return null;
-  const next = status.next_quarter_label ?? '';
-  if (!next) return null;
-  return status.held ? `On track to stay Top coach for ${next}.` : `On track to be Top coach for ${next}.`;
-}
+/** The line under the two checks: only when held with both met; otherwise none. */
+export const trackNote = (status: CoachStatus): string | null =>
+  (status.held === true && status.on_track === true ? "Both met: you're a Top coach." : null);
 export const ADD_GOLFERS_NOTE = 'Add the golfers you coach. Each one counts once they confirm you, and their change shows from their handicap record.';
 /** Not on track and short of golfers with a measured change: the first check is the one unmet. */
 export const needsGolfers = (status: CoachStatus): boolean => status.on_track !== true && checksOf(status)[0]?.met === false;

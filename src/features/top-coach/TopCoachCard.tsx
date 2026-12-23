@@ -28,20 +28,19 @@ export const TopCoachCard: React.FC<Props> = ({ status, own, firstName, onClose,
   const titleId = React.useId();
   const figure = own ? 'tc-own' : undefined;
   const average = averageSize(status.average_change);
-  const quarter = status.quarter_label ?? '';
   return (
     <BottomSheet open onClose={onClose} ariaLabelledBy={titleId}>
       <div className="tc-sheet" data-top-coach-card data-own={own ? 'true' : 'false'}>
         <div className="tc-top"><TopCoachPlate size="large" /></div>
         <h3 className="tc-tt" id={titleId}>{cardTitle(own)}</h3>
         {own
-          ? <p className="tc-body" data-top-coach-body>For {quarter}. Over the last 12 months, {status.improved} of the {status.measured} golfers you coached improved, by <b className="tc-own" data-top-coach-own-figure>{average}</b> on average.</p>
-          : <p className="tc-body" data-top-coach-body>{firstName} is a <b>Top coach</b> for {quarter}. Over the last 12 months, {status.improved} of the {status.measured} golfers they coached improved, by <b>{average}</b> on average.</p>}
+          ? <p className="tc-body" data-top-coach-body>Over the last 12 months, {status.improved} of the {status.measured} golfers you coached improved, by <b className="tc-own" data-top-coach-own-figure>{average}</b> on average.</p>
+          : <p className="tc-body" data-top-coach-body>{firstName} is a <b>Top coach</b>. Over the last 12 months, {status.improved} of the {status.measured} golfers they coached improved, by <b>{average}</b> on average.</p>}
         <div className="tc-ladder" data-top-coach-rows>
           <div data-top-coach-row="measured"><span className="tc-pw"><Tick /></span><span>{CARD_ROWS[0]}</span><em className={figure}>{status.measured}</em></div>
           <div data-top-coach-row="improved"><span className="tc-pw"><Tick /></span><span>{CARD_ROWS[1]}</span><em className={figure}>{pctText(status.improved_pct)}</em></div>
         </div>
-        <p className="tc-src" data-top-coach-note>{own ? ownNote(status) : VISITOR_NOTE}</p>
+        <p className="tc-src" data-top-coach-note>{own ? ownNote() : VISITOR_NOTE}</p>
         <div className="hon-btns">
           <Pressable as="button" className={`hon-btn ${own ? 'solid' : 'ghost'} wide`} innerClassName="hon-btn-in" data-top-coach-results
             onPress={() => { onClose(); afterSheetHistorySettled(onSeeResults); }}>{own ? 'See your coaching results' : 'See coaching results'}</Pressable>

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.220.0/http/server.ts";
 
 import { corsFor } from '../_shared/cors.ts';
 import { internalOrAdmin } from '../_shared/callerAuth.ts';
+import { invalidAudioKey } from './audioKey.ts';
 // R2 public bucket for audio tracks
 const R2_PUBLIC_BASE = 'https://pub-9f6095ba86ef4833a86c1e06bec47b40.r2.dev';
 
@@ -35,6 +36,15 @@ serve(async (req) => {
     if (!r2Key) {
       console.error('[audio-proxy] Missing key parameter');
       return new Response(JSON.stringify({ error: 'Missing key parameter' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Brief 248: a plain relative path to an audio file only, refused before
+    // anything is fetched.
+    if (invalidAudioKey(r2Key)) {
+      return new Response(JSON.stringify({ error: 'Invalid key' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });

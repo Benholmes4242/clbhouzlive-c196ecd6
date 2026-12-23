@@ -7,7 +7,7 @@ import Pressable from '@/components/ui/Pressable';
 import { toast } from '@/lib/toast';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { StatusPlate } from '@/features/honours/StatusPlate';
-import { momentPlace, momentTitle } from './courseStatusRules';
+import { momentClaimed, momentCourse, momentPlace, momentTitle } from './courseStatusRules';
 import type { UnseenCourseStatus } from './courseStatusTypes';
 import '@/features/honours/honours.css';
 import '@/features/status/status.css';
@@ -31,7 +31,9 @@ export const CourseStatusMoment: React.FC<{ event: UnseenCourseStatus; onClose: 
       <div className="st-sheet" data-course-status-moment={event.event_id}>
         <div className="st-top cs-moment-top"><StatusPlate tier={event.tier} pct={event.pct} size="large" /></div>
         <h3 className="st-tt" id={titleId}>{title}</h3>
-        <p className="st-body" data-course-status-body>A new rating moved your course to <b>{momentPlace(event)}</b> rated on clbhouz in the last 12 months.</p>
+        {momentClaimed(event)
+          ? <p className="st-body" data-course-status-body data-reason="claimed">{momentCourse(event)} is <b>{momentPlace(event)}</b> golfers rated on clbhouz in the last 12 months.</p>
+          : <p className="st-body" data-course-status-body>A new rating moved your course to <b>{momentPlace(event)}</b> rated on clbhouz in the last 12 months.</p>}
         <div className="hon-btns">
           {event.course_id ? <Pressable as="button" className="hon-btn ghost" innerClassName="hon-btn-in" data-course-status-moment-share onPress={() => void share()}>Share</Pressable> : null}
           <Pressable as="button" className="hon-btn solid" innerClassName="hon-btn-in" data-course-status-moment-see

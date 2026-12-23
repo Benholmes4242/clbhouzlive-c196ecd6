@@ -70,7 +70,7 @@ export const poolBar = (count: number | null | undefined, min: number | null | u
 };
 
 export const RISK_BODY = 'You keep it while your index is inside the line. A high counting round, or someone passing you, and it goes. It comes back the moment you are inside again.';
-export const SOURCE_LINE = "Lines move as members join and handicaps change, and are checked four times a day. Men and women are ranked separately. Pros aren't ranked.";
+export const SOURCE_LINE = "Lines move live as members join and handicaps change. Men and women are ranked separately. Pros aren't ranked.";
 export const rankLine = (s: MemberStatus): string => `${s.rank_text ?? ''} of ${s.pool_size ?? ''} ${poolLabel(s)}`;
 export const sinceText = (iso: string | null | undefined): string => monthYear(iso);
 

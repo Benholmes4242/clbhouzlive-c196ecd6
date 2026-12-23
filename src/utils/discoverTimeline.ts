@@ -338,6 +338,21 @@ export function clearEvents() {
   sessionStart = performance.now();
 }
 
+/** Brief 248: who may send a timing message: this page's own origin, or the
+ *  Lovable editor over https. */
+export function timingMessageOriginAllowed(origin: string, self: string): boolean {
+  if (!origin) return false;
+  if (origin === self) return true;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'https:') return false;
+    const host = url.hostname;
+    return host === 'lovable.dev' || host.endsWith('.lovable.dev') || host.endsWith('.lovable.app') || host.endsWith('.lovableproject.com');
+  } catch {
+    return false;
+  }
+}
+
 export function enable() {
   localStorage.setItem('DEBUG_DISCOVER_TIMING', 'true');
   console.log('%c[DiscoverTiming] Enabled! Reload page to capture timing.', 'color: #22c55e; font-weight: bold');
@@ -378,8 +393,10 @@ if (typeof window !== 'undefined') {
   }
 
   // Cross-origin safe bridge: allow the Lovable editor frame to control timing via postMessage
+  // Brief 248: development builds only, and only from this page or the Lovable editor.
   const MSG_TYPE = '__DISCOVER_TIMING__';
-  window.addEventListener('message', (event) => {
+  if (import.meta.env.DEV) window.addEventListener('message', (event) => {
+    if (!timingMessageOriginAllowed((event as MessageEvent).origin, window.location.origin)) return;
     const data = (event as MessageEvent).data as any;
     if (!data || data.type !== MSG_TYPE) return;
 

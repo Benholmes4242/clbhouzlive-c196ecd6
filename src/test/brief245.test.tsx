@@ -395,7 +395,7 @@ describe('Brief 245 §5 the Top coach line', () => {
     const open = vi.fn();
     mount(<TopCoachLine status={HELD} onOpen={open} />);
     expect(text('[data-top-coach-line] [data-top-coach-plate="small"]')).toBe('TOP COACH');
-    expect(text('[data-top-coach-line] .tc-line-text')).toBe('Top coach · January to March 2027');
+    expect(text('[data-top-coach-line] .tc-line-text')).toBe('Top coach');
     expect(q('[data-top-coach-line] .tc-chev svg')).not.toBeNull();
     press(q('[data-top-coach-line]')!);
     expect(open).toHaveBeenCalledTimes(1);
@@ -437,11 +437,11 @@ describe('Brief 245 §6 the Top coach card', () => {
     await waitFor(() => expect(q('[data-top-coach-card]')).not.toBeNull());
     expect(q('[data-top-coach-card]')!.getAttribute('data-own')).toBe('false');
     expect(text('.tc-tt')).toBe('Top coach');
-    expect(text('[data-top-coach-body]')).toBe('Tom is a Top coach for January to March 2027. Over the last 12 months, 12 of the 13 golfers they coached improved, by 5.4 on average.');
+    expect(text('[data-top-coach-body]')).toBe('Tom is a Top coach. Over the last 12 months, 12 of the 13 golfers they coached improved, by 5.4 on average.');
     expect(text('[data-top-coach-row="measured"]')).toBe('5+ golfers with a measured change13');
     expect(text('[data-top-coach-row="improved"]')).toBe('60%+ of them improved92%');
     expect(qa('[data-top-coach-rows] svg').length).toBe(2);
-    expect(text('[data-top-coach-note]')).toBe("Every coach on clbhouz is checked on 1 January, April, July and October, against the last 12 months. A golfer's change comes from their official handicap record while they were coached.");
+    expect(text('[data-top-coach-note]')).toBe("Every coach on clbhouz is checked live against the last 12 months. A golfer's change comes from their official handicap record while they were coached.");
     expect(q('[data-top-coach-card] .tc-own')).toBeNull();
     expect(text('[data-top-coach-results]')).toBe('See coaching results');
     expect(q('[data-top-coach-results]')!.className).toContain('ghost');
@@ -454,9 +454,9 @@ describe('Brief 245 §6 the Top coach card', () => {
     mount(<TopCoachCard status={HELD} own firstName="Tom" onClose={vi.fn()} onSeeResults={vi.fn()} />);
     await waitFor(() => expect(q('[data-top-coach-card]')).not.toBeNull());
     expect(text('.tc-tt')).toBe("You're a Top coach");
-    expect(text('[data-top-coach-body]')).toBe('For January to March 2027. Over the last 12 months, 12 of the 13 golfers you coached improved, by 5.4 on average.');
+    expect(text('[data-top-coach-body]')).toBe('Over the last 12 months, 12 of the 13 golfers you coached improved, by 5.4 on average.');
     expect(qa('[data-top-coach-card] .tc-own').map((n) => n.textContent)).toEqual(['5.4', '13', '92%']);
-    expect(text('[data-top-coach-note]')).toBe('Next check 1 April, against the 12 months to 31 March. Keep both to stay Top coach.');
+    expect(text('[data-top-coach-note]')).toBe('Checked live against the last 12 months. Keep both to stay Top coach.');
     expect(text('[data-top-coach-results]')).toBe('See your coaching results');
     expect(q('[data-top-coach-results]')!.className).toContain('solid');
     const css = readFileSync('src/features/top-coach/topCoach.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -474,7 +474,7 @@ describe('Brief 245 §6 the Top coach card', () => {
 describe('Brief 245 §7 the Top coach checklist', () => {
   it('held and on track: both checks met with the server\'s words, the figures in the brand colour, and the stay note', () => {
     mount(<TopCoachChecklist status={HELD} onAddGolfer={vi.fn()} />);
-    expect(text('[data-top-coach-checklist] .ov48-kicker')).toBe('Top coach · Next check 1 April');
+    expect(text('[data-top-coach-checklist] .ov48-kicker')).toBe('Top coach · Checked live');
     const rows = qa('[data-top-coach-check]');
     expect(rows.map((r) => r.getAttribute('data-met'))).toEqual(['true', 'true']);
     expect(rows[0].querySelector('.tc-grow')!.textContent).toBe('Golfers with a measured change5 needed');
@@ -485,12 +485,12 @@ describe('Brief 245 §7 the Top coach checklist', () => {
     /* Met: the white filled circle with a dark tick. */
     expect(rows[0].querySelector('.tc-ic svg')!.getAttribute('stroke')).toBe('#0A0A0C');
     expect(readFileSync('src/features/top-coach/topCoach.css', 'utf8')).toContain('.tc-ic[data-met="true"] { background:#F8FAFC; }');
-    expect(text('[data-top-coach-track]')).toBe('On track to stay Top coach for April to June.');
+    expect(text('[data-top-coach-track]')).toBe("Both met: you're a Top coach.");
     expect(q('[data-top-coach-add]')).toBeNull();
   });
-  it('not held and on track: "On track to be Top coach"', () => {
+  it('not held and on track: no track line', () => {
     mount(<TopCoachChecklist status={{ ...HELD, held: false }} onAddGolfer={vi.fn()} />);
-    expect(text('[data-top-coach-track]')).toBe('On track to be Top coach for April to June.');
+    expect(q('[data-top-coach-track]')).toBeNull();
     expect(trackNote({ ...HELD, on_track: false })).toBeNull();
   });
   it('not on track and short of golfers: the grey circle with a dash, the note, and Add a golfer opens the existing flow', () => {
