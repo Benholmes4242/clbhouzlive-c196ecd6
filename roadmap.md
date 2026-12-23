@@ -17,3 +17,13 @@
 - [x] Deployed whs-release, whs-sync-enqueue, whs-sync-worker, sync-whs-one; suite 16,637 / 1,237 / 0
 - [ ] Waits on Ben: remove the date filter in the release claim, then change the enqueue schedule
 - [ ] Waits on Ben: publish the wording when the schedule changes
+
+# sync-whs-one — operator secret (23 Dec 2026)
+
+- [x] Vault-only secret, session precedence, existing sync reuse and audit-before-fetch
+- [x] Deployed sync-whs-one only; invalid-secret live recheck returns 401
+- [x] Full suite 16,671 / 1,238 / 0; +34 syncWhsOperator.test.ts only; build and independent review clean
+- [x] Final report records recovered sequential suite commits and history-persistence gap
+- [ ] Malformed-input detail currently caps at 200 characters rather than preserving the full raw input; reported departure
+- [ ] Waits on Ben's shell: successful operator sync and real audit-row check
+- [ ] Waits on Ben: nightly sensitive_source re-baseline
