@@ -21888,6 +21888,43 @@ export type Database = {
           },
         ]
       }
+      whs_operator_sync_log: {
+        Row: {
+          connection_id: string | null
+          created_at: string
+          detail: string | null
+          finished_at: string | null
+          id: string
+          last_sync_status: string | null
+          new_rounds: number | null
+          outcome: string
+          requested_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          connection_id?: string | null
+          created_at?: string
+          detail?: string | null
+          finished_at?: string | null
+          id?: string
+          last_sync_status?: string | null
+          new_rounds?: number | null
+          outcome?: string
+          requested_user_id?: string | null
+        }
+        Update: {
+          connection_id?: string | null
+          created_at?: string
+          detail?: string | null
+          finished_at?: string | null
+          id?: string
+          last_sync_status?: string | null
+          new_rounds?: number | null
+          outcome?: string
+          requested_user_id?: string | null
+        }
+        Relationships: []
+      }
       whs_score_holes: {
         Row: {
           actual_gross: number | null
@@ -29360,6 +29397,10 @@ export type Database = {
           kind: string
           source: string
         }[]
+      }
+      get_sync_whs_one_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       get_system_state_history: { Args: { p_days?: number }; Returns: Json }
       get_thread: {
