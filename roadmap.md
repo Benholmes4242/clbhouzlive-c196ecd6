@@ -1,3 +1,10 @@
+# Brief 248 — Honours live wording, club welcome sheet, three security items
+- [x] Top coach and golfer status wording with no quarter; claimed welcome sheet; audio-proxy key rule (deployed); Discover timing listener in development only.
+- [x] Suite 16,595 tests / 1,235 files / 0 failed (before 16,563 / 1,234; +32 brief248). Nine approved lines changed in brief245.test.tsx.
+- [x] Sportradar finding ignored with Ben's reason.
+- [ ] user_season_stats / decrement_slots_if_available: ignore with Ben's reason only if still listed after the next scan.
+- [ ] Real signed-in checks need Ben's session.
+
 # Brief 247 — Honours Phase 6: courses and clubs
 - [x] Course hero line, list plates (nine components), course card, Insights rating status, club moment, business Activity rows built in src/features/course-status.
 - [x] Fourteen fixture states pass in the browser; screenshots beside the mock saved.
