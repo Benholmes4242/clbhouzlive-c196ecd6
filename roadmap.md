@@ -5,7 +5,7 @@
 - [x] Cloudflare finding ignored with Ben's reason
 - [x] `brief249.test.ts` (16); suite 16,611 / 1,236 / 0, each part saved before the next
 - [x] `user_season_stats` Error ignored with Ben's reason
-- [ ] Waits on Ben: should `resend_invite` refuse an invitation that is no longer pending?
+- [x] `resend_invite` refuses a non-pending invitation (Brief 250 Part 6)
 
 # Handicap sync — one fetch per member per day (23 Dec 2026)
 
@@ -27,3 +27,11 @@
 - [ ] Malformed-input detail currently caps at 200 characters rather than preserving the full raw input; reported departure
 - [ ] Waits on Ben's shell: successful operator sync and real audit-row check
 - [ ] Waits on Ben: nightly sensitive_source re-baseline
+
+# Brief 250 — liquid glass badges and the admin resend fix (23 Dec 2026)
+
+- [x] Parts 1–5: PRO, status, Top coach and review tags in the A1 glass, identical to the mock's CSS; old plate tokens removed
+- [x] Part 6: resend refuses a non-pending invitation; deployed admin-invite-manage only
+- [x] Part 7 test lines; brief250.test.tsx (24) and brief250AdminResend.test.ts (6)
+- [x] Typecheck 0; build 0; suite 16,701 / 1,240 / 0, each part saved before the next; lint backlog unchanged
+- [ ] Waits on Ben: check the badges on a real iPhone (mask rim, scrolling with the blur)
