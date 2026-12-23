@@ -478,6 +478,34 @@ serve(async (req: Request) => {
         });
       }
 
+      // Brief 249: an invitation is only as good as its sender. Refused when it
+      // is no longer pending (the database marks it 'revoked' when the sender
+      // stops being a full admin), when the sender is not a full admin right
+      // now, or when the sender is suspended. A read that fails refuses too.
+      const noLongerValid = () => new Response(JSON.stringify({ error: "This invitation is no longer valid" }), {
+        status: 410, headers: { ...headers, ...JSON_HEADERS },
+      });
+      if (inv.status !== "pending") return noLongerValid();
+
+      const now = new Date();
+      const { data: senderMem, error: senderMemErr } = await svc
+        .from("admin_memberships")
+        .select("role, expires_at")
+        .eq("user_id", inv.invited_by)
+        .maybeSingle();
+      const senderIsFull = !senderMemErr && senderMem?.role === "full"
+        && (!senderMem.expires_at || new Date(senderMem.expires_at) > now);
+      if (!senderIsFull) return noLongerValid();
+
+      const { data: senderProfile, error: senderProfileErr } = await svc
+        .from("user_profiles")
+        .select("is_suspended, suspended_until")
+        .eq("id", inv.invited_by)
+        .maybeSingle();
+      const senderSuspended = senderProfile?.is_suspended === true
+        && (!senderProfile.suspended_until || new Date(senderProfile.suspended_until) > now);
+      if (senderProfileErr || senderSuspended) return noLongerValid();
+
       // Grant role
       const { error: grantErr } = await svc.from("admin_memberships").upsert({
         user_id: actor.id,
