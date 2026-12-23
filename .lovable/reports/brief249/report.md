@@ -24,7 +24,8 @@ The accept screen (`src/pages/AdminInviteAcceptPage.tsx:50`) already shows "This
 ## 3. Findings
 
 - **Ignored — cloudflare-stream-details** (`lov_finding_321e01731f8b4a55`): "By design. An id the database has never seen must reach Cloudflare so a just-uploaded video can be read; the answer is returned only when the video's creator is the caller or it is on something the caller can see (canAccessStream), so nothing leaks."
-- **public.user_season_stats (Error)** (`lov_finding_0fcf5e6f1fad6e63`): an Error can only be ignored with Ben's approval on a card; proposed with the brief's reason at the end of the turn. See the chat reply for the outcome.
+- **Ignored — public.user_season_stats (Error)** (`lov_finding_0fcf5e6f1fad6e63`): "Fixed live by security fixes 21 and 22 on 23 Dec: user_season_stats has no member rules or grants and archive_season_podium is server-only. The finding reads old migration files."
+- Left open, not marked: the "old invitation can gain admin access" warning (`lov_finding_c16351f9f2b9f768`) that item 1 addresses; the next scan will re-read it.
 
 ## 4. Tests
 
