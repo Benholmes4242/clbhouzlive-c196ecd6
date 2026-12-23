@@ -134,7 +134,7 @@ describe('member badge interaction', () => {
     fireEvent.click(badge);
     expect(badge).toHaveAttribute('data-open');
     const css = readFileSync('src/features/member-badge/member-badge.css', 'utf8');
-    expect(css).toMatch(/\.pro-label\[data-open\]\s*\{\s*box-shadow:0 0 0 3px rgba\(255,255,255,0\.18\);/);
+    expect(css).toMatch(/\.pro-label\[data-open\]\s*\{\s*box-shadow:0 0 0 3px rgba\(255,255,255,0\.18\),/);
   });
   it('the hit area is at least 44 × 44px via a centred ::after', () => {
     const css = readFileSync('src/features/member-badge/member-badge.css', 'utf8');

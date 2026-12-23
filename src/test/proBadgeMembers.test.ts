@@ -27,7 +27,7 @@ describe('Members badge source contract', () => {
   });
 
   it('keeps the plate and rim rule on the shared badge', () => {
-    expect(rule(label, '.pro-label')).toContain('var(--member-badge-plate) padding-box, var(--member-badge-rim) border-box');
+    expect(rule(label, '.pro-label')).toContain('backdrop-filter:blur(1.5px) saturate(1.3) brightness(1.06)');
   });
 
   it('uppercases the shared foil letters', () => {
@@ -52,33 +52,30 @@ describe('Members badge source contract', () => {
     client.clear();
   });
 
-  it('defines the exact plate, amber rim and foil tokens and retires the pearl plate', () => {
-    expect(tokens).toContain('--member-badge-plate: linear-gradient(180deg, #26272B 0%, #0E0E10 55%, #050506 100%);');
-    expect(tokens).toContain('--member-badge-rim: linear-gradient(135deg, #FFFFFF 0%, #B9BEC6 38%, #FFFFFF 62%, #8A9099 100%);');
-    expect(tokens).toContain('--member-badge-foil: linear-gradient(180deg, #FFFFFF 0%, #E4E7EC 55%, #FFFFFF 100%);');
-    expect(tokens).not.toContain('--pro-label-plate');
+  it('retires the old plate tokens', () => {
+    for (const token of ['--member-badge-plate', '--member-badge-rim', '--member-badge-foil', '--pro-label-plate']) expect(tokens).not.toContain(token);
   });
 
   it('keeps the normal badge at 16px with an inside-box white rim', () => {
     const css = rule(label, '.pro-label');
-    for (const declaration of ['height:16px', 'padding:0 5px', 'border-radius:5.4px', 'border:1px solid transparent', 'box-sizing:border-box', 'var(--member-badge-plate) padding-box, var(--member-badge-rim) border-box']) expect(css).toContain(declaration);
-    expect(css).not.toContain('box-shadow');
+    for (const declaration of ['--lg-h:16px', 'height:16px', 'padding:0 7px', 'border-radius:999px', 'border:0', 'box-sizing:border-box', 'backdrop-filter:blur(1.5px) saturate(1.3) brightness(1.06)']) expect(css).toContain(declaration);
   });
 
   it('uses clipped amber foil letters with the signed-off normal type', () => {
     const css = rule(label, '.pro-label-text');
-    for (const declaration of ['font-size:7.5px', 'font-weight:700', 'letter-spacing:0.14em', 'margin-right:-0.14em', 'background:var(--member-badge-foil)', 'background-clip:text', '-webkit-text-fill-color:transparent']) expect(css).toContain(declaration);
+    for (const declaration of ['font-size:7.5px', 'font-weight:700', 'letter-spacing:0.14em', 'margin-right:-0.14em', 'color:rgb(var(--lg-tx))', 'text-transform:uppercase']) expect(css).toContain(declaration);
+    expect(css).not.toContain('background-clip');
   });
 
   it('keeps the small badge at 12px with 6.5px letters', () => {
     const css = rule(label, '.pro-label[data-size="small"]');
-    for (const declaration of ['height:12px', 'padding:0 4px', 'border-radius:4.1px']) expect(css).toContain(declaration);
+    for (const declaration of ['--lg-h:12px', 'height:12px', 'padding:0 5px']) expect(css).toContain(declaration);
     expect(rule(label, '.pro-label[data-size="small"] .pro-label-text')).toContain('font-size:6.5px');
   });
 
   it('keeps the island badge at 18px with 8.5px letters and no shadow', () => {
     const css = rule(controls, '.pro-island-cell .pro-label[data-size]');
-    for (const declaration of ['height:18px', 'padding:0 6px', 'border-radius:6.1px', 'border:1px solid transparent', 'var(--member-badge-plate) padding-box, var(--member-badge-rim) border-box']) expect(css).toContain(declaration);
+    for (const declaration of ['--lg-h:18px', 'height:18px', 'padding:0 7.5px']) expect(css).toContain(declaration);
     expect(rule(controls, '.pro-island-cell .pro-label[data-size] .pro-label-text')).toContain('font-size:8.5px');
     expect(css).not.toContain('box-shadow');
   });
@@ -88,7 +85,7 @@ describe('Members badge source contract', () => {
     expect(rule(profile, '.pro-hero-surname .pro-label')).toContain('top:0');
     for (const source of [label, controls, profile]) {
       const badges = source.match(/[^{}]*(?:\.pro-label|\.pro-being-checked)[^{}]*\{[^}]*\}/g) ?? [];
-      expect(badges.join('\n')).not.toMatch(/border-radius:\s*999px|animation\s*:|transition\s*:/);
+      expect(badges.join('\n')).not.toMatch(/animation\s*:|transition\s*:/);
     }
   });
 

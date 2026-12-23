@@ -1,7 +1,7 @@
 .pro-label[data-tappable] { position:relative; overflow:visible; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 /* 44px hit area centred on the badge; the drawn badge size is unchanged. */
 .pro-label[data-tappable]::after { content:''; position:absolute; top:50%; left:50%; width:max(100%, 44px); height:max(100%, 44px); transform:translate(-50%, -50%); }
-.pro-label[data-open] { box-shadow:0 0 0 3px rgba(255,255,255,0.18); }
+.pro-label[data-open] { box-shadow:0 0 0 3px rgba(255,255,255,0.18), inset 0 calc(var(--lg-h)*.06) calc(var(--lg-h)*.08) rgba(255,255,255,.52), inset 0 calc(var(--lg-h)*-.06) calc(var(--lg-h)*.10) rgba(var(--lg-t),.43), inset 0 0 calc(var(--lg-h)*.35) rgba(var(--lg-t),.03), 0 calc(var(--lg-h)*.12) calc(var(--lg-h)*.45) rgba(0,0,0,.28); }
 .member-badge-card { color:#F8FAFC; }
 .mbc-kicker { display:flex; align-items:center; gap:8px; }
 .mbc-kicker > span:last-child { font-size:9.5px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:rgba(248,250,252,0.42); }

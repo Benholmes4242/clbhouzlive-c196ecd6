@@ -78,6 +78,7 @@ import type { FeedCommentPreview as FeedCommentPreviewData } from '@/hooks/feed/
 import { LazyCommentsSheetV2 as CommentsSheetV2 } from '@/features/comments-v2/LazyCommentsSheetV2';
 import { ReviewScoreRow } from '@/components/shared/ReviewScoreRow';
 import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
+import '@/components/shared/glassTag.css';
 
 /* Dark surface tokens (analytical ramp). BODY sits at 72% rather than the 62%
    a caption would take: this sheet's payload is three paragraphs of member
@@ -572,9 +573,7 @@ export const ReviewBottomSheet: React.FC<ReviewBottomSheetProps> = ({
                       </span>
                     )}
                     {onTop100 && (
-                      <span data-review-top100="true" style={{ flex: 'none', height: 18, padding: '0 7px', borderRadius: 5, border: '1px solid rgba(255,255,255,0.28)', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box', fontSize: 8.5, fontWeight: 700, letterSpacing: '0.14em', color: INK }}>
-                        TOP 100
-                      </span>
+                      <span data-review-top100="true" className="glass-tag">TOP 100</span>
                     )}
                   </div>
                 )}

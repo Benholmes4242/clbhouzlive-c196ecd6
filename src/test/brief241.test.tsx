@@ -182,8 +182,8 @@ describe('Brief 241 item 1: the plate beside a name', () => {
   it('the plate component and its stylesheet are untouched, and the mark never changes size when pressed', () => {
     const css = read('src/features/pro-verification/status-mark.css');
     expect(css).not.toMatch(/:active|scale\(|transform/);
-    expect(css).toMatch(/\.st-mark\[data-size="small"\] \.st-plate \{ height:12px; padding:0 4px; border-radius:4\.1px; \}/);
-    expect(read('src/features/pro-verification/pro-label.css')).toMatch(/\.pro-label\[data-size="small"\] \{ height:12px; padding:0 4px; border-radius:4\.1px; \}/);
+    expect(css).toMatch(/\.st-mark\[data-size="small"\] \.st-plate \{ --lg-h:12px; height:12px; padding:0 5px; \}/);
+    expect(read('src/features/pro-verification/pro-label.css')).toMatch(/\.pro-label\[data-size="small"\] \{ --lg-h:12px; height:12px; padding:0 5px; \}/);
     expect(read('src/features/pro-verification/StatusMark.tsx')).toContain('<StatusPlate tier={tier} size="small" />');
   });
 });

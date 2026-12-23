@@ -36,6 +36,7 @@ import { reviewVsAverage } from './reviewVsAverage';
 import { formatRegionLine } from '@/lib/courses/regionLine';
 import { dateLabel } from '@/components/posts-tab/golfer/postsTabRules';
 import { PlayedWithByline, PlayedWithMediaOverlay, PlayedWithNameFaces, PlayedWithSheet, type PlayedWithPerson } from './PostGolfTags';
+import '@/components/shared/glassTag.css';
 
 const GUTTER = 14;
 const NAME_SIZE = 15;
@@ -154,7 +155,7 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
   const pills = (
     <div data-review-header-pills style={{ marginLeft: profileCard ? undefined : 'auto', flex: 'none', display: 'flex', gap: 6, alignSelf: 'center' }}>
       {[['review', t('feed.reviewPost.pillReview')], ...(isTop100 ? [['top100', t('feed.reviewPost.pillTop100')]] : [])].map(([key, label]) => (
-        <span key={key} data-review-pill={key} style={{ height: 18, padding: '0 7px', borderRadius: 5, border: '1px solid rgba(255,255,255,0.28)', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box', fontSize: 8.5, fontWeight: 700, letterSpacing: '0.14em', color: A.INK }}>{label}</span>
+        <span key={key} data-review-pill={key} className="glass-tag">{label}</span>
       ))}
     </div>
   );

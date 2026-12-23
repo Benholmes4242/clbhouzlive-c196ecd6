@@ -400,7 +400,7 @@ describe('Brief 245 §5 the Top coach line', () => {
     press(q('[data-top-coach-line]')!);
     expect(open).toHaveBeenCalledTimes(1);
     const css = readFileSync('src/features/top-coach/topCoach.css', 'utf8');
-    expect(css).toContain('linear-gradient(135deg,#FFFFFF 0%,#B9BEC6 38%,#FFFFFF 62%,#8A9099 100%) border-box');
+    expect(css).toContain('backdrop-filter:blur(1.5px) saturate(1.3) brightness(1.06)');
     /* The same geometry as the golfers' status line. */
     expect(css).toContain('.tc-line { display:block; max-width:100%; min-width:0; margin:8px 0 0;');
   });

@@ -302,7 +302,7 @@ serve(async (req: Request) => {
       }
       const { data: current } = await svc
         .from("admin_invitations")
-        .select("id, accepted_at")
+        .select("id, accepted_at, status")
         .eq("id", id)
         .maybeSingle();
       if (!current) {
@@ -315,15 +315,27 @@ serve(async (req: Request) => {
           status: 409, headers: { ...headers, ...JSON_HEADERS },
         });
       }
+      if (current.status !== "pending") {
+        return new Response(JSON.stringify({ error: "This invitation is no longer pending" }), {
+          status: 409, headers: { ...headers, ...JSON_HEADERS },
+        });
+      }
       // Same token; only the expiry moves.
       const newExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await svc.from("admin_invitations")
         .update({ expires_at: newExpiry, updated_at: new Date().toISOString() })
         .eq("id", id)
         .is("accepted_at", null)
+        .eq("status", "pending")
         .select()
-        .single();
+        .maybeSingle();
       if (error) throw error;
+      // The invitation changed between the read and the update: nothing is sent.
+      if (!data) {
+        return new Response(JSON.stringify({ error: "This invitation is no longer pending" }), {
+          status: 409, headers: { ...headers, ...JSON_HEADERS },
+        });
+      }
       await notifyInvitee(svc, data as InviteRow, actor.id);
       const mail = await sendAdminInviteEmail(svc, data as InviteRow, actor.id);
       return new Response(JSON.stringify({ ok: true, invitation: data, ...mail }), {
