@@ -142,7 +142,7 @@ describe('Brief 235 §5 the title medal', () => {
       const t = medal.querySelector<HTMLElement>('[data-honour-medal-text]')!;
       expect(t.textContent).toBe(figure);
       expect(t.style.fontSize).toBe(px);
-      expect(t.style.color).not.toBe('');
+      expect(t.style.color).toBe('');
       view.unmount();
     }
   });

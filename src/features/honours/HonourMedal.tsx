@@ -59,8 +59,8 @@ export const HonourMedal: React.FC<Props> = ({ kind, tier, size, locked = false,
   const glyph = Math.round(size * 0.42);
   return (
     <span className={`hon-medal${locked ? ' is-locked' : ''}`} data-honour-medal={kind} data-tier={tier ?? 'none'} data-locked={locked ? 'true' : undefined}
-      style={{ width: size, height: size, ['--tone' as string]: tone }}>
-      {text ? <span className="hon-mtext" data-honour-medal-text style={{ color: tone, fontSize: Math.round(size * 0.3) }}>{text}</span>
+      style={{ width: size, height: size, ['--tone' as string]: tone, ['--lg-h' as string]: `${size}px` }}>
+      {text ? <span className="hon-mtext" data-honour-medal-text style={{ fontSize: Math.round(size * 0.3) }}>{text}</span>
         : <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none" stroke={tone} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {GLYPHS[kind] ?? GLYPHS.courses_played}
         </svg>}

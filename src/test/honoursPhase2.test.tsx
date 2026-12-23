@@ -291,7 +291,7 @@ describe('Brief 225 §2 the medal', () => {
     const css = readFileSync('src/features/honours/honours.css', 'utf8');
     expect(css).toMatch(/\.hon-medal\.is-locked \{ opacity:\.55;/);
     expect(css).toMatch(/\.hon-mlock \{[^}]*width:22px; height:22px;/);
-    expect(css).toMatch(/\.hon-medal \{[^}]*border-radius:34%;[^}]*#26272B 0%,#141417 60%,#0B0B0D 100%[^}]*border:1\.5px solid transparent/);
+    expect(css).toMatch(/\.hon-medal \{[^}]*border-radius:34%;[^}]*backdrop-filter:blur\(1\.5px\) saturate\(1\.3\) brightness\(1\.06\)/);
   });
   it('every kind has its own glyph', () => {
     const kinds = ['course_records', 'crowns', 'course_regular', 'courses_played', 'top100', 'courses_rated', 'hole_photos', 'holes_in_one', 'albatrosses', 'eagles'];
