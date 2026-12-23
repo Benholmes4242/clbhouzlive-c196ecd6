@@ -5390,8 +5390,53 @@ export type Database = {
           },
         ]
       }
+      course_status_club_told: {
+        Row: {
+          business_id: string
+          course_id: string
+          tier: string | null
+          told_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          course_id: string
+          tier?: string | null
+          told_at?: string
+        }
+        Update: {
+          business_id?: string
+          course_id?: string
+          tier?: string | null
+          told_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_status_club_told_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "course_pooling_watch"
+            referencedColumns: ["golf_course_id"]
+          },
+          {
+            foreignKeyName: "course_status_club_told_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "golf_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_status_club_told_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "stat_browse_base"
+            referencedColumns: ["course_id"]
+          },
+        ]
+      }
       course_status_events: {
         Row: {
+          business_id: string | null
           course_id: string
           created_at: string
           from_tier: string | null
@@ -5405,6 +5450,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          business_id?: string | null
           course_id: string
           created_at?: string
           from_tier?: string | null
@@ -5417,6 +5463,7 @@ export type Database = {
           to_tier?: string | null
         }
         Update: {
+          business_id?: string | null
           course_id?: string
           created_at?: string
           from_tier?: string | null
@@ -9237,6 +9284,25 @@ export type Database = {
           sort_order?: number
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      live_refresh_meta: {
+        Row: {
+          fingerprint: string | null
+          name: string
+          refreshed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint?: string | null
+          name: string
+          refreshed_at?: string | null
+        }
+        Update: {
+          fingerprint?: string | null
+          name?: string
+          refreshed_at?: string | null
         }
         Relationships: []
       }
@@ -24405,6 +24471,13 @@ export type Database = {
         Returns: undefined
       }
       club_base_name: { Args: { p: string }; Returns: string }
+      club_course_links: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          business_id: string
+          course_id: string
+        }[]
+      }
       club_key_v2: { Args: { p_name: string }; Returns: string }
       coach_add_golfer: {
         Args: {
@@ -31481,6 +31554,10 @@ export type Database = {
           members: number
           silver: number
         }[]
+      }
+      refresh_member_status: {
+        Args: { p_force?: boolean; p_silent?: boolean }
+        Returns: string
       }
       refresh_page_path_map: { Args: Record<PropertyKey, never>; Returns: Json }
       refresh_titles: {
