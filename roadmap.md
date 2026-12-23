@@ -35,3 +35,9 @@
 - [x] Part 7 test lines; brief250.test.tsx (24) and brief250AdminResend.test.ts (6)
 - [x] Typecheck 0; build 0; suite 16,701 / 1,240 / 0, each part saved before the next; lint backlog unchanged
 - [ ] Waits on Ben: check the badges on a real iPhone (mask rim, scrolling with the blur)
+
+## Brief 251 — honour medals in liquid glass (M1)
+- [x] honours.css medal rules identical to the mock; HonourMedal passes --lg-h, CSS colours the figure
+- [x] Two authorised test lines; brief251.test.tsx (36)
+- [x] Typecheck 0; build 0; suite 16,737 / 1,241 / 0, each part saved before the next; lint backlog unchanged
+- [ ] Waits on Ben: check the medals on a real iPhone (mask rim, blur)
