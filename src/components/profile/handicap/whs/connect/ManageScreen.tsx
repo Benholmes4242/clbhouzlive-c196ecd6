@@ -150,14 +150,13 @@ export const ManageScreen: React.FC<Props> = ({
 
   const lastSyncedAt = connection.last_synced_at;
   /* formatRelative returns "now" under 60s, which would render "Checked now
-     ago" - guard it. The 6-hour cadence is the member-visible pg_cron job
-     (sync-whs-due-every-6h, minute 0 every 6th hour), not the sweep's internal
-     defer. */
+     ago" - guard it. The cadence wording is Ben's (23 Dec 2026): one scheduled
+     fetch per member per day. */
   const syncLine = !lastSyncedAt
-    ? 'Not checked yet. We check England Golf every 6 hours.'
+    ? 'Not checked yet. We check England Golf once a day.'
     : Date.now() - new Date(lastSyncedAt).getTime() < 60_000
-      ? 'Checked just now. We check England Golf every 6 hours.'
-      : `Checked ${formatRelative(lastSyncedAt)} ago. We check England Golf every 6 hours.`;
+      ? 'Checked just now. We check England Golf once a day.'
+      : `Checked ${formatRelative(lastSyncedAt)} ago. We check England Golf once a day.`;
 
   const syncDisabled = sync.kind === 'running' || coolingDown;
 
@@ -349,7 +348,7 @@ export const ManageScreen: React.FC<Props> = ({
          false here; branch on health.kind only, never last_sync_error.
          The body is Ben's wording of 19 Dec 2026 (SYNC_TROUBLE_COPY): it says
          England Golf is hard to reach and never that the password was wrong.
-         No "Checked … every 6 hours." sync line here; the title carries the age. */
+         No "Checked … once a day." sync line here; the title carries the age. */
       <Panel
         kicker="Sync paused"
         aside={

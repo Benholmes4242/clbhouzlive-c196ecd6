@@ -7,8 +7,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { callDisconnectWhs, callDeleteWhsData } from '@/lib/whs/api';
 import { PASSWORD_NOT_YET_REMOVED, passwordStillStored } from '@/components/profile/handicap/whs/connect/passwordRemovalCopy';
-import { useWhsConnection, whsKeys } from '@/lib/whs/hooks';
+import { useWhsConnection } from '@/lib/whs/hooks';
 import type { WhsConnection } from '@/lib/whs/types';
+import { invalidateAfterSync } from '@/lib/whs/invalidateAfterSync';
 import { useOwnHandicapState } from '@/lib/whs/useOwnHandicapState';
 import { ProHandicapNote } from '@/features/pro-verification/ProHandicapNote';
 
@@ -59,23 +60,7 @@ export default function HandicapManagePage() {
 
   const invalidateAll = (conn?: WhsConnection | null) => {
     const c = conn ?? connection;
-    if (userId) {
-      queryClient.invalidateQueries({ queryKey: whsKeys.connection(userId) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.friendLeaderboard(userId) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.friendWindowRankings(userId) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.friendsActivity(userId) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.friendCourseBests(userId) });
-    }
-    if (c) {
-      queryClient.invalidateQueries({ queryKey: whsKeys.trend(c.id) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.lastRound(c.id) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.counters(c.id) });
-      queryClient.invalidateQueries({ queryKey: whsKeys.allScores(c.id) });
-      queryClient.invalidateQueries({ queryKey: ['whs-imported-counts', c.id] });
-    }
-    queryClient.invalidateQueries({ queryKey: ['whs-round-detail'] });
-    queryClient.invalidateQueries({ queryKey: ['profile'] });
-    queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+    invalidateAfterSync(queryClient, userId, c?.id);
   };
 
   const handleDisconnect = async () => {

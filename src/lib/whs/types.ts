@@ -88,6 +88,8 @@ export type ConnectWhsResponse = ConnectWhsSuccess | ConnectWhsError;
 
 export interface SyncWhsResponse {
   ok: boolean;
+  /** Opening the handicap screen only: nothing was fetched, and why. */
+  skipped?: 'parked' | 'reconnect' | 'fresh' | 'cooldown';
   error?: string;
   message?: string;
   handicap_changed?: boolean;

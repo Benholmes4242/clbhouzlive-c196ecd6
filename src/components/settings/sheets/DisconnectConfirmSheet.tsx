@@ -67,7 +67,7 @@ export default function DisconnectConfirmSheet({ open, onClose, onConfirm, isWor
         {/* Body */}
         <div style={{ padding: '4px 16px 8px' }}>
           <p style={{ fontSize: 15, lineHeight: 1.5, color: INK_55, margin: '0 0 16px' }}>
-            Your handicap and round history will be kept. You can reconnect any time. While connected, we check England Golf every 6 hours.
+            Your handicap and round history will be kept. You can reconnect any time. While connected, we check England Golf once a day.
           </p>
 
           <button

@@ -3,6 +3,14 @@
 // Phase 5 companion — manual sync trigger for a single user.
 // Auth via Clbhouz JWT. Resolves to the calling user's connection, runs same
 // sync as the cron, returns the result.
+//
+// Two ways in (Ben, 23 Dec 2026), both for the signed-in member only:
+//  - "Sync now" on the manage screen: as before.
+//  - Opening the handicap screen (header x-whs-trigger: open): runs only when
+//    _shared/whsOpenRefresh.ts says "go" AND this call wins the one-hour claim
+//    on last_attempted_at, so the cooldown holds whatever the screen does.
+// Either way: a deleted connection is never the one read, and a parked
+// connection makes no request to England Golf.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
@@ -12,6 +20,17 @@ import {
   decryptVaultSecret,
 } from "../_shared/eg-api.ts";
 import { fetchAndUpsertRounds } from "../_shared/whs-fetch-core.ts";
+import { isParked } from "../_shared/whsSyncParking.ts";
+import { OPEN_TRIGGER, OPEN_REFRESH_AFTER_MS, openRefreshDecision } from "../_shared/whsOpenRefresh.ts";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-whs-trigger",
+};
+function reply(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: CORS_HEADERS });
+}
 
 
 function adminClient(): SupabaseClient {
@@ -36,25 +55,46 @@ async function getAuthenticatedUser(req: Request): Promise<{ id: string } | null
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (req.method !== "POST") {
-    return Response.json({ ok: false, error: "POST only" }, { status: 405 });
+    return reply({ ok: false, error: "POST only" }, 405);
   }
+  const onOpen = req.headers.get("x-whs-trigger") === OPEN_TRIGGER;
 
   const user = await getAuthenticatedUser(req);
   if (!user) {
-    return Response.json({ ok: false, error: "not_authenticated" }, { status: 401 });
+    return reply({ ok: false, error: "not_authenticated" }, 401);
   }
 
   const admin = adminClient();
   const { data: conn, error: fetchErr } = await admin
     .from("whs_connections")
-    .select("id, user_id, passport_id, membership_number, vault_secret_id, consecutive_failures, initial_sync_complete")
+    .select("id, user_id, passport_id, membership_number, vault_secret_id, consecutive_failures, initial_sync_complete, last_sync_status, last_synced_at, last_attempted_at")
     .eq("user_id", user.id)
     .eq("provider", "england_golf")
+    .is("deleted_at", null)
     .maybeSingle();
 
   if (fetchErr || !conn) {
-    return Response.json({ ok: false, error: "no_connection" }, { status: 404 });
+    return reply({ ok: false, error: "no_connection" }, 404);
+  }
+
+  if (isParked(conn.last_sync_status)) {
+    return reply({ ok: false, error: "parked" }, 409);
+  }
+
+  if (onOpen) {
+    const decision = openRefreshDecision(conn);
+    if (decision !== "go") return reply({ ok: true, skipped: decision });
+    // The claim: only one caller in any hour gets past this line.
+    const cutoff = new Date(Date.now() - OPEN_REFRESH_AFTER_MS).toISOString();
+    const { count, error: claimErr } = await admin
+      .from("whs_connections")
+      .update({ last_attempted_at: new Date().toISOString() }, { count: "exact" })
+      .eq("id", conn.id)
+      .or(`last_attempted_at.is.null,last_attempted_at.lt.${cutoff}`);
+    if (claimErr) return reply({ ok: false, error: "sync_failed" }, 500);
+    if (!count) return reply({ ok: true, skipped: "cooldown" });
   }
 
   // A manual sync is ADDITIVE: it fetches sooner, it never reschedules. This
@@ -72,7 +112,7 @@ Deno.serve(async (req) => {
   try {
     password = await decryptVaultSecret(admin, conn.vault_secret_id);
   } catch (err) {
-    return Response.json({ ok: false, error: "decrypt_failed" }, { status: 500 });
+    return reply({ ok: false, error: "decrypt_failed" }, 500);
   }
 
   let token: string;
@@ -83,7 +123,7 @@ Deno.serve(async (req) => {
     // A lapsed pre-auth token is OURS, not the member's: skip, write nothing.
     if (err instanceof EgApiError && err.kind === "preauth_expired") {
       console.error(`[sync-whs-one] SKIP preauth_expired conn=${conn.id} — row left untouched: ${err.message}`);
-      return Response.json({ ok: false, error: "eg_connection_refreshing" }, { status: 503 });
+      return reply({ ok: false, error: "eg_connection_refreshing" }, 503);
     }
     if (err instanceof EgApiError && err.kind === "auth_failed") {
       console.warn(JSON.stringify({ fn: "sync-whs-one", event: "eg_auth", kind: "auth_failed", conn: conn.id, upstream_body: (err.upstreamBody ?? "").slice(0, 500) }));
@@ -95,13 +135,13 @@ Deno.serve(async (req) => {
           consecutive_failures: conn.consecutive_failures + 1,
         })
         .eq("id", conn.id);
-      return Response.json({
+      return reply({
         ok: false,
         error: "credentials_invalid",
         message: "Your stored England Golf password no longer works. Please disconnect and reconnect.",
-      }, { status: 401 });
+      }, 401);
     }
-    return Response.json({ ok: false, error: "eg_unavailable" }, { status: 503 });
+    return reply({ ok: false, error: "eg_unavailable" }, 503);
   }
 
   try {
@@ -110,7 +150,7 @@ Deno.serve(async (req) => {
     // App-facing contract unchanged: a scores or friends fetch failure is a
     // failed manual sync (500 sync_failed), and the connection is not marked ok.
     if (!core.scoresFetched || !core.friendsFetched) {
-      return Response.json({ ok: false, error: "sync_failed" }, { status: 500 });
+      return reply({ ok: false, error: "sync_failed" }, 500);
     }
     const handicapChanged = core.handicapIndex != null
       ? await insertHandicapSnapshotIfChanged(admin, conn.id, core.handicapIndex)
@@ -132,7 +172,7 @@ Deno.serve(async (req) => {
       })
       .eq("id", conn.id);
 
-    return Response.json({
+    return reply({
       ok: true,
       handicap_index: core.handicapIndex,
       handicap_changed: handicapChanged,
@@ -142,6 +182,6 @@ Deno.serve(async (req) => {
     });
   } catch (err) {
     console.error("[sync-whs-one] sync failed:", err);
-    return Response.json({ ok: false, error: "sync_failed" }, { status: 500 });
+    return reply({ ok: false, error: "sync_failed" }, 500);
   }
 });

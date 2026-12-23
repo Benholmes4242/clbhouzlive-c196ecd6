@@ -1,3 +1,4 @@
+import { OPEN_TRIGGER } from '../../../supabase/functions/_shared/whsOpenRefresh';
 import { isMemberFriend } from './memberFriend';
 import { supabase } from '@/integrations/supabase/client';
 import { fillMissingFaces } from '@/lib/members/readMemberFaces';
@@ -382,13 +383,15 @@ export async function callConnectWhs(membership_number: string, password: string
   }
 }
 
-export async function callSyncWhsOne(): Promise<SyncWhsResponse> {
-  const headers = await authHeaders();
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-whs-one`, {
-    method: 'POST',
-    headers,
-  });
+/** `onOpen`: the member opened their handicap screen. The function decides
+ *  whether anything is fetched (one-hour rule, parked and deleted excluded). */
+export async function callSyncWhsOne(opts: { onOpen?: boolean } = {}): Promise<SyncWhsResponse> {
   try {
+    const headers = await authHeaders();
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-whs-one`, {
+      method: 'POST',
+      headers: opts.onOpen ? { ...headers, 'x-whs-trigger': OPEN_TRIGGER } : headers,
+    });
     return (await res.json()) as SyncWhsResponse;
   } catch {
     return { ok: false, message: 'Unexpected response from server.' };

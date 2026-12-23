@@ -1,6 +1,8 @@
 // supabase/functions/_shared/whsQueueRules.ts
 //
-// Pure clock and classification rules for the four-times-daily WHS queue.
+// Pure clock and classification rules for the WHS queue. One run a day is the
+// intended cadence (Ben, 23 Dec 2026); nothing here counts runs, so the rules
+// hold for any schedule.
 // Every run is identified by its Europe/London local date and hour. Release is
 // immediate except during the configured local quiet hours; there is no 07:00
 // fetch window or pre-release claim stop (Addendum 15).
@@ -114,4 +116,70 @@ export function nextSyncAfter(ok: boolean, consecutiveFailures: number, now: Dat
   if (ok) return null;
   const minutes = Math.min(5 * Math.pow(2, consecutiveFailures), 24 * 60);
   return new Date(now.getTime() + minutes * 60_000).toISOString();
+}
+
+/* ── One fetch per member per day (Ben, 23 Dec 2026) ─────────────────────── */
+
+/** The worker ticks every two minutes (pg_cron). Only used to size a catch-up. */
+export const WORKER_TICK_MINUTES = 2;
+
+/**
+ * Catch-up after the drain window. Inside the window the paced count is used
+ * exactly as it is (Addendum 16, unchanged). Once the window has passed, work
+ * that is still open (a token gap, a retry) is taken at the run's normal
+ * spacing, drain window / members, never as a burst: nothing until one spacing
+ * has passed since the last claim, then at most what one tick holds.
+ */
+export function catchUpClaimCount(args: {
+  paced: number; total: number; earliestEnqueuedAt: string | null; now: Date;
+  drainWindowMinutes: number; lastClaimedAt: string | null; tickMinutes?: number;
+}): number {
+  const { paced, total, earliestEnqueuedAt, now, drainWindowMinutes, lastClaimedAt } = args;
+  if (!(paced > 0) || !(total > 0) || !earliestEnqueuedAt || !(drainWindowMinutes > 0)) return paced;
+  const elapsed = (now.getTime() - Date.parse(earliestEnqueuedAt)) / 60_000;
+  if (elapsed <= drainWindowMinutes) return paced;
+  const spacing = drainWindowMinutes / total;
+  const last = lastClaimedAt ? Date.parse(lastClaimedAt) : NaN;
+  if (Number.isFinite(last) && (now.getTime() - last) / 60_000 < spacing) return 0;
+  const perTick = Math.max(1, Math.floor((args.tickMinutes ?? WORKER_TICK_MINUTES) / spacing));
+  return Math.min(paced, perTick);
+}
+
+/** Whether one spacing has passed since the run's last claim. */
+export function spacingElapsed(total: number, drainWindowMinutes: number, lastClaimedAt: string | null, now: Date): boolean {
+  if (!(total > 0) || !(drainWindowMinutes > 0)) return true;
+  const last = lastClaimedAt ? Date.parse(lastClaimedAt) : NaN;
+  if (!Number.isFinite(last)) return true;
+  return (now.getTime() - last) / 60_000 >= drainWindowMinutes / total;
+}
+
+/** A row stopped by OUR token, not by the member or England Golf. */
+export const TOKEN_MARK = "[token]";
+/** After England Golf refuses our token, no claim for this long. */
+export const TOKEN_PAUSE_MINUTES = 30;
+
+/** A row still open when the next run was enqueued. Closed, never fetched twice. */
+export const SUPERSEDED_MARK = "[superseded]";
+
+/** A genuinely failed row gets one further try this long after it failed. */
+export const LATER_RETRY_HOURS = 6;
+
+/** Failed for a reason worth one more try (never refused details), not retried yet, and old enough. */
+export function dueForLaterRetry(row: { failed_at: string | null; last_error: string | null }, now: Date): boolean {
+  if (!row.failed_at || !eligibleForRepair(row.last_error)) return false;
+  if ((row.last_error ?? "").includes(SUPERSEDED_MARK)) return false;
+  const failed = Date.parse(row.failed_at);
+  return Number.isFinite(failed) && now.getTime() - failed >= LATER_RETRY_HOURS * 3_600_000;
+}
+
+/**
+ * Release: a held index is out of date when the connection has synced again
+ * since the row completed (a later run, or the member's own refresh, already
+ * carried a newer figure). The row is still released; only its index is dropped.
+ */
+export function pendingIndexSuperseded(rowCompletedAt: string | null, connLastSyncedAt: string | null): boolean {
+  const done = rowCompletedAt ? Date.parse(rowCompletedAt) : NaN;
+  const synced = connLastSyncedAt ? Date.parse(connLastSyncedAt) : NaN;
+  if (!Number.isFinite(done) || !Number.isFinite(synced)) return false;
+  return synced > done;
 }

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWhsConnection } from '@/lib/whs/hooks';
+import { useRefreshOnOpen } from '@/lib/whs/useRefreshOnOpen';
 import { useDeclineHandicapChip } from '@/lib/whs/useDeclineHandicapChip';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import WhsConnectScreen from './WhsConnectScreen';
@@ -31,6 +32,8 @@ export const WhsHandicapTab: React.FC<Props> = ({ userId, ownerFirstName = null 
   const { user: sessionUser, loading: sessionLoading } = useSupabaseSession();
   const { data: connection, isFetched, isError, refetch } = useWhsConnection(userId);
   const declineHandicapChip = useDeclineHandicapChip();
+  // Your own screen only: a visitor's view never asks England Golf for anything.
+  useRefreshOnOpen(userId, connection, !!sessionUser?.id && userId === sessionUser.id);
 
   /* THE CONNECT FLOW OWNS ITS OWN COMPLETION.
      A connection row appearing is NOT the end of the flow - the member still

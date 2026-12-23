@@ -18,7 +18,7 @@ export const CONSENT_COPY = {
   rows: [
     { label: 'We store', value: 'Your England Golf sign-in details', sub: 'Encrypted. Never shown to anyone, including us.' },
     { label: 'We take', value: 'Your handicap record, your rounds, your England Golf profile and your England Golf friends list', sub: null },
-    { label: 'How often', value: 'Up to four times a day', sub: 'Whether or not the app is open.' },
+    { label: 'How often', value: 'Once a day', sub: 'Whether or not the app is open.' },
     { label: 'Stopping', value: 'Any time, in Manage handicap', sub: 'Disconnect, or remove your handicap data as well.' },
   ],
   /** Qualifier: [before, the phrase in white, after]. */

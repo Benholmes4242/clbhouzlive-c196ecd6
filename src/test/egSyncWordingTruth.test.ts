@@ -1,7 +1,8 @@
 /**
- * Phase 2, step 2 (16 Dec 2026). England Golf is checked on a schedule, four
- * times a day, without the member asking. No screen may say "daily", and no
- * screen, email or server message may say the data is fetched "at your request".
+ * Phase 2, step 2 (16 Dec 2026), cadence reworded by Ben on 23 Dec 2026.
+ * England Golf is checked on a schedule, once a day, without the member
+ * asking. The wording is "once a day", never "daily", and no screen, email or
+ * server message may say the data is fetched "at your request".
  * The three legal documents live in the database and are Ben's to rewrite.
  */
 import { describe, it, expect } from 'vitest';
@@ -24,14 +25,14 @@ function walk(dir: string, out: string[] = []): string[] {
 const files = ROOTS.flatMap((r) => walk(r));
 
 describe('England Golf sync wording is true', () => {
-  it('the disconnect sheet says every 6 hours, never daily', () => {
+  it('the disconnect sheet says once a day, never daily', () => {
     const src = readFileSync('src/components/settings/sheets/DisconnectConfirmSheet.tsx', 'utf8');
-    expect(src).toContain('we check England Golf every 6 hours');
+    expect(src).toContain('we check England Golf once a day');
     expect(src).not.toMatch(/daily/i);
   });
 
   it('nothing says a handicap sync runs daily', () => {
-    const hits = files.filter((f) => /daily sync|syncs? daily|resume daily|synced daily|checked daily|check England Golf (daily|every day|once a day)/i.test(readFileSync(f, 'utf8')) && !/daily-schedule-sync/.test(f));
+    const hits = files.filter((f) => /daily sync|syncs? daily|resume daily|synced daily|checked daily|check England Golf (daily|every day)/i.test(readFileSync(f, 'utf8')) && !/daily-schedule-sync/.test(f));
     expect(hits).toEqual([]);
   });
 

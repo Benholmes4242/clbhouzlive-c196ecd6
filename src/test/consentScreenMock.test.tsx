@@ -48,7 +48,7 @@ describe('consent screen wording, exact', () => {
     expect(rows).toEqual([
       ['We store', 'Your England Golf sign-in details', 'Encrypted. Never shown to anyone, including us.'],
       ['We take', 'Your handicap record, your rounds, your England Golf profile and your England Golf friends list'],
-      ['How often', 'Up to four times a day', 'Whether or not the app is open.'],
+      ['How often', 'Once a day', 'Whether or not the app is open.'],
       ['Stopping', 'Any time, in Manage handicap', 'Disconnect, or remove your handicap data as well.'],
     ]);
     expect(text('[data-consent-qualifier]')).toBe('From your England Golf friends list we keep only golfers who are already clbhouz members and have connected their own handicap. Everyone else is discarded the moment it reaches us.');
