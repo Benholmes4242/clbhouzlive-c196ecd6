@@ -30822,6 +30822,7 @@ export type Database = {
       }
       is_mobile_device: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_panel_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_suspended_now: { Args: { p_user_id: string }; Returns: boolean }
       is_test_run_ua: { Args: { p_ua: string }; Returns: boolean }
       is_thread_member: { Args: { _thread_id: string }; Returns: boolean }
       is_user_blocked: {
