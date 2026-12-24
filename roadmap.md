@@ -49,7 +49,9 @@
 - [x] Full-suite part 4 saved: 4,301 / 35 failed; total 16,753 / 1,242 / 61 failed; +29 new minus 13 authorised replacement
 - [x] Stop report: all 61 assertions and proposals, before/after totals, Part 1c and 6f inventory
 - [x] Lint checked: exit 1, 3,537 errors / 3,340 warnings; increased, not an unchanged backlog. Production build exit 0
-- [ ] Browser comparison and phone check not performed
-- [ ] Part 7g incomplete: canonical scorecard still uses ScoreMark rather than HoleMarks; reported
-- [ ] Holds for Ben's ruling: existing Top 10% test values block typecheck; expected played-tile and composer assertions stay unchanged
-- [ ] Part 1c deletion held: brief247.test.ts still imports courseStatusesCache and asserts CourseStatusMark.tsx owns onClick
+- [x] Rulings R1–R6 applied (24 Dec): tests on the stat line and two tiers, course-list mark files deleted, hole marks in scorecard colours, new lint findings cleared
+- [x] Typecheck 0; lint 3,533 / 3,329; suite 16,751 / 1,242 / 0 failed, each part saved before the next; build exit 0
+- [x] R7 browser look at 375px on the app's components (not the signed-in app); report in .lovable/reports/brief252/rulings/report.md
+- [ ] Waits on Ben: status plate beside a tile name draws 20px against PRO's 14px (one declaration in status-mark.css, shared with two other surfaces)
+- [ ] Waits on Ben: leftovers after the Part 1c deletion (brief207.test.tsx:24 mock, COURSE_STATUSES_CHUNK); lately key Double/Triple still #3B82F6
+- [ ] Not checked: a real phone, Safari, a real feed post beside its scorecard sheet
