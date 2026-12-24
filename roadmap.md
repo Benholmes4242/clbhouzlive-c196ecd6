@@ -87,8 +87,9 @@
 ## Security and messaging follow-up, 24 Dec 2026
 - [x] Removed unused Top 100 friends hook (debug-only shapes retained), approve-join source and client passport payloads
 - [x] Messaging block sheet stays open when the block write fails
-- [ ] Remove deployed approve-join and verify endpoint removal
-- [ ] Test current blocking/error paths and passport omission; record full-suite counts
+- [x] Removed deployed approve-join; HTTP probe returns 404 NOT_FOUND
+- [x] Current block/error, read-cache and passport omission tests: focused 61/61; independent review clean
+- [ ] Full suite running in four saved parts; expected +8 tests/+1 file, actual totals pending
 - [ ] Rewrite five legacy messaging functions: held for live definitions, column/constraint evidence and policy dependencies
 - [ ] Member leaderboard/nearby rewrites and dedicated service-role snapshot RPC: held for live definitions; no SQL run
 - [ ] Date rename/removal from live migration history; report wider nine-object sweep without fixes
