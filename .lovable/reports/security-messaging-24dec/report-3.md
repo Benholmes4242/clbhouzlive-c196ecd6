@@ -13,7 +13,13 @@ Analysis only. No function source here; statements for Ben are in chat. Nothing 
 src/lib/whs/api.ts no longer names friend_passport_id anywhere (removed in the earlier cleanup; pinned by securityMessaging24Dec.test.tsx:102). The leaderboard read is an untyped rpc call, so regenerated database types cannot break the build. generate-handicap-insights already reads as the member with the member's own id, and is deployed. Only the nightly job remains to switch, after statement 5.
 
 ## cleanup_open_to_play_every_5_min
-Saved history: the edge function cleanup-open-to-play calls cleanup_expired_open_to_play, which sets open_to_play_active to false on rows whose open_to_play_expires_at has passed. Against an empty table it can never change a row. The job's live command is not visible from the repo. Recommendation: unschedule. Debris if unscheduled: the cleanup-open-to-play edge function and its config.toml entry, the jobNames.ts:13 Health label, cleanup_expired_open_to_play, and the function's row in brief228FunctionMatrix.test.ts (needs Ben's word before it is touched).
+Saved history: the edge function cleanup-open-to-play calls cleanup_expired_open_to_play, which sets open_to_play_active to false on rows whose open_to_play_expires_at has passed. Against an empty table it can never change a row.
+
+Ben supplied the production job result at 22:11 UTC on 24 Dec 2026: jobid 83, schedule */5 * * * *, active true. It invokes cleanup-open-to-play and reads x-internal-secret from Supabase Vault (INTERNAL_FN_SECRET), rather than embedding that secret in the command. This closes the request for statement 7's result; it does not prove unscheduling. Recommendation remains: unschedule. No SQL was run here.
+
+Debris if unscheduled: the cleanup-open-to-play edge function and its config.toml entry, the jobNames.ts:13 Health label, cleanup_expired_open_to_play, and the function's row in brief228FunctionMatrix.test.ts (needs Ben's word before it is touched).
+
+Separate outstanding item, reported by Ben at 22:11: onboarding-nudge-sequence still carries a hardcoded secret in its cron command. The cleanup job's Vault lookup does not close that issue. No secret value is recorded here.
 
 ## Surfaces that reference nearby / open to play
 - src/App.tsx:877 /nearby redirects to /clubhouse; App.tsx:63 and :1129 note the location broadcast was removed; flags.ts:7 LOCATION_BROADCAST_ENABLED false.
