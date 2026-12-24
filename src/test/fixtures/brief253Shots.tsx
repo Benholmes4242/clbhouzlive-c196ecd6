@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- a browser-only screenshot entry, never hot-reloaded. */
 /** Browser-only screenshot fixture for Brief 253; not imported by the app or
  * registered as a route. The runner (src/test/brief253Shots.browser.py) serves
  * its entry document locally at 375px with a stand-in session and stubbed

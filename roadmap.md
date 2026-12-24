@@ -61,3 +61,9 @@
 - [x] Four suite parts passed and committed sequentially: 16,756 tests / 1,242 files / 0 failed
 - [x] Browser measurements at 375px: badges whole and bottom-aligned; text-flow PRO and status both 15px
 - [x] Final report: typecheck/build exit 0; lint exit 1 at unchanged 3,533 errors / 3,329 warnings
+
+## Brief 253 — Content brand
+- [x] Seventh Golf tile, canonical Creator value, category label/subtitle/icon and hero fallback
+- [x] Authorised test edits and six new checks; 16,762 / 1,243 / 0, each part saved before the next
+- [x] Typecheck, touched-file lint and production build pass; 375px tile/selection browser evidence
+- [x] Final report and every source-file diff; history-persistence gap recorded
