@@ -8,6 +8,7 @@ Baseline: Brief 251, 16,737 tests / 1,241 files / 0 failed. New brief252.test.ts
 |---|---:|---:|---:|---:|
 | shard-1 | 4051 | 4035 | 16 | 311 |
 | shard-2 | 4108 | 4100 | 8 | 311 |
+| shard-3 | 4293 | 4291 | 2 | 311 |
 
 Typecheck: blocked by 14 protected Top 10% test values in brief241, brief247, brief250 and honoursPhase3. Exact tool output: typecheck-stop.txt. No application type error appears in that output. Lint and production build: not yet checked for this brief. Browser verification: not yet performed.
 
@@ -31,16 +32,6 @@ src/features/activity-v2/components/ledgerKinds.tsx:66: * a 10% tint that reads 
 src/features/honours/honourTypes.ts:7:  | 'courses_played' | 'top100' | 'courses_rated' | 'hole_photos' | 'eagles'
 src/features/honours/honourTypes.ts:10:  | 'wins' | 'top10s' | 'world_rank' | 'golfers_coached' | 'golfers_improved';
 src/features/honours/honourTypes.ts:60:  /* Brief 245: wins and top10s. */
-src/features/honours/HonoursSection.tsx:12:import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, grouped, honourKey, lowerIsBetter, proClosestNext, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
-src/features/honours/HonoursSection.tsx:144:  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => top100ListRow(p) != null) : [];
-src/features/honours/HonoursSection.tsx:209:          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => setOpen({ kind: 'top100', scope: p.scope_key,
-src/features/honours/HonoursSection.tsx:210:            seed: data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key) })} />}
-src/features/honours/HonourMedal.tsx:21:  top100: <><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z" /><path d="M9.2 12.2l2 2 3.8-4" /></>,
-src/features/honours/HonourMedal.tsx:34:  top10s: <path d="M5 20v-7h4v7M10 20V7h4v13M15 20v-4.5h4V20" />,
-src/features/honours/HonourSheet.tsx:39:    const saved = JSON.parse(sessionStorage.getItem('top100-last-filters') ?? '{}') ?? {};
-src/features/honours/HonourSheet.tsx:40:    sessionStorage.setItem('top100-last-filters', JSON.stringify({ ...saved, list: scope || 'global' }));
-src/features/honours/HonourSheet.tsx:84:  const showButton = !proKind && !!detail && (kind === 'top100' ? true : total > DETAIL_PAGE && !(all && full.data));
-src/features/honours/HonourSheet.tsx:179:                if (kind === 'top100') { rememberTop100List(scope); onClose(); afterSheetHistorySettled(() => navigate('/courses?tab=top100')); return; }
 src/features/honours/honourRules.ts:17:  'wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached',
 src/features/honours/honourRules.ts:19:  'top100:global', 'top100:gb-i', 'top100:europe', 'top100:usa',
 src/features/honours/honourRules.ts:24:  row.kind === 'top100' ? `top100:${row.scope_key || 'global'}` : row.kind;
@@ -58,6 +49,16 @@ src/features/honours/honourRules.ts:306:  if (kind === 'top100') return 'See the
 src/features/honours/honourRules.ts:307:  if (kind === 'wins' || kind === 'top10s') return total > 0 ? `See all ${total} ${total === 1 ? 'event' : 'events'}` : 'See all events';
 src/features/honours/honourRules.ts:330:/** `?honour={kind}` or `?honour=top100:{scope}`. */
 src/features/honours/honourRules.ts:356:export const isResultsHonour = (kind: string): boolean => kind === 'wins' || kind === 'top10s';
+src/features/honours/HonourMedal.tsx:21:  top100: <><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z" /><path d="M9.2 12.2l2 2 3.8-4" /></>,
+src/features/honours/HonourMedal.tsx:34:  top10s: <path d="M5 20v-7h4v7M10 20V7h4v13M15 20v-4.5h4V20" />,
+src/features/honours/HonourSheet.tsx:39:    const saved = JSON.parse(sessionStorage.getItem('top100-last-filters') ?? '{}') ?? {};
+src/features/honours/HonourSheet.tsx:40:    sessionStorage.setItem('top100-last-filters', JSON.stringify({ ...saved, list: scope || 'global' }));
+src/features/honours/HonourSheet.tsx:84:  const showButton = !proKind && !!detail && (kind === 'top100' ? true : total > DETAIL_PAGE && !(all && full.data));
+src/features/honours/HonourSheet.tsx:179:                if (kind === 'top100') { rememberTop100List(scope); onClose(); afterSheetHistorySettled(() => navigate('/courses?tab=top100')); return; }
+src/features/honours/HonoursSection.tsx:12:import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, grouped, honourKey, lowerIsBetter, proClosestNext, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
+src/features/honours/HonoursSection.tsx:144:  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => top100ListRow(p) != null) : [];
+src/features/honours/HonoursSection.tsx:209:          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => setOpen({ kind: 'top100', scope: p.scope_key,
+src/features/honours/HonoursSection.tsx:210:            seed: data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key) })} />}
 ```
 
 The retiredActivityKinds hit intentionally recognises and hides legacy Top 10% notifications. ledgerKinds has an unrelated 10% tint comment. Remaining top100 and top10s matches mean Top 100 lists and tour-pro Top 10 results, not the retired status tier.
