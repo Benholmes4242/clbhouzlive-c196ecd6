@@ -41,3 +41,11 @@
 - [x] Two authorised test lines; brief251.test.tsx (36)
 - [x] Typecheck 0; build 0; suite 16,737 / 1,241 / 0, each part saved before the next; lint backlog unchanged
 - [ ] Waits on Ben: check the medals on a real iPhone (mask rim, blur)
+
+## Brief 252 — seven changes (24 Dec 2026)
+- [x] Seven app changes saved; authorised test edits only; new brief252.test.tsx passes 29/29
+- [x] Full-suite part 1 saved: 4,051 tests / 311 files / 16 expected failures
+- [ ] Full-suite parts 2–4: part 2 running; save each before starting the next
+- [ ] Stop report: every failing assertion and proposed replacement, before/after totals, Part 1c and 6f inventory
+- [ ] Holds for Ben's ruling: existing Top 10% test values block typecheck; expected played-tile and composer assertions stay unchanged
+- [ ] Part 1c deletion held: brief247.test.ts still imports courseStatusesCache and asserts CourseStatusMark.tsx owns onClick

@@ -1,0 +1,17 @@
+src/test/brief241.test.tsx(179,79): error TS2345: Argument of type '"top10"' is not assignable to parameter of type 'StatusTier'.
+src/test/brief247.test.ts(73,37): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/brief247.test.ts(253,48): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/brief247.test.ts(254,82): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/brief247.test.ts(256,144): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/brief250.test.tsx(80,47): error TS2322: Type '"top1" | "top10" | "top5"' is not assignable to type 'StatusTier'.
+  Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/honoursPhase3.test.tsx(70,25): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/honoursPhase3.test.tsx(71,107): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/honoursPhase3.test.tsx(72,25): error TS2820: Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/honoursPhase3.test.tsx(109,25): error TS2322: Type '"top1" | "top10" | "top5"' is not assignable to type 'StatusTier'.
+  Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/honoursPhase3.test.tsx(222,20): error TS2322: Type '"top1" | "top10" | "top5"' is not assignable to type 'StatusTier'.
+  Type '"top10"' is not assignable to type 'StatusTier'. Did you mean '"top1"'?
+src/test/honoursPhase3.test.tsx(461,39): error TS2345: Argument of type '"top10"' is not assignable to parameter of type 'StatusTier'.
+src/test/honoursPhase3.test.tsx(481,46): error TS2345: Argument of type '"top10"' is not assignable to parameter of type 'StatusTier'.
+src/test/honoursPhase3.test.tsx(536,46): error TS2345: Argument of type '"top10"' is not assignable to parameter of type 'StatusTier'.
