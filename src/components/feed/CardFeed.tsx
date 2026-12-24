@@ -431,8 +431,8 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
   const latched = useRef(new Map<string, CardEnrichment>());
   const [latchTick, setLatchTick] = useState(0);
   const wantEnrichment = useCallback(
-    (id: string): CardEnrichment => ({ golf: golfContextMap?.get(id) ?? null, video: videoDetailsMap?.get(id) ?? null }),
-    [golfContextMap, videoDetailsMap],
+    (id: string): CardEnrichment => ({ golf: golfContextMap?.get(id) ?? null, video: videoDetailsMap?.get(id) ?? null, ten: tenPosts.map.has(id) }),
+    [golfContextMap, videoDetailsMap, tenPosts.map],
   );
   const enrichmentFor = useCallback((post: FeedPost): CardEnrichment => {
     const want = wantEnrichment(post.id);
@@ -1156,6 +1156,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
               <FeedCard
                 layout="mediaFirst"
                 tenPostBlock={tenPosts.map.get(post.id)}
+                tenPillsHeld={stableLayout && tenPosts.map.has(post.id) && enrichmentFor(post).ten === false}
                 tenPostPending={tenPending(post) || (post.postType === 'top_ten' && !!heldDrops?.has(post.id) && !tenPosts.map.has(post.id))}
                 post={post}
                 liked={!!likeState?.liked}

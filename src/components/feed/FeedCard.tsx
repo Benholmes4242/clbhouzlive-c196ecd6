@@ -173,6 +173,9 @@ export interface FeedCardProps {
    * never paints without its scorecard and then gains one.
    */
   postRoundPending?: boolean;
+  /** Brief 254 §2.3 — the Top 10 block landed after this card painted as a shell: the rail takes the shell's
+   *  place at the same height and the pill row (26px + 10px) waits until the card is out of sight. */
+  tenPillsHeld?: boolean;
   /** Opens the attached round's scorecard. */
   onRoundTap?: (post: FeedPost, round: PostRound) => void;
   /** Batched hole shape for this round (useRoundHoleShapes, page level).
@@ -353,6 +356,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   courseContext,
   postRound,
   postRoundPending,
+  tenPillsHeld,
   onRoundTap,
   roundShape,
   roundMedals,
@@ -1141,7 +1145,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
       )}
 
       {post.postType === 'top_ten' ? <>
-        <div className="clb-ten ten-feed-rail">{tenPostPending ? <TenRailSkeleton /> : tenPostBlock && <TenRail block={tenPostBlock.block} signedIn={!!currentUserId} pills={!tenPostBlock.block.is_owner} {...tenPostOpening(tenPostBlock)} />}</div>
+        <div className="clb-ten ten-feed-rail">{tenPostPending ? <TenRailSkeleton /> : tenPostBlock && <TenRail block={tenPostBlock.block} signedIn={!!currentUserId} pills={!tenPostBlock.block.is_owner && !tenPillsHeld} {...tenPostOpening(tenPostBlock)} />}</div>
         {renderFooter(FOOTER_GUTTER, false, { caption: null, addComment })}
       </> : detailedVideo ? <>
         <div data-feed-section="media">{renderMedia(false)}</div>

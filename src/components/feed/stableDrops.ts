@@ -16,12 +16,13 @@ import type { PostGolfContext } from '@/hooks/feed/usePostGolfContext';
 import { isDetailedVideo, type PostVideoDetails } from '@/features/video-details/videoDetailsModel';
 
 /** What the page-level reads say about one card (Brief 254 §2.4/§2.5). */
-export interface CardEnrichment { golf: PostGolfContext | null; video: PostVideoDetails | null }
+export interface CardEnrichment { golf: PostGolfContext | null; video: PostVideoDetails | null; /** The Top 10 block is here. */ ten?: boolean }
 
 /** The parts of a card's enrichment that change its HEIGHT: the attached round
- *  row and the detailed-video layout. Anything else may update freely. */
+ *  row, the detailed-video layout, and a Top 10 block's pill row (the rail
+ *  itself replaces its shell at the same height; the pills are extra). */
 export function cardShapeKey(post: Pick<FeedPost, 'caption' | 'mediaItems'> & Partial<Pick<FeedPost, 'actorType'>>, e: CardEnrichment): string {
-  return `${e.golf?.roundScoreId ? 'round' : '-'}|${isDetailedVideo(post, e.video, e.golf) ? 'detailed' : '-'}`;
+  return `${e.golf?.roundScoreId ? 'round' : '-'}|${isDetailedVideo(post, e.video, e.golf) ? 'detailed' : '-'}|${e.ten ? 'ten' : '-'}`;
 }
 
 /** A painted card may change shape only out of sight: fully outside the
@@ -81,4 +82,28 @@ export function releaseHeld(state: StableDropState, inView: (id: string) => bool
 /** Fully outside: no part of the card overlaps the scroller's box. */
 export function isOutsideViewport(card: { top: number; bottom: number }, viewport: { top: number; bottom: number }): boolean {
   return card.bottom <= viewport.top || card.top >= viewport.bottom;
+}
+
+/** Records the first card in view; the returned function puts it back where
+ *  it was over the next frames (the list re-measures after a change). */
+export function holdScrollAnchor(scroller: HTMLElement): () => void {
+  const box = scroller.getBoundingClientRect();
+  let anchor: { el: HTMLElement; top: number } | null = null;
+  for (const el of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
+    const rect = el.getBoundingClientRect();
+    if (!isOutsideViewport(rect, box)) { anchor = { el, top: rect.top }; break; }
+  }
+  return () => {
+    if (!anchor) return;
+    const held = anchor;
+    let frames = 0;
+    const settle = () => {
+      if (held.el.isConnected) {
+        const delta = held.el.getBoundingClientRect().top - held.top;
+        if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
+      }
+      if (++frames < 4) requestAnimationFrame(settle);
+    };
+    settle();
+  };
 }

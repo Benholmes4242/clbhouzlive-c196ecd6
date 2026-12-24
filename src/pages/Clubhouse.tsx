@@ -498,7 +498,7 @@ const ClubhouseContent = () => {
     !activeFeed.isFetched || activeFeed.isLoading;
   const hasNextPage = activeFeed.hasNextPage ?? false;
   // The skeleton and the round chain agree: the skeleton holds until the
-  // chain settles, capped by useRoundChainGate so a slow network never
+  // chain settles, capped by the first-paint gate so a slow network never
   // turns a fast feed into a blank screen.
   /* Brief 254 §1 — ONE first-paint gate: every read that decides a first-page
      card's shape, capped at FIRST_PAINT_CAP_MS (see firstPaintGate.ts). */

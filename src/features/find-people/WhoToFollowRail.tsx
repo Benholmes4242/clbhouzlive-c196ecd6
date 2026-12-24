@@ -119,13 +119,15 @@ interface RailHeadSpec {
 
 /** Brief 254 §2.6 — a read is settled once fetched, or when it will not run. Never isLoading. */
 const readSettled = (q: { isFetched: boolean; fetchStatus: string }) => q.isFetched || q.fetchStatus === 'idle';
-/** The rail's settled height, measured in the browser at 375px and 390px (see the Brief 254 report). */
-export const FOLLOW_RAIL_RESERVE_PX = 0;
-const slotState = (settled: boolean, count: number): SettledSlotState => (!settled ? 'loading' : count === 0 ? 'empty' : 'ready');
+/** The rail's settled height, measured in the browser at 375px and 390px wide: 392.25px plus its 8px bottom margin (see the Brief 254 report). */
+export const FOLLOW_RAIL_RESERVE_PX = 400.25;
+/** A freshly mounted rail has not read the session yet: its reads look idle, which is not settled. */
+const slotState = (settled: boolean, count: number): SettledSlotState => (count > 0 ? 'ready' : !settled ? 'loading' : 'empty');
 
 export function WhoToFollowRail({ slot, reserve = false }: { slot: 1 | 2; reserve?: boolean }) {
   const [seed] = useState(railVisitSeed);
   const { t } = useTranslation('common');
+  const { loading: sessionLoading } = useSupabaseSession();
   const peopleQ = usePeopleSuggestions();
   const bizQ = useBusinessSuggestions();
   /* No one twice: people shown in a QUALIFYING kind rail leave this rail;
@@ -173,13 +175,14 @@ export function WhoToFollowRail({ slot, reserve = false }: { slot: 1 | 2; reserv
   }), [slot, t]);
   const body = <RailBody all={all} select={select} head={head} />;
   if (!reserve) return body;
-  return <SettledSlot state={slotState(readSettled(peopleQ) && readSettled(bizQ) && readSettled(proQ) && readSettled(creatorQ), all.length)} reserve={FOLLOW_RAIL_RESERVE_PX}>{body}</SettledSlot>;
+  return <SettledSlot state={slotState(!sessionLoading && readSettled(peopleQ) && readSettled(bizQ) && readSettled(proQ) && readSettled(creatorQ), all.length)} reserve={FOLLOW_RAIL_RESERVE_PX}>{body}</SettledSlot>;
 }
 
 /** Pros to follow / Creators to follow — the same rail frame and card. */
 export function KindRail({ kind, reserve = false }: { kind: FollowKind; reserve?: boolean }) {
   const [seed] = useState(railVisitSeed);
   const { t } = useTranslation('common');
+  const { loading: sessionLoading } = useSupabaseSession();
   const q = usePeopleToFollowByKind(kind);
   /** Qualifies once per data load against this session's hides (3+ cards);
    *  later hides collapse cards in place and close the rail at zero. */
@@ -220,7 +223,7 @@ export function KindRail({ kind, reserve = false }: { kind: FollowKind; reserve?
       }, [kind, t]);
   const body = <RailBody all={all} select={select} head={head} kind={kind} kindRows={kindRows} />;
   if (!reserve) return body;
-  return <SettledSlot state={slotState(readSettled(q), all.length)} reserve={FOLLOW_RAIL_RESERVE_PX}>{body}</SettledSlot>;
+  return <SettledSlot state={slotState(!sessionLoading && readSettled(q), all.length)} reserve={FOLLOW_RAIL_RESERVE_PX}>{body}</SettledSlot>;
 }
 
 function RailBody({

@@ -18,7 +18,7 @@
  * Rails that do not pass `state` to this wrapper are untouched.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isOutsideViewport } from './stableDrops';
+import { holdScrollAnchor, isOutsideViewport } from './stableDrops';
 
 export type SettledSlotState = 'loading' | 'ready' | 'empty';
 
@@ -30,30 +30,6 @@ function scrollerOf(el: HTMLElement | null): HTMLElement | null {
     node = node.parentElement;
   }
   return null;
-}
-
-/** Records the first card in view; the returned function puts it back where
- *  it was over the next frames (the list re-measures after a change). */
-export function holdScrollAnchor(scroller: HTMLElement): () => void {
-  const box = scroller.getBoundingClientRect();
-  let anchor: { el: HTMLElement; top: number } | null = null;
-  for (const el of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
-    const rect = el.getBoundingClientRect();
-    if (!isOutsideViewport(rect, box)) { anchor = { el, top: rect.top }; break; }
-  }
-  return () => {
-    if (!anchor) return;
-    const held = anchor;
-    let frames = 0;
-    const settle = () => {
-      if (held.el.isConnected) {
-        const delta = held.el.getBoundingClientRect().top - held.top;
-        if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
-      }
-      if (++frames < 4) requestAnimationFrame(settle);
-    };
-    settle();
-  };
 }
 
 export function SettledSlot({ state, reserve, children }: { state: SettledSlotState; reserve?: number; children: React.ReactNode }) {
