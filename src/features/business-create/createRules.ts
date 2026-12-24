@@ -4,7 +4,7 @@
  * canonical BUSINESS_CATEGORIES value, never the display label.
  */
 import type { LucideIcon } from 'lucide-react';
-import { Flag, GraduationCap, Target, Wrench, Building2, Bed, Plane, Coffee, Beer, ShoppingBag, Briefcase, MoreHorizontal } from 'lucide-react';
+import { Flag, GraduationCap, Target, Wrench, Clapperboard, Building2, Bed, Plane, Coffee, Beer, ShoppingBag, Briefcase, MoreHorizontal } from 'lucide-react';
 import type { BusinessCategoryValue } from '@/constants/businessCategories';
 import type { SelectedClub } from '@/components/business/ClubSearchDropdown';
 import type { SelectedCollege } from '@/components/business/CollegeSearchDropdown';
@@ -22,6 +22,7 @@ export const CREATE_CATEGORY_GROUPS: { key: 'golf' | 'around'; label: string; ti
     { label: 'Driving Range', value: 'Driving Range', icon: Target },
     { label: 'Club Fitter', value: 'Club Fitter', icon: Wrench },
     { label: 'University / College', value: 'University / College', icon: GraduationCap },
+    { label: 'Content brand', value: 'Creator', icon: Clapperboard },
   ] },
   { key: 'around', label: 'Around golf', tiles: [
     { label: 'Resort', value: 'Resort', icon: Building2 },

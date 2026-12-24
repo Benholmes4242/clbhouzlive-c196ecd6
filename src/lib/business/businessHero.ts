@@ -17,7 +17,7 @@ const WORDS: Record<string, [string, string]> = {
   'Restaurant / Cafe': ['business.hero.word.restaurant', 'Restaurant'],
   'Bar / Pub': ['business.hero.word.bar', 'Bar'],
   'Brand / Manufacturer': ['business.hero.word.brand', 'Brand'],
-  Creator: ['business.hero.word.creator', 'Creator'],
+  Creator: ['business.hero.word.creator', 'Content brand'],
   'University / College': ['business.hero.word.university', 'University golf'],
 };
 

@@ -63,10 +63,15 @@ describe('BC1 route and chrome', () => {
 });
 
 describe('BC1 step 1 selection', () => {
-  it('the create picker offers no Creator tile', () => {
+  it('the create picker offers Content brand (stored as Creator) as the seventh Golf tile', () => {
     renderAt(['/business/create-v2']);
-    expect(document.querySelector('[data-value="Creator"]')).toBeNull();
-    expect(CREATE_CATEGORY_TILES.some(t => t.value === 'Creator')).toBe(false);
+    const brand = tile('Creator');
+    expect(brand).toBeTruthy();
+    expect(brand.textContent).toContain('Content brand');
+    expect(CREATE_CATEGORY_TILES.filter(t => t.value === 'Creator')).toHaveLength(1);
+    fireEvent.click(brand);
+    expect(brand.getAttribute('aria-pressed')).toBe('true');
+    expect(cont().disabled).toBe(false);
   });
   it('arrives with nothing chosen; selecting enables Continue and moves', () => {
     renderAt(['/business/create-v2']);
@@ -82,8 +87,8 @@ describe('BC1 step 1 selection', () => {
   });
   it('maps every stored value to BUSINESS_CATEGORIES exactly once', () => {
     const values = CREATE_CATEGORY_TILES.map(t => t.value);
-    expect(values.length).toBe(BUSINESS_CATEGORIES.filter(v => v !== 'Creator').length);
-    expect([...values].sort()).toEqual(BUSINESS_CATEGORIES.filter(v => v !== 'Creator').sort());
+    expect(values.length).toBe(BUSINESS_CATEGORIES.length);
+    expect([...values].sort()).toEqual([...BUSINESS_CATEGORIES].sort());
     for (const v of values) expect(BUSINESS_CATEGORIES).toContain(v);
   });
   it('the draft stores the value, not the display label', () => {

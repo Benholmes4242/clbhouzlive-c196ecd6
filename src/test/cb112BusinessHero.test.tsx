@@ -142,7 +142,7 @@ describe('CB112 category word and place line', () => {
     ['Golf Academy', 'Golf academy'], ['Coach / Instructor', 'Golf coach'], ['Driving Range', 'Driving range'],
     ['Club Fitter', 'Club fitter'], ['Retailer / Pro Shop', 'Golf shop'], ['Resort', 'Golf resort'],
     ['Hotel / Accommodation', 'Hotel'], ['Restaurant / Cafe', 'Restaurant'], ['Bar / Pub', 'Bar'],
-    ['Brand / Manufacturer', 'Brand'], ['Creator', 'Creator'], ['University / College', 'University golf'],
+    ['Brand / Manufacturer', 'Brand'], ['Creator', 'Content brand'], ['University / College', 'University golf'],
   ];
   it.each(cases)('%s → %s', (cat, word) => expect(businessCategoryWord(cat, t)).toBe(word));
   it('Other, null and unknown give no word, so the line is place only', () => {

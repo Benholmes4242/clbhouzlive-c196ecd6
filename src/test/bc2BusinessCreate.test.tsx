@@ -350,6 +350,18 @@ describe('BC2 everyone-else branch', () => {
     expect(cont.disabled).toBe(false);
   });
 
+  it('Content brand takes the everyone-else branch and reaches step 3 with a name and no address', async () => {
+    renderAt(['/business/create-v2']);
+    toStep2('Creator');
+    expect(screen.queryByTestId('bizc-club-search')).toBeNull();
+    const cont = screen.getByTestId('bizc-continue-2') as HTMLButtonElement;
+    fireEvent.change(screen.getByTestId('bizc-name').querySelector('input')!, { target: { value: 'Four Golfers Media' } });
+    await screen.findByTestId('bizc-name-ok');
+    expect(cont.disabled).toBe(false);
+    fireEvent.click(cont);
+    await screen.findByTestId('bizc-step-3');
+  });
+
   it('the country defaults from the profile and the address waits without one', async () => {
     s.tables['user_profiles'] = [{ id: 'me', country: 'United Kingdom' }];
     renderAt(['/business/create-v2']);
