@@ -1,0 +1,69 @@
+{
+ "label": "pend-ten-probe",
+ "cards_in_view_that_moved": 0,
+ "cards_moved_or_resized": 1,
+ "moved": [
+  [
+   "003",
+   [
+    1971,
+    532
+   ],
+   [
+    1971,
+    568
+   ]
+  ]
+ ],
+ "delay_ms": 100,
+ "width": 375,
+ "skeleton_hidden_ms": 3595,
+ "shifts_after_hide": 0,
+ "total_score": 0,
+ "cards_at_hide": [
+  [
+   "099",
+   72,
+   715
+  ],
+  [
+   "001",
+   787,
+   764
+  ],
+  [
+   "002",
+   1551,
+   419
+  ],
+  [
+   "003",
+   1971,
+   532
+  ]
+ ],
+ "cards_at_10s": [
+  [
+   "099",
+   72,
+   715
+  ],
+  [
+   "001",
+   787,
+   764
+  ],
+  [
+   "002",
+   1551,
+   419
+  ],
+  [
+   "003",
+   1971,
+   568
+  ]
+ ],
+ "shifts": [],
+ "page_errors": []
+}

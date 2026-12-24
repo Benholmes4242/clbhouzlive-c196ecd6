@@ -1,0 +1,57 @@
+{
+ "label": "pend-round-390",
+ "cards_in_view_that_moved": 0,
+ "cards_moved_or_resized": 0,
+ "moved": [],
+ "delay_ms": 100,
+ "width": 390,
+ "skeleton_hidden_ms": 3890,
+ "shifts_after_hide": 0,
+ "total_score": 0,
+ "cards_at_hide": [
+  [
+   "099",
+   72,
+   734
+  ],
+  [
+   "001",
+   806,
+   783
+  ],
+  [
+   "002",
+   1589,
+   419
+  ],
+  [
+   "003",
+   2008,
+   582
+  ]
+ ],
+ "cards_at_10s": [
+  [
+   "099",
+   72,
+   734
+  ],
+  [
+   "001",
+   806,
+   783
+  ],
+  [
+   "002",
+   1589,
+   419
+  ],
+  [
+   "003",
+   2008,
+   582
+  ]
+ ],
+ "shifts": [],
+ "page_errors": []
+}

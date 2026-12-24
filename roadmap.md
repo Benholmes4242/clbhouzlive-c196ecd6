@@ -76,3 +76,10 @@
 
 - [x] Security suite: 16,787 tests / 1,244 files / 0 failed (+25 new checks only); typecheck clean; independent review 0 critical / 0 high
 - [x] Final report includes sequential save commits and recovered summaries
+
+## Brief 254 — Clubhouse first load
+- [x] One first-paint gate, later-page release, held card shapes/removals, measured rail reserves and both housekeeping items
+- [x] 34 new checks; suite 16,821 / 1,245 / 0; each part saved before the next
+- [x] Typecheck/build pass; touched-file lint remains 20 errors / 20 warnings (baseline totals unchanged)
+- [x] Controlled before/after browser evidence and full report/diffs saved
+- [ ] Live signed-in Fast 3G and real-phone/Safari proof waits on a suitable member session/device; pending round geometry is measured for the eighteen-hole case only
