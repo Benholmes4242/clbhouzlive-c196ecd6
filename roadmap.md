@@ -67,3 +67,9 @@
 - [x] Authorised test edits and six new checks; 16,762 / 1,243 / 0, each part saved before the next
 - [x] Typecheck, touched-file lint and production build pass; 375px tile/selection browser evidence
 - [x] Final report and every source-file diff; history-persistence gap recorded
+
+## Security brief, 24 Dec 2026
+- [x] App search for items 1, 2, 3, 6, 7 reported (.lovable/reports/security-24dec/report.md)
+- [x] Item 4 redaction and item 5 reason built; sync-whs-one and generate-handicap-insights deployed
+- [ ] Items 1 and 2 replacement statements: waiting on the live definitions from Ben
+- [ ] Ben's word on: the nightly snapshot job's path, deleting approve-join, deleting the unused Top 100 friends hook
