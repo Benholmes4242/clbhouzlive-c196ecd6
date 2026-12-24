@@ -96,14 +96,26 @@ export function holdScrollAnchor(scroller: HTMLElement): () => void {
   return () => {
     if (!anchor) return;
     const held = anchor;
+    const fix = () => {
+      if (!held.el.isConnected) return;
+      const delta = held.el.getBoundingClientRect().top - held.top;
+      if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
+    };
+    fix();
+    /* The list re-lays itself out after the change (and may correct itself
+       too): a ResizeObserver fires after that layout and BEFORE the frame is
+       painted, so the anchor is back in place in the same frame it moved. */
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fix);
+    if (observer) {
+      for (const el of scroller.querySelectorAll('[data-testid="virtuoso-item-list"], [data-viewport-type]')) observer.observe(el, { box: 'border-box' });
+      if (scroller.firstElementChild) observer.observe(scroller.firstElementChild, { box: 'border-box' });
+    }
     let frames = 0;
     const settle = () => {
-      if (held.el.isConnected) {
-        const delta = held.el.getBoundingClientRect().top - held.top;
-        if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
-      }
-      if (++frames < 4) requestAnimationFrame(settle);
+      fix();
+      if (++frames < 8) requestAnimationFrame(settle);
+      else observer?.disconnect();
     };
-    settle();
+    requestAnimationFrame(settle);
   };
 }

@@ -25,7 +25,8 @@ import { onLentLaneReturned } from '@/video/fullscreenVerticalWarm';
 import type { RoundCourseMeta } from './roundPostItem';
 import type { ConsequenceSources } from '@/features/explore-magazine/consequences';
 import { dropUnresolvedRounds } from './dropUnresolvedRounds';
-import { applyStableDrops, cardShapeKey, isOutsideViewport, mayReshape, newStableDropState, releaseHeld, type CardEnrichment } from './stableDrops';
+import { isRoundPost } from '@/lib/posts/isRoundPost';
+import { applyStableDrops, cardShapeKey, holdScrollAnchor, isOutsideViewport, mayReshape, newStableDropState, releaseHeld, type CardEnrichment } from './stableDrops';
 import type { TenPostBlock } from '@/components/topTen/topTenModel';
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Virtuoso, type VirtuosoHandle, type StateSnapshot } from 'react-virtuoso';
@@ -397,7 +398,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
      viewport is the anchor, and any distance it moved because a card ABOVE it
      went is given back to the scroller over the next frames (Virtuoso
      re-measures after the list changes). */
-  const dropAnchor = useRef<{ id: string; top: number } | null>(null);
+  const dropRealign = useRef<(() => void) | null>(null);
   const heldCount = heldDrops?.size ?? 0;
   useEffect(() => {
     const scroller = scrollerElRef.current;
@@ -410,11 +411,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
         return !!el && !isOutsideViewport(el.getBoundingClientRect(), box);
       });
       if (!released.length) return;
-      dropAnchor.current = null;
-      for (const el of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
-        const rect = el.getBoundingClientRect();
-        if (!isOutsideViewport(rect, box)) { dropAnchor.current = { id: el.dataset.postId as string, top: rect.top }; break; }
-      }
+      dropRealign.current = holdScrollAnchor(scroller);
       setDropTick((v) => v + 1);
     };
     check();
@@ -461,13 +458,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
         const el = scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(id)}"]`);
         const media = el?.querySelector<HTMLElement>('[data-feed-section="media"]') ?? null;
         if (el && !mayReshape(el.getBoundingClientRect(), media?.getBoundingClientRect().bottom ?? null, box)) continue;
-        if (!applied) {
-          dropAnchor.current = null;
-          for (const card of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
-            const rect = card.getBoundingClientRect();
-            if (!isOutsideViewport(rect, box)) { dropAnchor.current = { id: card.dataset.postId as string, top: rect.top }; break; }
-          }
-        }
+        if (!applied) dropRealign.current = holdScrollAnchor(scroller);
         latched.current.set(id, wantEnrichment(id));
         applied = true;
       }
@@ -478,22 +469,9 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
     return () => scroller.removeEventListener('scroll', check);
   }, [stableLayout, firstPainted, posts, wantEnrichment, latchTick]);
   useLayoutEffect(() => {
-    const anchor = dropAnchor.current;
-    const scroller = scrollerElRef.current;
-    if (!anchor || !scroller) return;
-    dropAnchor.current = null;
-    let frames = 0;
-    let raf = 0;
-    const settle = () => {
-      const el = scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(anchor.id)}"]`);
-      if (el) {
-        const delta = el.getBoundingClientRect().top - anchor.top;
-        if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
-      }
-      if (++frames < 4) raf = requestAnimationFrame(settle);
-    };
-    settle();
-    return () => cancelAnimationFrame(raf);
+    const run = dropRealign.current;
+    dropRealign.current = null;
+    run?.();
   }, [dropTick]);
 
   // ONE comments_v2 read per loaded page for the inline comment preview.
@@ -1192,6 +1170,9 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
                   if (heldDrops?.has(post.id) && post.postType !== 'top_ten') return true;
                   if (postRoundsSettled) return false;
                   const sid = postScoreIdMap?.get(post.id) ?? null;
+                  // Brief 254 (Clubhouse): while the score-id read itself is in flight a round post is
+                  // known only by its type; it paints as the pending round card, never as an empty slab.
+                  if (!sid && stableLayout && isRoundPost(post)) return true;
                   return !!sid && !postRoundMap?.get(sid);
                 })()}
                 onRoundTap={onRoundTap}
@@ -1262,6 +1243,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       heldDrops,
       heldCount,
       enrichmentFor,
+      stableLayout,
       handleOpenMedia,
       onComment,
       onCourse,
