@@ -21,6 +21,8 @@ export function recentRound(rows: readonly ComposerRound[], now = new Date()) { 
 export const canAttachRound = (personal: boolean, rows: readonly ComposerRound[], _now?: Date) => personal && rows.length > 0;
 /** Brief 252: the short day the mock prints ("Sat"); older than a week reads "20 Dec". */
 export function roundShortDay(day: string, now = new Date()) { if (day===calendarDay(now)) return 'today'; if(day===daysBefore(1,now)) return 'yesterday'; const date=new Date(`${day}T12:00:00`); return day>=daysBefore(7,now) ? formatWeekdayShortGB(date) : formatDayMonthShortGB(date); }
+/** Brief 252 follow-up: the attached round card's top line only ("SUN 20 DEC"); today and yesterday stay words. */
+export function roundCardDay(day: string, now = new Date()) { if (day===calendarDay(now)) return 'TODAY'; if(day===daysBefore(1,now)) return 'YESTERDAY'; const date=new Date(`${day}T12:00:00`); return `${formatWeekdayShortGB(date)} ${formatDayMonthShortGB(date)}`.toUpperCase(); }
 /** Brief 252 §7c–e: the composer round card's words, kept with its other copy. */
 export const ADD_ROUND_TITLE = 'Add your round';
 export const ADD_ROUND_GO = 'Choose ›';

@@ -13,7 +13,7 @@ import type { ComposerRound } from '@/features/post-v2/lib/composerGolfRules';
 
 const h = vi.hoisted(() => ({
   media: [] as unknown[], rounds: [] as unknown[], roundReads: 0, courses: {} as Record<string, string>,
-  detail: null as unknown, photos: 0, videos: 0, track: vi.fn(),
+  detail: null as unknown, photos: 0, videos: 0, track: vi.fn(), pro: false,
 }));
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
@@ -63,7 +63,7 @@ vi.mock('@/context/ActiveActorContext', () => { const setActiveActor = vi.fn(); 
 vi.mock('@/components/clubhouse/hooks/useClubhouseShare', () => ({ useClubhouseShare: () => ({ handleShare: vi.fn() }) }));
 vi.mock('@/components/ui/SquircleAvatar', () => ({ SquircleAvatar: ({ size }: { size: number }) => <span data-face="" data-face-size={size} /> }));
 vi.mock('@/hooks/useCourseMediaCounts', () => ({ useCourseMediaCounts: () => ({ data: { photos: h.photos, videos: h.videos } }) }));
-vi.mock('@/features/pro-verification/useProMembers', () => ({ useProMembers: () => ({ members: new Set(), isLoading: false }) }));
+vi.mock('@/features/pro-verification/useProMembers', () => ({ useProMembers: () => ({ members: new Set(h.pro ? ['alex'] : []), isLoading: false }) }));
 vi.mock('@/features/pro-verification/useVerifiedMembers', () => ({ useVerifiedMembers: () => ({ members: new Set(), isLoading: false }) }));
 vi.mock('@/features/pro-verification/useStatusMembers', () => ({ useStatusMembers: () => ({ members: new Map(), isLoading: false }) }));
 
@@ -81,7 +81,7 @@ import type { PlayedCourse, PlayedRoundRow } from '@/components/courses/browse/u
 import { STATUS_TIERS, isStatusTier, nextLineState } from '@/features/status/statusRules';
 import { COURSE_STATUS_TIERS, teamCopy } from '@/features/course-status/courseStatusRules';
 import { isRemovedStatusNotice, withoutRetiredActivity } from '@/features/activity-v2/retiredActivityKinds';
-import { calendarDay, canAttachRound, daysBefore, roundSheetGroups } from '@/features/post-v2/lib/composerGolfRules';
+import { calendarDay, canAttachRound, daysBefore, roundCardDay, roundDay, roundSheetGroups } from '@/features/post-v2/lib/composerGolfRules';
 import type { CourseLegendRow } from '@/lib/gam/types';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -287,7 +287,7 @@ describe('Brief 252 §5 full names on the played tiles', () => {
     const row = c.querySelector('[data-card-row]') as HTMLElement;
     expect(row.firstElementChild?.getAttribute('data-face-size')).toBe('22');
     expect(row.querySelector('.played206-whob b')?.textContent).toBe('Alexander Fitzgerald-Hughes');
-    expect(row.querySelector('.played206-whob b .pro-inline-name')?.getAttribute('data-flow')).toBe('text');
+    expect(row.querySelector('.played206-whob .pro-inline-name')?.getAttribute('data-flow')).toBe('text');
     const stat = row.querySelector('.played206-stat') as HTMLElement;
     expect(stat.textContent).toBe('78 gross · +8');
     expect([...stat.querySelectorAll('em')].map((e) => e.textContent)).toEqual(['78']);
@@ -320,6 +320,20 @@ describe('Brief 252 §5 full names on the played tiles', () => {
     expect(c.querySelector('.played206-stat')).toBeNull();
     expect(c.querySelector('.played206-whob b')?.textContent).toBe('Thomas Muchmore');
     noFigures(c);
+  });
+  it('follow-up 2: the clamped b holds the name alone; the PRO label is drawn outside it, straight after', () => {
+    h.pro = true;
+    const row = card(group([round()])).querySelector('[data-card-member]') as HTMLElement;
+    expect(row.className).toBe('played206-nm');
+    const b = row.querySelector('b') as HTMLElement;
+    expect(b.textContent).toBe('Alexander Fitzgerald-Hughes');
+    expect(b.children).toHaveLength(0);
+    const mark = row.querySelector('.pro-label') as HTMLElement;
+    expect(mark).not.toBeNull();
+    expect(b.contains(mark)).toBe(false);
+    expect(b.parentElement?.className).toBe('pro-inline-text');
+    expect(b.parentElement?.nextElementSibling?.contains(mark) || b.parentElement?.nextElementSibling === mark).toBe(true);
+    h.pro = false;
   });
   it('the row and its rules are the signed-off ones; the old figure rules are gone', () => {
     const css = read('src/index.css');
@@ -444,5 +458,49 @@ describe('Brief 252 §7 attaching a round to a post', () => {
     const src = read('src/features/post-v2/StageComposer.tsx');
     expect(src).not.toContain('roundIsRecent');
     expect(read('src/features/post-v2/lib/composerGolfReads.ts')).toMatch(/COMPOSER_ROUNDS_LIMIT=20;/);
+  });
+});
+
+describe('Brief 252 follow-up: four rulings and one line from the mock', () => {
+  const rule = (css: string, selector: string) => css.split('\n').find((l) => l.startsWith(`${selector} {`)) ?? '';
+  it('1. the status plate in a line of text is sized by 7.5px text, like PRO', () => {
+    const plate = rule(read('src/features/pro-verification/status-mark.css'), '.pro-inline-name[data-flow="text"] .st-mark .st-plate');
+    expect(plate).toBe('.pro-inline-name[data-flow="text"] .st-mark .st-plate { display:inline; font-size:7.5px; height:auto; line-height:1; padding:2.5px 5px; vertical-align:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }');
+    const pro = rule(read('src/features/pro-verification/pro-label.css'), '.pro-inline-name[data-flow="text"] .pro-label');
+    for (const part of ['font-size:7.5px;', 'line-height:1;', 'padding:2.5px 5px;', 'height:auto;']) { expect(plate).toContain(part); expect(pro).toContain(part); }
+  });
+  it('2. the played tile clamps the name alone; the badge is a non-shrinking item after it, level with the last line', () => {
+    const css = read('src/index.css');
+    const name = rule(css, '.played206-whob b');
+    expect(name).toContain('-webkit-line-clamp:2;'); expect(name).toContain('overflow:hidden;');
+    const line = rule(css, '.played206-nm');
+    expect(line).toContain('display:flex;'); expect(line).toContain('align-items:flex-end;'); expect(line).toContain('min-width:0;');
+    expect(line).not.toMatch(/line-clamp|overflow/);
+    expect(rule(css, '.played206-nm .pro-inline-name[data-flow="text"]')).toContain('display:contents;');
+    expect(rule(css, '.played206-nm .pro-inline-name[data-flow="text"] .pro-inline-text')).toContain('min-width:0;');
+    expect(rule(css, '.played206-nm .pro-inline-name[data-flow="text"] > :not(.pro-inline-text)')).toContain('flex:none;');
+  });
+  it('3. the key\'s Double and Triple take the scorecard colours; #3B82F6 has left the file', () => {
+    const css = read('src/features/explore-magazine/watch/lately-tile.css');
+    expect(css).not.toMatch(/3B82F6/i);
+    const double = rule(css, '.lately-key i[data-key="double"]'); const triple = rule(css, '.lately-key i[data-key="triple"]');
+    expect(double).toMatch(/border: [\d.]+px double #2F63A8;/);
+    expect(triple).toContain('background: #1E4577;'); expect(triple).toContain('border: 1.4px solid #2F63A8;');
+    const nineDouble = rule(css, '.lately-nine i[data-mark="double"]'); const nineTriple = rule(css, '.lately-nine i[data-mark="triple"]');
+    expect(nineDouble).toContain('#2F63A8'); expect(nineTriple).toContain('background: #1E4577;'); expect(nineTriple).toContain('solid #2F63A8;');
+  });
+  it('5. the attached round card reads "SUN 20 DEC" for an older round; today and yesterday stay words; roundDay is unchanged', () => {
+    const now = new Date(2026, 11, 24, 12);
+    expect(roundCardDay('2026-12-20', now)).toBe('SUN 20 DEC');
+    expect(roundCardDay('2026-12-22', now)).toBe('TUE 22 DEC');
+    expect(roundCardDay('2026-11-01', now)).toBe('SUN 1 NOV');
+    expect(roundCardDay('2026-12-24', now)).toBe('TODAY');
+    expect(roundCardDay('2026-12-23', now)).toBe('YESTERDAY');
+    expect(roundDay('2026-12-20', now)).toBe('Sunday');
+    expect(roundDay('2026-12-01', now)).toBe('1 Dec');
+    expect(roundDay('2026-12-24', now)).toBe('today');
+    const card = read('src/features/post-v2/components/golf/ComposerGolf.tsx');
+    expect(card).toContain('<span>YOUR ROUND · {roundCardDay(round.play_date)}</span>');
+    expect(card).not.toMatch(/\broundDay\b/);
   });
 });

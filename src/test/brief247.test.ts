@@ -39,7 +39,7 @@ import { CourseHeroStatus, ClubHeroStatus } from '@/features/course-status/Cours
 import { CourseStatusCard } from '@/features/course-status/CourseStatusCard';
 import { CourseStatusTeam } from '@/features/course-status/CourseStatusTeam';
 import {
-  CARD_SOURCE_LINE, COURSE_STATUSES_CHUNK, COURSE_STATUS_STALE_MS, RISK_BODY, TEAM_EYEBROW, TOP_BODY, scoreScalePosition, teamState,
+  CARD_SOURCE_LINE, COURSE_STATUS_STALE_MS, RISK_BODY, TEAM_EYEBROW, TOP_BODY, scoreScalePosition, teamState,
 } from '@/features/course-status/courseStatusRules';
 import type { CourseStatus, TeamCourseStatus, UnseenCourseStatus } from '@/features/course-status/courseStatusTypes';
 import { HonourEarnedGate } from '@/features/honours/HonourEarnedGate';

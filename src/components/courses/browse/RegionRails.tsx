@@ -190,7 +190,7 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
           {golfer || stat ? <span data-card-row="" className="played206-row">
             {golfer ? <MemberFace face={golfer} size={22} /> : null}
             <span data-card-golfer={golfer ? '' : undefined} className="played206-whob">
-              {golfer ? <b data-card-member=""><InlineProMemberName userId={golfer.userId} flow="text">{golfer.name ?? ''}</InlineProMemberName></b> : null}
+              {golfer ? <span data-card-member="" className="played206-nm"><InlineProMemberName userId={golfer.userId} flow="text"><b>{golfer.name ?? ''}</b></InlineProMemberName></span> : null}
               {stat}
             </span>
           </span> : null}

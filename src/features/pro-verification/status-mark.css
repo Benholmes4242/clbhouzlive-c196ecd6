@@ -8,5 +8,5 @@
 .pro-inline-name:has(> .verified-badge) > .st-mark { margin-left:4px; }
 /* WebKit line-clamp must not contain atomic inline-flex name boxes (as for PRO). */
 .pro-inline-name[data-flow="text"] .st-mark { display:inline; margin-left:4px; }
-.pro-inline-name[data-flow="text"] .st-mark .st-plate { display:inline; height:auto; line-height:1; padding:2.5px 5px; vertical-align:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.pro-inline-name[data-flow="text"] .st-mark .st-plate { display:inline; font-size:7.5px; height:auto; line-height:1; padding:2.5px 5px; vertical-align:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .pro-inline-name[data-flow="text"] .st-mark .st-foil { display:inline; font-size:7.5px; }

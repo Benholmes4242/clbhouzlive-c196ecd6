@@ -9,7 +9,7 @@ import {useCoursePhoto} from '../../hooks/useCoursePhoto';
 import type {StageCourse} from '../../hooks/useStageComposer';
 import type {TeeHole} from '@/features/courses/hooks/useCourseTeeSets';
 import type {HoleShape} from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
-import {ADD_ROUND_GO,ADD_ROUND_TITLE,POST_SHOT_TAGS,addRoundTail,ordinal,roundCourseLine,roundDay,roundSheetGroups,roundToPar,signedScore,toggleHole,toggleShot,type PostShotTag,type CourseSuggestion,type ComposerRound} from '../../lib/composerGolfRules';
+import {ADD_ROUND_GO,ADD_ROUND_TITLE,POST_SHOT_TAGS,addRoundTail,ordinal,roundCardDay,roundCourseLine,roundSheetGroups,roundToPar,signedScore,toggleHole,toggleShot,type PostShotTag,type CourseSuggestion,type ComposerRound} from '../../lib/composerGolfRules';
 import {shortCourseName} from '../../lib/golfPostRules';
 import BottomSheet from '../BottomSheet';
 import './composerGolf.css';
@@ -38,7 +38,7 @@ export function ComposerAddRound({round,latest=true,onChoose}:{round:ComposerRou
 export function ComposerAttachRound({round,on,onToggle,onDifferent,shape,hole}:{round:ComposerRound;on:boolean;onToggle:()=>void;onDifferent:()=>void;shape:HoleShape|null;hole:number|null}) {
  const tp=roundToPar(round); const nines=roundNineFacts(shape,round.holes_played); const marks=roundMarkCells(shape,round.holes_played);
  return <section className="pw-card pw-round composer-golf" data-on={on} data-testid="composer-round">
-  <div className="pw-round-top"><span>YOUR ROUND · {roundDay(round.play_date).toUpperCase()}</span><Switch label="Attach your round" on={on} onChange={onToggle}/></div>
+  <div className="pw-round-top"><span>YOUR ROUND · {roundCardDay(round.play_date)}</span><Switch label="Attach your round" on={on} onChange={onToggle}/></div>
   {!on ? <p className="pw-round-off"><b>{round.gross_score}</b>{tp!=null?` (${signedScore(tp)})`:''} at {shortCourseName(round.course_name??'')}</p> : <>
    <div className="pw-round-course" data-round-course>{roundCourseLine(shortCourseName(round.course_name??''),round.holes_played)}</div>
    <div className="pw-round-score"><div className="pw-round-gross"><b>{round.gross_score}</b>{tp!=null&&<span data-under={tp<0}>{tp===0?'E':signedScore(tp)}</span>}</div>{nines&&<div className="pw-round-nines">{nines.map((nine,i)=>nine&&<div key={i}><b>{nine.gross}</b><small>{i===0?'OUT':'IN'} {nine.toPar===0?'E':signedScore(nine.toPar)}</small></div>)}</div>}</div>

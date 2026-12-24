@@ -59,8 +59,8 @@
 /* Scorecard colours: SC_FILL_BIRDIE_DK, SC_FILL_GOLD, SC_FILL_DOUBLE_DK, SC_FILL_TRIPLE_DK (courses/components/holes/_constants.ts) */
 .lately-key i[data-key="under"] { border: 1.4px solid #C8372B; border-radius: 50%; }
 .lately-key i[data-key="bogey"] { border: 1.4px solid rgba(248,250,252,0.78); border-radius: 2px; }
-.lately-key i[data-key="double"] { border: 1.4px solid #3B82F6; border-radius: 2px; }
-.lately-key i[data-key="triple"] { background: #3B82F6; border-radius: 2px; }
+.lately-key i[data-key="double"] { border: 3.9px double #2F63A8; border-radius: 2px; }
+.lately-key i[data-key="triple"] { background: #1E4577; border: 1.4px solid #2F63A8; border-radius: 2px; }
 
 /* Brief 84 — tour card language (signed-off mock84). Later rules win over the CS1 ones above. */
 .lately-tile { width: 318px; max-width: calc(100vw - 32px); padding: 14px; border-radius: 22px; background: linear-gradient(180deg,#18181D,#131317); }

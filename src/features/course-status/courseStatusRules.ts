@@ -8,7 +8,6 @@ import { SCALE_LEFT, SCALE_RIGHT, isStatusTier, ordinal, statusPct } from '@/fea
 import type { BusinessCourseStatus, CourseStatus, TeamCourseStatus } from './courseStatusTypes';
 
 export const COURSE_STATUS_STALE_MS = 60_000;
-export const COURSE_STATUSES_CHUNK = 500;
 export const COURSE_STATUS_TIERS: StatusTier[] = ['top1', 'top5'];
 
 export const holdsCourseTier = <T extends { tier?: StatusTier | null }>(s: T | null | undefined): s is T & { tier: StatusTier } =>
