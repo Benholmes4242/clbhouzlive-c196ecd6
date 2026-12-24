@@ -227,49 +227,49 @@ describe('§2 one card size', () => {
   });
 });
 
-describe('§2.8 figures per lead', () => {
-  const figures = (c: HTMLElement) => [...c.querySelectorAll('[data-card-figure]')].map((el) => [el.querySelector('b')?.textContent, el.querySelector('small')?.textContent]);
-  it('round leads: gross over GROSS, then to par over TO PAR', () => {
+describe('§2.8 the stat line per lead', () => {
+  const stat = (c: HTMLElement) => c.querySelector('[data-card-stat]')?.textContent ?? null;
+  it('round leads: "{gross} gross · {to par}" on the stat line', () => {
     const { container } = mountCard(group([round(), round('older', 70, 71, '2026-11-30')]));
-    expect(figures(container)).toEqual([['82', 'Gross'], ['+11', 'To par']]);
+    expect(stat(container)).toBe('82 gross · +11');
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Benjamin Holmes');
     expect(container.textContent).not.toMatch(/Latest round/i);
   });
-  it('round with no gross: no figures; gross but no par: GROSS only', () => {
-    expect(figures(mountCard(group([round('r', null)])).container)).toEqual([]);
+  it('round with no gross: no stat line; gross but no par: "{gross} gross" only', () => {
+    expect(stat(mountCard(group([round('r', null)])).container)).toBeNull();
     cleanup();
-    expect(figures(mountCard(group([round('r', 82, null)])).container)).toEqual([['82', 'Gross']]);
+    expect(stat(mountCard(group([round('r', 82, null)])).container)).toBe('82 gross');
   });
-  it.each([['portrait', 100, 150], ['square', 200, 100]])('review leads: 8.5 /10 over RATED on the %s card', async (shape, w, h) => {
+  it.each([['portrait', 100, 150], ['square', 200, 100]])('review leads: "Rated 8.5/10" on the %s card', async (shape, w, h) => {
     f.near = true;
     f.media = [{ media_type: 'image', media_url: '/m.jpg', post_user_id: 'simon', post_actor_type: 'personal', post_created_at: new Date().toISOString(), width: w, height: h }];
     const { container } = mountCard(group([], [review]), chartCardSize(430));
     await waitFor(() => expect(container.querySelector('[data-rail-card]')?.getAttribute('data-card-shape')).toBe(shape));
-    expect(figures(container)).toEqual([['8.5/10', 'Rated']]);
-    expect(container.querySelector('[data-card-figure] b i')).toHaveTextContent('/10');
+    expect(stat(container)).toBe('Rated 8.5/10');
+    expect(container.querySelector('[data-card-stat="review"] em')).toHaveTextContent('8.5');
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Simon Savage');
     expect(container.querySelector('[data-card-golfer] [data-card-rating], [data-card-rated-line]')).toBeNull();
     expect(container.textContent).not.toContain(review.review);
   });
-  it('posts only: VIDEOS and PHOTOS; 0 drops out; both 0 → none; singular at 1', () => {
+  it('posts only: videos and photos; 0 drops out; both 0 → none; singular at 1', () => {
     const posts = group([], [], [post]);
     f.videos = 2; f.photos = 5;
-    expect(figures(mountCard(posts).container)).toEqual([['2', 'Videos'], ['5', 'Photos']]);
+    expect(stat(mountCard(posts).container)).toBe('2 videos · 5 photos');
     cleanup(); f.videos = 0; f.photos = 5;
-    expect(figures(mountCard(posts).container)).toEqual([['5', 'Photos']]);
+    expect(stat(mountCard(posts).container)).toBe('5 photos');
     cleanup(); f.videos = 3; f.photos = 0;
-    expect(figures(mountCard(posts).container)).toEqual([['3', 'Videos']]);
+    expect(stat(mountCard(posts).container)).toBe('3 videos');
     cleanup(); f.videos = 1; f.photos = 1;
-    expect(figures(mountCard(posts).container)).toEqual([['1', 'Video'], ['1', 'Photo']]);
+    expect(stat(mountCard(posts).container)).toBe('1 video · 1 photo');
     cleanup(); f.videos = 0; f.photos = 0;
     const none = mountCard(posts).container;
-    expect(figures(none)).toEqual([]);
+    expect(stat(none)).toBeNull();
     expect(none.querySelector('[data-card-golfer]')).toHaveTextContent('Billy Drummond');
     expect(mediaFigures(0, 0)).toEqual([]);
   });
   it('the golfer is drawn by the app at 22, with the pro badge kept', () => {
     const { container } = mountCard(group([{ ...round(), user_id: 'pro' }]));
-    expect(container.querySelector('[data-card-golfer] [data-face]')?.getAttribute('data-face-size')).toBe('22');
+    expect(container.querySelector('[data-card-row] [data-face]')?.getAttribute('data-face-size')).toBe('22');
     expect(container.querySelector('[data-card-golfer] .pro-inline-name [data-pro-label]')).not.toBeNull();
   });
   it.each([['rounds', '4 rounds'], ['review', '3 reviews'], ['posts', '1 post']])('count pill wording is unchanged for %s', (kind, text) => {
@@ -298,16 +298,13 @@ describe('§2 the signed-off type, read from the stylesheet', () => {
     has('.played206-name', 'font-size:19px', 'font-weight:700', 'letter-spacing:-.02em', 'line-height:1.15', '-webkit-line-clamp:2');
     has('.played206-place', 'margin-top:4px', 'font-size:13px', 'font-weight:600', 'color:rgba(255,255,255,.72)', 'white-space:nowrap', 'text-overflow:ellipsis');
   });
-  it('row, golfer and figures', () => {
-    has('.played206-row', 'display:flex', 'align-items:flex-end', 'gap:14px', 'margin-top:12px', 'padding-top:11px', 'border-top:1px solid rgba(255,255,255,.16)');
-    has('.played206-who', 'flex:1', 'min-width:0', 'align-self:center', 'gap:8px');
-    has('.played206-member', 'font-size:13px', 'font-weight:600', 'white-space:nowrap');
-    has('.played206-figure b', 'font-size:18px', 'font-weight:700', 'letter-spacing:-.02em', 'line-height:1.2', 'tabular-nums');
-    has('.played206-figure b i', 'font-size:12px', 'font-weight:600', 'color:rgba(255,255,255,.55)', 'margin-left:1px');
-    has('.played206-figure small', 'margin-top:2px', 'font-size:9px', 'font-weight:700', 'letter-spacing:.16em', 'text-transform:uppercase', 'color:rgba(255,255,255,.55)', 'line-height:1.2');
-    has('.played206-figures', 'flex:none');
+  it('row, golfer and stat line', () => {
+    has('.played206-row', 'display:flex', 'align-items:center', 'gap:8px', 'margin-top:12px', 'padding-top:11px', 'border-top:1px solid rgba(255,255,255,.16)');
+    has('.played206-whob', 'min-width:0', 'flex:1');
+    has('.played206-whob b', '-webkit-line-clamp:2', 'overflow:hidden', 'font-size:13px', 'font-weight:600');
+    has('.played206-stat', 'font-size:12px', 'font-weight:600', 'color:rgba(255,255,255,.72)', 'tabular-nums');
   });
-  it('320pt: the golfer keeps face + gap + 40px before the figures can squeeze it', () => has('[data-card-narrow] .played206-who', 'min-width:70px'));
+  it('320pt: the name column can shrink and the full name wraps onto two lines', () => { has('.played206-whob', 'min-width:0', 'flex:1'); has('.played206-whob b', '-webkit-line-clamp:2'); });
   it('the old small type is gone, and nothing is heavier than 700 or amber', () => {
     expect(css).not.toMatch(/\.played79-(name|location|who|member|rating|latest)|\.played80-/);
     const block = css.slice(css.indexOf('.played206-pill'), css.indexOf('[data-rail-card="played"]'));

@@ -153,8 +153,8 @@ describe('Lately tile — the nines', () => {
     const css = readFileSync('src/features/explore-magazine/watch/lately-tile.css', 'utf8');
     const eagle = css.match(/\.lately-nine i\[data-mark="eagle"\] \{[^}]*\}/)?.[0] ?? '';
     const double = css.match(/\.lately-nine i\[data-mark="double"\] \{[^}]*\}/)?.[0] ?? '';
-    expect(eagle).toContain('box-shadow: 0 0 0 1.5px var(--lately-nine-surface), 0 0 0 2.6px #F5C842');
-    expect(double).toContain('box-shadow: inset 0 0 0 1.6px var(--lately-nine-surface), inset 0 0 0 2.8px #5E8FD9');
+    expect(eagle).toContain('box-shadow: 0 0 0 1.5px var(--lately-nine-surface), 0 0 0 2.6px #FFD200');
+    expect(double).toContain('box-shadow: inset 0 0 0 1.6px var(--lately-nine-surface), inset 0 0 0 2.8px #2F63A8');
   });
   it('(e3) level par reads E in TO PAR; a long name ellipsises on one line', () => {
     mount(round({ gross_score: 72, display_name: 'A Very Long Member Name That Cannot Possibly Fit On The Tile' }));

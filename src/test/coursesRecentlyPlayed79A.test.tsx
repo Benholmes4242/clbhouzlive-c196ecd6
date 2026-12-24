@@ -118,45 +118,45 @@ describe('79A ruled rails and shell', () => {
     f.hook = { ...f.hook, rounds: { ...f.hook.rounds, data: [...f.hook.rounds.data, { ...round('fresh-lower', 79, 72, '2026-12-03'), course_id: 'nation' }] } };
     v.rerender(<QueryClientProvider client={new QueryClient()}><MemoryRouter><WhoPlayingSection /></MemoryRouter></QueryClientProvider>);
     expect(lowerIds(v.container)).toEqual(before);
-    expect(v.container.querySelector('[data-region-rail="abroad"] [data-rail-course="nation"] [data-card-round] b')).toHaveTextContent('79');
+    expect(v.container.querySelector('[data-region-rail="abroad"] [data-rail-course="nation"] [data-card-stat="round"] em')).toHaveTextContent('79');
   });
 });
 describe('79A card activity', () => {
   it('uses one latest round, actual gross and known to-par', () => {
     const { container } = mount(groups([round(), round('older', 70, 72, '2026-11-30')]));
-    expect(container.querySelectorAll('[data-card-round]')).toHaveLength(1);
-    expect(container.querySelector('[data-card-round] b')).toHaveTextContent('85');
-    expect(container.querySelector('[data-to-par]')).toHaveTextContent('+11');
+    expect(container.querySelectorAll('[data-card-stat="round"]')).toHaveLength(1);
+    expect(container.querySelector('[data-card-stat="round"] em')).toHaveTextContent('85');
+    expect(container.querySelector('[data-card-stat="round"]')?.textContent).toBe('85 gross · +11');
     expect(container.querySelectorAll('[data-card-golfer]')).toHaveLength(1);
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Darren Goff');
   });
   it('omits to-par when course par is unknown', () => {
     const { container } = mount(groups([round('r', 85, null)]));
-    expect(container.querySelector('[data-card-round] b')).toHaveTextContent('85');
-    expect(container.querySelector('[data-to-par]')).toBeNull();
+    expect(container.querySelector('[data-card-stat="round"] em')).toHaveTextContent('85');
+    expect(container.querySelector('[data-card-stat="round"]')?.textContent).toBe('85 gross');
   });
   // Brief 206 §2.8e: the rating is a figure on the right of the golfer row, over RATED.
-  it('review rating is the Rated figure with no quote or round line', () => {
+  it('review rating is the Rated stat line with no quote or round line', () => {
     const { container } = mount(groups([], [review]));
     expect(container.querySelector('[data-card-rated-line]')).toBeNull();
-    expect(container.querySelector('[data-card-rating] [data-card-figure="Rated"]')).toHaveTextContent('9.0/10Rated');
+    expect(container.querySelector('[data-card-stat="review"]')?.textContent).toBe('Rated 9.0/10');
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Simon Savage');
-    expect(container.querySelector('[data-card-round], [data-card-quote], [data-card-footer], [data-activity-stat]')).toBeNull();
+    expect(container.querySelector('[data-card-stat="round"], [data-card-quote], [data-card-footer], [data-activity-stat]')).toBeNull();
     expect(container.textContent).not.toContain(review.review);
   });
   // Brief 206 §2.8e: video and photo counts are figures; singular at 1.
-  it('posts show the latest poster and the media count figures', () => {
+  it('posts show the latest poster and the media count stat line', () => {
     f.videos = 1; f.photos = 15;
     const { container } = mount(groups([], [], [post]));
     expect(container.querySelector('[data-card-golfer]')).toHaveTextContent('Billy Drummond');
-    expect([...container.querySelectorAll('[data-activity-stat] [data-card-figure]')].map((el) => el.textContent)).toEqual(['1Video', '15Photos']);
+    expect(container.querySelector('[data-activity-stat]')?.textContent).toBe('1 video · 15 photos');
   });
   it('round wins over one review and four posts on a three-round course', () => {
     const { container } = mount(groups([round('1'), round('2'), round('3')], [review], Array.from({ length: 4 }, (_, i) => ({ ...post, id: `p${i}` }))));
     expect(container.querySelector('[data-rail-card]')).toHaveAttribute('data-card-lead', 'rounds');
     expect(container.querySelector('[data-rail-count]')).toHaveTextContent('3 rounds');
-    expect(container.querySelectorAll('[data-card-round]')).toHaveLength(1);
-    expect(container.querySelector('[data-card-rating], [data-activity-stat], [data-card-footer]')).toBeNull();
+    expect(container.querySelectorAll('[data-card-stat="round"]')).toHaveLength(1);
+    expect(container.querySelector('[data-card-stat="review"], [data-activity-stat], [data-card-footer]')).toBeNull();
   });
   it.each(['rounds', 'review', 'posts'])('count chip names %s activity, not a bare figure', (kind) => {
     const group = kind === 'rounds' ? groups([round()]) : kind === 'review' ? groups([], [review]) : groups([], [], [post]);

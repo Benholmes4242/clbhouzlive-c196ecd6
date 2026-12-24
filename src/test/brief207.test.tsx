@@ -255,7 +255,7 @@ describe('§3 no later swaps', () => {
     // Everything but the picture is live.
     expect(v.container.querySelector('[data-rail-count]')).toHaveTextContent('2 rounds');
     expect(v.container.querySelector('[data-card-golfer]')).toHaveTextContent('Sam Carter');
-    expect(v.container.querySelector('[data-card-figure="Gross"] b')).toHaveTextContent('76');
+    expect(v.container.querySelector('[data-card-stat="round"] em')).toHaveTextContent('76');
   });
   it('a stock card stays stock when media arrives later in the visit', async () => {
     f.auto = () => ok([]);

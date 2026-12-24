@@ -51,7 +51,7 @@ vi.mock('@/features/post-v2/components/golf/PostPreview', () => ({ PostPreview: 
 vi.mock('@/features/post-v2/hooks/useStageComposer', async original => {
   const actual = await original<typeof import('@/features/post-v2/hooks/useStageComposer')>();
   const { useEffect } = await import('react');
-  return { ...actual, useStageComposer: () => { const composer = actual.useStageComposer(); useEffect(() => { composer.hydrate({ media: h.media as never, caption: '' }); }, [composer.hydrate]); return composer; } };
+  return { ...actual, useStageComposer: () => { const composer = actual.useStageComposer(); const { hydrate } = composer; useEffect(() => { hydrate({ media: h.media as never, caption: '' }); }, [hydrate]); return composer; } };
 });
 vi.mock('@/integrations/supabase/client', () => {
   const chain: unknown = new Proxy(function () {}, { get(_t, key) { if (key === 'then') return (resolve: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(resolve); return () => chain; } });
@@ -72,8 +72,9 @@ import Pressable from '@/components/ui/Pressable';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HonourSheet } from '@/features/honours/HonourSheet';
 import { honoursKeys } from '@/features/honours/useHonours';
-import { boardRowProfile } from '@/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits';
-import { HeroCourseRecord, heroRecordDestination } from '@/components/courses/course-detail/about/HeroCourseRecord';
+import { boardRowProfile } from '@/components/profile/handicap/whs/sections/course-legends/flat/boardRowProfile';
+import { HeroCourseRecord } from '@/components/courses/course-detail/about/HeroCourseRecord';
+import { heroRecordDestination } from '@/components/courses/course-detail/about/heroRecordRules';
 import { PlayedCard } from '@/components/courses/browse/RegionRails';
 import { groupActivity } from '@/components/courses/browse/WhoPlayingSection';
 import type { PlayedCourse, PlayedRoundRow } from '@/components/courses/browse/usePlayedRounds';

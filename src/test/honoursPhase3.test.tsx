@@ -44,7 +44,7 @@ import { StatusSheet } from '@/features/status/StatusSheet';
 import { YourNextLine } from '@/features/status/YourNextLine';
 import {
   RISK_BODY, SCALE_LEFT, SCALE_RIGHT, SCALE_UNHELD, SOURCE_LINE, STATUS_NEXT_LINK, distance, heroLineText, holdsTier,
-  nextLineState, ordinal, poolBar, pronoun, scalePosition, statusBestFirst,
+  isStatusTier, nextLineState, ordinal, poolBar, pronoun, scalePosition, statusBestFirst,
 } from '@/features/status/statusRules';
 import { CATEGORIES } from '@/lib/notifications/notificationCategories';
 import { LedgerRow } from '@/features/activity-v2/components/LedgerRow';
@@ -57,7 +57,7 @@ import { routeForNotif } from '../../supabase/functions/_shared/notifRoute';
 import { isRetiredNotifType } from '../../supabase/functions/_shared/retiredNotifTypes';
 
 /* The mock's men's lines. The server writes a plus handicap as a negative index. */
-const LINES = { top1: -4.6, top5: -2.6, top10: -0.2, top1_text: '+4.6', top5_text: '+2.6', top10_text: '+0.2' };
+const LINES = { top1: -4.6, top5: -2.6, top1_text: '+4.6', top5_text: '+2.6' };
 const visitor = (over: Partial<MemberStatus> = {}): MemberStatus => ({
   visible: true, ranked: true, own: false, tier: 'top5', pct: '5%', pool: 'men', pool_label: 'men',
   index: -3.1, index_text: '+3.1', rank: 3, rank_text: '3rd', pool_size: 82, lines: LINES, ...over,
@@ -67,9 +67,9 @@ const owner = (over: Partial<MemberStatus> = {}): MemberStatus => visitor({
   next_line: -4.6, next_line_text: '+4.6', gap: 1.5, risk_line: -2.6, risk_line_text: '+2.6', margin: 0.5, at_risk: false,
   second_index: null, second_index_text: null, ...over,
 });
-const CHASING = owner({ tier: 'top10', pct: '10%', index: -1.4, index_text: '+1.4', rank: 7, rank_text: '7th', next_tier: 'top5', next_pct: '5%', next_line: -2.6, next_line_text: '+2.6', gap: 1.2, risk_line: -0.2, risk_line_text: '+0.2', margin: 1.2 });
-const NOT_IN = owner({ tier: null, pct: null, index: 4.6, index_text: '4.6', rank: 24, rank_text: '24th', next_tier: 'top10', next_pct: '10%', next_line: -0.2, next_line_text: '+0.2', gap: 4.8, risk_line: null, risk_line_text: null, margin: null });
-const AT_RISK = owner({ tier: 'top10', pct: '10%', index: -0.3, index_text: '+0.3', rank: 8, rank_text: '8th', risk_line: -0.2, risk_line_text: '+0.2', margin: 0.1, at_risk: true, next_tier: 'top5', next_pct: '5%', next_line: -2.6, next_line_text: '+2.6', gap: 2.3 });
+const CHASING = owner({ tier: 'top5', pct: '5%', index: -4.1, index_text: '+4.1', rank: 7, rank_text: '7th', next_tier: 'top1', next_pct: '1%', next_line: -4.6, next_line_text: '+4.6', gap: 0.5, risk_line: -2.6, risk_line_text: '+2.6', margin: 1.5 });
+const NOT_IN = owner({ tier: null, pct: null, index: 4.6, index_text: '4.6', rank: 24, rank_text: '24th', next_tier: 'top5', next_pct: '5%', next_line: -2.6, next_line_text: '+2.6', gap: 7.2, risk_line: null, risk_line_text: null, margin: null });
+const AT_RISK = owner({ tier: 'top5', pct: '5%', index: -2.7, index_text: '+2.7', rank: 8, rank_text: '8th', risk_line: -2.6, risk_line_text: '+2.6', margin: 0.1, at_risk: true, next_tier: 'top1', next_pct: '1%', next_line: -4.6, next_line_text: '+4.6', gap: 1.9 });
 const TOP1 = owner({ tier: 'top1', pct: '1%', index: -4.6, index_text: '+4.6', rank: 1, rank_text: '1st', next_tier: null, next_pct: null, next_line: null, next_line_text: null, gap: null, risk_line: -4.6, risk_line_text: '+4.6', margin: 0.9, second_index: -3.7, second_index_text: '+3.7' });
 const WOMEN_WAIT = owner({ tier: null, pct: null, pool: 'women', pool_label: 'women', pool_live: false, pool_min: 30, pool_count: 2, at_risk: true });
 
@@ -105,7 +105,11 @@ const css = read('src/features/status/status.css');
 const plateCss = read('src/features/honours/statusPlate.css');
 
 describe('Brief 227 §2 the status plate', () => {
-  it.each([['top1', 'gold', '1%'], ['top5', 'silver', '5%'], ['top10', 'bronze', '10%']] as const)('%s is the %s plate reading %s', (tier, kind, pct) => {
+  it('Top 10% is gone: it is not a status tier', () => {
+    expect(isStatusTier('top10')).toBe(false);
+    expect([isStatusTier('top1'), isStatusTier('top5')]).toEqual([true, true]);
+  });
+  it.each([['top1', 'gold', '1%'], ['top5', 'silver', '5%']] as const)('%s is the %s plate reading %s', (tier, kind, pct) => {
     render(<StatusPlate tier={tier} />);
     const plate = q('[data-status-plate]')!;
     expect(plate.getAttribute('data-kind')).toBe(kind);
@@ -218,11 +222,11 @@ describe('Brief 227 §4 the status sheet', () => {
     press(next);
     expect(onNext).toHaveBeenCalledTimes(1);
   });
-  it.each(['top1', 'top5', 'top10'] as const)('the ladder has three rows with their lines, and only %s is lit when held', (tier) => {
+  it.each(['top1', 'top5'] as const)('the ladder has two rows with their lines, and only %s is lit when held', (tier) => {
     open(visitor({ tier }), false);
     const rungs = qa('[data-status-rung]');
-    expect(rungs.map((r) => r.getAttribute('data-status-rung'))).toEqual(['top1', 'top5', 'top10']);
-    expect(rungs.map((r) => r.textContent)).toEqual(['1%Top 1%+4.6 or better', '5%Top 5%+2.6 or better', '10%Top 10%+0.2 or better']);
+    expect(rungs.map((r) => r.getAttribute('data-status-rung'))).toEqual(['top1', 'top5']);
+    expect(rungs.map((r) => r.textContent)).toEqual(['1%Top 1%+4.6 or better', '5%Top 5%+2.6 or better']);
     expect(rungs.filter((r) => r.getAttribute('data-on') === 'true').map((r) => r.getAttribute('data-status-rung'))).toEqual([tier]);
     expect(qa('[data-status-rung] [data-status-plate]').every((p) => p.getAttribute('data-size') === 'small')).toBe(true);
     expect(css).toMatch(/\.st-ladder > div \{[^}]*color:rgba\(248,250,252,\.62\)/);
@@ -284,7 +288,7 @@ describe('Brief 227 §5 Your next line', () => {
     expect(text('[data-status-next-title]')).toBe('Coming when 30 women have a handicap');
     expect(text('[data-status-next-sub]')).toBe('2 so far on clbhouz');
     expect(q('[data-status-pool-bar] > i')!.style.width).toBe('7%');
-    expect(text('[data-status-next-body]')).toBe("Women are ranked against women. The Top 1%, 5% and 10% switch on by themselves the day the 30th woman connects a handicap, and you'll get a push if you're in.");
+    expect(text('[data-status-next-body]')).toBe("Women are ranked against women. The Top 1% and 5% switch on by themselves the day the 30th woman connects a handicap, and you'll get a push if you're in.");
     expect(q('[data-status-own-figure]')).toBeNull();
     expect(q('[data-status-scale]')).toBeNull();
     expect(css).toMatch(/\.st-bar \{[^}]*height:6px;/);
@@ -297,11 +301,11 @@ describe('Brief 227 §5 Your next line', () => {
     await waitFor(() => expect(state()).toBe('b'));
     const box = q('[data-status-next-card]')!;
     expect(box.getAttribute('data-risk')).toBe('true');
-    expect(box.style.getPropertyValue('--st-edge')).toBe('rgba(169,104,58,.45)');
-    expect(q('[data-status-next-card] [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top10');
+    expect(box.style.getPropertyValue('--st-edge')).toBe('rgba(142,153,168,.45)');
+    expect(q('[data-status-next-card] [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top5');
     expect(q('[data-status-next-card] [data-status-plate]')!.getAttribute('data-size')).toBe('large');
-    expect(text('[data-status-next-title]')).toBe('Top 10% · at risk');
-    expect(text('[data-status-next-sub]')).toBe('Your index +0.3 · the line is +0.2');
+    expect(text('[data-status-next-title]')).toBe('Top 5% · at risk');
+    expect(text('[data-status-next-sub]')).toBe('Your index +2.7 · the line is +2.6');
     expect(text('[data-status-own-figure]')).toBe('0.1');
     expect(text('[data-status-next-unit]')).toBe('inside the line');
     expect(text('[data-status-next-body]')).toBe(RISK_BODY);
@@ -338,20 +342,20 @@ describe('Brief 227 §5 Your next line', () => {
   it('(d) chasing: the held plate, the gap "to go", both ticks labelled, and the you dot placed by index', async () => {
     await card(CHASING);
     await waitFor(() => expect(state()).toBe('d'));
-    expect(q('[data-status-next-card] [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top10');
-    expect(text('[data-status-next-title]')).toBe('Top 5% next');
-    expect(text('[data-status-next-sub]')).toBe('You hold Top 10% · 7th of 82 men');
-    expect(text('[data-status-own-figure]')).toBe('1.2');
+    expect(q('[data-status-next-card] [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top5');
+    expect(text('[data-status-next-title]')).toBe('Top 1% next');
+    expect(text('[data-status-next-sub]')).toBe('You hold Top 5% · 7th of 82 men');
+    expect(text('[data-status-own-figure]')).toBe('0.5');
     expect(text('[data-status-next-unit]')).toBe('to go');
     expect(qa('[data-status-tick]').map((t) => [t.getAttribute('data-status-tick'), t.style.left])).toEqual([['held', '8%'], ['next', '92%']]);
-    /* +1.4 is half way from +0.2 to +2.6: half way from 8% to 92%. */
-    expect(q('[data-status-you]')!.style.left).toBe('50%');
+    /* +4.1 is three quarters of the way from +2.6 to +4.6: three quarters of the way from 8% to 92%. */
+    expect(q('[data-status-you]')!.style.left).toBe('71%');
     const labels = qa('[data-status-scale-label]');
     expect(labels.map((l) => [l.getAttribute('data-status-scale-label'), l.textContent, l.style.left])).toEqual([
-      ['Top 10%', '+0.2Top 10%', '8%'], ['you', '+1.4you', '50%'], ['Top 5%', '+2.6Top 5%', '92%'],
+      ['Top 5%', '+2.6Top 5%', '8%'], ['you', '+4.1you', '71%'], ['Top 1%', '+4.6Top 1%', '92%'],
     ]);
     expect(labels[2].getAttribute('data-end')).toBe('right');
-    expect(text('[data-status-next-body]')).toBe('Your index has to reach +2.6 to make Top 5%. The line moves as other members play, so it can come to you too.');
+    expect(text('[data-status-next-body]')).toBe('Your index has to reach +4.6 to make Top 1%. The line moves as other members play, so it can come to you too.');
     expect(css).toMatch(/\.st-track \{[^}]*top:6px; height:4px;/);
     expect(css).toMatch(/\.st-you \{[^}]*width:12px; height:12px; border-radius:50%;/);
     expect(css).toMatch(/\.st-sl\[data-end="right"\] \{ transform:translateX\(-75%\); \}/);
@@ -371,35 +375,35 @@ describe('Brief 227 §5 Your next line', () => {
     expect(scalePosition(null, -0.2, -2.6)).toBe(8);
     expect(scalePosition(-1, -1, -1)).toBe(8);
   });
-  it('(e) not in yet: the dimmed 10% plate, both ticks with only the right one labelled, and the you dot fixed at 30%', async () => {
+  it('(e) not in yet: the dimmed 5% plate, both ticks with only the right one labelled, and the you dot fixed at 30%', async () => {
     await card(NOT_IN);
     await waitFor(() => expect(state()).toBe('e'));
     const plate = q('[data-status-next-card] [data-status-plate]')!;
-    expect(plate.getAttribute('data-status-plate')).toBe('top10');
+    expect(plate.getAttribute('data-status-plate')).toBe('top5');
     expect(plate.getAttribute('data-dim')).toBe('true');
     expect(plateCss).toMatch(/\.st-plate\[data-dim="true"\] \{ opacity:\.55; \}/);
-    expect(text('[data-status-next-title]')).toBe('Top 10% next');
+    expect(text('[data-status-next-title]')).toBe('Top 5% next');
     expect(text('[data-status-next-sub]')).toBe('24th of 82 men');
-    expect(text('[data-status-own-figure]')).toBe('4.8');
+    expect(text('[data-status-own-figure]')).toBe('7.2');
     expect(text('[data-status-next-unit]')).toBe('to go');
     expect(qa('[data-status-tick]').map((t) => [t.getAttribute('data-status-tick'), t.style.left])).toEqual([['held', '8%'], ['next', '92%']]);
     expect(SCALE_UNHELD).toBe(30);
     expect(q('[data-status-you]')!.style.left).toBe('30%');
     expect(qa('[data-status-scale-label]').map((l) => [l.getAttribute('data-status-scale-label'), l.textContent, l.style.left])).toEqual([
-      ['you', '4.6you', '30%'], ['Top 10%', '+0.2Top 10%', '92%'],
+      ['you', '4.6you', '30%'], ['Top 5%', '+2.6Top 5%', '92%'],
     ]);
-    expect(text('[data-status-next-body]')).toBe('Get your index to +0.2 and you hold Top 10%. The line moves as other members play.');
+    expect(text('[data-status-next-body]')).toBe('Get your index to +2.6 and you hold Top 5%. The line moves as other members play.');
   });
   it('(e) the dot stays at 30% whatever the gap, while (d) still moves with the index', async () => {
     for (const gap of [0.4, 12.5]) {
-      await card({ ...NOT_IN, gap, index: -0.2 + gap, index_text: String(gap) });
+      await card({ ...NOT_IN, gap, index: -2.6 + gap, index_text: String(gap) });
       await waitFor(() => expect(state()).toBe('e'));
       expect(q('[data-status-you]')!.style.left).toBe('30%');
       cleanup();
     }
-    await card({ ...CHASING, index: -2.0, index_text: '+2.0' });
+    await card({ ...CHASING, index: -3.1, index_text: '+3.1' });
     await waitFor(() => expect(state()).toBe('d'));
-    expect(parseFloat(q('[data-status-you]')!.style.left)).toBeCloseTo(71, 5);
+    expect(parseFloat(q('[data-status-you]')!.style.left)).toBeCloseTo(29, 5);
   });
   it('a distance is one decimal and never signed', () => {
     expect([distance(1.3), distance(-0.1), distance(4.84), distance(2), distance(null)]).toEqual(['1.3', '0.1', '4.8', '2.0', '']);
@@ -452,13 +456,13 @@ describe('Brief 227 §5 Your next line', () => {
 
 describe('Brief 227 §6 the earned moment', () => {
   const status = (id: number, tier: StatusTier, over: Partial<UnseenStatus> = {}): UnseenStatus => ({
-    id, tier, pct: tier === 'top1' ? '1%' : tier === 'top5' ? '5%' : '10%', index: -3.1, index_text: '+3.1', rank: 3, rank_text: '3rd', pool_size: 82, pool_label: 'men', created_at: '2026-12-20T10:00:00Z', ...over,
+    id, tier, pct: tier === 'top1' ? '1%' : '5%', index: -3.1, index_text: '+3.1', rank: 3, rank_text: '3rd', pool_size: 82, pool_label: 'men', created_at: '2026-12-20T10:00:00Z', ...over,
   });
   const honour = (id: number, tier: UnseenHonour['tier']): UnseenHonour => ({ id, kind: 'courses_played', scope_key: '', label: 'Courses played', tier, value: 50, next_tier: null, next_at: null, holders: 4, rarity_pct: 2, created_at: '2026-12-20T10:00:00Z' });
   const seen = () => h.rpc.mock.calls.filter((c) => c[0] === 'mark_honours_seen').map((c) => (c[1] as { p_ids: number[] }).p_ids);
 
   it('orders status events best tier first', () => {
-    expect(statusBestFirst([status(1, 'top10'), status(2, 'top1'), status(3, 'top5')]).map((e) => e.id)).toEqual([2, 3, 1]);
+    expect(statusBestFirst([status(1, 'top5'), status(2, 'top1'), status(3, 'top5')]).map((e) => e.id)).toEqual([2, 1, 3]);
   });
   it('shows the sheet of mock part 11 and marks it seen as it is shown', async () => {
     h.answers.get_unseen_status = [status(41, 'top5')];
@@ -478,14 +482,14 @@ describe('Brief 227 §6 the earned moment', () => {
     expect(css).toMatch(/\.st-earned h3 \{[^}]*font-size:24px; font-weight:700;/);
   });
   it('status comes before honours, best first, one at a time', async () => {
-    h.answers.get_unseen_status = [status(1, 'top10'), status(2, 'top5')];
+    h.answers.get_unseen_status = [status(1, 'top5'), status(2, 'top1')];
     h.answers.get_unseen_honours = [honour(9, 'gold')];
     const view = mount(<HonourEarnedGate />);
     await waitFor(() => expect(q('[data-status-earned]')?.getAttribute('data-status-earned')).toBe('2'));
     expect(qa('[data-status-earned], [data-honour-earned]')).toHaveLength(1);
     expect(seen()).toEqual([[2]]);
     press(q('[data-status-earned-see]')!);
-    expect(h.track).toHaveBeenCalledWith('status_earned_see', { tier: 'top5' });
+    expect(h.track).toHaveBeenCalledWith('status_earned_see', { tier: 'top1' });
     await waitFor(() => expect(q('[data-status-earned]')?.getAttribute('data-status-earned')).toBe('1'), { timeout: 4000 });
     await waitFor(() => expect(view.getByTestId('where').textContent).toBe(STATUS_NEXT_LINK));
     expect(q('[data-honour-earned]')).toBeNull();
@@ -533,7 +537,7 @@ describe('Brief 227 §6 the earned moment', () => {
     const blocker = document.createElement('div');
     blocker.setAttribute('role', 'dialog'); blocker.setAttribute('data-test-blocker', '');
     document.body.appendChild(blocker);
-    h.answers.get_unseen_status = [status(7, 'top10')];
+    h.answers.get_unseen_status = [status(7, 'top5')];
     h.answers.get_unseen_honours = [];
     mount(<HonourEarnedGate />);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('get_unseen_status'));
@@ -591,10 +595,10 @@ describe('Brief 227 §7 the Activity rows and their routes', () => {
     expect(h.track).toHaveBeenCalledWith('status_activity_tap', { type: 'status_earned' });
   });
   it('status_risk: the held tier\'s plate and the same destination', () => {
-    const view = mount(<LedgerRow row={notif('status_risk', { tier: 'top10', pct: '10%', index: -0.3, line: -0.2 }, { title: 'Your Top 10% is at risk', message: 'Index +0.3 · the line is +0.2' })} onMarkRead={vi.fn()} onLongPress={vi.fn()} />);
-    expect(q('[data-status-activity-plate] [data-status-plate]')!.getAttribute('data-kind')).toBe('bronze');
-    expect(text('[data-status-activity] > b')).toBe('Your Top 10% is at risk');
-    expect(text('[data-status-activity] > span')).toBe('Index +0.3 · the line is +0.2');
+    const view = mount(<LedgerRow row={notif('status_risk', { tier: 'top5', pct: '5%', index: -2.7, line: -2.6 }, { title: 'Your Top 5% is at risk', message: 'Index +2.7 · the line is +2.6' })} onMarkRead={vi.fn()} onLongPress={vi.fn()} />);
+    expect(q('[data-status-activity-plate] [data-status-plate]')!.getAttribute('data-kind')).toBe('silver');
+    expect(text('[data-status-activity] > b')).toBe('Your Top 5% is at risk');
+    expect(text('[data-status-activity] > span')).toBe('Index +2.7 · the line is +2.6');
     fireEvent.click(view.container.querySelector('[role="button"]')!);
     expect(view.getByTestId('where').textContent).toBe('/profile?tab=handicap&status=next');
     expect(h.track).toHaveBeenCalledWith('status_activity_tap', { type: 'status_risk' });
@@ -622,7 +626,7 @@ describe('Brief 227 §7 the Activity rows and their routes', () => {
   });
   it.each([
     ['status_earned', { tier: 'top5', pct: '5%', index: -3.1 }, null, '/profile?tab=handicap&status=next'],
-    ['status_risk', { tier: 'top10', pct: '10%', index: -0.3, line: -0.2 }, null, '/profile?tab=handicap&status=next'],
+    ['status_risk', { tier: 'top5', pct: '5%', index: -2.7, line: -2.6 }, null, '/profile?tab=handicap&status=next'],
     ['friend_status_top1', { friend_id: 'sam', index: -4.6 }, null, '/profile/sam'],
     ['friend_status_top1', { index: -4.6 }, 'sam', '/profile/sam'],
   ] as const)('%s routes the same in the app and on a push tap', (type, data, actor, route) => {

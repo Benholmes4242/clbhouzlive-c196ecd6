@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import common from '@/locales/en/common.json';
 import courses from '@/locales/en/courses.json';
 import type { FeedPost } from '@/components/media-system/types/media';
+import { STATUS_TIERS, isStatusTier } from '@/features/status/statusRules';
 
 vi.mock('@/integrations/supabase/client', () => {
   const chain = () => {
@@ -74,7 +75,11 @@ describe('Brief 250: the badges keep their markup', () => {
     expect(container.firstElementChild!.textContent).toBe('PRO');
   });
 
-  const tiers = [['top1', 'gold', '1%'], ['top5', 'silver', '5%'], ['top10', 'bronze', '10%']] as const;
+  const tiers = [['top1', 'gold', '1%'], ['top5', 'silver', '5%']] as const;
+  it('Top 10% is gone: it is not a status tier, so no plate is drawn for it', () => {
+    expect(isStatusTier('top10')).toBe(false);
+    expect(tiers.map((t) => t[0])).toEqual(STATUS_TIERS);
+  });
   const sizes = ['small', 'large', 'big'] as const;
   it.each(tiers.flatMap((t) => sizes.map((s) => [...t, s] as const)))('status plate %s (%s, %s) at %s', (tier, kind, pct, size) => {
     const { container } = render(<StatusPlate tier={tier} size={size} />);

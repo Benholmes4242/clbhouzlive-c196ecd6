@@ -179,18 +179,17 @@ describe('7.1 course card sizes', () => {
     expect([...rail.children].map((el) => [(el as HTMLElement).style.width, (el as HTMLElement).style.height, (el as HTMLElement).style.borderRadius]))
       .toEqual([['293px', '293px', '20px'], ['220px', '293px', '20px']]);
   });
-  it('the card type follows the mock: name 19/700 on two lines, place 13, golfer 13/600, rating 18 with /10 at 12 and RATED at 9', () => {
+  it('the card type follows the mock: name 19/700 on two lines, place 13, golfer 13/600 and the stat line 12/600', () => {
     const css = src('src/index.css');
     const rule = (selector: string) => { const at = css.indexOf(`${selector} {`); expect(at).toBeGreaterThan(-1); return css.slice(at, css.indexOf('}', at)); };
     expect(rule('.played206-name')).toContain('font-size:19px');
     expect(rule('.played206-name')).toContain('font-weight:700');
     expect(rule('.played206-name')).toContain('-webkit-line-clamp:2');
     expect(rule('.played206-place')).toContain('font-size:13px');
-    expect(rule('.played206-member')).toContain('font-size:13px');
-    expect(rule('.played206-member')).toContain('font-weight:600');
-    expect(rule('.played206-figure b')).toContain('font-size:18px');
-    expect(rule('.played206-figure b i')).toContain('font-size:12px');
-    expect(rule('.played206-figure small')).toContain('font-size:9px');
+    expect(rule('.played206-whob b')).toContain('font-size:13px');
+    expect(rule('.played206-whob b')).toContain('font-weight:600');
+    expect(rule('.played206-stat')).toContain('font-size:12px');
+    expect(rule('.played206-stat')).toContain('font-weight:600');
   });
 });
 

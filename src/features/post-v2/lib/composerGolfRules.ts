@@ -2,6 +2,7 @@
  * Attached scores never identify a post as a round post. Calendar dates are local.
  */
 import type { StageCourse } from '../hooks/useStageComposer';
+import { formatDayMonthShortGB, formatMonthLongGB, formatWeekdayShortGB } from '@/i18n/format';
 export const POST_SHOT_TAGS = [
   ['view', 'The view'], ['tee_shot', 'Tee shot'], ['approach', 'Approach'],
   ['around_green', 'Around the green'], ['putt', 'Putt'], ['swing', 'Swing'],
@@ -19,7 +20,14 @@ export function recentRound(rows: readonly ComposerRound[], now = new Date()) { 
 /** Brief 252 §7a: anyone posting as themselves with at least one round on file. */
 export const canAttachRound = (personal: boolean, rows: readonly ComposerRound[], _now?: Date) => personal && rows.length > 0;
 /** Brief 252: the short day the mock prints ("Sat"); older than a week reads "20 Dec". */
-export function roundShortDay(day: string, now = new Date()) { if (day===calendarDay(now)) return 'today'; if(day===daysBefore(1,now)) return 'yesterday'; return new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', day>=daysBefore(7,now) ? {weekday:'short'} : {day:'numeric',month:'short'}); }
+export function roundShortDay(day: string, now = new Date()) { if (day===calendarDay(now)) return 'today'; if(day===daysBefore(1,now)) return 'yesterday'; const date=new Date(`${day}T12:00:00`); return day>=daysBefore(7,now) ? formatWeekdayShortGB(date) : formatDayMonthShortGB(date); }
+/** Brief 252 §7c–e: the composer round card's words, kept with its other copy. */
+export const ADD_ROUND_TITLE = 'Add your round';
+export const ADD_ROUND_GO = 'Choose ›';
+export const addRoundTail = (course: string, day: string, now = new Date()) => ` at ${course} · ${roundShortDay(day, now)}`;
+export const roundCourseLine = (course: string, holes: number | null | undefined) => `${course} · ${holes ?? 18} holes`;
+export const COURSE_NOTE_LEAD = 'Course changed to ';
+export const COURSE_NOTE_TAIL = ' to match your round.';
 export const roundCourseReason = (day: string, now = new Date()) => `From your round · ${roundShortDay(day, now)}`;
 /** Brief 252 §7d: THIS WEEK (the last 7 days), EARLIER IN {MONTH} for the rest of
  *  the current month, then by month name; a month of another year carries its year. */
@@ -28,7 +36,7 @@ export function roundSheetGroups<T extends { play_date: string }>(rows: readonly
   const out: Array<{ key: string; label: string; rows: T[] }> = [];
   for (const r of rows) {
     const ym = r.play_date.slice(0, 7);
-    const month = new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-GB', { month: 'long' }).toUpperCase();
+    const month = formatMonthLongGB(new Date(`${ym}-15T12:00:00`)).toUpperCase();
     const [key, label] = r.play_date >= cut ? ['week', 'THIS WEEK'] : ym === thisMonth ? ['earlier', `EARLIER IN ${month}`] : [ym, ym.slice(0, 4) === year ? month : `${month} ${ym.slice(0, 4)}`];
     const group = out.find((g) => g.key === key);
     if (group) group.rows.push(r); else out.push({ key, label, rows: [r] });

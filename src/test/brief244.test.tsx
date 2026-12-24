@@ -87,7 +87,7 @@ describe('Brief 244: marks beside a name', () => {
       expect(container.querySelector('.pro-label')).toBeNull();
     });
     it(`${title}: a WAGR link gives no tick; a verified member's tick still shows, before the plate`, async () => {
-      h.linked.add('wagr'); h.linked.add('both'); h.verified.add('both'); h.tiers.set('both', 'top10');
+      h.linked.add('wagr'); h.linked.add('both'); h.verified.add('both'); h.tiers.set('both', 'top5');
       const { container } = wrap(<><div data-id="wagr">{node('wagr')}</div><div data-id="both">{node('both')}</div></>);
       const cell = (id: string) => container.querySelector(`[data-id="${id}"]`)!;
       await waitFor(() => expect(plate(cell('both'))).not.toBeNull());

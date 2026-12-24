@@ -34,20 +34,19 @@ describe('80A portrait review cards', () => {
   const rated = (container: HTMLElement) => {
     const row = container.querySelector('[data-card-golfer]');
     expect(row?.querySelector('[data-card-rating]')).toBeNull();
-    expect(row?.lastElementChild?.classList.contains('played206-member')).toBe(true);
+    expect(row?.lastElementChild?.getAttribute('data-card-stat')).toBe('review');
     expect(container.querySelector('[data-card-rated-line]')).toBeNull();
-    const figure = container.querySelector('[data-card-rating] [data-card-figure="Rated"]');
-    expect(figure?.closest('[data-card-rating]')?.previousElementSibling).toBe(row);
-    expect(figure?.querySelector('b')?.childNodes[0].textContent).toBe('8.5');
-    expect(figure?.querySelector('b i')?.textContent).toBe('/10');
-    expect(figure?.querySelector('small')?.textContent).toBe('Rated');
+    const stat = container.querySelector('[data-card-golfer] [data-card-stat="review"]');
+    expect(stat?.previousElementSibling?.hasAttribute('data-card-member')).toBe(true);
+    expect(stat?.querySelector('em')?.textContent).toBe('8.5');
+    expect(stat?.textContent).toBe('Rated 8.5/10');
   };
-  it('portrait card: the rating is the Rated figure beside the golfer', () => {
+  it('portrait card: the rating is the Rated stat line under the golfer', () => {
     const { container } = mount();
     expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '220px', height: '293px' });
     rated(container);
   });
-  it('landscape card: a square card with the same Rated figure', async () => {
+  it('landscape card: a square card with the same Rated stat line', async () => {
     f.near = true; f.media = [image(300, 200)];
     const { container } = mount();
     await waitFor(() => expect(container.querySelector('[data-rail-card]')).toHaveStyle({ width: '293px', height: '293px' }));
@@ -55,10 +54,10 @@ describe('80A portrait review cards', () => {
   });
   it('Thomas Holmes with PRO keeps the full row on a portrait card', () => {
     const { container } = mount();
-    const member = container.querySelector('[data-card-golfer] .played206-member');
+    const member = container.querySelector('[data-card-golfer] [data-card-member]');
     expect(member?.querySelector('.pro-inline-text')?.textContent).toBe('Thomas Holmes');
     expect(member?.querySelector('.pro-inline-name')?.children.length).toBe(2);
-    expect(member?.nextElementSibling).toBeNull();
+    expect(member?.nextElementSibling?.getAttribute('data-card-stat')).toBe('review');
   });
 });
 

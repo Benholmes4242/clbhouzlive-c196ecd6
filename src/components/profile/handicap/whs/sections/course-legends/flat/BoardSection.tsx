@@ -5,7 +5,8 @@
 import React from 'react';
 import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { positionsFor } from '../drilldown/_shared/boardParts';
-import { FlatBoardRow, boardRowProfile, type FlatRow } from './championsFlatBits';
+import { FlatBoardRow, type FlatRow } from './championsFlatBits';
+import { boardRowProfile } from './boardRowProfile';
 import type { LegendCategory, LegendWindow } from '@/lib/gam/types';
 import { Button } from '@/components/ui/button';
 import { ghostInsertionIndex } from './ProjectionGhostRow';

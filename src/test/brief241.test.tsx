@@ -60,7 +60,7 @@ import type { InboxConversation, MessageAttachment, ThreadMessage } from '@/type
 const read = (path: string) => readFileSync(path, 'utf8');
 const rows = (ids: string[], set: Set<string>, extra = {}) => ids.filter(id => set.has(id)).map(user_id => ({ user_id, ...extra }));
 const STATUS = (own: boolean) => ({ visible: true, ranked: true, own, tier: 'top5', pct: '5%', pool_label: 'men', index_text: '2.1', rank_text: '14th', pool_size: 412,
-  lines: { top1: 0.4, top5: 2.6, top10: 4.9, top1_text: '0.4', top5_text: '2.6', top10_text: '4.9' } });
+  lines: { top1: 0.4, top5: 2.6, top1_text: '0.4', top5_text: '2.6' } });
 const marksCalls = () => h.rpc.mock.calls.filter(c => c[0] === 'get_status_marks');
 const sendCalls = () => h.rpc.mock.calls.filter(c => c[0] === 'msg_send');
 const plate = (c: Element) => c.querySelector('[data-status-mark]');
@@ -116,7 +116,15 @@ describe('Brief 241 item 1: the status read', () => {
 
 describe('Brief 241 item 1: the plate beside a name', () => {
   for (const [title, Comp] of NAMES) {
-    it.each([['top1', 'gold', '1%'], ['top5', 'silver', '5%'], ['top10', 'bronze', '10%']] as const)(`${title}: %s shows the %s plate reading %s, at the small PRO size, with no text after it`, async (tier, kind, pct) => {
+    it(`${title}: Top 10% is gone, so a top10 answer shows no plate`, async () => {
+      h.tiers.set('g', 'top10'); h.tiers.set('k', 'top1');
+      const { container } = render(<><span data-id="g"><Comp userId="g">Sam Golfer</Comp></span><span data-id="k"><Comp userId="k">Kim Holder</Comp></span></>);
+      await waitFor(() => expect(plate(container.querySelector('[data-id="k"]')!)).not.toBeNull());
+      await settle();
+      expect(plate(container.querySelector('[data-id="g"]')!)).toBeNull();
+      expect(container.querySelector('[data-id="g"]')!.textContent).toBe('Sam Golfer');
+    });
+    it.each([['top1', 'gold', '1%'], ['top5', 'silver', '5%']] as const)(`${title}: %s shows the %s plate reading %s, at the small PRO size, with no text after it`, async (tier, kind, pct) => {
       h.tiers.set('g', tier);
       const { container } = render(<Comp userId="g">Sam Golfer</Comp>);
       await waitFor(() => expect(plate(container)).not.toBeNull());
@@ -143,7 +151,7 @@ describe('Brief 241 item 1: the plate beside a name', () => {
       expect(plate(cell('pro'))).toBeNull();
     });
     it(`${title}: the verified tick and the plate show together, tick first`, async () => {
-      h.tiers.set('g', 'top10'); h.verified.add('g');
+      h.tiers.set('g', 'top5'); h.verified.add('g');
       const { container } = render(<Comp userId="g">Name</Comp>);
       await waitFor(() => expect(plate(container)).not.toBeNull());
       await waitFor(() => expect(container.querySelector('.member-verified-tick')).not.toBeNull());
@@ -176,8 +184,8 @@ describe('Brief 241 item 1: the plate beside a name', () => {
     expect(plate(b.container)).toBeNull();
   });
   it('the label names the tier held', () => {
-    expect([statusMarkLabel('top1'), statusMarkLabel('top5'), statusMarkLabel('top10')]).toEqual([
-      'Top 1% on clbhouz, what this means', 'Top 5% on clbhouz, what this means', 'Top 10% on clbhouz, what this means']);
+    expect([statusMarkLabel('top1'), statusMarkLabel('top5')]).toEqual([
+      'Top 1% on clbhouz, what this means', 'Top 5% on clbhouz, what this means']);
   });
   it('the plate component and its stylesheet are untouched, and the mark never changes size when pressed', () => {
     const css = read('src/features/pro-verification/status-mark.css');

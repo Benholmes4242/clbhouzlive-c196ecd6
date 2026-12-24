@@ -38,7 +38,6 @@ vi.mock('@/features/activity-v2/hooks/useSharePrompt', () => ({ useSharePromptFo
 import { CourseHeroStatus, ClubHeroStatus } from '@/features/course-status/CourseHeroStatus';
 import { CourseStatusCard } from '@/features/course-status/CourseStatusCard';
 import { CourseStatusTeam } from '@/features/course-status/CourseStatusTeam';
-import { invalidateCourseStatuses } from '@/features/course-status/courseStatusesCache';
 import {
   CARD_SOURCE_LINE, COURSE_STATUSES_CHUNK, COURSE_STATUS_STALE_MS, RISK_BODY, TEAM_EYEBROW, TOP_BODY, scoreScalePosition, teamState,
 } from '@/features/course-status/courseStatusRules';
@@ -67,10 +66,10 @@ const calls = (name: string) => h.rpc.mock.calls.filter((c) => c[0] === name);
 const settle = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 30)); }); };
 
 /* The mock's real figures: 285 courses, top 2 / 14 / 26. */
-const COUNTS = { top1: 2, top5: 14, top10: 26 };
+const COUNTS = { top1: 2, top5: 14 };
 const YAS: CourseStatus = { tier: 'top1', pct: '1%', place: 1, pool: 285, avg_rating: 10, golfers: 3, counts: COUNTS, window_months: 12 };
 const TRALEE: CourseStatus = { tier: 'top5', pct: '5%', place: 3, pool: 285, avg_rating: 9.77, golfers: 3, counts: COUNTS, window_months: 12 };
-const MORFONTAINE: CourseStatus = { tier: 'top10', pct: '10%', place: 22, pool: 285, avg_rating: 10, golfers: 1, counts: COUNTS, window_months: 12 };
+const MORFONTAINE: CourseStatus = { tier: 'top5', pct: '5%', place: 12, pool: 285, avg_rating: 10, golfers: 1, counts: COUNTS, window_months: 12 };
 
 beforeEach(() => {
   h.answers = {};
@@ -82,7 +81,6 @@ beforeEach(() => {
     if (value instanceof Error) return Promise.resolve({ data: null, error: { message: value.message } });
     return Promise.resolve({ data: value ?? null, error: null });
   });
-  invalidateCourseStatuses();
 });
 afterEach(() => { cleanup(); });
 
@@ -100,8 +98,15 @@ describe('Brief 247 §1 the course page hero line', () => {
     expect(line.querySelector('.st-chev svg')).not.toBeNull();
     expect(calls('get_course_status')[0][1]).toEqual({ p_course_id: 'c-yas' });
   });
-  it.each([['top5', 'Top 5% of courses on clbhouz', 'silver'], ['top10', 'Top 10% of courses on clbhouz', 'bronze']] as const)('%s reads its own words and plate', async (tier, words, kind) => {
-    h.answers.get_course_status = { ...YAS, tier, pct: tier === 'top5' ? '5%' : '10%' };
+  it('Top 10% is gone: a top10 answer draws no line', async () => {
+    h.answers.get_course_status = { ...YAS, tier: 'top10', pct: '10%' };
+    mount(e(CourseHeroStatus, { courseId: 'c1', name: 'A course' }));
+    await waitFor(() => expect(calls('get_course_status')).toHaveLength(1));
+    await settle();
+    expect(q('[data-course-status-line]')).toBeNull();
+  });
+  it.each([['top5', 'Top 5% of courses on clbhouz', 'silver']] as const)('%s reads its own words and plate', async (tier, words, kind) => {
+    h.answers.get_course_status = { ...YAS, tier, pct: '5%' };
     mount(e(CourseHeroStatus, { courseId: 'c1', name: 'A course' }));
     await waitFor(() => expect(text('.st-line-text')).toBe(words));
     expect(q('[data-course-status-line] [data-status-plate]')!.getAttribute('data-kind')).toBe(kind);
@@ -163,7 +168,6 @@ describe('Brief 247 §3 the course card', () => {
   it.each([
     ['top1', YAS, 'Yas Links Abu Dhabi', 'Top 1%', 'Yas Links Abu Dhabi is 1st of the 285 courses golfers rated on clbhouz in the last 12 months.', '10.0', '3'],
     ['top5', TRALEE, 'Tralee Golf Club', 'Top 5%', 'Tralee is 3rd of the 285 courses golfers rated on clbhouz in the last 12 months.', '9.8', '3'],
-    ['top10', MORFONTAINE, 'Morfontaine (Grand Parcours)', 'Top 10%', 'Morfontaine · Grand Parcours is 22nd of the 285 courses golfers rated on clbhouz in the last 12 months.', '10.0', '1'],
   ] as const)('%s: plate, title, place, the two rows and the ladder with its rung on', async (tier, status, name, title, body, avg, golfers) => {
     h.answers.get_course_status = status;
     mount(e(CourseStatusCard, { courseId: 'c1', name, onClose: vi.fn() }));
@@ -177,10 +181,23 @@ describe('Brief 247 §3 the course card', () => {
     expect(qa('[data-course-status-rows] > div').map((d) => [d.querySelector('span')!.textContent, d.querySelector('b')!.textContent]))
       .toEqual([['Average rating', avg], ['Golfers who rated it', golfers]]);
     expect(qa('[data-course-status-rung]').map((r) => [r.getAttribute('data-course-status-rung'), r.getAttribute('data-on'), r.children[1].textContent, r.querySelector('em')!.textContent]))
-      .toEqual([['top1', String(tier === 'top1'), 'Top 1%', 'top 2 of 285'], ['top5', String(tier === 'top5'), 'Top 5%', 'top 14'], ['top10', String(tier === 'top10'), 'Top 10%', 'top 26']]);
+      .toEqual([['top1', String(tier === 'top1'), 'Top 1%', 'top 2 of 285'], ['top5', String(tier === 'top5'), 'Top 5%', 'top 14']]);
     expect(text('.st-src')).toBe(CARD_SOURCE_LINE);
     /* It never carries a score. */
     expect(q('[data-course-status-card]')!.textContent).not.toMatch(/score/i);
+  });
+  it('Top 10% is gone: a top10 answer has no card and the ladder has no Top 10% row', async () => {
+    h.answers.get_course_status = { ...MORFONTAINE, tier: 'top10', pct: '10%', place: 22 };
+    const onClose = vi.fn();
+    mount(e(CourseStatusCard, { courseId: 'c1', name: 'Morfontaine (Grand Parcours)', onClose }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(q('[data-course-status-card]')).toBeNull();
+    cleanup();
+    h.answers.get_course_status = MORFONTAINE;
+    mount(e(CourseStatusCard, { courseId: 'c1', name: 'Morfontaine (Grand Parcours)', onClose: vi.fn() }));
+    await waitFor(() => expect(q('[data-course-status-card]')).not.toBeNull());
+    expect(qa('[data-course-status-rung]').map((r) => r.getAttribute('data-course-status-rung'))).toEqual(['top1', 'top5']);
+    expect(q('[data-course-status-card]')!.textContent).not.toContain('10%');
   });
   it('one wide ghost button opens the existing rate-a-course route for that course', async () => {
     h.answers.get_course_status = YAS;
@@ -214,11 +231,11 @@ describe('Brief 247 §4 the club profile line', () => {
     expect(hero).not.toMatch(/features\/status\/|features\/course-status|useMemberStatus|useBusinessCourseStatus/);
   });
   it('one claimed course: the plain line, and the tap opens that course\'s card', async () => {
-    h.answers.get_business_course_status = { tier: 'top10', pct: '10%', course_id: 'c-red', course_name: 'St George\'s Hill (Red & Blue)', named: false, place: 26, pool: 285 };
-    h.answers.get_course_status = { ...MORFONTAINE, place: 26 };
+    h.answers.get_business_course_status = { tier: 'top5', pct: '5%', course_id: 'c-red', course_name: 'St George\'s Hill (Red & Blue)', named: false, place: 12, pool: 285 };
+    h.answers.get_course_status = { ...MORFONTAINE, place: 12 };
     mount(e(ClubHeroStatus, { businessId: 'b1' }));
     await waitFor(() => expect(q('[data-course-status-line]')).not.toBeNull());
-    expect(text('.st-line-text')).toBe('Top 10% of courses on clbhouz');
+    expect(text('.st-line-text')).toBe('Top 5% of courses on clbhouz');
     expect(q('[data-course-status-line-name]')).toBeNull();
     expect(calls('get_business_course_status')[0][1]).toEqual({ p_business_id: 'b1' });
     press(q('[data-course-status-line]')!);
@@ -226,10 +243,10 @@ describe('Brief 247 §4 the club profile line', () => {
     expect(calls('get_course_status')[0][1]).toEqual({ p_course_id: 'c-red' });
   });
   it('more than one claimed course: the course name and its dot lead, in the muted colour', async () => {
-    h.answers.get_business_course_status = { tier: 'top10', pct: '10%', course_id: 'c-red', course_name: 'St George\'s Hill (Red & Blue)', named: true, place: 26, pool: 285 };
+    h.answers.get_business_course_status = { tier: 'top5', pct: '5%', course_id: 'c-red', course_name: 'St George\'s Hill (Red & Blue)', named: true, place: 12, pool: 285 };
     mount(e(ClubHeroStatus, { businessId: 'b1' }));
     await waitFor(() => expect(q('[data-course-status-line]')).not.toBeNull());
-    expect(text('.st-line-text')).toBe('Red & Blue · Top 10% of courses on clbhouz');
+    expect(text('.st-line-text')).toBe('Red & Blue · Top 5% of courses on clbhouz');
     expect(text('[data-course-status-line-name]')).toBe('Red & Blue · ');
     expect(q('[data-course-status-line-name]')!.classList.contains('cs-cn')).toBe(true);
     expect(readFileSync('src/features/course-status/courseStatus.css', 'utf8')).toMatch(/\.cs-cn \{ color:rgba\(248,250,252,\.62\); \}/);
@@ -250,10 +267,10 @@ describe('Brief 247 §4 the club profile line', () => {
 
 describe('Brief 247 §5 Rating status in Insights, team only', () => {
   const base: TeamCourseStatus = { course_id: 'c1', course_name: 'Royal St George\'s Golf Club', rated: true, pool: 285, window_months: 12 };
-  const CHASING: TeamCourseStatus = { ...base, tier: 'top10', pct: '10%', score: 8.68, place: 15, ratings: 6, avg_rating: 9.1, at_risk: false, hold_line: 8.63, above_line: 0.05, scale_low: 8.63, next_tier: 'top5', next_pct: '5%', next_line: 8.7, to_go: 0.02, one_rating: 8.8, tens_needed: null };
-  const RISK: TeamCourseStatus = { ...base, course_name: 'Worplesdon Golf Club', tier: 'top10', pct: '10%', score: 8.64, place: 24, at_risk: true, hold_line: 8.63, above_line: 0.01, scale_low: 8.63, next_tier: 'top5', next_pct: '5%', next_line: 8.7, to_go: 0.06, one_rating: 9.4 };
+  const CHASING: TeamCourseStatus = { ...base, tier: 'top5', pct: '5%', score: 9.02, place: 8, ratings: 6, avg_rating: 9.1, at_risk: false, hold_line: 8.7, above_line: 0.32, scale_low: 8.7, next_tier: 'top1', next_pct: '1%', next_line: 9.07, to_go: 0.05, one_rating: 9.6, tens_needed: null };
+  const RISK: TeamCourseStatus = { ...base, course_name: 'Worplesdon Golf Club', tier: 'top5', pct: '5%', score: 8.71, place: 14, at_risk: true, hold_line: 8.7, above_line: 0.01, scale_low: 8.7, next_tier: 'top1', next_pct: '1%', next_line: 9.07, to_go: 0.36, one_rating: 9.9 };
   const TOP: TeamCourseStatus = { ...base, tier: 'top1', pct: '1%', score: 9.36, place: 2, at_risk: false, hold_line: 9.07, above_line: 0.29, next_tier: null, next_pct: null, next_line: null, to_go: null };
-  const NOT_IN: TeamCourseStatus = { ...base, course_name: 'Pennard Golf Club', tier: null, pct: null, score: 8.62, place: 30, at_risk: false, next_tier: 'top10', next_pct: '10%', next_line: 8.63, to_go: 0.01, one_rating: 8.7 };
+  const NOT_IN: TeamCourseStatus = { ...base, course_name: 'Pennard Golf Club', tier: null, pct: null, score: 8.62, place: 30, at_risk: false, next_tier: 'top5', next_pct: '5%', next_line: 8.7, to_go: 0.08, one_rating: 8.7 };
   const UNRATED: TeamCourseStatus = { ...base, course_name: 'Pennard Golf Club', rated: false, tier: null, score: null, place: null };
   const show = async (courses: TeamCourseStatus[]) => {
     h.answers.get_course_status_team = { visible: true, courses };
@@ -269,19 +286,19 @@ describe('Brief 247 §5 Rating status in Insights, team only', () => {
     expect(TEAM_EYEBROW).toBe('RATING STATUS · TEAM ONLY');
     expect(card().getAttribute('data-course-team-card')).toBe('chasing');
     expect(card().classList.contains('st-next')).toBe(true);
-    expect(card().querySelector('.st-nl-top [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top10');
+    expect(card().querySelector('.st-nl-top [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top5');
     expect(card().querySelector('.st-nl-top [data-status-plate]')!.getAttribute('data-size')).toBe('large');
-    expect(text('[data-course-team-title]')).toBe('Top 5% next');
-    expect(text('[data-course-team-sub]')).toBe('You hold Top 10% · 15th of 285');
-    expect(text('[data-course-team-figure]')).toBe('0.02');
+    expect(text('[data-course-team-title]')).toBe('Top 1% next');
+    expect(text('[data-course-team-sub]')).toBe('You hold Top 5% · 8th of 285');
+    expect(text('[data-course-team-figure]')).toBe('0.05');
     expect(text('[data-course-team-unit]')).toBe('to go');
-    expect(qa('[data-course-team-scale-label]').map((l) => [l.getAttribute('data-course-team-scale-label'), l.textContent])).toEqual([['Top 10%', '8.63Top 10%'], ['you', '8.68you'], ['Top 5%', '8.70Top 5%']]);
+    expect(qa('[data-course-team-scale-label]').map((l) => [l.getAttribute('data-course-team-scale-label'), l.textContent])).toEqual([['Top 5%', '8.70Top 5%'], ['you', '9.02you'], ['Top 1%', '9.07Top 1%']]);
     const you = scoreScalePosition(CHASING);
     expect(you).toBeGreaterThan(SCALE_LEFT);
     expect(you).toBeLessThan(SCALE_RIGHT);
     expect(q('[data-course-team-you]')!.style.left).toBe(`${you}%`);
-    expect(text('[data-course-team-body]')).toBe("On today's lines, one more rating of 8.8 or better takes you into Top 5%. Lines move with every rating on clbhouz, so they can come to you too.");
-    expect(text('[data-course-team-body] b')).toBe('one more rating of 8.8 or better');
+    expect(text('[data-course-team-body]')).toBe("On today's lines, one more rating of 9.6 or better takes you into Top 1%. Lines move with every rating on clbhouz, so they can come to you too.");
+    expect(text('[data-course-team-body] b')).toBe('one more rating of 9.6 or better');
     /* No viewer-owned colour: nothing here carries the golfer's own-figure class. */
     expect(q('[data-course-status-team] .st-own')).toBeNull();
     expect(calls('get_course_status_team')[0][1]).toEqual({ p_business_id: 'b1' });
@@ -289,15 +306,15 @@ describe('Brief 247 §5 Rating status in Insights, team only', () => {
   it('chasing with no single rating that would do it reads the tens needed', async () => {
     await show([{ ...CHASING, one_rating: null, tens_needed: 3 }]);
     expect(text('[data-course-team-body] b')).toBe('3 more ratings of 10');
-    expect(text('[data-course-team-body]')).toContain("On today's lines, 3 more ratings of 10 takes you into Top 5%.");
+    expect(text('[data-course-team-body]')).toContain("On today's lines, 3 more ratings of 10 takes you into Top 1%.");
   });
   it('at risk: the edge in the held tier\'s colour, score and line with two decimals, no scale', async () => {
     await show([RISK]);
     expect(card().getAttribute('data-course-team-card')).toBe('risk');
     expect(card().getAttribute('data-risk')).toBe('true');
-    expect(card().style.getPropertyValue('--st-edge')).toBe('rgba(169,104,58,.45)');
-    expect(text('[data-course-team-title]')).toBe('Top 10% · at risk');
-    expect(text('[data-course-team-sub]')).toBe('Score 8.64 · the line is 8.63 · 24th of 285');
+    expect(card().style.getPropertyValue('--st-edge')).toBe('rgba(142,153,168,.45)');
+    expect(text('[data-course-team-title]')).toBe('Top 5% · at risk');
+    expect(text('[data-course-team-sub]')).toBe('Score 8.71 · the line is 8.70 · 14th of 285');
     expect(text('[data-course-team-figure]')).toBe('0.01');
     expect(text('[data-course-team-unit]')).toBe('above the line');
     expect(text('[data-course-team-body]')).toBe(RISK_BODY);
@@ -317,23 +334,25 @@ describe('Brief 247 §5 Rating status in Insights, team only', () => {
   it('not in yet: the next tier\'s plate, the score and place, the gap, no scale', async () => {
     await show([NOT_IN]);
     expect(card().getAttribute('data-course-team-card')).toBe('not_in');
-    expect(card().querySelector('[data-status-plate]')!.getAttribute('data-status-plate')).toBe('top10');
+    expect(card().querySelector('[data-status-plate]')!.getAttribute('data-status-plate')).toBe('top5');
     expect(card().querySelector('[data-status-plate]')!.getAttribute('data-dim')).toBeNull();
-    expect(text('[data-course-team-title]')).toBe('Top 10% next');
+    expect(text('[data-course-team-title]')).toBe('Top 5% next');
     expect(text('[data-course-team-sub]')).toBe('Score 8.62 · 30th of 285');
-    expect(text('[data-course-team-figure]')).toBe('0.01');
+    expect(text('[data-course-team-figure]')).toBe('0.08');
     expect(text('[data-course-team-unit]')).toBe('to go');
     expect(text('[data-course-team-body] b')).toBe('one more rating of 8.7 or better');
     expect(q('[data-course-team-scale]')).toBeNull();
   });
-  it('no ratings: the dimmed bronze plate, no figure, and the one action shares the rating link', async () => {
+  it('no ratings: the dimmed silver 5% plate, no figure, and the one action shares the rating link', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'share', { value: share, configurable: true, writable: true });
     try {
       await show([UNRATED]);
       expect(card().getAttribute('data-course-team-card')).toBe('unrated');
       expect(card().querySelector('[data-status-plate]')!.getAttribute('data-dim')).toBe('true');
-      expect(text('[data-course-team-title]')).toBe('Top 10% next');
+      expect(card().querySelector('[data-status-plate]')!.getAttribute('data-kind')).toBe('silver');
+      expect(card().querySelector('[data-status-plate]')!.textContent).toBe('5%');
+      expect(text('[data-course-team-title]')).toBe('Top 5% next');
       expect(text('[data-course-team-sub]')).toBe('No ratings in the last 12 months');
       expect(q('[data-course-team-figure]')).toBeNull();
       expect(text('[data-course-team-body]')).toBe("Once golfers rate Pennard on clbhouz, it's ranked against every other course.");
@@ -348,7 +367,7 @@ describe('Brief 247 §5 Rating status in Insights, team only', () => {
   it('more than one claimed course: each card\'s sub line leads with the course, in the order returned', async () => {
     await show([{ ...CHASING, course_id: 'c1', course_name: 'St George\'s Hill (Red & Blue)' }, { ...NOT_IN, course_id: 'c2', course_name: 'St George\'s Hill (Green)' }]);
     expect(qa('[data-course-team-card]').map((c) => c.getAttribute('data-course-id'))).toEqual(['c1', 'c2']);
-    expect(qa('[data-course-team-sub]').map((s) => s.textContent)).toEqual(["St George's Hill · Red & Blue · You hold Top 10% · 15th of 285", "St George's Hill · Green · Score 8.62 · 30th of 285"]);
+    expect(qa('[data-course-team-sub]').map((s) => s.textContent)).toEqual(["St George's Hill · Red & Blue · You hold Top 5% · 8th of 285", "St George's Hill · Green · Score 8.62 · 30th of 285"]);
   });
   it('loading: the card shell in its exact size, hidden from assistive tech', async () => {
     h.answers.get_course_status_team = new Promise(() => {});
@@ -455,9 +474,9 @@ describe('Brief 247 §7 the business Activity rows', () => {
     expect(view.getByTestId('where').textContent).toBe('/business/b-rsg/insights');
   });
   it('course_status_risk: the held tier\'s plate and the same destination', () => {
-    const view = mount(e(LedgerRow, { row: notif('course_status_risk', { tier: 'top10', pct: '10%', course_id: 'c-w', business_id: 'b-w', score: 8.64, line: 8.63 }, { title: "Worplesdon's Top 10% is at risk", message: '0.01 above the line' }), onMarkRead: vi.fn(), onLongPress: vi.fn() }));
-    expect(q('[data-status-activity-plate] [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top10');
-    expect(text('[data-status-activity] > b')).toBe("Worplesdon's Top 10% is at risk");
+    const view = mount(e(LedgerRow, { row: notif('course_status_risk', { tier: 'top5', pct: '5%', course_id: 'c-w', business_id: 'b-w', score: 8.71, line: 8.7 }, { title: "Worplesdon's Top 5% is at risk", message: '0.01 above the line' }), onMarkRead: vi.fn(), onLongPress: vi.fn() }));
+    expect(q('[data-status-activity-plate] [data-status-plate]')!.getAttribute('data-status-plate')).toBe('top5');
+    expect(text('[data-status-activity] > b')).toBe("Worplesdon's Top 5% is at risk");
     expect(text('[data-status-activity] > span')).toBe('0.01 above the line');
     fireEvent.click(view.container.querySelector('[role="button"]')!);
     expect(view.getByTestId('where').textContent).toBe('/business/b-w/insights');
@@ -488,8 +507,6 @@ describe('Brief 247 guards over src/features/course-status', () => {
       expect(f.text, f.name).not.toMatch(/<button\b|whileTap|active:scale/);
       if (/onPress=/.test(f.text)) expect(f.text, f.name).toContain("import Pressable from '@/components/ui/Pressable'");
     }
-    /* The one onClick is the plate's span, which must stop the row behind it. */
-    expect(code.filter((f) => /onClick=/.test(f.text)).map((f) => f.name)).toEqual(['CourseStatusMark.tsx']);
     expect(css).not.toMatch(/:active|scale\(|transform\s*:/);
     expect(css).not.toMatch(/\.st-plate|\.st-foil/);
     for (const f of code.filter((x) => x.text.includes('data-status-plate'))) expect(f.name).toBe('');

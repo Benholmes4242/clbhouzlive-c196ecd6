@@ -4,6 +4,7 @@ import path from 'node:path';
 import { getActivityLink } from '../activityLinks';
 import { routeForNotif } from '../../../../../supabase/functions/_shared/notifRoute';
 import type { ActivityFeedRowV2 } from '../../hooks/useActivityFeedV2';
+import { isRemovedStatusNotice, withoutRetiredActivity } from '../../retiredActivityKinds';
 
 /**
  * N3.5 — PARITY. The Deno push router (supabase/functions/_shared/notifRoute.ts)
@@ -66,7 +67,7 @@ const FIXTURES: Fixture[] = [
   { name: 'legend_earned', row: { notif_type: 'legend_earned', data: { course_id: CID } } },
   { name: 'honour_earned', row: { notif_type: 'honour_earned', data: { kind: 'top100', scope_key: 'gb-i', tier: 'bronze', value: 27, honour_event_id: 7 } } },
   { name: 'status_earned', row: { notif_type: 'status_earned', data: { tier: 'top5', pct: '5%', index: -3.1 } } },
-  { name: 'status_risk', row: { notif_type: 'status_risk', data: { tier: 'top10', pct: '10%', index: -0.3, line: -0.2 } } },
+  { name: 'status_risk', row: { notif_type: 'status_risk', data: { tier: 'top5', pct: '5%', index: -2.7, line: -2.6 } } },
   { name: 'friend_status_top1', row: { notif_type: 'friend_status_top1', data: { friend_id: 'u2', index: -4.6 } } },
   { name: 'legend_lost', row: { notif_type: 'legend_lost', data: { course_id: CID } } },
   { name: 'course_record_beaten', row: { notif_type: 'course_record_beaten', data: { course_id: CID } } },
@@ -323,5 +324,15 @@ describe('Brief 24A claim notifications open the business', () => {
   it('prefers business_slug and falls back to the activity list without a business id', () => {
     expect(getActivityLink(row({ notif_type: 'course_claim_approved', data: { ...LIVE_CLAIM, business_slug: 'kent-gc' } }))).toBe('/business/kent-gc');
     expect(getActivityLink(row({ notif_type: 'course_claim_rejected', entity_id: 'claim-1', data: { source_course_id: null, status: 'rejected' } }))).toBe('/notificationmessages');
+  });
+});
+
+describe('Brief 252: a Top 10% status notice is hidden', () => {
+  it('a top10 status_risk row is left out of Activity; a top5 one stays', () => {
+    const gone = row({ notif_id: 'gone', notif_type: 'status_risk', data: { tier: 'top10', pct: '10%', index: -0.3, line: -0.2 } });
+    const kept = row({ notif_id: 'kept', notif_type: 'status_risk', data: { tier: 'top5', pct: '5%', index: -2.7, line: -2.6 } });
+    expect(isRemovedStatusNotice(gone)).toBe(true);
+    expect(isRemovedStatusNotice(kept)).toBe(false);
+    expect(withoutRetiredActivity([gone, kept]).map((r) => r.notif_id)).toEqual(['kept']);
   });
 });

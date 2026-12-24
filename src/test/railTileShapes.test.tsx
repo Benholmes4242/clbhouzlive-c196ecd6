@@ -54,7 +54,7 @@ it('region card widens once on deferred media settlement and never on image load
   const img = v.container.querySelector('[data-rail-media] img'); if (!img) throw new Error('member image absent');
   fireEvent.load(img); expect(card(v.container).style.width).toBe('293px');
   expect(v.container.querySelector('[data-rail-count]')).not.toBeNull(); expect(card(v.container)).toHaveTextContent(course.name);
-  expect(v.container.querySelector('[data-card-round] b')).toHaveTextContent('70');
+  expect(v.container.querySelector('[data-card-stat="round"] em')).toHaveTextContent('70');
 });
 it('region video width uses the media row geometry, not its poster', async () => {
   f.result = [{ media_url: 'https://video/manifest.m3u8', media_type: 'video', poster_url: 'https://portrait/poster.jpg', post_created_at: new Date().toISOString(), width: 1920, height: 1080 }];

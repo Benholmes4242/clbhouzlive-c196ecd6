@@ -23,8 +23,8 @@ import {
   windowMeta,
   type FlatChip,
   type FlatRow,
-  boardRowProfile,
 } from './championsFlatBits';
+import { boardRowProfile } from './boardRowProfile';
 import type { LegendCategory, LegendWindow } from '@/lib/gam/types';
 
 interface Props {

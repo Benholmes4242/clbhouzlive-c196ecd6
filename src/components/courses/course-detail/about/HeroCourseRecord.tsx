@@ -22,6 +22,7 @@ import type { CourseLegendRow } from '@/lib/gam/types';
 import { displayName } from '@/lib/whs/utils/initials';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { formatNumber } from '@/i18n/format';
+import { heroRecordDestination } from './heroRecordRules';
 import './states87.css';
 
 const MAX_AVATARS = 3;
@@ -38,14 +39,6 @@ export function heroRecordVisible(holders: CourseLegendRow[]): boolean {
   return heroRecordNames(holders) != null;
 }
 
-/** The Lowest gross board the joint-holder tap lands on. */
-export const HERO_RECORD_BOARD = 'lowest_gross_all_time';
-/** Brief 252 §3c: where a tap on the record card goes. */
-export function heroRecordDestination(holders: CourseLegendRow[], courseId?: string | null): string | null {
-  if (!holders.length) return null;
-  if (holders.length === 1) return holders[0].user_id ? `/profile/${holders[0].user_id}` : null;
-  return courseId ? `/courses/${courseId}?tab=legends&cat=${HERO_RECORD_BOARD}` : null;
-}
 
 /* The inner wrapper carries the card's own row layout, so the Pressable's
    feedback box changes nothing about its size or arrangement. */

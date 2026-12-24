@@ -109,7 +109,7 @@ describe('Brief 2B mounted member names', () => {
       const labelled = container.querySelector('.pro-inline-name:has(.pro-label)');
       expect(labelled?.querySelector('.pro-inline-text')?.textContent).toBe('pro');
       expect([...container.querySelectorAll('.pro-inline-name')].filter(node => node.querySelector('.pro-inline-text')?.textContent !== 'pro').every(node => !node.querySelector('.pro-label'))).toBe(true);
-      if (name === 'course members') expect(container.querySelectorAll('[data-card-round]').length).toBe(2);
+      if (name === 'course members') expect(container.querySelectorAll('[data-card-stat="round"]').length).toBe(2);
     });
   }
   it('business grid names never enter the pro read', () => {

@@ -10,7 +10,8 @@ import { lookupCourseMetaV2 } from '@/lib/whs/courseNameMatcher';
 import { useCourseLegends } from '@/hooks/gam/useCourseLegends';
 import { useCourseMeta } from '@/hooks/gam/useCourseMeta';
 import { useActiveActor } from '@/context/ActiveActorContext';
-import { ChampionsLoading90, ChampionsError90, boardRowProfile } from './flat/championsFlatBits';
+import { ChampionsLoading90, ChampionsError90 } from './flat/championsFlatBits';
+import { boardRowProfile } from './flat/boardRowProfile';
 import { championsBranch90, noProjectionReason90 } from './flat/champions90Rules';
 import {
   legendCategoryLabel,

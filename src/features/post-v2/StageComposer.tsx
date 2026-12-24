@@ -98,7 +98,7 @@ import { refreshAuthorPosts } from './lib/refreshAuthorPosts';
 import {ComposerCourseBlock,ComposerAddRound,ComposerAttachRound,ComposerRoundsSheet} from './components/golf/ComposerGolf';
 import {useRoundHoleShapes} from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import {readComposerRounds,readComposerRound,readClaimedCourse,readNearbyCourse,readGolfCourse} from './lib/composerGolfReads';
-import {chooseCourseSource,recentRound,roundCourseReason,roundDay,roundToPar,roundSuggestionDay,guideVisible,composerDestinations,editorTitleKey,effectiveHoleGuide,ordinal,type ComposerRound,type CourseSuggestion} from './lib/composerGolfRules';
+import {COURSE_NOTE_LEAD,COURSE_NOTE_TAIL,chooseCourseSource,recentRound,roundCourseReason,roundDay,roundToPar,roundSuggestionDay,guideVisible,composerDestinations,editorTitleKey,effectiveHoleGuide,ordinal,type ComposerRound,type CourseSuggestion} from './lib/composerGolfRules';
 import {loadComposerDraft} from './lib/composerDrafts';
 import { isLongFormVideo } from '@/constants/videoRules';
 import { emptyVideoDetails, singleVideo, videoDuration, premarkHoles, videoCoverSelection } from './lib/videoDetails';
@@ -448,7 +448,8 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   /* Brief 252 §7e: the course the last picked round swapped in, named under the course card. */
   const [courseNote,setCourseNote]=useState<string|null>(null);
   /* The note goes with the course: sending the post or clearing the course drops it. */
-  useEffect(()=>{ if(!state.course) setCourseNote(null); },[state.course?.id]);
+  const notedCourseId=state.course?.id??null;
+  useEffect(()=>{ if(!notedCourseId) setCourseNote(null); },[notedCourseId]);
   /* Brief 252 §7b: one read of the last 20 rounds per composer open, shared by every reader. */
   const roundsReadRef=useRef<{userId:string;rows:Promise<ComposerRound[]>}|null>(null);
   const readRoundsOnce=useCallback((userId:string)=>{
@@ -512,7 +513,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
       else setVideoData({ holeMarks: {}, marksRoundId: null });
     });
     return()=>{cancelled=true;};
-  },[profile?.id,state.attachedScoreId,activeActor?.type,readRoundsOnce]);
+  },[profile?.id,state.attachedScoreId,activeActor?.type,readRoundsOnce,setVideoData]);
   /* Brief 252 §7e: picking a round attaches it at once, and the post's course follows the round. */
   const pickRound=useCallback(async(r:ComposerRound)=>{
     setSelectedRoundId(r.whs_score_id);
@@ -1257,7 +1258,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
       {videoItem && <VideoCoverChapters item={videoItem} details={videoData} description={state.caption} long={longVideo} round={roundVideo} onMark={() => setMarkHolesOpen(true)} onChange={setVideoData} onFrame={ts => { updateActive({ posterTimestamp: ts }); setVideoData({ coverFrame: ts }); }} onCover={() => { setActiveIndex(0); setSheet('cover'); }} />}
 
       <ComposerCourseBlock course={state.course} reason={courseReason} suggestions={golfSuggestions} hole={state.holeNo??null} tags={state.postShotTags??[]} holes={[]} onChange={()=>{openDetail('course');setSheet('course');}} onPick={c=>chooseCourses([c])} onHole={holeNo=>setGolf({holeNo})} onTags={postShotTags=>setGolf({postShotTags})}/>
-      {courseNote&&state.course&&<div className="composer-course-note" data-testid="composer-course-note">Course changed to <b>{courseNote}</b> to match your round.</div>}
+      {courseNote&&state.course&&<div className="composer-course-note" data-testid="composer-course-note">{COURSE_NOTE_LEAD}<b>{courseNote}</b>{COURSE_NOTE_TAIL}</div>}
 
       {state.courses.length > 1 && (
         <div style={{ display: 'flex', gap: 6, margin: '10px 16px 0', flexWrap: 'wrap' }}>

@@ -167,9 +167,9 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
   const par = round?.gross_score != null ? toParText(round.gross_score, round.course_par) : null;
   /* Brief 252 §5: one quiet stat line under the full name; the figures left the tile. */
   const stat = round ? (round.gross_score != null ? (
-    <span data-card-stat="round" className="played206-stat"><em>{round.gross_score}</em> gross{par ? ` · ${par}` : ''}</span>
+    <span data-card-stat="round" className="played206-stat"><em>{round.gross_score}</em>{roundStatTail(par)}</span>
   ) : null) : review ? (review.rating != null ? (
-    <span data-card-stat="review" className="played206-stat">Rated <em>{formatRatingValue(Number(review.rating))}</em>/10</span>
+    <span data-card-stat="review" className="played206-stat">{REVIEW_STAT_LEAD}<em>{formatRatingValue(Number(review.rating))}</em>{REVIEW_STAT_TAIL}</span>
   ) : null) : <MediaStat courseId={course.id} />;
   return (
     <button type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} data-card-shape={box.wide ? 'square' : 'portrait'} data-card-narrow={box.width < NARROW_CARD_W ? '' : undefined} data-card-picture={picture === undefined ? 'pending' : media ? 'member' : 'stock'} onClick={onOpen} style={{ ...cardStyle, width: box.width, height: box.height }}>
@@ -214,6 +214,11 @@ export function mediaFigures(videos: number, photos: number): Array<{ value: str
   if (photos > 0) out.push({ value: fmtCount(photos), label: photos === 1 ? 'photo' : 'photos' });
   return out;
 }
+
+/** Brief 252 §5b: the words of the stat line. A round reads "{gross} gross · {to par}", a review "Rated {rating}/10". */
+const roundStatTail = (par: string | null): string => ` gross${par ? ` · ${par}` : ''}`;
+const REVIEW_STAT_LEAD = 'Rated ';
+const REVIEW_STAT_TAIL = '/10';
 
 /** Posts only: "{n} video(s) · {n} photo(s)" from the course's media counts (get_course_media_counts). */
 function MediaStat({ courseId }: { courseId: string }) {
