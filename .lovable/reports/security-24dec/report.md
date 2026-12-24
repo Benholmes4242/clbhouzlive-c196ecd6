@@ -34,3 +34,25 @@ One caller remains: `supabase/functions/approve-join/index.ts:170`, with the mem
 
 ## Tests
 New `src/test/security24Dec.test.ts` (25 checks). No existing test changed.
+
+## Final verification — 24 Dec 2026
+
+Command for each part: `bunx vitest run --shard=N/4 --maxWorkers=2` (JSON reporter).
+
+| Part | Tests | Files | Failed | Sequential save commit |
+|---|---:|---:|---:|---|
+| 1 | 4,056 | 311 | 0 | 4ab6a45d2d |
+| 2 | 4,103 | 311 | 0 | 80786a6e2d |
+| 3 | 4,313 | 311 | 0 | 8bb5a98ca0 |
+| 4 | 4,315 | 311 | 0 | b349d1d3af |
+| Total | 16,787 | 1,244 | 0 | |
+
+Before: 16,762 tests / 1,243 files / 0 failed (Brief 253). After: 16,787 / 1,244 / 0. The entire delta is the 25 new checks in security24Dec.test.ts. No existing test was deleted, renamed or rewritten.
+
+Each part was committed before the next started. Those commits are available as Git objects but did not remain in the active history after the background task; their saved summaries have been recovered with git show, not rerun.
+
+Final `oj typecheck -b --noEmit`: exit 0. Independent security code review: clean, 0 critical and 0 high. No browser check or real failed-connect analytics check; no successful operator request with a long input was exercised. No new security scan was requested or run.
+
+## Still open
+
+Items 1 and 2 require Ben's live function definitions before replacement statements can be prepared. The nightly snapshot service-only path, retiring approve-join, deleting the unused Top 100 friends hook and handling the other passport reads require Ben's decisions. Database redaction, secret rotation, function drops and privilege/dependency checks remain Ben's actions from the statements already pasted in chat. Publishing is required for the analytics change to reach members. No SQL or migration was run or written here.

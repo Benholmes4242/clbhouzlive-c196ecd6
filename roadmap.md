@@ -73,3 +73,6 @@
 - [x] Item 4 redaction and item 5 reason built; sync-whs-one and generate-handicap-insights deployed
 - [ ] Items 1 and 2 replacement statements: waiting on the live definitions from Ben
 - [ ] Ben's word on: the nightly snapshot job's path, deleting approve-join, deleting the unused Top 100 friends hook
+
+- [x] Security suite: 16,787 tests / 1,244 files / 0 failed (+25 new checks only); typecheck clean; independent review 0 critical / 0 high
+- [x] Final report includes sequential save commits and recovered summaries
