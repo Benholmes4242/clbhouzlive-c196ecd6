@@ -52,6 +52,12 @@
 - [x] Rulings R1–R6 applied (24 Dec): tests on the stat line and two tiers, course-list mark files deleted, hole marks in scorecard colours, new lint findings cleared
 - [x] Typecheck 0; lint 3,533 / 3,329; suite 16,751 / 1,242 / 0 failed, each part saved before the next; build exit 0
 - [x] R7 browser look at 375px on the app's components (not the signed-in app); report in .lovable/reports/brief252/rulings/report.md
-- [ ] Waits on Ben: status plate beside a tile name draws 20px against PRO's 14px (one declaration in status-mark.css, shared with two other surfaces)
-- [ ] Waits on Ben: leftovers after the Part 1c deletion (brief207.test.tsx:24 mock, COURSE_STATUSES_CHUNK); lately key Double/Triple still #3B82F6
+- [x] Follow-up 1: text-flow status badge matches PRO; browser box height 15px for both
+- [x] Follow-ups 2–5: badge outside the name clamp, key colours matched, leftovers removed, attached-round date formatted
 - [ ] Not checked: a real phone, Safari, a real feed post beside its scorecard sheet
+
+## Brief 252 follow-up — four rulings and one line
+- [x] Five changes saved; five new tests in brief252.test.tsx, no test removed
+- [x] Four suite parts passed and committed sequentially: 16,756 tests / 1,242 files / 0 failed
+- [x] Browser measurements at 375px: badges whole and bottom-aligned; text-flow PRO and status both 15px
+- [x] Final report: typecheck/build exit 0; lint exit 1 at unchanged 3,533 errors / 3,329 warnings
