@@ -29,9 +29,9 @@ const HELD: CoachStatus = {
     { key: 'improved', label: 'Improved', need: '60% needed', value_text: '12 of 13', met: true },
   ],
 };
-const LINES = { top1: -3.7, top5: -2.6, top10: -0.2, top1_text: '+3.7', top5_text: '+2.6', top10_text: '+0.2' };
+const LINES = { top1: -3.7, top5: -2.6, top1_text: '+3.7', top5_text: '+2.6' };
 const GOLFER = {
-  visible: true, ranked: true, own: true, tier: 'top10', pct: '10%', pool: 'men', pool_label: 'men',
+  visible: true, ranked: true, own: true, tier: 'top5', pct: '5%', pool: 'men', pool_label: 'men',
   index: -1.4, index_text: '+1.4', rank: 7, rank_text: '7th', pool_size: 82, lines: LINES,
 } as MemberStatus & { tier: StatusTier };
 const EVENT: UnseenCourseStatus = { event_id: 'ev-1', course_id: 'c-rsg', course_name: "Royal St George's Golf Club", business_id: 'b-rsg', club_name: "Royal St George's", tier: 'top5', pct: '5%', place: 14, pool: 285, window_months: 12 };

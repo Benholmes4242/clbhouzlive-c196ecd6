@@ -14,7 +14,7 @@ import '@/index.css';
 
 const PHOTO = 'radial-gradient(60% 80% at 12% 18%,#9fd3ff 0,rgba(159,211,255,0) 60%),radial-gradient(50% 60% at 85% 10%,#ffe2a6 0,rgba(255,226,166,0) 60%),radial-gradient(70% 70% at 30% 100%,#1f7a3c 0,rgba(31,122,60,0) 70%),radial-gradient(60% 50% at 80% 90%,#3fa35a 0,rgba(63,163,90,0) 70%),linear-gradient(180deg,#5aa7e6 0%,#7cc0ea 34%,#4f9a56 52%,#2d6e38 100%)';
 const STRIPES = 'repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 26px,rgba(255,255,255,.18) 26px 30px),repeating-linear-gradient(25deg,rgba(0,0,0,0) 0 44px,rgba(0,0,0,.16) 44px 47px)';
-const tiers = ['top1', 'top5', 'top10'] as const;
+const tiers = ['top1', 'top5'] as const;
 const Row: React.FC<{ id: string; label: string; children: React.ReactNode }> = ({ id, label, children }) => (
   <div data-row={id} style={{ display: 'flex', alignItems: 'center', gap: 22, height: 62, padding: '0 18px', position: 'relative', zIndex: 1 }}>
     <span style={{ width: 150, fontSize: 13, fontWeight: 600, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,.7)' }}>{label}</span>{children}
