@@ -24271,7 +24271,6 @@ export type Database = {
         Args: { p_pro_id: string; p_question: string }
         Returns: string
       }
-      auto_flip_season: { Args: Record<PropertyKey, never>; Returns: undefined }
       award_titles: { Args: { p_year: number }; Returns: number }
       backfill_course_top100_memberships: {
         Args: Record<PropertyKey, never>
@@ -24826,10 +24825,6 @@ export type Database = {
         Args: { p_question_id: string }
         Returns: undefined
       }
-      decrement_slots_if_available: {
-        Args: { p_game_id: string }
-        Returns: undefined
-      }
       definer_exposure_check: {
         Args: { p_source?: string }
         Returns: undefined
@@ -24907,16 +24902,6 @@ export type Database = {
         Args: { p_content: string; p_id: string }
         Returns: Json
       }
-      emit_championship_dispatch: {
-        Args: {
-          p_body: string
-          p_kind: string
-          p_season_id: string
-          p_subject_display_name: string
-          p_subject_user_id: string
-        }
-        Returns: string
-      }
       emit_course_status_notifications: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -24938,7 +24923,6 @@ export type Database = {
         Returns: string
       }
       ensure_round_post: { Args: { p_whs_score_id: string }; Returns: string }
-      ensure_user_season_stats: { Args: { p_user_id: string }; Returns: string }
       equals: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
       expire_pings: { Args: Record<PropertyKey, never>; Returns: undefined }
       explore_courses_by_rating: {
@@ -25101,10 +25085,6 @@ export type Database = {
       }
       gate_invite_context: { Args: { p_code: string }; Returns: Json }
       gate_profile_context: { Args: { p_username: string }; Returns: Json }
-      generate_weekly_pickem: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
       generate_whs_invite_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -29630,10 +29610,6 @@ export type Database = {
           thumbnail_url: string
         }[]
       }
-      get_top100_friends_snapshot: {
-        Args: { target_user_id: string }
-        Returns: Json
-      }
       get_top100_golfer_rank_baseline: {
         Args: { p_list_slug: string }
         Returns: {
@@ -30989,10 +30965,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
-      make_pickem_pick: {
-        Args: { p_pick: boolean; p_question_id: string }
-        Returns: boolean
-      }
       mark_conversation_messages_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
@@ -31599,24 +31571,6 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
-      record_course_log_impact: {
-        Args: { p_course_id?: string; p_user_id: string }
-        Returns: {
-          courses_after: number
-          courses_before: number
-          days_remaining: number
-          division_after: string
-          division_before: string
-          division_changed: boolean
-          new_streak: number
-          promoted: boolean
-          rank_after: number
-          rank_before: number
-          rank_change: number
-          rivals_passed: string[]
-          season_name: string
-        }[]
-      }
       record_post_impressions: {
         Args: { p_post_ids: string[] }
         Returns: undefined
@@ -31904,10 +31858,6 @@ export type Database = {
         Args: { p_send_id: string }
         Returns: undefined
       }
-      rotate_championship_seasons: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       round_share_card: {
         Args: { p_score_id: string }
         Returns: {
@@ -32138,20 +32088,12 @@ export type Database = {
         Returns: undefined
       }
       settle_line_picks: { Args: Record<PropertyKey, never>; Returns: number }
-      settle_weekly_pickem: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_me_as_club_pro: {
         Args: { p_business_id: string; p_job_title?: string }
         Returns: Json
       }
       show_trgm: { Args: { "": string }; Returns: string[] }
-      snapshot_daily_ranks: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       snapshot_sr_player_statistics: {
         Args: Record<PropertyKey, never>
         Returns: Json
