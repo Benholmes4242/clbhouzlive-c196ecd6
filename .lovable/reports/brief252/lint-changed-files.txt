@@ -1,0 +1,260 @@
+src/components/courses/BrowseCourseCard.tsx:79:72 severity=2 i18next/no-literal-string: disallow literal string: <div className="course-list-no-rounds">No member has logged an official round yet. <span>Be the first.</span></div>
+src/components/courses/BrowseCourseCard.tsx:79:122 severity=2 i18next/no-literal-string: disallow literal string: <span>Be the first.</span>
+src/components/courses/BrowseCourseCard.tsx:91:79 severity=2 i18next/no-literal-string: disallow literal string: <div className="course-list-no-rounds t119-rated-no-rounds">No official rounds logged yet. <span>Be the first.</span></div>
+src/components/courses/BrowseCourseCard.tsx:91:116 severity=2 i18next/no-literal-string: disallow literal string: <span>Be the first.</span>
+src/components/courses/BrowseCourseCard.tsx:94:87 severity=2 i18next/no-literal-string: disallow literal string: <div className="course-list-record-label">LOWEST GROSS</div>
+src/components/courses/CourseSearchSheet.tsx:132:6 severity=1 react-hooks/exhaustive-deps: React Hook useCallback has a missing dependency: 'handleSelectCourse'. Either include it or remove the dependency array.
+src/components/courses/CoursesPageHero.tsx:44:43 severity=2 i18next/no-literal-string: disallow literal string: <div className="ov48-glass-sub">Average of {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'}</div>
+src/components/courses/browse/ClbhouzTenSection.tsx:44:49 severity=2 no-restricted-syntax: Localise user-visible props (aria-label/title/placeholder/alt/label) via t() — no bare string literals.
+src/components/courses/browse/ClbhouzTenSection.tsx:62:68 severity=2 i18next/no-literal-string: disallow literal string: <small>Points</small>
+src/components/courses/browse/ClbhouzTenSection.tsx:63:66 severity=2 i18next/no-literal-string: disallow literal string: <small>Tens</small>
+src/components/courses/browse/ClbhouzTenSection.tsx:76:71 severity=2 i18next/no-literal-string: disallow literal string: <small>Points</small>
+src/components/courses/browse/ClbhouzTenSection.tsx:81:170 severity=2 i18next/no-literal-string: disallow literal string: <button type="button" className="ten222-full" onClick={() => setSheet(true)}>Full chart ›</button>
+src/components/courses/browse/ClbhouzTenSheet.tsx:19:52 severity=2 i18next/no-literal-string: disallow literal string: <DrawerTitle className="clb-ten-sheet-title">The clbhouz ten</DrawerTitle>
+src/components/courses/browse/ClbhouzTenSheet.tsx:20:64 severity=2 i18next/no-literal-string: disallow literal string: <DrawerDescription className="clb-ten-sheet-description">Worked out every Monday from every public top ten: 10 points for a #1 down to 1 for a #10.</DrawerDescription>
+src/components/courses/browse/ClbhouzTenSheet.tsx:22:165 severity=2 i18next/no-literal-string: disallow literal string: <p role="alert">The chart couldn’t load.</p>
+src/components/courses/browse/ClbhouzTenSheet.tsx:28:76 severity=2 i18next/no-literal-string: disallow literal string: <small>Points</small>
+src/components/courses/browse/RegionRails.tsx:59:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/browse/RegionRails.tsx:64:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/browse/RegionRails.tsx:74:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/browse/RegionRails.tsx:170:89 severity=2 i18next/no-literal-string: disallow literal string: <span data-card-stat="round" className="played206-stat"><em>{round.gross_score}</em> gross{par ? ` · ${par}` : ''}</span>
+src/components/courses/browse/RegionRails.tsx:172:62 severity=2 i18next/no-literal-string: disallow literal string: <span data-card-stat="review" className="played206-stat">Rated <em>{formatRatingValue(Number(review.rating))}</em>/10</span>
+src/components/courses/browse/RegionRails.tsx:204:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/browse/RegionRails.tsx:211:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/browse/RegionRails.tsx:263:115 severity=2 i18next/no-literal-string: disallow literal string: <button type="button" className="ct118-head-button" data-rail-see-all="" onClick={() => seeAll(rail)}>See all {'\u203A'}</button>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:28:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:37:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:44:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:83:47 severity=2 i18next/no-literal-string: disallow literal string: <div className="ov48-glass-label">Lowest gross</div>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:84:47 severity=2 i18next/no-literal-string: disallow literal string: <div className="cp87-empty-title">No rounds logged here yet</div>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:85:45 severity=2 i18next/no-literal-string: disallow literal string: <div className="cp87-empty-sub">The first member round sets it</div>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:109:45 severity=2 i18next/no-literal-string: disallow literal string: <div className="ov48-glass-label">Lowest gross</div>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:111:52 severity=2 i18next/no-literal-string: disallow literal string: <div className="ov48-glass-sub">Best of {formatNumber(r)} rounds</div>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:111:77 severity=2 i18next/no-literal-string: disallow literal string: <div className="ov48-glass-sub">Best of {formatNumber(r)} rounds</div>
+src/components/courses/course-detail/about/HeroCourseRecord.tsx:116:43 severity=2 i18next/no-literal-string: disallow literal string: <span className="ov48-glass-unit">Gross</span>
+src/components/courses/top100/Top100CompareChart.tsx:13:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/Top100CompareChart.tsx:16:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/Top100CompareChart.tsx:20:100 severity=2 no-restricted-syntax: Localise user-visible props (aria-label/title/placeholder/alt/label) via t() — no bare string literals.
+src/components/courses/top100/Top100CompareChart.tsx:30:77 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span>
+src/components/courses/top100/Top100CompareChart.tsx:30:201 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-detail-line">Officially ranked <span className="t100b-number">{ordinal(row.publishedRank)}</span>, {row.divergence === 0 ? 'and' : 'but'} golfers rank it <span className="t100b-number">{ordinal(row.memberRank)}</span></span>
+src/components/courses/top100/Top100CompareChart.tsx:30:395 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-move" data-tone="up">▴{move} this month</span>
+src/components/courses/top100/Top100CompareChart.tsx:30:402 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-move" data-tone="up">▴{move} this month</span>
+src/components/courses/top100/Top100CompareChart.tsx:30:480 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-move" data-tone="down">▾{Math.abs(move)} this month</span>
+src/components/courses/top100/Top100CompareChart.tsx:30:497 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-move" data-tone="down">▾{Math.abs(move)} this month</span>
+src/components/courses/top100/Top100CompareChart.tsx:30:624 severity=2 i18next/no-literal-string: disallow literal string: <button type="button" className="t100b-view" onClick={e => { e.stopPropagation(); onOpen(row.id); }}>View course ›</button>
+src/components/courses/top100/Top100CompareChart.tsx:47:174 severity=2 i18next/no-literal-string: disallow literal string: <small className="t119-rating-count" data-t119-rating-count>{row.ratingCount} ratings</small>
+src/components/courses/top100/Top100CompareChart.tsx:63:158 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-key-item"><i className="t100b-dot t100b-official t100b-key-dot" />Official</span>
+src/components/courses/top100/Top100CompareChart.tsx:63:260 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-key-item"><i className="t100b-dot t100b-member t100b-key-dot" />Golfers</span>
+src/components/courses/top100/Top100CompareChart.tsx:63:360 severity=2 i18next/no-literal-string: disallow literal string: <span className="t100b-key-item"><i className="t100b-agree t100b-key-dot" />Golfers agree</span>
+src/components/courses/top100/Top100CompareChart.tsx:63:434 severity=2 i18next/no-literal-string: disallow literal string: <span>1ST</span>
+src/components/courses/top100/Top100CompareChart.tsx:76:206 severity=2 i18next/no-literal-string: disallow literal string: <button type="button" className="t100b-see-all" onClick={openAll}>SEE ALL {n}<ChevronRight size={12} aria-hidden /></button>
+src/components/courses/top100/Top100CompareChart.tsx:78:205 severity=2 i18next/no-literal-string: disallow literal string: <div className="t100b-kicker">GOLFERS VERSUS THE OFFICIAL LIST</div>
+src/components/courses/top100/Top100CompareChart.tsx:78:293 severity=2 i18next/no-literal-string: disallow literal string: <div id="t100b-all-title" className="t100b-title">All {n} compared</div>
+src/components/courses/top100/Top100CompareChart.tsx:78:300 severity=2 i18next/no-literal-string: disallow literal string: <div id="t100b-all-title" className="t100b-title">All {n} compared</div>
+src/components/courses/top100/YourHundredSection.tsx:34:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/YourHundredSection.tsx:35:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/YourHundredSection.tsx:40:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/YourHundredSection.tsx:41:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/YourHundredSection.tsx:51:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/YourHundredSection.tsx:59:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/courses/top100/YourHundredSection.tsx:101:68 severity=2 i18next/no-literal-string: disallow literal string: <> · Best <span style={STRONG}>{e.yourBest}</span></>
+src/components/courses/top100/YourHundredSection.tsx:105:57 severity=2 i18next/no-literal-string: disallow literal string: <span style={{ color: A.INK, fontWeight: 700 }}>You played</span>
+src/components/courses/top100/YourHundredSection.tsx:107:21 severity=2 i18next/no-literal-string: disallow literal string: <> · Reviewed <span style={STRONG}>{rating}</span></>
+src/components/courses/top100/YourHundredSection.tsx:114:57 severity=2 i18next/no-literal-string: disallow literal string: <span style={{ color: A.INK, fontWeight: 700 }}>You played</span>
+src/components/courses/top100/YourHundredSection.tsx:116:40 severity=2 i18next/no-literal-string: disallow literal string: <span style={{ color: A.DIM }}> · Not yet reviewed</span>
+src/components/courses/top100/YourHundredSection.tsx:123:57 severity=2 i18next/no-literal-string: disallow literal string: <span style={{ color: A.INK, fontWeight: 700 }}>You reviewed{rating ? <> <span style={STRONG}>{rating}</span></> : null}</span>
+src/components/courses/top100/YourHundredSection.tsx:124:54 severity=2 i18next/no-literal-string: disallow literal string: <> · <span style={STRONG}>{n}</span> members</>
+src/components/courses/top100/YourHundredSection.tsx:131:40 severity=2 i18next/no-literal-string: disallow literal string: <>
+        <span style={STRONG}>{n}</span> members
+        {e?.recordGross != null && e?.recordHolder ? <> · Best <span style={STRONG}>{e.recordGross}</span></> : null}
+      </>
+src/components/courses/top100/YourHundredSection.tsx:132:56 severity=2 i18next/no-literal-string: disallow literal string: <> · Best <span style={STRONG}>{e.recordGross}</span></>
+src/components/courses/top100/YourHundredSection.tsx:136:43 severity=2 i18next/no-literal-string: disallow literal string: <span style={{ color: A.FAINT }}>No member has logged an official round yet.</span>
+src/components/courses/top100/YourHundredSection.tsx:235:47 severity=2 i18next/no-literal-string: disallow literal string: <b>Your courses</b>
+src/components/courses/top100/YourHundredSection.tsx:235:114 severity=2 i18next/no-literal-string: disallow literal string: <span className="tabular-nums">{props.viewerPlayed} played · {reviewed} reviewed</span>
+src/components/courses/top100/YourHundredSection.tsx:235:134 severity=2 i18next/no-literal-string: disallow literal string: <span className="tabular-nums">{props.viewerPlayed} played · {reviewed} reviewed</span>
+src/components/golf-club/GolfClubView.tsx:32:10 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/golf-club/GolfClubView.tsx:234:80 severity=1 i18next/no-literal-string: disallow literal string: <h2 style={{ fontSize: 17, fontWeight: 700, color: A.INK, margin: 0 }}>Couldn't load this course</h2>
+src/components/golf-club/GolfClubView.tsx:235:80 severity=1 i18next/no-literal-string: disallow literal string: <p style={{ fontSize: 13.5, color: A.MUTE, margin: 0, maxWidth: 280 }}>
+          It may have been removed, or your connection dropped.
+        </p>
+src/components/golf-club/GolfClubView.tsx:242:12 severity=1 i18next/no-literal-string: disallow literal string: <button
+            onClick={() => refetchCourse()}
+            style={{ background: A.INK, color: A.CANVAS, border: 0, borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+          >
+            Retry
+          </button>
+src/components/golf-club/GolfClubView.tsx:248:12 severity=1 i18next/no-literal-string: disallow literal string: <button
+            onClick={() => (isInModal && onClose ? onClose() : safeGoBack(navigate, '/courses'))}
+            style={{ background: 'rgba(255,255,255,0.06)', color: A.INK, border: `1px solid ${A.BORDER}`, borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+          >
+            Back
+          </button>
+src/components/profile/handicap/whs/sections/course-legends/CourseLegendsDrilldown.tsx:160:36 severity=2 @typescript-eslint/no-explicit-any: Unexpected any. Specify a different type.
+src/components/profile/handicap/whs/sections/course-legends/CourseLegendsDrilldown.tsx:524:6 severity=1 react-hooks/exhaustive-deps: React Hook useMemo has a missing dependency: 'ctx.courseName'. Either include it or remove the dependency array.
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:99 severity=1 i18next/no-literal-string: disallow literal string: <>Nobody has made {noun} here{rounds != null ? <> in <b>{rounds.toLocaleString('en-GB')} recorded rounds</b></> : null}. The first one takes the board outright.</>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:121 severity=1 i18next/no-literal-string: disallow literal string: <>Nobody has made {noun} here{rounds != null ? <> in <b>{rounds.toLocaleString('en-GB')} recorded rounds</b></> : null}. The first one takes the board outright.</>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:146 severity=1 i18next/no-literal-string: disallow literal string: <> in <b>{rounds.toLocaleString('en-GB')} recorded rounds</b></>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:154 severity=2 no-restricted-syntax: Use formatNumber() or another wrapper from src/i18n/format.ts instead of toLocaleString().
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:185 severity=1 i18next/no-literal-string: disallow literal string: <b>{rounds.toLocaleString('en-GB')} recorded rounds</b>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:216 severity=1 i18next/no-literal-string: disallow literal string: <>Nobody has made {noun} here{rounds != null ? <> in <b>{rounds.toLocaleString('en-GB')} recorded rounds</b></> : null}. The first one takes the board outright.</>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:265 severity=1 i18next/no-literal-string: disallow literal string: <>No {title.toLowerCase()} has been posted here yet.</>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:44:289 severity=1 i18next/no-literal-string: disallow literal string: <>No {title.toLowerCase()} has been posted here yet.</>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:49:112 severity=1 i18next/no-literal-string: disallow literal string: <div className="ch90-between" data-golfers-between={pinned.between}>{pinned.between} golfers between</div>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:54:178 severity=1 i18next/no-literal-string: disallow literal string: <Button variant="ghost" className="ch90-link" onClick={() => onOpenFull(active.key)}>All {total} golfers ›</Button>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:54:189 severity=1 i18next/no-literal-string: disallow literal string: <Button variant="ghost" className="ch90-link" onClick={() => onOpenFull(active.key)}>All {total} golfers ›</Button>
+src/components/profile/handicap/whs/sections/course-legends/flat/BoardSection.tsx:55:47 severity=1 i18next/no-literal-string: disallow literal string: <p className="ch90-quiet">The dashed row is a projection, not a score: it carries no rank and nobody below it is renumbered. It disappears the moment you post a card here.</p>
+src/components/profile/handicap/whs/sections/course-legends/flat/FlatBoardSheet.tsx:104:9 severity=1 react-hooks/exhaustive-deps: The 'rows' logical expression could make the dependencies of useMemo Hook (at line 105) change on every render. To fix this, wrap the initialization of 'rows' in its own useMemo() Hook.
+src/components/profile/handicap/whs/sections/course-legends/flat/FlatBoardSheet.tsx:186:18 severity=1 i18next/no-literal-string: disallow literal string: <div
+          style={{
+            marginTop: 18,
+            paddingTop: 12,
+            borderTop: `1px solid ${A.HAIRLINE}`,
+            fontSize: 11,
+            fontWeight: 500,
+            color: A.DIM,
+          }}
+        >
+          {total} on the board
+        </div>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:27:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:32:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:38:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:64:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:77:10 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:80:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:93:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:99:7 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:100:7 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:116:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:255:54 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:346:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:385:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:56 severity=1 i18next/no-literal-string: disallow literal string: <span>Your <strong>rank on every board</strong>, not just the top of them</span>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:69 severity=1 i18next/no-literal-string: disallow literal string: <strong>rank on every board</strong>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:97 severity=1 i18next/no-literal-string: disallow literal string: <span>Your <strong>rank on every board</strong>, not just the top of them</span>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:145 severity=1 i18next/no-literal-string: disallow literal string: <span>What each one would take <strong>in your shots</strong>, off your course handicap here</span>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:178 severity=1 i18next/no-literal-string: disallow literal string: <strong>in your shots</strong>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:200 severity=1 i18next/no-literal-string: disallow literal string: <span>What each one would take <strong>in your shots</strong>, off your course handicap here</span>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:253 severity=1 i18next/no-literal-string: disallow literal string: <span>The boards at <strong>other courses</strong> your scoring already puts in range</span>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:275 severity=1 i18next/no-literal-string: disallow literal string: <strong>other courses</strong>
+src/components/profile/handicap/whs/sections/course-legends/flat/championsFlatBits.tsx:411:297 severity=1 i18next/no-literal-string: disallow literal string: <span>The boards at <strong>other courses</strong> your scoring already puts in range</span>
+src/components/ui/Pressable.tsx:225:57 severity=2 no-empty: Empty block statement.
+src/components/ui/Pressable.tsx:271:15 severity=2 no-empty: Empty block statement.
+src/components/ui/Pressable.tsx:281:52 severity=2 no-empty: Empty block statement.
+src/components/ui/Pressable.tsx:287:55 severity=2 no-empty: Empty block statement.
+src/components/ui/Pressable.tsx:381:32 severity=2 @typescript-eslint/no-explicit-any: Unexpected any. Specify a different type.
+src/components/ui/Pressable.tsx:410:24 severity=2 @typescript-eslint/no-explicit-any: Unexpected any. Specify a different type.
+src/features/activity-v2/components/ledgerKinds.tsx:68:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:114:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:123:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:126:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:127:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:129:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:130:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:131:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:133:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:137:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:554:17 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/activity-v2/components/ledgerKinds.tsx:581:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/course-status/CourseStatusTeam.tsx:71:23 severity=1 i18next/no-literal-string: disallow literal string: <>On today's lines, <b>{needed}</b> takes you into Top {nextPctOf(course)}. </>
+src/features/course-status/CourseStatusTeam.tsx:71:56 severity=1 i18next/no-literal-string: disallow literal string: <>On today's lines, <b>{needed}</b> takes you into Top {nextPctOf(course)}. </>
+src/features/course-status/CourseStatusTeam.tsx:77:161 severity=1 i18next/no-literal-string: disallow literal string: <Pressable as="button" className="hon-btn ghost wide" innerClassName="hon-btn-in" data-course-team-share onPress={() => void shareRatingLink(course)}>Share your rating link</Pressable>
+src/features/course-status/courseStatusRules.ts:17:106 severity=2 no-restricted-syntax: Use formatNumber() or another wrapper from src/i18n/format.ts instead of toLocaleString().
+src/features/honours/HonourSheet.tsx:107:69 severity=1 i18next/no-literal-string: disallow literal string: <span>{tierName(head.next_tier)} at {nextAt}</span>
+src/features/honours/HonourSheet.tsx:107:120 severity=1 i18next/no-literal-string: disallow literal string: <b>{Math.max(0, nextAt - value)} to go</b>
+src/features/post-v2/StageComposer.tsx:254:6 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'setVisibility'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:325:6 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'setVisibility'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:434:6 severity=1 react-hooks/exhaustive-deps: React Hook useCallback has a missing dependency: 'state'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:451:60 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'state.course'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:470:6 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has missing dependencies: 'roundVideo' and 'videoItem'. Either include them or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:471:66 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'roundVideo'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:471:67 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.
+src/features/post-v2/StageComposer.tsx:492:5 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has missing dependencies: 'activeActor', 'readRoundsOnce', and 'state.media'. Either include them or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:492:85 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.
+src/features/post-v2/StageComposer.tsx:499:5 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'activeActor'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:515:5 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'setVideoData'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:687:6 severity=1 react-hooks/exhaustive-deps: React Hook useCallback has a missing dependency: 'state'. Either include it or remove the dependency array.
+src/features/post-v2/StageComposer.tsx:883:6 severity=1 react-hooks/exhaustive-deps: React Hook useCallback has a missing dependency: 'shotTagMap'. Either include it or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setSaveSuccess' needs the current value of 'shotTagMap'.
+src/features/post-v2/StageComposer.tsx:1010:76 severity=1 i18next/no-literal-string: disallow literal string: <div style={{ fontSize: 16, fontWeight: 600, color: CT_DARK.ink }}>Couldn't load this post</div>
+src/features/post-v2/StageComposer.tsx:1011:81 severity=1 i18next/no-literal-string: disallow literal string: <div style={{ fontSize: 13, color: CT_DARK.mute, textAlign: 'center' }}>It may have been deleted, or your connection dropped.</div>
+src/features/post-v2/StageComposer.tsx:1012:194 severity=1 i18next/no-literal-string: disallow literal string: <button onClick={onClose} style={{ background: CT_DARK.elev, color: CT_DARK.ink, border: 0, borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Close</button>
+src/features/post-v2/StageComposer.tsx:1021:76 severity=1 i18next/no-literal-string: disallow literal string: <div style={{ fontSize: 16, fontWeight: 600, color: CT_DARK.ink }}>Can't edit this post</div>
+src/features/post-v2/StageComposer.tsx:1027:194 severity=1 i18next/no-literal-string: disallow literal string: <button onClick={onClose} style={{ background: CT_DARK.elev, color: CT_DARK.ink, border: 0, borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Close</button>
+src/features/post-v2/StageComposer.tsx:1107:83 severity=1 i18next/no-literal-string: disallow literal string: <span style={{ fontSize: 15, fontWeight: 600, color: CT_DARK.ink }}>Schedule post</span>
+src/features/post-v2/StageComposer.tsx:1108:90 severity=1 i18next/no-literal-string: disallow literal string: <span style={{ fontSize: 12, color: CT_DARK.amber }}>Set</span>
+src/features/post-v2/StageComposer.tsx:1127:49 severity=1 i18next/no-literal-string: disallow literal string: <span>Photos and video</span>
+src/features/post-v2/StageComposer.tsx:1128:42 severity=1 i18next/no-literal-string: disallow literal string: <span>Words</span>
+src/features/post-v2/StageComposer.tsx:1128:57 severity=1 i18next/no-literal-string: disallow literal string: <b>Kept</b>
+src/features/post-v2/StageComposer.tsx:1129:41 severity=1 i18next/no-literal-string: disallow literal string: <span>Course and tags</span>
+src/features/post-v2/StageComposer.tsx:1130:65 severity=1 i18next/no-literal-string: disallow literal string: <span>Round</span>
+src/features/post-v2/StageComposer.tsx:1130:107 severity=1 i18next/no-literal-string: disallow literal string: <b>{selectedRound.gross_score} attached</b>
+src/features/post-v2/StageComposer.tsx:1133:218 severity=1 i18next/no-literal-string: disallow literal string: <button onClick={()=>{setSheet(null);reset();onClose();}} style={{background:'none',border:0,color:'var(--composer-golf-under)',fontSize:13,fontWeight:700,letterSpacing:'.14em',textTransform:'uppercase'}}>Discard</button>
+src/features/post-v2/StageComposer.tsx:1260:107 severity=1 i18next/no-literal-string: disallow literal string: <div className="composer-course-note" data-testid="composer-course-note">Course changed to <b>{courseNote}</b> to match your round.</div>
+src/features/post-v2/StageComposer.tsx:1260:144 severity=1 i18next/no-literal-string: disallow literal string: <div className="composer-course-note" data-testid="composer-course-note">Course changed to <b>{courseNote}</b> to match your round.</div>
+src/features/post-v2/StageComposer.tsx:1268:69 severity=1 i18next/no-literal-string: disallow literal string: <span style={{ fontSize: 13, opacity: 0.85 }}>×</span>
+src/features/post-v2/StageComposer.tsx:1307:44 severity=1 i18next/no-literal-string: disallow literal string: <div className="pw-caption-hint">@mention friends and businesses</div>
+src/features/post-v2/StageComposer.tsx:1319:103 severity=2 no-restricted-syntax: Use formatNumber() or another wrapper from src/i18n/format.ts instead of toLocaleString().
+src/features/post-v2/StageComposer.tsx:1340:107 severity=2 no-restricted-syntax: Use formatNumber() or another wrapper from src/i18n/format.ts instead of toLocaleString().
+src/features/post-v2/components/golf/ComposerGolf.tsx:19:154 severity=1 i18next/no-literal-string: disallow literal string: <span className="pw-kicker">On the course</span>
+src/features/post-v2/components/golf/ComposerGolf.tsx:19:315 severity=1 i18next/no-literal-string: disallow literal string: <button type="button" className="pw-meta" onClick={onChange}>Change</button>
+src/features/post-v2/components/golf/ComposerGolf.tsx:20:661 severity=1 i18next/no-literal-string: disallow literal string: <span className="pw-tag-pill">+ Tag</span>
+src/features/post-v2/components/golf/ComposerGolf.tsx:34:48 severity=1 i18next/no-literal-string: disallow literal string: <b>Add your round</b>
+src/features/post-v2/components/golf/ComposerGolf.tsx:34:224 severity=1 i18next/no-literal-string: disallow literal string: <small data-round-line={round.whs_score_id}>{latest?'Latest: ':''}{round.gross_score!=null&&<em>{round.gross_score}</em>}{tp!=null?` (${signedScore(tp)})`:''} at {shortCourseName(round.course_name??'')} · {roundShortDay(round.play_date)}</small>
+src/features/post-v2/components/golf/ComposerGolf.tsx:35:43 severity=1 i18next/no-literal-string: disallow literal string: <span className="composer-add-round-go">Choose ›</span>
+src/features/post-v2/components/golf/ComposerGolf.tsx:41:39 severity=1 i18next/no-literal-string: disallow literal string: <span>YOUR ROUND · {roundDay(round.play_date).toUpperCase()}</span>
+src/features/post-v2/components/golf/ComposerGolf.tsx:42:101 severity=1 i18next/no-literal-string: disallow literal string: <p className="pw-round-off"><b>{round.gross_score}</b>{tp!=null?` (${signedScore(tp)})`:''} at {shortCourseName(round.course_name??'')}</p>
+src/features/post-v2/components/golf/ComposerGolf.tsx:43:122 severity=1 i18next/no-literal-string: disallow literal string: <div className="pw-round-course" data-round-course>{shortCourseName(round.course_name??'')} · {round.holes_played??18} holes</div>
+src/features/post-v2/components/golf/ComposerGolf.tsx:47:78 severity=1 i18next/no-literal-string: disallow literal string: <button type="button" onClick={onDifferent}>Change round ›</button>
+src/features/post-v2/components/golf/ComposerGolf.tsx:47:112 severity=1 i18next/no-literal-string: disallow literal string: <span>Goes on the post</span>
+src/features/post-v2/components/golf/ComposerGolf.tsx:55:288 severity=1 i18next/no-literal-string: disallow literal string: <b>Add to the {ordinal(hole)}'s hole guide</b>
+src/features/post-v2/components/golf/ComposerGolf.tsx:55:314 severity=1 i18next/no-literal-string: disallow literal string: <b>Add to the {ordinal(hole)}'s hole guide</b>
+src/features/post-v2/components/golf/ComposerGolf.tsx:55:334 severity=1 i18next/no-literal-string: disallow literal string: <p>Hole guides are public. Change <em>Who can see this</em> to Everyone.</p>
+src/features/post-v2/components/golf/ComposerGolf.tsx:55:369 severity=1 i18next/no-literal-string: disallow literal string: <em>Who can see this</em>
+src/features/post-v2/components/golf/ComposerGolf.tsx:55:390 severity=1 i18next/no-literal-string: disallow literal string: <p>Hole guides are public. Change <em>Who can see this</em> to Everyone.</p>
+src/features/post-v2/components/golf/ComposerGolf.tsx:56:135 severity=1 i18next/no-literal-string: disallow literal string: <b>Add to the {ordinal(hole)}'s hole guide</b>
+src/features/post-v2/components/golf/ComposerGolf.tsx:56:161 severity=1 i18next/no-literal-string: disallow literal string: <b>Add to the {ordinal(hole)}'s hole guide</b>
+src/features/post-v2/components/golf/ComposerGolf.tsx:56:181 severity=1 i18next/no-literal-string: disallow literal string: <p>Golfers planning a round see it on the {shortCourseName(course.name)} course page, credited to you.</p>
+src/features/post-v2/components/golf/ComposerGolf.tsx:56:250 severity=1 i18next/no-literal-string: disallow literal string: <p>Golfers planning a round see it on the {shortCourseName(course.name)} course page, credited to you.</p>
+src/features/post-v2/components/golf/ComposerGolf.tsx:68:50 severity=1 i18next/no-literal-string: disallow literal string: <h3>Choose a round</h3>
+src/features/post-v2/components/golf/ComposerGolf.tsx:68:72 severity=1 i18next/no-literal-string: disallow literal string: <p>Your last 20 rounds, any course. The one you pick goes on the post.</p>
+src/features/post-v2/components/golf/ComposerGolf.tsx:70:49 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/features/post-v2/components/golf/ComposerGolf.tsx:70:133 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/features/post-v2/components/golf/ComposerGolf.tsx:71:107 severity=1 i18next/no-literal-string: disallow literal string: <small>{r.holes_played??18} holes{r.whs_score_id===attachedId?' · On this post':''}</small>
+src/features/post-v2/lib/composerGolfRules.ts:16:158 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/features/post-v2/lib/composerGolfRules.ts:22:163 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/features/post-v2/lib/composerGolfRules.ts:31:19 severity=2 no-restricted-syntax: Use a wrapper from src/i18n/format.ts (e.g. formatDayMonthYearShortGB) instead of Date.prototype.toLocaleDateString().
+src/features/post-v2/lib/composerGolfRules.ts:55:137 severity=2 no-restricted-syntax: Use formatNumber() or another wrapper from src/i18n/format.ts instead of toLocaleString().
+src/features/pro-verification/StatusMark.tsx:17:14 severity=1 react-refresh/only-export-components: Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/features/status/StatusSheet.tsx:30:53 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>Your Handicap Index is <b className="st-own" data-status-own-figure>{status.index_text}</b>. You're {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:30:144 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>Your Handicap Index is <b className="st-own" data-status-own-figure>{status.index_text}</b>. You're {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:30:171 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>Your Handicap Index is <b className="st-own" data-status-own-figure>{status.index_text}</b>. You're {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:30:204 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>Your Handicap Index is <b className="st-own" data-status-own-figure>{status.index_text}</b>. You're {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:31:64 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>{firstName}'s Handicap Index is <b>{status.index_text}</b>. That makes {pronoun(status.pool_label)} {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:31:111 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>{firstName}'s Handicap Index is <b>{status.index_text}</b>. That makes {pronoun(status.pool_label)} {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:31:171 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>{firstName}'s Handicap Index is <b>{status.index_text}</b>. That makes {pronoun(status.pool_label)} {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:31:204 severity=1 i18next/no-literal-string: disallow literal string: <p className="st-body" data-status-body>{firstName}'s Handicap Index is <b>{status.index_text}</b>. That makes {pronoun(status.pool_label)} {status.rank_text} of the {status.pool_size} {pool} with a handicap on clbhouz.</p>
+src/features/status/StatusSheet.tsx:36:21 severity=1 i18next/no-literal-string: disallow literal string: <span>Top {tier === 'top1' ? '1%' : '5%'}</span>
+src/features/status/StatusSheet.tsx:37:43 severity=1 i18next/no-literal-string: disallow literal string: <em>{lineText(status, tier)} or better</em>
+src/features/status/StatusSheet.tsx:44:137 severity=1 i18next/no-literal-string: disallow literal string: <Pressable as="button" className="hon-btn solid wide" innerClassName="hon-btn-in" data-status-sheet-next onPress={onNext}>See your next line</Pressable>
+src/features/status/StatusSheet.tsx:45:139 severity=1 i18next/no-literal-string: disallow literal string: <Pressable as="button" className="hon-btn ghost wide" innerClassName="hon-btn-in" data-status-sheet-close onPress={onClose}>Close</Pressable>
+src/features/status/YourNextLine.tsx:37:13 severity=1 i18next/no-literal-string: disallow literal string: <Body>Women are ranked against women. The Top 1% and 5% switch on by themselves the day the {ordinal(min)} woman connects a handicap, and you'll get a push if you're in.</Body>
+src/features/status/YourNextLine.tsx:37:113 severity=1 i18next/no-literal-string: disallow literal string: <Body>Women are ranked against women. The Top 1% and 5% switch on by themselves the day the {ordinal(min)} woman connects a handicap, and you'll get a push if you're in.</Body>
+src/features/status/YourNextLine.tsx:54:17 severity=1 i18next/no-literal-string: disallow literal string: <Body>You hold the top line.{s.second_index_text ? <> Next best is <b>{s.second_index_text}</b>.</> : null}{since ? ` Nobody has passed you since you took it in ${since}.` : null}</Body>
+src/features/status/YourNextLine.tsx:54:64 severity=1 i18next/no-literal-string: disallow literal string: <> Next best is <b>{s.second_index_text}</b>.</>
+src/features/status/YourNextLine.tsx:75:13 severity=1 i18next/no-literal-string: disallow literal string: <Body>Your index has to reach <b>{s.next_line_text}</b> to make Top {nextPct}. The line moves as other members play, so it can come to you too.</Body>
+src/features/status/YourNextLine.tsx:75:62 severity=1 i18next/no-literal-string: disallow literal string: <Body>Your index has to reach <b>{s.next_line_text}</b> to make Top {nextPct}. The line moves as other members play, so it can come to you too.</Body>
+src/features/status/YourNextLine.tsx:75:84 severity=1 i18next/no-literal-string: disallow literal string: <Body>Your index has to reach <b>{s.next_line_text}</b> to make Top {nextPct}. The line moves as other members play, so it can come to you too.</Body>
+src/features/status/YourNextLine.tsx:89:11 severity=1 i18next/no-literal-string: disallow literal string: <Body>Get your index to <b>{s.next_line_text}</b> and you hold Top 5%. The line moves as other members play.</Body>
+src/features/status/YourNextLine.tsx:89:54 severity=1 i18next/no-literal-string: disallow literal string: <Body>Get your index to <b>{s.next_line_text}</b> and you hold Top 5%. The line moves as other members play.</Body>
+src/hooks/gam/useBoardMemberUsernames.ts:21:42 severity=1 querykeys/no-array-derived-key: Query key derived from array contents (ids). Keys state the identity of the ANSWER, not the shape of the request — use a builder from src/lib/queryKeys.ts (batchKey: scope + viewer + loadedCount).
+src/test/brief252.test.tsx:54:174 severity=1 react-hooks/exhaustive-deps: React Hook useEffect has a missing dependency: 'composer'. Either include it or remove the dependency array.
+src/test/fixtures/brief248Shots.tsx:24:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief248Shots.tsx:32:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief248Shots.tsx:33:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief248Shots.tsx:37:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief248Shots.tsx:41:10 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief250Shots.tsx:15:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief250Shots.tsx:16:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief250Shots.tsx:18:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+src/test/fixtures/brief250Shots.tsx:23:7 severity=1 react-refresh/only-export-components: Fast refresh only works when a file has exports. Move your component(s) to a separate file.

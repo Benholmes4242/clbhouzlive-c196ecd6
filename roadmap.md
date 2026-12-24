@@ -48,7 +48,8 @@
 - [x] Full-suite parts 2 and 3 saved before the next: 4,108 / 8 failed; 4,293 / 2 failed
 - [x] Full-suite part 4 saved: 4,301 / 35 failed; total 16,753 / 1,242 / 61 failed; +29 new minus 13 authorised replacement
 - [x] Stop report: all 61 assertions and proposals, before/after totals, Part 1c and 6f inventory
-- [ ] Lint and production build check running
+- [x] Lint checked: exit 1, 3,537 errors / 3,340 warnings; increased, not an unchanged backlog. Production build exit 0
+- [ ] Browser comparison and phone check not performed
 - [ ] Part 7g incomplete: canonical scorecard still uses ScoreMark rather than HoleMarks; reported
 - [ ] Holds for Ben's ruling: existing Top 10% test values block typecheck; expected played-tile and composer assertions stay unchanged
 - [ ] Part 1c deletion held: brief247.test.ts still imports courseStatusesCache and asserts CourseStatusMark.tsx owns onClick

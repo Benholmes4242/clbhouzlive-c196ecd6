@@ -11,7 +11,7 @@ Baseline: Brief 251, 16,737 tests / 1,241 files / 0 failed. New brief252.test.ts
 | shard-3 | 4293 | 4291 | 2 | 311 |
 | shard-4 | 4301 | 4266 | 35 | 309 |
 
-Typecheck: blocked by 14 protected Top 10% test values in brief241, brief247, brief250 and honoursPhase3. Exact tool output: typecheck-stop.txt. No application type error appears in that output. Lint and production build: not yet checked for this brief. Browser verification: not yet performed.
+Typecheck: blocked by 14 protected Top 10% test values in brief241, brief247, brief250 and honoursPhase3. Exact tool output: typecheck-stop.txt. No application type error appears in that output. Lint: exit 1, 3,537 errors / 3,340 warnings (Brief 251 reported 3,536 / 3,329). This is not an unchanged-backlog result: changed code adds lint findings, including RegionRails.tsx:170,172 literal text and composerGolfRules.ts:22,31 date formatting. Production build: exit 0, built in 54.89s; this does not clear typecheck. Browser verification: not yet performed.
 
 ## Part 1c — retained pending ruling
 
@@ -922,4 +922,4 @@ See authorised-test-diff.md for every changed assertion with the exact before/af
 - Part 1c deletion needs the protected import/setup and pinned-file test resolved.
 - Part 7g requires replacing the canonical scorecard’s independent renderer; not complete.
 - No browser comparison or phone verification was performed.
-- Lint and build results will be added when their currently running check ends.
+- Lint is not clean: 3,537 errors / 3,340 warnings; the total increased from the previous report. Production build passed, but the protected-test typecheck remains red.

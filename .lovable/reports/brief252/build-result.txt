@@ -1,0 +1,39 @@
+bun run build: exit 0
+PV.js                            78.90 kB
+dist/assets/courses-Dhwwfhgm.js                            79.70 kB
+dist/assets/ActivityPageV2-1GAcpEUW.js                     81.14 kB
+dist/assets/AddCourseModal-CrNpKdoQ.js                     84.15 kB
+dist/assets/common-CovrfITP.js                             91.51 kB
+dist/assets/InboxQueueRow-CiVWf57I.js                      93.33 kB
+dist/assets/EditProfile-BVAQ9r-_.js                        97.67 kB
+dist/assets/AvatarLightbox-PPqBy8te.js                    106.83 kB
+dist/assets/ThreadV2Page-D1xXOygU.js                      108.61 kB
+dist/assets/ReviewComposerV2-TA2Lrk-u.js                  109.25 kB
+dist/assets/FullscreenFeedOverlay-ujt2XdJW.js             112.84 kB
+dist/assets/FullBoardSheet-Bbfeqxzu.js                    121.88 kB
+dist/assets/courses-CxpkSDy3.js                           126.48 kB
+dist/assets/index-BGReLi8N.js                             132.32 kB
+dist/assets/courses-BwnoSsLQ.js                           133.37 kB
+dist/assets/StageComposer-oV4ZeNt1.js                     138.66 kB
+dist/assets/InboxPage-27ihAfUb.js                         141.83 kB
+dist/assets/ContentPage-BkNqe5vr.js                       150.41 kB
+dist/assets/AmateurPage-BkFnO0n2.js                       158.58 kB
+dist/assets/vendor-react-D3ZIx2L4.js                      171.14 kB
+dist/assets/AdminShell-QfLEVshE.js                        182.84 kB
+dist/assets/bootstrap-DjHyfPyt.js                         212.99 kB
+dist/assets/vendor-data-C1kSo_le.js                       217.33 kB
+dist/assets/CoursesContent-C_YNwaDj.js                    230.70 kB
+dist/assets/shareWordmark-NMZynCci.js                     355.96 kB
+dist/assets/CourseDetailPage-beNb70Jx.js                  380.00 kB
+dist/assets/generateCategoricalChart-D_x4pflC.js          412.23 kB
+dist/assets/vendor-ui-pIv43YGT.js                         471.63 kB
+dist/assets/ProfileWrapped-UFIxj9hN.js                    506.29 kB
+dist/assets/vendor-hls-uWVNbtzq.js                        537.78 kB
+dist/assets/maps-mwWaIkEJ.js                            1,690.08 kB
+dist/assets/index-Ccgi0mb3.js                           1,690.94 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 54.89s
