@@ -67,3 +67,11 @@ describe('item 5: whs_connect_failed carries a reason from a closed list', () =>
     }
   });
 });
+
+describe('item 1: the friends leaderboard is read as the member wherever a member is signed in', () => {
+  it('handicap insights reads it with the member sign-in, not the service role', () => {
+    const src = read('supabase/functions/generate-handicap-insights/index.ts');
+    expect(src).toContain("userClient.rpc('get_friend_leaderboard'");
+    expect(src).not.toContain("admin.rpc('get_friend_leaderboard'");
+  });
+});

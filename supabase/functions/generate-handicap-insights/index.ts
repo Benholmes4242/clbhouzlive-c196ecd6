@@ -267,7 +267,9 @@ Deno.serve(async (req) => {
     const trendSignals = computeTrendSignals(rounds as any[], roundsForPrompt);
 
     // Friend leaderboard — for Friends Echo signals
-    const { data: friendsRaw } = await admin.rpc('get_friend_leaderboard' as any, {
+    // Read as the member, never with the service role: the function decides
+    // what this member may see from their own sign-in (Ben, 24 Dec 2026).
+    const { data: friendsRaw } = await userClient.rpc('get_friend_leaderboard' as any, {
       p_user_id: userId,
     });
     const friends = (friendsRaw ?? []) as Array<any>;
