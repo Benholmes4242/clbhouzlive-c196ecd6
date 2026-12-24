@@ -138,5 +138,5 @@ export function useTourSlotData(visit: TourSlotVisit, selectedTour: string | nul
       if (refreshed) { visit.selected = refreshed; visit.snapshot = query.data; }
     }
   }
-  return { selection: visit.selected, payload: visit.snapshot };
+  return { selection: visit.selected, payload: visit.snapshot, settled: query.isFetched };
 }

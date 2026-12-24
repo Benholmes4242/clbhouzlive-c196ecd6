@@ -73,10 +73,11 @@ import { useBottomNavigation } from '@/contexts/BottomNavigationContext';
 import { useClubhouseLifecycle } from '@/components/clubhouse/hooks/useClubhouseLifecycle';
 import { usePostCourseContext, resolvePostCourseId } from '@/hooks/feed/usePostCourseContext';
 import { usePostScoreIds, usePostRounds } from '@/hooks/feed/usePostRounds';
-import { useRoundChainGate } from '@/hooks/feed/useRoundChainGate';
+import { FIRST_PAINT_CAP_MS, firstPaintSettled, useAccumulatedMap, useFirstPaintGate, usePageRelease } from '@/hooks/feed/firstPaintGate';
+import { useTenPostBlocks } from '@/components/topTen/useTenBlocks';
 import { useRoundHoleShapes } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
-import { usePostGolfContext, usePostGolfHoleMeta } from '@/hooks/feed/usePostGolfContext';
-import { usePostVideoDetails } from '@/hooks/feed/usePostVideoDetails';
+import { usePostGolfContextState, usePostGolfHoleMeta } from '@/hooks/feed/usePostGolfContext';
+import { usePostVideoDetailsState } from '@/hooks/feed/usePostVideoDetails';
 import { singleVideoPostIds } from '@/features/video-details/videoDetailsModel';
 import { useBatchRoundMedals } from '@/features/explore-magazine/useBatchRoundMedals';
 import { useBatchRoundCompetition } from '@/features/explore-magazine/useBatchRoundCompetition';
@@ -248,10 +249,16 @@ const ClubhouseContent = () => {
   const ownTarget = useOwnFeedArrival(isClubhouseRoute);
   const ownFeed = useOwnFeedPosts(user?.id, ownTarget, isClubhouseRoute);
   const [acceptedOwn, setAcceptedOwn] = useState<FeedPost[]>([]);
+  /* Brief 254 §1.4 — own posts are part of the first-paint gate, so they are
+     in the first paint. Once the feed HAS painted a newly accepted own post is
+     never inserted above the first card (it would push every card down); only
+     a receipt arrival may, because it scrolls to the top on purpose. */
+  const feedPaintedRef = useRef(false);
+  const [ownApplied, setOwnApplied] = useState(false);
   useEffect(() => {
-    // Slide in only before the member scrolls past the first card (or on a receipt arrival).
     if (!ownFeed.isFetched) return;
-    if (ownTarget || activeIndex === 0) setAcceptedOwn(ownFeed.posts);
+    if (ownTarget || !feedPaintedRef.current) setAcceptedOwn(ownFeed.posts);
+    setOwnApplied(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ownFeed.posts, ownFeed.isFetched]);
   /* Brief 131 — own cards render exactly as for anyone else: the enrichment
@@ -261,7 +268,10 @@ const ClubhouseContent = () => {
   const enrichPosts = useMemo(() => mergeOwnFeedPosts(acceptedOwn, posts), [acceptedOwn, posts]);
   const tourSlotVisit = useTourSlotVisit();
   const tourSlotComment = useRef<(post: FeedPost, source: import('@/types/commentOpenSource').CommentOpenSource) => void>(() => {});
-  const videoDetailsMap = usePostVideoDetails(useMemo(() => singleVideoPostIds(posts), [posts]));
+  const videoDetailsRead = usePostVideoDetailsState(useMemo(() => singleVideoPostIds(posts), [posts]));
+  /* Brief 254 — page reads are keyed by their id list, so an appended page
+     starts a new read; what earlier reads returned stays (useAccumulatedMap). */
+  const videoDetailsMap = useAccumulatedMap(videoDetailsRead.map, videoDetailsRead.settled, videoDetailsRead.ids, user?.id).map;
   // WF2 — Who to follow rail above posts 3 and 15. The callback must stay
   // identity-stable (CardFeed's itemContent depends on it), so the post count
   // reaches it through a ref and the rail fetches its own data.
@@ -273,12 +283,12 @@ const ClubhouseContent = () => {
     if (displayIndex === 0 && ownPendingRef.current) return <CardSkeleton variant="review" />;
     const postIndex = rankedIndexFor(displayIndex, ownCountRef.current);
     if (postIndex === null) return null;
-    if (tourSlotPlacement(postIndex, postsLenRef.current)) return <TourSlot visit={tourSlotVisit} onComment={(post, source) => tourSlotComment.current(post, source)} />;
+    if (tourSlotPlacement(postIndex, postsLenRef.current)) return <TourSlot settle visit={tourSlotVisit} onComment={(post, source) => tourSlotComment.current(post, source)} />;
     const slot = railSlotForPostIndex(postIndex, postsLenRef.current);
-    if (slot) return <WhoToFollowRail slot={slot} />;
+    if (slot) return <WhoToFollowRail slot={slot} reserve />;
     // Pros to follow above post 9, Creators to follow above post 21.
     const kind = kindRailForPostIndex(postIndex, postsLenRef.current);
-    return kind ? <KindRail kind={kind} /> : null;
+    return kind ? <KindRail kind={kind} reserve /> : null;
   }, []);
   // C1 — batched course data for the whole visible page. ONE rpc call for all
   // posts; never one per card. Passed down into CardFeed -> FeedCard.
@@ -303,9 +313,17 @@ const ClubhouseContent = () => {
   const enrichScoreIds = useMemo(() => Array.from(enrichScoreIdMap.values()), [enrichScoreIdMap]);
   const enrichRoundMap = usePostRounds(enrichScoreIds, FEED_SCOPE);
   const enrichSettled = enrichScoreIdMap.settled && enrichRoundMap.settled && !enrichScoreIdMap.fetching && !enrichRoundMap.fetching;
-  const roundShapeMap = useRoundHoleShapes(enrichScoreIds);
+  const roundShapeRead = useRoundHoleShapes(enrichScoreIds);
   const roundMedals = useBatchRoundMedals(enrichScoreIds);
   const roundCompetition = useBatchRoundCompetition(enrichScoreIds);
+  /* Brief 254 — the plot under a round's score is drawn from its hole shape,
+     so the shapes are part of the round chain's readiness, and what an earlier
+     page's read returned stays on screen while the next page's read runs. */
+  const roundShapesSettled = enrichScoreIds.length === 0 || roundShapeRead !== null;
+  const roundShapeAcc = useAccumulatedMap(roundShapeRead, roundShapesSettled, enrichScoreIds, user?.id);
+  const roundShapeMap = roundShapesSettled || roundShapeAcc.known.size > 0 ? roundShapeAcc.map : null;
+  const roundMedalAcc = useAccumulatedMap(roundMedals.medals, roundMedals.isSuccess, enrichScoreIds, user?.id);
+  const roundCompetitionAcc = useAccumulatedMap(roundCompetition.competition, roundCompetition.isSuccess, enrichScoreIds, user?.id);
   /* PF1B — the page's golf context (hole chip + attached round), ONE batched
      rpc per page, passed down like the round chain above. Round posts are the
      round already: once the score-id map settles their ids never reach the
@@ -315,7 +333,8 @@ const ClubhouseContent = () => {
     () => (enrichScoreIdMap.settled ? enrichIds.filter((id) => !enrichScoreIdMap.has(id)) : []),
     [enrichIds, enrichScoreIdMap],
   );
-  const golfContextMap = usePostGolfContext(golfPostIds);
+  const golfContextRead = usePostGolfContextState(golfPostIds);
+  const golfContextMap = useAccumulatedMap(golfContextRead.map, enrichScoreIdMap.settled && golfContextRead.settled, golfContextRead.ids, user?.id).map;
   const golfCourseIds = useMemo(() => {
     if (!golfContextMap) return [];
     const seen = new Set<string>();
@@ -329,7 +348,25 @@ const ClubhouseContent = () => {
     for (const ctx of golfContextMap.values()) if (ctx.roundScoreId) seen.add(ctx.roundScoreId);
     return [...seen];
   }, [golfContextMap]);
-  const golfShapeMap = useRoundHoleShapes(golfScoreIds);
+  const golfShapeRead = useRoundHoleShapes(golfScoreIds);
+  const golfShapesSettled = golfScoreIds.length === 0 || golfShapeRead !== null;
+  const golfShapeMap = useAccumulatedMap(golfShapeRead, golfShapesSettled, golfScoreIds, user?.id).map;
+  const golfSettled = enrichScoreIdMap.settled && golfContextRead.settled && golfShapesSettled;
+  /* Brief 254 §1.2 — the Top 10 blocks are read HERE and passed down, the way
+     the round chain is, so the first-paint gate can wait for them. */
+  const tenPostIds = useMemo(() => enrichPosts.filter((p) => p.postType === 'top_ten').map((p) => p.id), [enrichPosts]);
+  const tenRead = useTenPostBlocks(tenPostIds);
+  const tenAcc = useAccumulatedMap(tenRead.map, tenRead.settled, tenPostIds, user?.id);
+  const tenPosts = useMemo(() => ({ map: tenAcc.map, settled: tenRead.settled, known: tenAcc.known }), [tenAcc, tenRead.settled]);
+  /* Everything that decides a card's shape, for the first page and for every
+     later one. */
+  const enrichmentSettled = roundChainSettled && !roundChainFetching && enrichSettled && roundShapesSettled
+    && tenRead.settled && golfSettled && videoDetailsRead.settled;
+  const [feedPainted, setFeedPainted] = useState(false);
+  /* §3 — a later page joins the list only once its enrichment has settled. */
+  const releasedCount = usePageRelease(posts.length, enrichmentSettled, feedPainted, FIRST_PAINT_CAP_MS);
+  const shownPosts = useMemo(() => (releasedCount >= posts.length ? posts : posts.slice(0, releasedCount)), [posts, releasedCount]);
+  const pageHeld = releasedCount < posts.length;
   /* PHASE 2 — THE CONSEQUENCE SOURCES, assembled exactly as
      useExploreStreamClient does, ONE read each per page, never per card.
      Standing is the one-argument get_viewer_standing — the same read the
@@ -393,14 +430,14 @@ const ClubhouseContent = () => {
   }
   const feedHasNextPage = activeFeed.hasNextPage ?? false;
   const displayPosts = useMemo(
-    () => filterWeekPickRoundPost(posts, {
+    () => filterWeekPickRoundPost(shownPosts, {
       signedIn: !!user?.id,
       weekPickScoreId,
       hasNextPage: feedHasNextPage,
       postScoreIdMap,
       painted: paintedRoundPosts.current,
     }),
-    [posts, user?.id, weekPickScoreId, feedHasNextPage, postScoreIdMap],
+    [shownPosts, user?.id, weekPickScoreId, feedHasNextPage, postScoreIdMap],
   );
   postsLenRef.current = displayPosts.length;
   /* BRIEF 131 — OWN NEW POSTS. Server-owned eligibility (useOwnFeedPosts). The
@@ -463,8 +500,19 @@ const ClubhouseContent = () => {
   // The skeleton and the round chain agree: the skeleton holds until the
   // chain settles, capped by useRoundChainGate so a slow network never
   // turns a fast feed into a blank screen.
-  const roundsReady = useRoundChainGate(roundChainSettled && consequenceFetched && courseMetaFetched && (!user?.id || weekPickScoreId !== undefined), !isLoading && posts.length > 0);
-  
+  /* Brief 254 §1 — ONE first-paint gate: every read that decides a first-page
+     card's shape, capped at FIRST_PAINT_CAP_MS (see firstPaintGate.ts). */
+  const roundsReady = useFirstPaintGate(firstPaintSettled({
+    roundChain: roundChainSettled && roundShapesSettled,
+    consequence: consequenceFetched,
+    courseMeta: courseMetaFetched,
+    weekPick: !user?.id || weekPickScoreId !== undefined,
+    ownFeed: !user?.id || (ownFeed.isFetched && ownApplied),
+    tenBlocks: tenRead.settled,
+    golfContext: golfSettled,
+    videoDetails: videoDetailsRead.settled,
+  }), !isLoading && posts.length > 0, FIRST_PAINT_CAP_MS);
+
   // Skeleton timing — first-content-ready contract
   const {
     skeletonVisible,
@@ -477,6 +525,8 @@ const ClubhouseContent = () => {
   // first video canplaythrough + min-hold). This is the LCP-equivalent for
   // the feed and drives the `content` settle number in nav summaries.
   usePageReady(skeletonMode === 'hidden');
+  feedPaintedRef.current = skeletonMode === 'hidden';
+  useEffect(() => { setFeedPainted(skeletonMode === 'hidden'); }, [skeletonMode]);
   /* Brief 127 latch: while the pick is still unknown, every round post that
      paints as an ordinary card is remembered, so a late pick cannot remove it. */
   useEffect(() => {
@@ -789,8 +839,11 @@ const ClubhouseContent = () => {
               postRoundsSettled={roundChainSettled && !roundChainFetching && enrichSettled}
               leadCount={acceptedOwn.length}
               roundShapeMap={roundShapeMap}
-              roundMedalMap={roundMedals.isSuccess ? roundMedals.medals : undefined}
-              roundCompetitionMap={roundCompetition.isSuccess ? roundCompetition.competition : undefined}
+              roundMedalMap={roundMedals.isSuccess || roundMedalAcc.known.size > 0 ? roundMedalAcc.map : undefined}
+              roundCompetitionMap={roundCompetition.isSuccess || roundCompetitionAcc.known.size > 0 ? roundCompetitionAcc.map : undefined}
+              tenPosts={tenPosts}
+              stableLayout
+              firstPainted={feedPainted}
               consequenceSources={consequenceSources}
               roundCourseMeta={roundCourseMeta}
               weekPickScoreId={weekPickScoreId}
@@ -805,7 +858,7 @@ const ClubhouseContent = () => {
               onNearEnd={handleNearEnd}
               hasNextPage={hasNextPage}
               fetchNextPage={activeFeed.fetchNextPage}
-              isFetchingNextPage={activeFeed.isFetchingNextPage ?? false}
+              isFetchingNextPage={(activeFeed.isFetchingNextPage ?? false) || pageHeld}
               onLike={(post) => cardEngagement.handleViewerLike(post)}
               onComment={(post, _actor, source) => openComments(post, source)}
               onShare={(post) => cardEngagement.handleViewerShare(post)}

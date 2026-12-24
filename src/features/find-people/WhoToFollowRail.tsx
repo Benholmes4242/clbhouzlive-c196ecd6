@@ -27,6 +27,7 @@
  * shares RailBody/RailCardView and the HIDDEN set; a qualifying kind rail's
  * people leave the general rail so no one appears twice.
  */
+import { SettledSlot, type SettledSlotState } from '@/components/feed/SettledSlot';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { followedThisSession } from '@/lib/followCache';
 import { lastRailLead, mulberry32, orderForVisit, railVisitSeed, writeRailLead } from './railOrder';
@@ -116,7 +117,13 @@ interface RailHeadSpec {
   seeAllPath: string;
 }
 
-export function WhoToFollowRail({ slot }: { slot: 1 | 2 }) {
+/** Brief 254 §2.6 — a read is settled once fetched, or when it will not run. Never isLoading. */
+const readSettled = (q: { isFetched: boolean; fetchStatus: string }) => q.isFetched || q.fetchStatus === 'idle';
+/** The rail's settled height, measured in the browser at 375px and 390px (see the Brief 254 report). */
+export const FOLLOW_RAIL_RESERVE_PX = 0;
+const slotState = (settled: boolean, count: number): SettledSlotState => (!settled ? 'loading' : count === 0 ? 'empty' : 'ready');
+
+export function WhoToFollowRail({ slot, reserve = false }: { slot: 1 | 2; reserve?: boolean }) {
   const [seed] = useState(railVisitSeed);
   const { t } = useTranslation('common');
   const peopleQ = usePeopleSuggestions();
@@ -164,11 +171,13 @@ export function WhoToFollowRail({ slot }: { slot: 1 | 2 }) {
     seeAllAria: t('findPeople.rail.seeAllAria', { defaultValue: 'See all, Explore the community' }),
     seeAllPath: '/find-people',
   }), [slot, t]);
-  return <RailBody all={all} select={select} head={head} />;
+  const body = <RailBody all={all} select={select} head={head} />;
+  if (!reserve) return body;
+  return <SettledSlot state={slotState(readSettled(peopleQ) && readSettled(bizQ) && readSettled(proQ) && readSettled(creatorQ), all.length)} reserve={FOLLOW_RAIL_RESERVE_PX}>{body}</SettledSlot>;
 }
 
 /** Pros to follow / Creators to follow — the same rail frame and card. */
-export function KindRail({ kind }: { kind: FollowKind }) {
+export function KindRail({ kind, reserve = false }: { kind: FollowKind; reserve?: boolean }) {
   const [seed] = useState(railVisitSeed);
   const { t } = useTranslation('common');
   const q = usePeopleToFollowByKind(kind);
@@ -209,7 +218,9 @@ export function KindRail({ kind }: { kind: FollowKind }) {
         seeAllAria: t('findPeople.kind.creator.seeAllAria', { defaultValue: 'See all, Creators to follow' }),
         seeAllPath: '/find-people?kind=creator',
       }, [kind, t]);
-  return <RailBody all={all} select={select} head={head} kind={kind} kindRows={kindRows} />;
+  const body = <RailBody all={all} select={select} head={head} kind={kind} kindRows={kindRows} />;
+  if (!reserve) return body;
+  return <SettledSlot state={slotState(readSettled(q), all.length)} reserve={FOLLOW_RAIL_RESERVE_PX}>{body}</SettledSlot>;
 }
 
 function RailBody({

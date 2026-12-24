@@ -29,10 +29,14 @@ import { AwardCluster } from '@/features/explore-magazine/AwardCluster';
 import type { RoundMedalCounts } from '@/features/explore-magazine/useBatchRoundMedals';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import { RoundTilePlot } from './roundTilePlot';
+import { HoleMarks } from '@/features/tourhub/leaderboard/BoardRound';
+
+/** Eighteen blank holes: the pending body reserves the hole tiles' own height. */
+const PENDING_HOLES = Array.from({ length: 18 }, () => ({ strokes: 4, par: 4 }));
 
 const FIGS: React.CSSProperties = { fontVariantNumeric: 'tabular-nums lining-nums', fontFeatureSettings: '"kern" 1, "liga" 1' };
 
-export function ScorePostBody({ net, gross, coursePar, courseHandicap, grossToPar, shape, received, scoreId, medals, course, surfaceColor = FEED_CARD_SURFACE, showPlot = true, featCell }: {
+export function ScorePostBody({ net, gross, coursePar, courseHandicap, grossToPar, shape, received, scoreId, medals, course, surfaceColor = FEED_CARD_SURFACE, showPlot = true, featCell, pending = false }: {
   net: number | null;
   gross: number | null;
   coursePar: number | null;
@@ -50,6 +54,12 @@ export function ScorePostBody({ net, gross, coursePar, courseHandicap, grossToPa
   showPlot?: boolean;
   /** Featured figure only: replaces AWARDS without changing any score facts. */
   featCell?: { value: string; label: string };
+  /** Brief 254 §2.1 — the round has not arrived. The body keeps the SAME
+   *  boxes the resolved body draws (figure row, course line, and with showPlot
+   *  the plot, hole tiles and OUT/IN line of an eighteen-hole round), empty,
+   *  so the round landing changes no height. Never estimated: the boxes are
+   *  the resolved body's own elements. */
+  pending?: boolean;
 }) {
   const { t } = useTranslation();
   const nettable = courseHandicap != null && (shape ? received != null : true);
@@ -80,6 +90,11 @@ export function ScorePostBody({ net, gross, coursePar, courseHandicap, grossToPa
               {grossToParText ? <span data-round-score-gross-topar="true" style={{ ...NUMF, fontSize: 17, fontWeight: 600, color: toParColor(grossToPar), marginLeft: 6 }}>{grossToParText}</span> : null}
             </span>
             <span style={{ ...cellLabel, marginTop: 6 }}>{t('amateur.stream.stat.gross', 'Gross')}</span>
+          </span>
+        ) : pending ? (
+          <span data-round-score-pending="true" aria-hidden style={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <span style={{ ...FIGS, fontSize: 46, fontWeight: 700, letterSpacing: 0, lineHeight: 1, whiteSpace: 'nowrap' }}>{'\u00A0'}</span>
+            <span style={{ ...cellLabel, marginTop: 6 }}>{'\u00A0'}</span>
           </span>
         ) : <span />}
         <span style={{ display: 'flex', gap: hasAwards || featCell ? 18 : 22, paddingBottom: 16, flex: '0 0 auto' }}>
@@ -117,6 +132,15 @@ export function ScorePostBody({ net, gross, coursePar, courseHandicap, grossToPa
         </span>
       ) : null}
       {showPlot && shape && received ? <RoundTilePlot shape={shape} received={received} scoreId={scoreId} /> : null}
+      {pending && showPlot ? (
+        <div data-feed-round-plot-reserve="true" aria-hidden style={{ position: 'relative', marginTop: 10 }}>
+          <div style={{ height: 80 }} />
+          <div style={{ marginTop: 12, visibility: 'hidden' }}>
+            <HoleMarks holes={PENDING_HOLES} surface={FEED_CARD_SURFACE} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 16px 0', fontSize: 10, fontWeight: 700, letterSpacing: '0.14em' }}><span>{'\u00A0'}</span></div>
+        </div>
+      ) : null}
     </>
   );
 }

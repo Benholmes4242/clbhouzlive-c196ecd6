@@ -948,6 +948,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
           shape={postRound ? (roundShape === undefined ? undefined : roundShape) : undefined}
           feedPlot={homeRoundPlot}
           feedLayout={scoreLed ? 'scoreLed' : undefined}
+          roundPending={scoreLed && !postRound && !!postRoundPending}
           medals={roundMedals}
           isCompetition={roundCompetition === true}
           onTap={() => { if (postRound) onRoundTap?.(post, postRound); }}

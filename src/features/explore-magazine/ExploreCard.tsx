@@ -946,6 +946,7 @@ export function ExploreCard({
   bleed,
   feedPlot,
   feedLayout,
+  roundPending,
   isFollowed,
   onFollow,
   playedWithFaces,
@@ -989,6 +990,8 @@ export function ExploreCard({
    *  FeaturedRoundCard and FeedCard's standard layout render exactly as
    *  today. */
   feedLayout?: 'scoreLed';
+  /** Brief 254 §2.1 — scoreLed only: the round has not arrived; the score body reserves its boxes. */
+  roundPending?: boolean;
   /** FeedCard round posts only (Played with Option C); see RoundAuthorRow. */
   playedWithFaces?: React.ReactNode;
   renderPlayedWithByline?: (date: React.ReactNode) => React.ReactNode;
@@ -1713,6 +1716,7 @@ export function ExploreCard({
           medals={medals}
           course={scoreLedCourse}
           showPlot={feedPlot}
+          pending={roundPending === true}
         />
         {!feedPlot ? <span style={{ position: 'relative', display: 'block', marginInline: bleed != null ? -bleed : undefined }}>{photo}</span> : null}
         {sideCallout ? (

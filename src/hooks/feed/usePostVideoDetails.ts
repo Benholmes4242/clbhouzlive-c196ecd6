@@ -9,7 +9,12 @@ import { useIsGuest } from '@/features/guest/useIsGuest';
 import { normalizeVideoDetails, type PostVideoDetails } from '@/features/video-details/videoDetailsModel';
 export const VIDEO_DETAILS_BATCH = 100;
 export function usePostVideoDetails(postIds: readonly string[]): Map<string, PostVideoDetails> {
-  const { user } = useSupabaseSession();
+  return usePostVideoDetailsState(postIds).map;
+}
+/** Brief 254: the same read with its readiness (isFetched, never isLoading); a
+ * read that will not run (signed out, guest, no ids) is settled. */
+export function usePostVideoDetailsState(postIds: readonly string[]): { map: Map<string, PostVideoDetails>; settled: boolean; ids: string[] } {
+  const { user, loading } = useSupabaseSession();
   const guest = useIsGuest();
   const client = useQueryClient();
   const ids = useMemo(() => [...new Set(postIds.filter(Boolean))].sort(), [postIds]);
@@ -36,5 +41,6 @@ export function usePostVideoDetails(postIds: readonly string[]): Map<string, Pos
       }
       return map;
     } });
-  return allowed && !query.isError ? query.data ?? new Map() : new Map();
+  const map = useMemo(() => (allowed && !query.isError ? query.data ?? new Map<string, PostVideoDetails>() : new Map<string, PostVideoDetails>()), [allowed, query.isError, query.data]);
+  return { map, settled: !loading && (!allowed || ids.length === 0 || query.isFetched), ids };
 }

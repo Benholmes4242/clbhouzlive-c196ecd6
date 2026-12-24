@@ -25,6 +25,8 @@ import { onLentLaneReturned } from '@/video/fullscreenVerticalWarm';
 import type { RoundCourseMeta } from './roundPostItem';
 import type { ConsequenceSources } from '@/features/explore-magazine/consequences';
 import { dropUnresolvedRounds } from './dropUnresolvedRounds';
+import { applyStableDrops, isOutsideViewport, newStableDropState, releaseHeld } from './stableDrops';
+import type { TenPostBlock } from '@/components/topTen/topTenModel';
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Virtuoso, type VirtuosoHandle, type StateSnapshot } from 'react-virtuoso';
 import type { CommentOpenSource } from '@/types/commentOpenSource';
@@ -262,6 +264,15 @@ export interface CardFeedProps {
    *  the rail fetches its own data. When the divider shares the index the
    *  rail goes first. */
   renderBeforePost?: (postIndex: number) => React.ReactNode;
+  /** Brief 254 §1.2 — the Top 10 blocks read by the page (Clubhouse) so its
+   *  first-paint gate can wait for them. `known` is every post id a settled
+   *  read has covered. Absent: CardFeed reads them itself, exactly as before. */
+  tenPosts?: { map: Map<string, TenPostBlock>; settled: boolean; known?: ReadonlySet<string> };
+  /** Brief 254 §2.2 — Clubhouse only. A card the rules remove after first
+   *  paint stays while any part of it is in view (see stableDrops.ts). */
+  stableLayout?: boolean;
+  /** True once the page's skeleton has hidden. Only read with stableLayout. */
+  firstPainted?: boolean;
 }
 
 export interface CardFeedHandle {
@@ -322,16 +333,44 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
   leadCount = 0,
   homeRoundPlot = false,
   renderBeforePost,
+  tenPosts: tenPostsProp,
+  stableLayout = false,
+  firstPainted = false,
 }, ref) {
-  const tenPosts = useTenPostBlocks(incomingPosts.filter(p => p.postType === 'top_ten').map(p => p.id));
+  // Read here only when the page does not pass the blocks (an empty id list disables the read).
+  const ownTenPosts = useTenPostBlocks(tenPostsProp ? [] : incomingPosts.filter(p => p.postType === 'top_ten').map(p => p.id));
+  const tenPosts = tenPostsProp ?? ownTenPosts;
+  const tenKnown = tenPostsProp?.known;
+  /** A Top 10 post whose block is still on its way (shell), per post once the page tracks `known`. */
+  const tenPending = useCallback(
+    (post: FeedPost) => post.postType === 'top_ten' && !tenPosts.map.has(post.id) && !(tenPosts.settled || tenKnown?.has(post.id)),
+    [tenPosts.map, tenPosts.settled, tenKnown],
+  );
 
   /* A round post renders the round card or nothing — see dropUnresolvedRounds.
      Dropped before any index is assigned; feedItems' postIndex is remapped so
      neighbours of a dropped card read contiguous indices (borderTop intact). */
-  const posts = useMemo(
-    () => omitUnreadableTens(dropUnresolvedRounds(incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled), tenPosts.map, tenPosts.settled),
-    [incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled, tenPosts.map, tenPosts.settled],
+  const rulePosts = useMemo(
+    () => {
+      const kept = omitUnreadableTens(dropUnresolvedRounds(incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled), tenPosts.map, tenPosts.settled);
+      // A block an EARLIER settled read could not return stays unreadable while a later page's read runs.
+      return tenKnown && !tenPosts.settled ? kept.filter(p => p.postType !== 'top_ten' || tenPosts.map.has(p.id) || !tenKnown.has(p.id)) : kept;
+    },
+    [incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled, tenPosts.map, tenPosts.settled, tenKnown],
   );
+  /* Brief 254 §2.2 — after first paint a removal waits until the card is fully
+     outside the viewport; once applied it is final for this list. */
+  const stableDrops = useRef(newStableDropState());
+  const [dropTick, setDropTick] = useState(0);
+  const posts = useMemo(() => {
+    if (!stableLayout) return rulePosts;
+    const keep = new Set(rulePosts.map(p => p.id));
+    const wantGone = new Set<string>();
+    for (const p of incomingPosts) if (!keep.has(p.id)) wantGone.add(p.id);
+    return applyStableDrops(incomingPosts, wantGone, firstPainted, stableDrops.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dropTick re-runs after a held card is released
+  }, [stableLayout, rulePosts, incomingPosts, firstPainted, dropTick]);
+  const heldDrops = stableLayout ? stableDrops.current.held : null;
   const feedItems = useMemo<ClubhouseFeedItem[] | undefined>(() => {
     if (!incomingFeedItems || posts === incomingPosts) return incomingFeedItems;
     const indexOf = new Map(posts.map((p, i) => [p.id, i]));
@@ -352,6 +391,54 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
 
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
   const scrollerElRef = useRef<HTMLElement | null>(null);
+
+  /* Brief 254 §2.2 — release a held card once no part of it is in view, and
+     keep what the member is looking at where it is: the first card inside the
+     viewport is the anchor, and any distance it moved because a card ABOVE it
+     went is given back to the scroller over the next frames (Virtuoso
+     re-measures after the list changes). */
+  const dropAnchor = useRef<{ id: string; top: number } | null>(null);
+  const heldCount = heldDrops?.size ?? 0;
+  useEffect(() => {
+    const scroller = scrollerElRef.current;
+    if (!stableLayout || !scroller || heldCount === 0) return;
+    const check = () => {
+      const box = scroller.getBoundingClientRect();
+      const find = (id: string) => scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(id)}"]`);
+      const released = releaseHeld(stableDrops.current, (id) => {
+        const el = find(id);
+        return !!el && !isOutsideViewport(el.getBoundingClientRect(), box);
+      });
+      if (!released.length) return;
+      dropAnchor.current = null;
+      for (const el of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
+        const rect = el.getBoundingClientRect();
+        if (!isOutsideViewport(rect, box)) { dropAnchor.current = { id: el.dataset.postId as string, top: rect.top }; break; }
+      }
+      setDropTick((v) => v + 1);
+    };
+    check();
+    scroller.addEventListener('scroll', check, { passive: true });
+    return () => scroller.removeEventListener('scroll', check);
+  }, [stableLayout, heldCount, dropTick]);
+  useLayoutEffect(() => {
+    const anchor = dropAnchor.current;
+    const scroller = scrollerElRef.current;
+    if (!anchor || !scroller) return;
+    dropAnchor.current = null;
+    let frames = 0;
+    let raf = 0;
+    const settle = () => {
+      const el = scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(anchor.id)}"]`);
+      if (el) {
+        const delta = el.getBoundingClientRect().top - anchor.top;
+        if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
+      }
+      if (++frames < 4) raf = requestAnimationFrame(settle);
+    };
+    settle();
+    return () => cancelAnimationFrame(raf);
+  }, [dropTick]);
 
   // ONE comments_v2 read per loaded page for the inline comment preview.
   // BRIEF 20 A3: review-targeted cards preview the REVIEW's thread, never 'post'.
@@ -1013,7 +1100,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
               <FeedCard
                 layout="mediaFirst"
                 tenPostBlock={tenPosts.map.get(post.id)}
-                tenPostPending={!tenPosts.settled && post.postType === 'top_ten'}
+                tenPostPending={tenPending(post) || (post.postType === 'top_ten' && !!heldDrops?.has(post.id) && !tenPosts.map.has(post.id))}
                 post={post}
                 liked={!!likeState?.liked}
                 likeCount={likeState?.count ?? post.likeCount ?? 0}
@@ -1044,6 +1131,8 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
                   return sid ? postRoundMap?.get(sid) ?? null : null;
                 })()}
                 postRoundPending={(() => {
+                  // A held card (stableDrops) keeps the pending round card's shape until it leaves the viewport.
+                  if (heldDrops?.has(post.id) && post.postType !== 'top_ten') return true;
                   if (postRoundsSettled) return false;
                   const sid = postScoreIdMap?.get(post.id) ?? null;
                   return !!sid && !postRoundMap?.get(sid);
@@ -1112,6 +1201,9 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       getLikeState,
       tenPosts.map,
       tenPosts.settled,
+      tenPending,
+      heldDrops,
+      heldCount,
       handleOpenMedia,
       onComment,
       onCourse,

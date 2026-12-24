@@ -71,8 +71,18 @@ export function usePostGolfContext(
   postIds: readonly string[],
   exclude?: ReadonlySet<string>,
 ): Map<string, PostGolfContext> | null {
+  return usePostGolfContextState(postIds, exclude).map;
+}
+
+/** Brief 254: the same read with its readiness. `settled` is isFetched, never
+ *  isLoading; a read that will not run (signed out, guest, no ids) is settled.
+ *  `ids` is the exact id list the read covers. */
+export function usePostGolfContextState(
+  postIds: readonly string[],
+  exclude?: ReadonlySet<string>,
+): { map: Map<string, PostGolfContext> | null; settled: boolean; ids: string[] } {
   const isGuest = useIsGuest();
-  const { user } = useSupabaseSession();
+  const { user, loading } = useSupabaseSession();
 
   const ids = useMemo(() => {
     const seen = new Set<string>();
@@ -80,7 +90,7 @@ export function usePostGolfContext(
     return [...seen].sort();
   }, [postIds, exclude]);
 
-  const { data } = useQuery<Map<string, PostGolfContext>>({
+  const { data, isFetched } = useQuery<Map<string, PostGolfContext>>({
     queryKey: ['post-golf-context', ids.join(',')],
     enabled: !!user && !isGuest && ids.length > 0,
     staleTime: 5 * 60_000,
@@ -103,7 +113,8 @@ export function usePostGolfContext(
     },
   });
 
-  return data ?? null;
+  const willRun = !!user && !isGuest && ids.length > 0;
+  return { map: data ?? null, settled: !loading && (!willRun || isFetched), ids };
 }
 
 /** Par/yards for the chip, from the SAME course hole source stage 1 used

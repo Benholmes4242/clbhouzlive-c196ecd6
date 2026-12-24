@@ -1,6 +1,7 @@
 /** One slab, three states. The visit is owned by Clubhouse so virtualization
  * cannot rotate its tournament or repeat shown analytics. Post controls and
  * counters use the existing post path; failed upsert hides only those doors. */
+import { SettledSlot } from '@/components/feed/SettledSlot';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -112,10 +113,10 @@ export function useTournamentSlotPost(id: string | null, name: string | null) {
     } });
 }
 
-export function TourSlot({ visit, onComment }: { visit: TourSlotVisit; onComment: (post: FeedPost, source: CommentOpenSource) => void }) {
+export function TourSlot({ visit, onComment, settle = false }: { visit: TourSlotVisit; onComment: (post: FeedPost, source: CommentOpenSource) => void; /** Brief 254 §2.6 — Clubhouse: arrive only while fully outside the viewport. */ settle?: boolean }) {
   const navigate = useNavigate();
   const { selectedTourSlug, selectTour } = useTourSelection();
-  const { selection, payload } = useTourSlotData(visit, selectedTourSlug);
+  const { selection, payload, settled: slotDataSettled } = useTourSlotData(visit, selectedTourSlug);
   const event = selection?.tournament;
   const { user } = useSupabaseSession();
   const { activeActor, availableActors, setActiveActor } = useActiveActor();
@@ -172,5 +173,9 @@ export function TourSlot({ visit, onComment }: { visit: TourSlotVisit; onComment
       onOpen: () => { selectTour(selection.tour, { tournamentId: event.id }); writeStoredTour(selection.tour); analyticsEvents.track('tour_slot_tapped', { state: selection.state, tour: selection.tour, tournament_id: event.id }); navigate('/tourhub'); },
     };
   }
-  return lastView.current ? <div ref={node => { root.current = node; visit.el = node; }}><TourSlotView {...lastView.current} /></div> : null;
+  const view = lastView.current ? <div ref={node => { root.current = node; visit.el = node; }}><TourSlotView {...lastView.current} /></div> : null;
+  if (!settle) return view;
+  /* The slot's height depends on the tournament's state, which only its data
+     tells, so no height is reserved: SettledSlot mounts it outside the viewport. */
+  return <SettledSlot state={view ? 'ready' : slotDataSettled && !event ? 'empty' : 'loading'}>{view}</SettledSlot>;
 }
