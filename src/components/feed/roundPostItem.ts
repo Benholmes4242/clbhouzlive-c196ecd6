@@ -114,3 +114,21 @@ export function roundPostItem(
     seen: false,
   };
 }
+
+/** Brief 254 §2.1 — the space a round card holds for the plot that is on its
+ *  way. No round yet: an eighteen-hole plot (what a round card settles into
+ *  when the round has hole scores and a course handicap). Round here, hole
+ *  shape still unresolved (`shape === undefined`): held only when the round
+ *  itself says a plot will come, at its own length. Otherwise nothing. */
+export function roundPlotReserve(
+  round: PostRound | null,
+  pending: boolean,
+  shape: unknown,
+): { holes: number; feat: boolean } | null {
+  if (!round) return pending ? { holes: 18, feat: false } : null;
+  if (shape !== undefined) return null;
+  const played = (round.holeShape ?? []).filter((h) => h.par != null && h.gross != null).length;
+  if (played < 2 || round.courseHandicap == null) return null;
+  const feat = (round.holesInOne ?? 0) > 0 || (round.albatrosses ?? 0) > 0 || (round.eagles ?? 0) > 0;
+  return { holes: played >= 18 ? 18 : played, feat };
+}

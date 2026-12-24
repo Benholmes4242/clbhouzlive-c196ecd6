@@ -11,6 +11,26 @@
  * A removal, once applied, is final for this list: a later page putting the
  * round chain back in flight must not bring the card back for a moment.
  */
+import type { FeedPost } from '@/components/media-system/types/media';
+import type { PostGolfContext } from '@/hooks/feed/usePostGolfContext';
+import { isDetailedVideo, type PostVideoDetails } from '@/features/video-details/videoDetailsModel';
+
+/** What the page-level reads say about one card (Brief 254 §2.4/§2.5). */
+export interface CardEnrichment { golf: PostGolfContext | null; video: PostVideoDetails | null }
+
+/** The parts of a card's enrichment that change its HEIGHT: the attached round
+ *  row and the detailed-video layout. Anything else may update freely. */
+export function cardShapeKey(post: Pick<FeedPost, 'caption' | 'mediaItems'> & Partial<Pick<FeedPost, 'actorType'>>, e: CardEnrichment): string {
+  return `${e.golf?.roundScoreId ? 'round' : '-'}|${isDetailedVideo(post, e.video, e.golf) ? 'detailed' : '-'}`;
+}
+
+/** A painted card may change shape only out of sight: fully outside the
+ *  viewport, or with everything under its media below the fold. */
+export function mayReshape(card: { top: number; bottom: number }, mediaBottom: number | null, viewport: { top: number; bottom: number }): boolean {
+  if (isOutsideViewport(card, viewport)) return true;
+  return mediaBottom != null && mediaBottom >= viewport.bottom;
+}
+
 export interface StableDropState {
   /** Removed for good. */
   gone: Set<string>;

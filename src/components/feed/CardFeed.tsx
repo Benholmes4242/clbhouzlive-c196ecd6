@@ -25,7 +25,7 @@ import { onLentLaneReturned } from '@/video/fullscreenVerticalWarm';
 import type { RoundCourseMeta } from './roundPostItem';
 import type { ConsequenceSources } from '@/features/explore-magazine/consequences';
 import { dropUnresolvedRounds } from './dropUnresolvedRounds';
-import { applyStableDrops, isOutsideViewport, newStableDropState, releaseHeld } from './stableDrops';
+import { applyStableDrops, cardShapeKey, isOutsideViewport, mayReshape, newStableDropState, releaseHeld, type CardEnrichment } from './stableDrops';
 import type { TenPostBlock } from '@/components/topTen/topTenModel';
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Virtuoso, type VirtuosoHandle, type StateSnapshot } from 'react-virtuoso';
@@ -421,6 +421,62 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
     scroller.addEventListener('scroll', check, { passive: true });
     return () => scroller.removeEventListener('scroll', check);
   }, [stableLayout, heldCount, dropTick]);
+  /* Brief 254 §2.4/§2.5 — the feed payload cannot say that a photo or video
+     post carries an attached round, or that a video is detailed: only the golf
+     context and video details reads can. When one of them lands AFTER a card
+     has painted and would change that card's shape (the round row or the video
+     teaser appears), the card keeps the shape it painted with until the change
+     is out of sight: the card is fully outside the viewport, or everything
+     under its media is below the fold. */
+  const latched = useRef(new Map<string, CardEnrichment>());
+  const [latchTick, setLatchTick] = useState(0);
+  const wantEnrichment = useCallback(
+    (id: string): CardEnrichment => ({ golf: golfContextMap?.get(id) ?? null, video: videoDetailsMap?.get(id) ?? null }),
+    [golfContextMap, videoDetailsMap],
+  );
+  const enrichmentFor = useCallback((post: FeedPost): CardEnrichment => {
+    const want = wantEnrichment(post.id);
+    if (!stableLayout) return want;
+    const cur = latched.current.get(post.id);
+    if (!firstPainted || !cur || cardShapeKey(post, cur) === cardShapeKey(post, want)) {
+      latched.current.set(post.id, want);
+      return want;
+    }
+    return cur;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- latchTick re-reads the latch after a deferred reshape
+  }, [wantEnrichment, stableLayout, firstPainted, latchTick]);
+  useEffect(() => {
+    const scroller = scrollerElRef.current;
+    if (!stableLayout || !firstPainted || !scroller) return;
+    const byId = new Map(posts.map((p) => [p.id, p]));
+    const waiting = () => [...latched.current].filter(([id, cur]) => {
+      const post = byId.get(id);
+      return !!post && cardShapeKey(post, cur) !== cardShapeKey(post, wantEnrichment(id));
+    });
+    if (waiting().length === 0) return;
+    const check = () => {
+      const box = scroller.getBoundingClientRect();
+      let applied = false;
+      for (const [id] of waiting()) {
+        const el = scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(id)}"]`);
+        const media = el?.querySelector<HTMLElement>('[data-feed-section="media"]') ?? null;
+        if (el && !mayReshape(el.getBoundingClientRect(), media?.getBoundingClientRect().bottom ?? null, box)) continue;
+        if (!applied) {
+          dropAnchor.current = null;
+          for (const card of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
+            const rect = card.getBoundingClientRect();
+            if (!isOutsideViewport(rect, box)) { dropAnchor.current = { id: card.dataset.postId as string, top: rect.top }; break; }
+          }
+        }
+        latched.current.set(id, wantEnrichment(id));
+        applied = true;
+      }
+      if (applied) { setLatchTick((v) => v + 1); setDropTick((v) => v + 1); }
+    };
+    check();
+    scroller.addEventListener('scroll', check, { passive: true });
+    return () => scroller.removeEventListener('scroll', check);
+  }, [stableLayout, firstPainted, posts, wantEnrichment, latchTick]);
   useLayoutEffect(() => {
     const anchor = dropAnchor.current;
     const scroller = scrollerElRef.current;
@@ -1138,15 +1194,15 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
                   return !!sid && !postRoundMap?.get(sid);
                 })()}
                 onRoundTap={onRoundTap}
-                golfContext={golfContextMap?.get(post.id) ?? null}
-                golfHoles={golfHoleMap?.get(golfContextMap?.get(post.id)?.courseId ?? '')}
-                videoDetails={videoDetailsMap?.get(post.id) ?? null}
+                golfContext={enrichmentFor(post).golf}
+                golfHoles={golfHoleMap?.get(enrichmentFor(post).golf?.courseId ?? '')}
+                videoDetails={enrichmentFor(post).video}
                 golfHole={(() => {
-                  const ctx = golfContextMap?.get(post.id);
+                  const ctx = enrichmentFor(post).golf;
                   return ctx ? golfHoleFor(ctx, golfHoleMap) : null;
                 })()}
                 golfRoundShape={(() => {
-                  const sid = golfContextMap?.get(post.id)?.roundScoreId;
+                  const sid = enrichmentFor(post).golf?.roundScoreId;
                   return sid ? golfShapeMap?.get(sid) ?? null : null;
                 })()}
                 onGolfRoundTap={onGolfRoundTap}
@@ -1204,6 +1260,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       tenPending,
       heldDrops,
       heldCount,
+      enrichmentFor,
       handleOpenMedia,
       onComment,
       onCourse,

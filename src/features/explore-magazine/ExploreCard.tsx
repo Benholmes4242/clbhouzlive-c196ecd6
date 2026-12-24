@@ -947,6 +947,7 @@ export function ExploreCard({
   feedPlot,
   feedLayout,
   roundPending,
+  plotReserve,
   isFollowed,
   onFollow,
   playedWithFaces,
@@ -992,6 +993,8 @@ export function ExploreCard({
   feedLayout?: 'scoreLed';
   /** Brief 254 §2.1 — scoreLed only: the round has not arrived; the score body reserves its boxes. */
   roundPending?: boolean;
+  /** Brief 254 §2.1 — scoreLed only: holds the plot's space while it is on its way (ScorePostBody). */
+  plotReserve?: { holes: number; feat: boolean } | null;
   /** FeedCard round posts only (Played with Option C); see RoundAuthorRow. */
   playedWithFaces?: React.ReactNode;
   renderPlayedWithByline?: (date: React.ReactNode) => React.ReactNode;
@@ -1717,6 +1720,7 @@ export function ExploreCard({
           course={scoreLedCourse}
           showPlot={feedPlot}
           pending={roundPending === true}
+          plotReserve={plotReserve ?? null}
         />
         {!feedPlot ? <span style={{ position: 'relative', display: 'block', marginInline: bleed != null ? -bleed : undefined }}>{photo}</span> : null}
         {sideCallout ? (

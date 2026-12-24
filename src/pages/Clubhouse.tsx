@@ -506,7 +506,7 @@ const ClubhouseContent = () => {
     roundChain: roundChainSettled && roundShapesSettled,
     consequence: consequenceFetched,
     courseMeta: courseMetaFetched,
-    weekPick: !user?.id || weekPickScoreId !== undefined,
+    weekPick: (!user?.id || weekPickScoreId !== undefined),
     ownFeed: !user?.id || (ownFeed.isFetched && ownApplied),
     tenBlocks: tenRead.settled,
     golfContext: golfSettled,

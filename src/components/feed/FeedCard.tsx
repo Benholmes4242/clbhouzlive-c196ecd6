@@ -72,7 +72,7 @@ import { clampFeedMediaRatio, mediaMaxHeight } from './feedMediaSizing';
 import { ExploreCard } from '@/features/explore-magazine/ExploreCard';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import type { RoundMedalCounts } from '@/features/explore-magazine/useBatchRoundMedals';
-import { roundPostItem } from './roundPostItem';
+import { roundPostItem, roundPlotReserve } from './roundPostItem';
 import { featuredRoundFrom, decideFeatured, type FeaturedTrigger } from './featuredRoundTrigger';
 import { FeaturedRoundCard } from '@/features/explore-magazine/FeaturedRoundCard';
 import type { RoundCourseMeta } from './roundPostItem';
@@ -949,6 +949,7 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
           feedPlot={homeRoundPlot}
           feedLayout={scoreLed ? 'scoreLed' : undefined}
           roundPending={scoreLed && !postRound && !!postRoundPending}
+          plotReserve={scoreLed && homeRoundPlot ? roundPlotReserve(postRound ?? null, !!postRoundPending, roundShape) : null}
           medals={roundMedals}
           isCompetition={roundCompetition === true}
           onTap={() => { if (postRound) onRoundTap?.(post, postRound); }}
