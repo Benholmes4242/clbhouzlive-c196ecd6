@@ -89,7 +89,12 @@
 - [x] Messaging block sheet stays open when the block write fails
 - [x] Removed deployed approve-join; HTTP probe returns 404 NOT_FOUND
 - [x] Current block/error, read-cache and passport omission tests: focused 61/61; independent review clean
-- [ ] Full suite running in four saved parts; expected +8 tests/+1 file, actual totals pending
-- [ ] Rewrite five legacy messaging functions: held for live definitions, column/constraint evidence and policy dependencies
-- [ ] Member leaderboard/nearby rewrites and dedicated service-role snapshot RPC: held for live definitions; no SQL run
-- [ ] Date rename/removal from live migration history; report wider nine-object sweep without fixes
+- [x] Full suite completed in four sequentially saved parts: 16,829 tests / 1,246 files / 0 failed; +8/+1 in securityMessaging24Dec.test.tsx
+- [ ] One-to-one block archive repair and legacy function drops: typing_indicators policy dependency holds statement 4; awaiting its exact definition
+- [ ] Member leaderboard output and dedicated service-role snapshot path: get_friend_rounds_since_last_visit dependency holds statement 6; awaiting its definition and snapshot-function confirmation
+- [x] Nearby drop decision and rename-dating closure recorded; no nearby rewrite or further dating investigation
+- [x] Job 83 open-to-play cron unscheduled and verified gone by Ben
+- [x] Course-history read list and typing broadcast audit reported in report-4.md; four caller-filtered views need no change on Ben's evidence
+- [ ] user_course_activity privacy filter: awaiting live helper, source policies/grants and view/function dependencies; no change yet
+- [ ] Remaining missing-object and fourteen-view report-only coverage: live definitions still needed; onboarding-nudge-sequence hardcoded secret remains outstanding
+- [ ] Dead open-to-play endpoint and matrix-test cleanup: awaiting explicit approval
