@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { callConnectWhs, cancelConnectAttempt, fetchWhsConnection, type ConnectConsent } from '@/lib/whs/api';
+import { connectFailReason } from '@/lib/whs/connectFailReason';
 import type { ConnectWhsSuccess } from '@/lib/whs/types';
 import { useSelectedCountry } from '@/lib/whs/useSelectedCountry';
 import { getCountryById, type WhsCountry } from '@/lib/whs/whsCountries';
@@ -311,6 +312,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
           // refresh the live row, and complete instead of showing an error.
           analyticsEvents.track('whs_connect_failed', {
             category: categorizeWhsError(code, null),
+            reason: connectFailReason(code, null),
             country: country?.id ?? null,
           });
           if (user?.id) {
@@ -326,6 +328,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
           toast.error(ERROR_MESSAGES[code]);
           analyticsEvents.track('whs_connect_failed', {
             category: categorizeWhsError(code, null),
+            reason: connectFailReason(code, null),
             country: country?.id ?? null,
           });
           return;
@@ -336,6 +339,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
         // Categorised, never the raw message (S3.2).
         analyticsEvents.track('whs_connect_failed', {
           category: categorizeWhsError(code, null),
+          reason: connectFailReason(code, null, linked),
           country: country?.id ?? null,
         });
         return;
@@ -374,6 +378,7 @@ export const WhsConnectScreen: React.FC<Props> = ({
       // Name/shape only — the message string never leaves this function (S3.2).
       analyticsEvents.track('whs_connect_failed', {
         category: categorizeWhsError(null, err),
+        reason: connectFailReason(null, err, linked),
         country: country?.id ?? null,
       });
     } finally {

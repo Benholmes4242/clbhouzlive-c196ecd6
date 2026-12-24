@@ -14,6 +14,9 @@
 //  - every call with a right secret is written to whs_operator_sync_log before
 //    anything else happens, and no record means no sync;
 //  - a parked, deleted or missing connection says so and fetches nothing.
+//  - what the operator sent is never stored as it came: any long unbroken run of
+//    letters, digits, + / _ or = (a key, a token, a hash) is replaced before the
+//    record is written. A length cap alone would let a 64-character secret through.
 // This file has no Deno or URL import so the tests can run it as it is.
 
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -63,6 +66,14 @@ const MESSAGE: Record<string, string> = {
   decrypt_failed: "The member's stored password could not be read. Nothing was fetched.",
   sync_failed: "The sync started but did not finish. The connection was not marked ok.",
 };
+
+/** A run this long with no break is a key or token, not a mistyped member id
+ *  (the longest unbroken run in a member id is 12). */
+const LONG_RUN = /[A-Za-z0-9+/_=]{20,}/g;
+export const REDACTED = "[redacted]";
+export function redactLongRuns(text: string): string {
+  return text.replace(LONG_RUN, REDACTED);
+}
 
 function say(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body, null, 2) + "\n", {
@@ -136,7 +147,7 @@ export async function operatorSync(
 
   if (!requested) {
     const sent = raw === undefined ? "(none)" : (typeof raw === "string" ? raw : JSON.stringify(raw)) ?? "(unreadable)";
-    return stop("invalid_user_id", 400, { detail: String(sent).slice(0, 200) });
+    return stop("invalid_user_id", 400, { detail: redactLongRuns(String(sent)).slice(0, 200) });
   }
 
   const { data: conn, error: connErr } = await admin
