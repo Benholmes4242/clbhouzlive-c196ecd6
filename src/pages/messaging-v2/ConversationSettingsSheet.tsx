@@ -475,7 +475,8 @@ const ConversationSettingsSheet: React.FC<Props> = ({ open, conversationId, onCl
     if (dmOther?.actor_type !== 'personal') return;
     try {
       setBusy(true);
-      await blockUser(dmOther.actor_id);
+      const blocked = await blockUser(dmOther.actor_id);
+      if (!blocked) return;
       onClose();
       navigate('/messages');
     } finally {

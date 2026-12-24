@@ -230,7 +230,6 @@ export interface WhsFriendCourseBest {
 // ─── Phase 2: Recently played enriched with course image ────────────────
 export interface WhsFriendActivityWithImage {
   friend_row_id: string;
-  friend_passport_id: number;
   friend_name: string;
   friend_thumbnail_url: string | null;
   /** Clbhouz profile photo (NULL for non-clbhouz friends). Fallback after WHS thumb. */
@@ -367,7 +366,6 @@ export interface FriendFeaturedRoundHydrated extends FriendFeaturedRound {
   friend_user_id: string | null;
   friend_connection_id: string | null;
   is_clbhouz_user: boolean;
-  friend_passport_id: number | null;
   friend_home_club: string | null;
   play_date: string;
   course_id: string | null;
@@ -433,8 +431,6 @@ export interface FriendLeaderboardEntry {
   is_self: boolean;
   friend_user_id: string | null;
   friend_connection_id: string | null;
-  /** Passport ID. Now ALWAYS populated, including for the self row. */
-  friend_passport_id: number | null;
   /** Friend match row ID. Used as the rival identifier for non-Clbhouz friends. NULL for self row. */
   friend_row_id: string | null;
   friend_name: string;

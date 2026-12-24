@@ -513,7 +513,7 @@ export async function fetchFriendsActivity(
 ): Promise<WhsFriendActivityWithImage[]> {
   const { data: rows, error } = await supabase
     .from('whs_friend_matches' as any)
-    .select('*')
+    .select('friend_row_id, friend_name, friend_user_id, friend_connection_id, is_clbhouz_user, friend_handicap_index, last_round_played_at, last_round_course_name, last_round_adjusted_gross')
     .eq('owner_user_id', ownerUserId)
     .not('last_round_played_at', 'is', null)
     .order('last_round_played_at', { ascending: false });
@@ -609,7 +609,6 @@ export async function fetchFriendsActivity(
     const courseNameKey = (s.course?.name ?? '').toLowerCase();
     items.push({
       friend_row_id: f.friend_row_id,
-      friend_passport_id: f.friend_passport_id,
       friend_name: f.friend_name,
       friend_thumbnail_url: null,
       friend_profile_photo_url: f.friend_user_id ? photoByUserId[f.friend_user_id] ?? null : null,
@@ -649,7 +648,6 @@ export async function fetchFriendsActivity(
     const courseNameKey = (f.last_round_course_name ?? '').toLowerCase();
     items.push({
       friend_row_id: f.friend_row_id,
-      friend_passport_id: f.friend_passport_id,
       friend_name: f.friend_name,
       friend_thumbnail_url: null,
       friend_profile_photo_url: f.friend_user_id ? photoByUserId[f.friend_user_id] ?? null : null,
@@ -943,7 +941,7 @@ export async function fetchFriendFeaturedRound(
   const { data: friendMatch } = await supabase
     .from('whs_friend_matches' as any)
     .select(
-      'friend_name, friend_handicap_index, friend_user_id, friend_connection_id, is_clbhouz_user, friend_passport_id, friend_home_club',
+      'friend_name, friend_handicap_index, friend_user_id, friend_connection_id, is_clbhouz_user, friend_home_club',
     )
     .eq('owner_user_id', userId)
     .eq('friend_connection_id', (score as any).connection_id)
@@ -970,10 +968,6 @@ export async function fetchFriendFeaturedRound(
     friend_user_id: (friendMatch as any).friend_user_id,
     friend_connection_id: (friendMatch as any).friend_connection_id,
     is_clbhouz_user: !!(friendMatch as any).is_clbhouz_user,
-    friend_passport_id:
-      (friendMatch as any).friend_passport_id != null
-        ? Number((friendMatch as any).friend_passport_id)
-        : null,
     friend_home_club: (friendMatch as any).friend_home_club ?? null,
     play_date: (score as any).play_date,
     course_id: (score as any).course_id,
@@ -1074,7 +1068,6 @@ export async function fetchFriendLeaderboard(
     is_self: !!row.is_self,
     friend_user_id: row.friend_user_id ?? null,
     friend_connection_id: row.friend_connection_id ?? null,
-    friend_passport_id: row.friend_passport_id != null ? Number(row.friend_passport_id) : null,
     friend_row_id: row.friend_row_id ?? null,
     friend_name: row.friend_name ?? 'Unknown',
     friend_thumbnail_url: null,

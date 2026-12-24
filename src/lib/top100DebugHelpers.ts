@@ -1,5 +1,16 @@
 import type { Top100ProgressResponse } from '@/hooks/useTop100ProgressForUser';
-import type { Top100FriendsSnapshotResponse, Top100FriendSnapshot } from '@/hooks/useTop100FriendsSnapshot';
+// Debug-only shapes survive the unused live friends hook's removal.
+type Top100FriendSnapshot = {
+  friend_id: string;
+  display_name: string;
+  profile_photo_url: string | null;
+  home_club: string | null;
+  total_top100_played: number;
+};
+type Top100FriendsSnapshotResponse = {
+  me: Top100FriendSnapshot | null;
+  friends: Top100FriendSnapshot[];
+};
 import { getTop100Club } from './top100Club';
 
 type MyJourneyPreset = 'real' | 'none' | '5' | '20' | '50' | '100' | '200';
