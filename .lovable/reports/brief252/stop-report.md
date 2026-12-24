@@ -1,14 +1,15 @@
-# Brief 252 — stop report (suite in progress)
+# Brief 252 — stop report
 
 ## Checks
 
-Baseline: Brief 251, 16,737 tests / 1,241 files / 0 failed. New brief252.test.tsx: 29 passed; full-suite total not yet confirmed.
+Baseline: Brief 251, 16,737 tests / 1,241 files / 0 failed. New brief252.test.tsx: 29 passed. Full suite: 16,753 tests / 1,242 files / 61 failed / 16,692 passed. Each part was committed before the next started. Count delta: +29 new tests, minus 13 from the authorised replacement of brief247 §2 (14 cases replaced by one): net +16; no other file count changed.
 
 | Part | Total | Passed | Failed | Files |
 |---|---:|---:|---:|---:|
 | shard-1 | 4051 | 4035 | 16 | 311 |
 | shard-2 | 4108 | 4100 | 8 | 311 |
 | shard-3 | 4293 | 4291 | 2 | 311 |
+| shard-4 | 4301 | 4266 | 35 | 309 |
 
 Typecheck: blocked by 14 protected Top 10% test values in brief241, brief247, brief250 and honoursPhase3. Exact tool output: typecheck-stop.txt. No application type error appears in that output. Lint and production build: not yet checked for this brief. Browser verification: not yet performed.
 
@@ -21,17 +22,17 @@ No requested files were deleted. CourseStatusMark.tsx remains because brief247.t
 Exact search: `rg -n "top10|Top 10%|10%" src/features/status src/features/course-status src/features/honours src/features/pro-verification src/features/activity-v2`.
 
 ```text
-src/features/honours/useTitles.ts:32:        return { ...out, held: list(out.held), races: list(out.races), top100_progress: list(out.top100_progress) };
 src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts:67:  { name: 'honour_earned', row: { notif_type: 'honour_earned', data: { kind: 'top100', scope_key: 'gb-i', tier: 'bronze', value: 27, honour_event_id: 7 } } },
 src/features/activity-v2/utils/__tests__/notifRoute.parity.test.ts:69:  { name: 'status_risk', row: { notif_type: 'status_risk', data: { tier: 'top10', pct: '10%', index: -0.3, line: -0.2 } } },
+src/features/honours/useTitles.ts:32:        return { ...out, held: list(out.held), races: list(out.races), top100_progress: list(out.top100_progress) };
+src/features/activity-v2/retiredActivityKinds.ts:21:  return d.tier === 'top10' || d.pct === '10%';
 src/features/honours/titleTypes.ts:3:export type TitleKind = 'county' | 'top100';
 src/features/honours/titleTypes.ts:43:  minimum_top100: number | null;
 src/features/honours/titleTypes.ts:47:  top100_progress: Top100Progress[];
-src/features/activity-v2/retiredActivityKinds.ts:21:  return d.tier === 'top10' || d.pct === '10%';
-src/features/activity-v2/components/ledgerKinds.tsx:66: * a 10% tint that reads on white disappears on #15171F, so each is lifted.
 src/features/honours/honourTypes.ts:7:  | 'courses_played' | 'top100' | 'courses_rated' | 'hole_photos' | 'eagles'
 src/features/honours/honourTypes.ts:10:  | 'wins' | 'top10s' | 'world_rank' | 'golfers_coached' | 'golfers_improved';
 src/features/honours/honourTypes.ts:60:  /* Brief 245: wins and top10s. */
+src/features/activity-v2/components/ledgerKinds.tsx:66: * a 10% tint that reads on white disappears on #15171F, so each is lifted.
 src/features/honours/honourRules.ts:17:  'wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached',
 src/features/honours/honourRules.ts:19:  'top100:global', 'top100:gb-i', 'top100:europe', 'top100:usa',
 src/features/honours/honourRules.ts:24:  row.kind === 'top100' ? `top100:${row.scope_key || 'global'}` : row.kind;
@@ -49,23 +50,23 @@ src/features/honours/honourRules.ts:306:  if (kind === 'top100') return 'See the
 src/features/honours/honourRules.ts:307:  if (kind === 'wins' || kind === 'top10s') return total > 0 ? `See all ${total} ${total === 1 ? 'event' : 'events'}` : 'See all events';
 src/features/honours/honourRules.ts:330:/** `?honour={kind}` or `?honour=top100:{scope}`. */
 src/features/honours/honourRules.ts:356:export const isResultsHonour = (kind: string): boolean => kind === 'wins' || kind === 'top10s';
-src/features/honours/HonourMedal.tsx:21:  top100: <><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z" /><path d="M9.2 12.2l2 2 3.8-4" /></>,
-src/features/honours/HonourMedal.tsx:34:  top10s: <path d="M5 20v-7h4v7M10 20V7h4v13M15 20v-4.5h4V20" />,
-src/features/honours/HonourSheet.tsx:39:    const saved = JSON.parse(sessionStorage.getItem('top100-last-filters') ?? '{}') ?? {};
-src/features/honours/HonourSheet.tsx:40:    sessionStorage.setItem('top100-last-filters', JSON.stringify({ ...saved, list: scope || 'global' }));
-src/features/honours/HonourSheet.tsx:84:  const showButton = !proKind && !!detail && (kind === 'top100' ? true : total > DETAIL_PAGE && !(all && full.data));
-src/features/honours/HonourSheet.tsx:179:                if (kind === 'top100') { rememberTop100List(scope); onClose(); afterSheetHistorySettled(() => navigate('/courses?tab=top100')); return; }
 src/features/honours/HonoursSection.tsx:12:import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, grouped, honourKey, lowerIsBetter, proClosestNext, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
 src/features/honours/HonoursSection.tsx:144:  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => top100ListRow(p) != null) : [];
 src/features/honours/HonoursSection.tsx:209:          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => setOpen({ kind: 'top100', scope: p.scope_key,
 src/features/honours/HonoursSection.tsx:210:            seed: data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key) })} />}
+src/features/honours/HonourSheet.tsx:39:    const saved = JSON.parse(sessionStorage.getItem('top100-last-filters') ?? '{}') ?? {};
+src/features/honours/HonourSheet.tsx:40:    sessionStorage.setItem('top100-last-filters', JSON.stringify({ ...saved, list: scope || 'global' }));
+src/features/honours/HonourSheet.tsx:84:  const showButton = !proKind && !!detail && (kind === 'top100' ? true : total > DETAIL_PAGE && !(all && full.data));
+src/features/honours/HonourSheet.tsx:179:                if (kind === 'top100') { rememberTop100List(scope); onClose(); afterSheetHistorySettled(() => navigate('/courses?tab=top100')); return; }
+src/features/honours/HonourMedal.tsx:21:  top100: <><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z" /><path d="M9.2 12.2l2 2 3.8-4" /></>,
+src/features/honours/HonourMedal.tsx:34:  top10s: <path d="M5 20v-7h4v7M10 20V7h4v13M15 20v-4.5h4V20" />,
 ```
 
 The retiredActivityKinds hit intentionally recognises and hides legacy Top 10% notifications. ledgerKinds has an unrelated 10% tint comment. Remaining top100 and top10s matches mean Top 100 lists and tour-pro Top 10 results, not the retired status tier.
 
 ## Existing failing assertions — unchanged, ruling requested
 
-The list includes the focused run and completed full-suite parts; it will be finalised after parts 3 and 4. Each entry quotes the current assertion and the tool error; proposals below have not been applied.
+The 61 entries match the final full suite as well as the focused run. Each entry quotes the current assertion and the tool error; proposals below have not been applied.
 
 ### src/test/brief206.test.tsx — §2 the signed-off type, read from the stylesheet 320pt: the golfer keeps face + gap + 40px before the figures can squeeze it
 
@@ -896,3 +897,29 @@ Proposed ruling: Replace figure/data-card-round assertions with the new data-car
 ## File inventory
 
 See changed-files.txt for the complete saved change list. No SQL, migration, function deploy or publishing occurred for Brief 252.
+
+## Changes by item
+
+1. Removed the course-name status wrappers and imports in the ten named list files. Course and club hero lines, Insights and moment remain. Part 1c is held as described above.
+2. Pressable now captures one nearby external follow-up click for touch/pen after onPress, with a 500ms timeout. HonourSheet refusal uses isFetchedAfterMount. New tests exercise touch, mouse, distant/inside/expired clicks and cached failure.
+3. Board username lookup reads public_profiles. Shared boardRowProfile chooses username or user id; the three board surfaces use it and retain tracking. Hero record opens a sole holder’s profile or the existing lowest-gross board deep link for joint holders; its empty state remains inert. CoursesPageHero and GolfClubView pass courseId for that destination and tracking.
+4. PRO, status, Top coach and glass tags use the specified squircle radii, side padding and glint corners; material and size rules retained. The Top coach square remains 13px.
+5. Played tiles now carry the face, full-name column and per-lead stat text, with the specified CSS. Figure components/markup and old figure CSS leave the tile; the exported mediaFigures helper now supplies lowercase words for the stat line.
+6. Held tiers are Top 1% and Top 5%; next targets use Top 5%. Old Top 10% Activity notices are filtered. Screenshot fixtures brief248Shots and brief250Shots no longer supply the removed tier.
+7. Composer reads the last 20 personal rounds once per open across courses, renders Add your round without a tagged course or seven-day gate, groups the sheet by week/month, attaches on pick and updates the course with the note. Switching off retains the picked round; a mismatched course change detaches. Older draft/edit attached rounds have a specific read fallback.
+
+## Part 7g — remaining score-mark renderer difference
+
+ComposerGolf uses HoleMarks. Feed roundTilePlot and Explore RoundTileMarks use HoleMarks; Explore score cards reuse ScorePostBody/roundTilePlot. However, the canonical RoundDetailSheet delegates to CardScorecardSheet, whose scorecardParts.tsx:173,402,424 still uses ScoreMark, not HoleMarks. ScoreMark has its own grade/fill/ring grammar (including its glassDoubleRings option); it was not changed here. Therefore the all-surfaces single-HoleMarks requirement is not complete. The old composer-golf-round-strip CSS remains on disk but is not used by ComposerAttachRound. No new palette was introduced. Browser/Safari/iPhone playback and these cross-surface visual colours have not been checked.
+
+## Authorised test changes
+
+See authorised-test-diff.md for every changed assertion with the exact before/after diff. The complete brief247 §2 replacement is the only removed test group, explicitly authorised by Part 8. reconciliation.md names its 14 removed cases and the one replacement, plus all 29 new cases. No other existing test was renamed, deleted or rewritten.
+
+## Scoped outstanding work
+
+- Ben’s ruling is required for the 61 protected failing checks and 14 typecheck errors. They are left unchanged.
+- Part 1c deletion needs the protected import/setup and pinned-file test resolved.
+- Part 7g requires replacing the canonical scorecard’s independent renderer; not complete.
+- No browser comparison or phone verification was performed.
+- Lint and build results will be added when their currently running check ends.

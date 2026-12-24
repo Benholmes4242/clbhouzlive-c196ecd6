@@ -46,7 +46,9 @@
 - [x] Seven app changes saved; authorised test edits only; new brief252.test.tsx passes 29/29
 - [x] Full-suite part 1 saved: 4,051 tests / 311 files / 16 expected failures
 - [x] Full-suite parts 2 and 3 saved before the next: 4,108 / 8 failed; 4,293 / 2 failed
-- [ ] Full-suite part 4 running; save and reconcile the final total
-- [ ] Stop report: every failing assertion and proposed replacement, before/after totals, Part 1c and 6f inventory
+- [x] Full-suite part 4 saved: 4,301 / 35 failed; total 16,753 / 1,242 / 61 failed; +29 new minus 13 authorised replacement
+- [x] Stop report: all 61 assertions and proposals, before/after totals, Part 1c and 6f inventory
+- [ ] Lint and production build check running
+- [ ] Part 7g incomplete: canonical scorecard still uses ScoreMark rather than HoleMarks; reported
 - [ ] Holds for Ben's ruling: existing Top 10% test values block typecheck; expected played-tile and composer assertions stay unchanged
 - [ ] Part 1c deletion held: brief247.test.ts still imports courseStatusesCache and asserts CourseStatusMark.tsx owns onClick

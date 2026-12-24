@@ -1,4 +1,11 @@
+A	.lovable/reports/brief252/changed-files.txt
 A	.lovable/reports/brief252/shard-1.json
+A	.lovable/reports/brief252/shard-2.json
+A	.lovable/reports/brief252/shard-3.json
+A	.lovable/reports/brief252/shard-4.json
+A	.lovable/reports/brief252/stop-report.md
+A	.lovable/reports/brief252/typecheck-stop.txt
+M	roadmap.md
 M	src/components/courses/BrowseCourseCard.tsx
 M	src/components/courses/CourseDirectorySheet.tsx
 M	src/components/courses/CourseListRow.tsx
