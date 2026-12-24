@@ -95,10 +95,10 @@ import { readPostWith, syncPostWith } from './lib/postWith';
 import { reportPostWithError } from './lib/postWithError';
 import { existingMediaUrl, existingTagFor, readExistingShotTags, rewriteExistingShotTag, type ExistingTags, type ShotTagChoice } from './lib/shotTagWrites';
 import { refreshAuthorPosts } from './lib/refreshAuthorPosts';
-import {ComposerCourseBlock,ComposerAttachRound,ComposerRoundsSheet} from './components/golf/ComposerGolf';
+import {ComposerCourseBlock,ComposerAddRound,ComposerAttachRound,ComposerRoundsSheet} from './components/golf/ComposerGolf';
 import {useRoundHoleShapes} from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
-import {readComposerRounds,readClaimedCourse,readNearbyCourse,readGolfCourse,roundIsRecent} from './lib/composerGolfReads';
-import {chooseCourseSource,recentRound,roundDay,roundToPar,roundSuggestionDay,guideVisible,composerDestinations,editorTitleKey,effectiveHoleGuide,ordinal,type ComposerRound,type CourseSuggestion} from './lib/composerGolfRules';
+import {readComposerRounds,readComposerRound,readClaimedCourse,readNearbyCourse,readGolfCourse} from './lib/composerGolfReads';
+import {chooseCourseSource,recentRound,roundCourseReason,roundDay,roundToPar,roundSuggestionDay,guideVisible,composerDestinations,editorTitleKey,effectiveHoleGuide,ordinal,type ComposerRound,type CourseSuggestion} from './lib/composerGolfRules';
 import {loadComposerDraft} from './lib/composerDrafts';
 import { isLongFormVideo } from '@/constants/videoRules';
 import { emptyVideoDetails, singleVideo, videoDuration, premarkHoles, videoCoverSelection } from './lib/videoDetails';
@@ -427,6 +427,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     memberChoseCourseRef.current = true;
     if ((list[0]?.id ?? null) !== (state.courses[0]?.id ?? null)) { setShotTagMap({}); setTagCourseIdx(0); }
     setCourseReason(reason);
+    setCourseNote(null);
     setRoundFind(null);
     setWhereChanging(false);
     setCourses(list);
@@ -444,6 +445,16 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   const [golfSuggestions,setGolfSuggestions]=useState<CourseSuggestion[]>([]);
   const [selectedRoundId,setSelectedRoundId]=useState<string|null>(null);
   const [roundSheetOpen,setRoundSheetOpen]=useState(false);
+  /* Brief 252 §7e: the course the last picked round swapped in, named under the course card. */
+  const [courseNote,setCourseNote]=useState<string|null>(null);
+  /* The note goes with the course: sending the post or clearing the course drops it. */
+  useEffect(()=>{ if(!state.course) setCourseNote(null); },[state.course?.id]);
+  /* Brief 252 §7b: one read of the last 20 rounds per composer open, shared by every reader. */
+  const roundsReadRef=useRef<{userId:string;rows:Promise<ComposerRound[]>}|null>(null);
+  const readRoundsOnce=useCallback((userId:string)=>{
+    if(roundsReadRef.current?.userId!==userId) roundsReadRef.current={userId,rows:readComposerRounds(userId)};
+    return roundsReadRef.current.rows;
+  },[]);
   const selectedRound=golfRounds.find(r=>r.whs_score_id===(state.attachedScoreId ?? selectedRoundId)) ?? golfRounds[0] ?? null;
   const shapes=useRoundHoleShapes(state.attachedScoreId ? [state.attachedScoreId] : []);
   const attachedRound = golfRounds.find(r => r.whs_score_id === state.attachedScoreId);
@@ -464,7 +475,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
     void (async()=>{
       const personal=activeActor.type!=='business';
       const claimed=personal?null:await readClaimedCourse(activeActor.id);
-      const rows=personal?await readComposerRounds(profile.id):[];
+      const rows=personal?await readRoundsOnce(profile.id):[];
       const recent=recentRound(rows);
       const roundCourse=recent?.course_id?await readGolfCourse(recent.course_id):null;
       const nearby=await readNearbyCourse(state.media.find(m=>m.type==='image'));
@@ -481,11 +492,40 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
   },[activeActor?.id,activeActor?.type,profile?.id,isEditMode,draftId,prefillCourse,state.media.find(m=>m.type==='image')?.id,setCourses]);
   useEffect(()=>{
     let cancelled=false;
-    if(!profile?.id || !state.course || activeActor?.type==='business'){setGolfRounds([]);return;}
-    const attached = state.attachedScoreId;
-    void readComposerRounds(profile.id,state.course.id).then(rows=>{if(!cancelled){setGolfRounds(rows);setSelectedRoundId(rows[0]?.whs_score_id??null);if (attached && !rows.some(r => r.whs_score_id === attached)) setVideoData({ holeMarks: {}, marksRoundId: null });}});
+    if(!profile?.id || !activeActor || activeActor.type==='business'){setGolfRounds([]);return;}
+    const userId=profile.id;
+    void readRoundsOnce(userId).then(rows=>{if(!cancelled)setGolfRounds(was=>[...rows,...was.filter(r=>!rows.some(x=>x.whs_score_id===r.whs_score_id))]);});
     return()=>{cancelled=true;};
-  },[profile?.id,state.course?.id,activeActor?.type]);
+  },[profile?.id,activeActor?.id,activeActor?.type,readRoundsOnce]);
+  /* A draft's or an edited post's attached round can be older than the last 20: read that one too. */
+  useEffect(()=>{
+    const attached=state.attachedScoreId;
+    if(!profile?.id || !attached || activeActor?.type==='business') return;
+    let cancelled=false;
+    const userId=profile.id;
+    void readRoundsOnce(userId).then(async rows=>{
+      if(cancelled || rows.some(r=>r.whs_score_id===attached)) return;
+      let one:ComposerRound|null=null;
+      try { one=await readComposerRound(userId,attached); } catch { one=null; }
+      if(cancelled) return;
+      if(one) setGolfRounds(was=>was.some(r=>r.whs_score_id===attached)?was:[...was,one]);
+      else setVideoData({ holeMarks: {}, marksRoundId: null });
+    });
+    return()=>{cancelled=true;};
+  },[profile?.id,state.attachedScoreId,activeActor?.type,readRoundsOnce]);
+  /* Brief 252 §7e: picking a round attaches it at once, and the post's course follows the round. */
+  const pickRound=useCallback(async(r:ComposerRound)=>{
+    setSelectedRoundId(r.whs_score_id);
+    const tagged=state.course;
+    if(r.course_id && tagged?.id!==r.course_id){
+      const course=await readGolfCourse(r.course_id);
+      if(course){
+        chooseCourses([course],roundCourseReason(r.play_date));
+        setCourseNote(tagged?course.name:null);
+      }
+    }
+    setGolf({attachedScoreId:r.whs_score_id});
+  },[state.course,chooseCourses,setGolf]);
 
   // Played with suggestions (re-ranked when a round course/day is found).
   useEffect(() => {
@@ -1079,7 +1119,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
           </div>
         </BottomSheet>
   
-        <ComposerRoundsSheet open={roundSheetOpen} onClose={()=>setRoundSheetOpen(false)} rounds={golfRounds} selectedId={selectedRound?.whs_score_id ?? null} attachedId={state.attachedScoreId ?? null} onPick={r=>{setSelectedRoundId(r.whs_score_id);if(state.attachedScoreId)setGolf({attachedScoreId:r.whs_score_id});}} />
+        <ComposerRoundsSheet open={roundSheetOpen} onClose={()=>setRoundSheetOpen(false)} rounds={golfRounds} selectedId={selectedRound?.whs_score_id ?? null} attachedId={state.attachedScoreId ?? null} onPick={r=>{void pickRound(r);}} />
         <BottomSheet open={sheet === 'close-guard'} onClose={() => setSheet(null)} title={isEditMode?'Unsaved changes':'Keep this post?'}>
           <div style={{padding:'0 18px 34px',display:'flex',flexDirection:'column',gap:16,color:GP.ink}}>
             <p style={{fontSize:14,color:GP.mute,lineHeight:1.45,margin:0}}>{isEditMode ? t('closeGuard.body') : 'Save it as a draft and pick it up later from Drafts.'}</p>
@@ -1217,6 +1257,7 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
       {videoItem && <VideoCoverChapters item={videoItem} details={videoData} description={state.caption} long={longVideo} round={roundVideo} onMark={() => setMarkHolesOpen(true)} onChange={setVideoData} onFrame={ts => { updateActive({ posterTimestamp: ts }); setVideoData({ coverFrame: ts }); }} onCover={() => { setActiveIndex(0); setSheet('cover'); }} />}
 
       <ComposerCourseBlock course={state.course} reason={courseReason} suggestions={golfSuggestions} hole={state.holeNo??null} tags={state.postShotTags??[]} holes={[]} onChange={()=>{openDetail('course');setSheet('course');}} onPick={c=>chooseCourses([c])} onHole={holeNo=>setGolf({holeNo})} onTags={postShotTags=>setGolf({postShotTags})}/>
+      {courseNote&&state.course&&<div className="composer-course-note" data-testid="composer-course-note">Course changed to <b>{courseNote}</b> to match your round.</div>}
 
       {state.courses.length > 1 && (
         <div style={{ display: 'flex', gap: 6, margin: '10px 16px 0', flexWrap: 'wrap' }}>
@@ -1229,7 +1270,9 @@ export default function StageComposer({ onClose, onPosted, onViewPost, initialMe
           ))}
         </div>
       )}
-      {isPersonalActor&&selectedRound&&golfRounds.some(roundIsRecent)&&<ComposerAttachRound round={selectedRound} on={!!state.attachedScoreId} hole={state.holeNo??null} shape={shapes?.get(state.attachedScoreId??'')??null} onToggle={()=>setGolf({attachedScoreId:state.attachedScoreId?null:selectedRound.whs_score_id})} onDifferent={()=>setRoundSheetOpen(true)}/>}
+      {isPersonalActor&&selectedRound&&(state.attachedScoreId
+        ? <ComposerAttachRound round={selectedRound} on hole={state.holeNo??null} shape={shapes?.get(state.attachedScoreId)??null} onToggle={()=>{setSelectedRoundId(selectedRound.whs_score_id);setGolf({attachedScoreId:null});}} onDifferent={()=>setRoundSheetOpen(true)}/>
+        : <ComposerAddRound round={selectedRound} latest={selectedRound.whs_score_id===golfRounds[0]?.whs_score_id} onChoose={()=>setRoundSheetOpen(true)}/>)}
       {isPersonalActor && (
         <PostTaggedSection
           suggestions={withSuggestions}

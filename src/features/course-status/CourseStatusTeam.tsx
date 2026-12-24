@@ -35,8 +35,8 @@ async function shareRatingLink(course: TeamCourseStatus) {
 }
 
 function plateFor(course: TeamCourseStatus, state: TeamState): React.ReactNode {
-  if (state === 'unrated') return <StatusPlate tier="top10" size="large" dim />;
-  if (state === 'not_in') return <StatusPlate tier={course.next_tier ?? 'top10'} pct={course.next_pct} size="large" />;
+  if (state === 'unrated') return <StatusPlate tier="top5" size="large" dim />;
+  if (state === 'not_in') return <StatusPlate tier={course.next_tier ?? 'top5'} pct={course.next_pct} size="large" />;
   return <StatusPlate tier={course.tier as StatusTier} pct={course.pct} size="large" />;
 }
 

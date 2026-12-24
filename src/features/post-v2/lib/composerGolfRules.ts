@@ -16,7 +16,25 @@ export function ordinal(n: number) { return `${n}${n%100>=11 && n%100<=13 ? 'th'
 export function roundDay(day: string, now = new Date()) { if (day===calendarDay(now)) return 'today'; if(day===daysBefore(1,now)) return 'yesterday'; return new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', day>=daysBefore(7,now) ? {weekday:'long'} : {day:'numeric',month:'short'}); }
 export function roundSuggestionDay(day:string,now=new Date()) {const a=new Date(`${calendarDay(now)}T12:00:00`),b=new Date(`${day}T12:00:00`);const days=Math.round((a.getTime()-b.getTime())/86400000);return days>=2 ? `${days} days ago` : roundDay(day,now);}
 export function recentRound(rows: readonly ComposerRound[], now = new Date()) { return [...rows].filter(r=>r.course_id && r.play_date>=daysBefore(1,now) && r.play_date<=calendarDay(now)).sort((a,b)=>b.play_date.localeCompare(a.play_date))[0] ?? null; }
-export const canAttachRound = (personal: boolean, rows: readonly ComposerRound[], now = new Date()) => personal && rows.some(r=>r.play_date>=daysBefore(7,now) && r.play_date<=calendarDay(now));
+/** Brief 252 §7a: anyone posting as themselves with at least one round on file. */
+export const canAttachRound = (personal: boolean, rows: readonly ComposerRound[], _now?: Date) => personal && rows.length > 0;
+/** Brief 252: the short day the mock prints ("Sat"); older than a week reads "20 Dec". */
+export function roundShortDay(day: string, now = new Date()) { if (day===calendarDay(now)) return 'today'; if(day===daysBefore(1,now)) return 'yesterday'; return new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', day>=daysBefore(7,now) ? {weekday:'short'} : {day:'numeric',month:'short'}); }
+export const roundCourseReason = (day: string, now = new Date()) => `From your round · ${roundShortDay(day, now)}`;
+/** Brief 252 §7d: THIS WEEK (the last 7 days), EARLIER IN {MONTH} for the rest of
+ *  the current month, then by month name; a month of another year carries its year. */
+export function roundSheetGroups<T extends { play_date: string }>(rows: readonly T[], now = new Date()): Array<{ key: string; label: string; rows: T[] }> {
+  const cut = daysBefore(7, now); const thisMonth = calendarDay(now).slice(0, 7); const year = calendarDay(now).slice(0, 4);
+  const out: Array<{ key: string; label: string; rows: T[] }> = [];
+  for (const r of rows) {
+    const ym = r.play_date.slice(0, 7);
+    const month = new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-GB', { month: 'long' }).toUpperCase();
+    const [key, label] = r.play_date >= cut ? ['week', 'THIS WEEK'] : ym === thisMonth ? ['earlier', `EARLIER IN ${month}`] : [ym, ym.slice(0, 4) === year ? month : `${month} ${ym.slice(0, 4)}`];
+    const group = out.find((g) => g.key === key);
+    if (group) group.rows.push(r); else out.push({ key, label, rows: [r] });
+  }
+  return out;
+}
 export function chooseCourseSource(input: {manual:boolean; claimed?:StageCourse|null; round?:{course:StageCourse;day:string}|null; nearby?:StageCourse|null}, now = new Date()) {
   if(input.manual) return null;
   if(input.claimed) return {course:input.claimed, reason:"Your club's course"};

@@ -109,8 +109,13 @@ export interface FlatRow {
   attained_at: string;
   isSelf: boolean;
   userId?: string | null;
-  /** Resolved by useBoardMemberUsernames. Null = row is NOT tappable. */
+  /** Resolved by useBoardMemberUsernames. Null = the row opens the profile by user id. */
   username?: string | null;
+}
+/** Brief 252 §3b: a row opens /profile/{username}, falling back to /profile/{userId}; neither = not tappable. */
+export function boardRowProfile(row: Pick<FlatRow, 'username' | 'userId'>): string | null {
+  const to = row.username || row.userId;
+  return to ? `/profile/${to}` : null;
 }
 
 /* ------------------------------------------------------------------ CHIPS */

@@ -33,7 +33,7 @@ export const StatusSheet: React.FC<Props> = ({ status, own, firstName, onClose, 
           {STATUS_TIERS.map((tier) => (
             <div key={tier} data-status-rung={tier} data-on={tier === status.tier ? 'true' : 'false'}>
               <span className="st-pw"><StatusPlate tier={tier} size="small" /></span>
-              <span>Top {tier === 'top1' ? '1%' : tier === 'top5' ? '5%' : '10%'}</span>
+              <span>Top {tier === 'top1' ? '1%' : '5%'}</span>
               <em>{lineText(status, tier)} or better</em>
             </div>
           ))}

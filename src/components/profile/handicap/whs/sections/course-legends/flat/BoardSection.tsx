@@ -5,7 +5,7 @@
 import React from 'react';
 import { Head86, Section86 } from '@/components/courses/course-detail/about/lower86Bits';
 import { positionsFor } from '../drilldown/_shared/boardParts';
-import { FlatBoardRow, type FlatRow } from './championsFlatBits';
+import { FlatBoardRow, boardRowProfile, type FlatRow } from './championsFlatBits';
 import type { LegendCategory, LegendWindow } from '@/lib/gam/types';
 import { Button } from '@/components/ui/button';
 import { ghostInsertionIndex } from './ProjectionGhostRow';
@@ -44,10 +44,10 @@ export const BoardSection: React.FC<Props> = ({ categories, grouped, activeKey, 
       {empty && <p className="ch90-unclaimed" data-ch90-unclaimed>{data.kind === 'cumulative' ? <>Nobody has made {noun} here{rounds != null ? <> in <b>{rounds.toLocaleString('en-GB')} recorded rounds</b></> : null}. The first one takes the board outright.</> : <>No {title.toLowerCase()} has been posted here yet.</>}</p>}
       {shown.map((row, i) => <React.Fragment key={`${row.userId ?? row.name}-${positions[i]}`}>
         {activeGhost && ghostIndex === i && ghostRow}
-        <FlatBoardRow courseTab={courseTab} selfBand={postedScreen} row={row} pos={postedScreen ? postedRankLabel(row, rows) : positions[i]} recordTone={projectedScreen || postedScreen ? MEDAL_GOLD : undefined} pinned={postedScreen && row.isSelf} category={active.key} coursePar={coursePar} rule={i > 0 && ghostIndex !== i} onPress={onRowPress && row.username ? () => onRowPress(row) : undefined} />
+        <FlatBoardRow courseTab={courseTab} selfBand={postedScreen} row={row} pos={postedScreen ? postedRankLabel(row, rows) : positions[i]} recordTone={projectedScreen || postedScreen ? MEDAL_GOLD : undefined} pinned={postedScreen && row.isSelf} category={active.key} coursePar={coursePar} rule={i > 0 && ghostIndex !== i} onPress={onRowPress && boardRowProfile(row) ? () => onRowPress(row) : undefined} />
       </React.Fragment>)}
       {pinned?.pinned && <><div className="ch90-between" data-golfers-between={pinned.between}>{pinned.between} golfers between</div>
-        <FlatBoardRow courseTab={courseTab} selfBand row={pinned.pinned} pos={postedRankLabel(pinned.pinned, rows)} category={active.key} coursePar={coursePar} pinned recordTone={MEDAL_GOLD} rule={false} onPress={onRowPress && pinned.pinned.username ? () => { if (pinned.pinned) onRowPress(pinned.pinned); } : undefined} />
+        <FlatBoardRow courseTab={courseTab} selfBand row={pinned.pinned} pos={postedRankLabel(pinned.pinned, rows)} category={active.key} coursePar={coursePar} pinned recordTone={MEDAL_GOLD} rule={false} onPress={onRowPress && boardRowProfile(pinned.pinned) ? () => { if (pinned.pinned) onRowPress(pinned.pinned); } : undefined} />
       </>}
       {activeGhost && empty && ghostRow}
     </div>

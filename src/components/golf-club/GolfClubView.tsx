@@ -563,7 +563,7 @@ export const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
       ) : null}
       {/* Brief 247 §1: the course's Top 1/5/10% line, only once the read says a tier is held. */}
       <CourseHeroStatus courseId={courseId} name={course.name} />
-      <HeroCourseRecord holders={recordHolders} rounds={courseStats ? rounds : null} viewerId={viewerId} />
+      <HeroCourseRecord holders={recordHolders} rounds={courseStats ? rounds : null} viewerId={viewerId} courseId={courseId} />
     </div>
   );
 };

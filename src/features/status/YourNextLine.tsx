@@ -34,7 +34,7 @@ function card(s: MemberStatus, state: NextLineState): React.ReactNode {
     return <>
       <Top title={`Coming when ${min} women have a handicap`} sub={`${Number(s.pool_count) || 0} so far on clbhouz`} />
       <span className="st-bar" data-status-pool-bar aria-hidden="true"><i style={{ width: poolBar(s.pool_count, s.pool_min) }} /></span>
-      <Body>Women are ranked against women. The Top 1%, 5% and 10% switch on by themselves the day the {ordinal(min)} woman connects a handicap, and you'll get a push if you're in.</Body>
+      <Body>Women are ranked against women. The Top 1% and 5% switch on by themselves the day the {ordinal(min)} woman connects a handicap, and you'll get a push if you're in.</Body>
     </>;
   }
   if (state === 'b') {
@@ -76,7 +76,7 @@ function card(s: MemberStatus, state: NextLineState): React.ReactNode {
     </>;
   }
   return <>
-    <Top plate={<StatusPlate tier="top10" size="large" dim />} title="Top 10% next" sub={rankLine(s)} figure={distance(s.gap)} unit="to go" />
+    <Top plate={<StatusPlate tier="top5" size="large" dim />} title="Top 5% next" sub={rankLine(s)} figure={distance(s.gap)} unit="to go" />
     <div className="st-scale" data-status-scale>
       <span className="st-track" />
       {/* Ben's ruling: both ticks as the mock draws them; the left one carries no label. */}
@@ -84,9 +84,9 @@ function card(s: MemberStatus, state: NextLineState): React.ReactNode {
       <span className="st-tick" data-status-tick="next" style={{ left: `${SCALE_RIGHT}%` }} />
       <span className="st-you st-own" data-status-you style={{ left: `${SCALE_UNHELD}%` }} />
       <Label at={SCALE_UNHELD} text={s.index_text ?? ''} under="you" you />
-      <Label at={SCALE_RIGHT} text={s.next_line_text ?? ''} under="Top 10%" end="right" />
+      <Label at={SCALE_RIGHT} text={s.next_line_text ?? ''} under="Top 5%" end="right" />
     </div>
-    <Body>Get your index to <b>{s.next_line_text}</b> and you hold Top 10%. The line moves as other members play.</Body>
+    <Body>Get your index to <b>{s.next_line_text}</b> and you hold Top 5%. The line moves as other members play.</Body>
   </>;
 }
 

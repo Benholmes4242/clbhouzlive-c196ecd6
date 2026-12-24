@@ -1,12 +1,12 @@
 /** Brief 227 — Honours Phase 3. Shapes returned by get_member_status and
  *  get_unseen_status. Every line, rank and figure is the server's; nothing in
  *  this folder works a tier out for itself. */
-export type StatusTier = 'top1' | 'top5' | 'top10';
+export type StatusTier = 'top1' | 'top5';
 export type StatusPoolLabel = 'men' | 'women' | 'members';
 
 export interface StatusLines {
-  top1: number | null; top5: number | null; top10: number | null;
-  top1_text: string | null; top5_text: string | null; top10_text: string | null;
+  top1: number | null; top5: number | null;
+  top1_text: string | null; top5_text: string | null;
 }
 
 export interface MemberStatus {

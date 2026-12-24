@@ -1,5 +1,4 @@
 import { InlineProMemberName } from '@/features/pro-verification/InlineProMemberName';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 /**
  * Region rails under the tile (BRIEF_WHATS_BEEN_PLAYED §4, signed-off
  * region-rails mock, revised by BRIEF_WHATS_BEEN_PLAYED_V3: home nation, one
@@ -10,7 +9,7 @@ import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
  * nation, the way ByRegionSection's tiles write the country param.
  */
 import { useSearchParams } from 'react-router-dom';
-import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, Fragment, useContext, useLayoutEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { HoleInlineVideo } from '@/components/course-media-tab/HoleInlineVideo';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
@@ -166,16 +165,12 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
     : review ? reviewer ?? { userId: review.user_id ?? '', photo: null, name: null } : group.faces[0];
   const box = playedCardBox(media);
   const par = round?.gross_score != null ? toParText(round.gross_score, round.course_par) : null;
-  const figures = round ? (round.gross_score != null ? (
-    <span data-card-figures="" data-card-round="" className="played206-figures">
-      <Figure label="Gross">{round.gross_score}</Figure>
-      {par ? <Figure label="To par" toPar>{par}</Figure> : null}
-    </span>
+  /* Brief 252 §5: one quiet stat line under the full name; the figures left the tile. */
+  const stat = round ? (round.gross_score != null ? (
+    <span data-card-stat="round" className="played206-stat"><em>{round.gross_score}</em> gross{par ? ` · ${par}` : ''}</span>
   ) : null) : review ? (review.rating != null ? (
-    <span data-card-figures="" data-card-rating="" className="played206-figures">
-      <Figure label="Rated">{formatRatingValue(Number(review.rating))}<i>/10</i></Figure>
-    </span>
-  ) : null) : <MediaFigures courseId={course.id} />;
+    <span data-card-stat="review" className="played206-stat">Rated <em>{formatRatingValue(Number(review.rating))}</em>/10</span>
+  ) : null) : <MediaStat courseId={course.id} />;
   return (
     <button type="button" data-rail-card="played" data-rail-course={course.id} data-card-lead={summary.lead} data-card-shape={box.wide ? 'square' : 'portrait'} data-card-narrow={box.width < NARROW_CARD_W ? '' : undefined} data-card-picture={picture === undefined ? 'pending' : media ? 'member' : 'stock'} onClick={onOpen} style={{ ...cardStyle, width: box.width, height: box.height }}>
         {picture === undefined ? (
@@ -190,23 +185,18 @@ export function PlayedCard({ group, course, onOpen, autoplayGroup, homeCountry, 
         <span data-card-fade="" style={{ ...LAYER, position: 'absolute', inset: 0, background: PLAYED_CARD_FADE }} />
         <span data-rail-count="" className="played206-pill" style={{ ...LAYER }}>{summary.chip}</span>
         <span className="played206-bottom" style={{ ...LAYER }}>
-          <CourseNameStatus courseId={course.id} name={course.name}><b data-card-name="" className="played206-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b></CourseNameStatus>
+          <b data-card-name="" className="played206-name">{shortCoursePart(course.name)?.trim() || course.name.trim() || 'Course'}</b>
           <span data-card-location="" className="played206-place">{playedCardLocation(course, homeCountry)}</span>
-          {golfer || figures ? <span data-card-row="" className="played206-row">
-            {golfer ? <span data-card-golfer="" className="played206-who">
-              <MemberFace face={golfer} size={22} />
-              <span className="played206-member"><InlineProMemberName userId={golfer.userId}>{golfer.name ?? ''}</InlineProMemberName></span>
-            </span> : <span className="played206-who" />}
-            {figures}
+          {golfer || stat ? <span data-card-row="" className="played206-row">
+            {golfer ? <MemberFace face={golfer} size={22} /> : null}
+            <span data-card-golfer={golfer ? '' : undefined} className="played206-whob">
+              {golfer ? <b data-card-member=""><InlineProMemberName userId={golfer.userId} flow="text">{golfer.name ?? ''}</InlineProMemberName></b> : null}
+              {stat}
+            </span>
           </span> : null}
         </span>
     </button>
   );
-}
-
-/** Brief 206 §2.8e: one centred figure, its value over its label. */
-function Figure({ label, toPar, children }: { label: string; toPar?: boolean; children: React.ReactNode }) {
-  return <span data-card-figure={label} className="played206-figure"><b data-to-par={toPar ? '' : undefined}>{children}</b><small>{label}</small></span>;
 }
 
 /** Retired by Brief 206 (the "2 videos & 5 photos" line left the card). Nothing in the app
@@ -217,21 +207,21 @@ export function mediaLine(videos: number, photos: number): string | null {
   return v && p ? `${v} & ${p}` : v ?? p;
 }
 
-/** Brief 206 §2.8e, posts only: [count, label] per kind; a count of 0 drops out, 1 reads singular. */
+/** Brief 252 §5b, posts only: [count, word] per kind; a count of 0 drops out, 1 reads singular. */
 export function mediaFigures(videos: number, photos: number): Array<{ value: string; label: string }> {
   const out: Array<{ value: string; label: string }> = [];
-  if (videos > 0) out.push({ value: fmtCount(videos), label: videos === 1 ? 'Video' : 'Videos' });
-  if (photos > 0) out.push({ value: fmtCount(photos), label: photos === 1 ? 'Photo' : 'Photos' });
+  if (videos > 0) out.push({ value: fmtCount(videos), label: videos === 1 ? 'video' : 'videos' });
+  if (photos > 0) out.push({ value: fmtCount(photos), label: photos === 1 ? 'photo' : 'photos' });
   return out;
 }
 
-/** Posts only: the course's media counts (get_course_media_counts). */
-function MediaFigures({ courseId }: { courseId: string }) {
+/** Posts only: "{n} video(s) · {n} photo(s)" from the course's media counts (get_course_media_counts). */
+function MediaStat({ courseId }: { courseId: string }) {
   const counts = useCourseMediaCounts(courseId);
-  const figures = mediaFigures(counts.data?.videos ?? 0, counts.data?.photos ?? 0);
-  return figures.length ? (
-    <span data-card-figures="" data-activity-stat="" className="played206-figures">
-      {figures.map((f) => <Figure key={f.label} label={f.label}>{f.value}</Figure>)}
+  const parts = mediaFigures(counts.data?.videos ?? 0, counts.data?.photos ?? 0);
+  return parts.length ? (
+    <span data-card-stat="posts" data-activity-stat="" className="played206-stat">
+      {parts.map((p, i) => <Fragment key={p.label}>{i > 0 ? ' · ' : null}<em>{p.value}</em> {p.label}</Fragment>)}
     </span>
   ) : null;
 }

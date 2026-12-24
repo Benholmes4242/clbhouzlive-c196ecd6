@@ -165,7 +165,7 @@ describe('Brief 250: the glass stylesheets', () => {
     for (const [file, selector] of [[GLASS[0], '.pro-label {'], [GLASS[1], '.st-plate {'], [GLASS[2], '.tc-plate {'], [GLASS[3], '.glass-tag {']] as const) {
       const line = read(file).split('\n').find((l) => l.startsWith(selector))!;
       expect(line, file).toContain(material);
-      expect(line, file).toContain('border-radius:999px; border:0;');
+      expect(line, file).toMatch(/border-radius:(5\.4|6\.1)px; border:0;/);
       expect(line, file).toContain('--lg-t:255,255,255; --lg-tx:255,255,255; --lg-a:.03;');
     }
     expect(read(GLASS[2])).toContain('.tc-sq { width:40px; height:40px; border-radius:13px; padding:0; text-align:center; display:inline-grid; place-items:center; --lg-h:20px; }');

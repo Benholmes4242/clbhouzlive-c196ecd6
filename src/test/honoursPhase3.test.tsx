@@ -113,15 +113,15 @@ describe('Brief 227 §2 the status plate', () => {
     expect(plate.textContent).toBe(pct);
   });
   it('has the three sizes of the mock: 16, 20 and the 34px earned plate', () => {
-    expect(plateCss).toMatch(/\.st-plate \{[^}]*height:16px; padding:0 7px; border-radius:999px;/);
+    expect(plateCss).toMatch(/\.st-plate \{[^}]*height:16px; padding:0 5px; border-radius:5\.4px;/);
     expect(plateCss).toMatch(/\.st-foil \{ font-size:8px; font-weight:700; letter-spacing:\.06em;/);
-    expect(plateCss).toMatch(/\.st-plate\[data-size="large"\] \{ --lg-h:20px; height:20px; padding:0 8\.5px; \}/);
+    expect(plateCss).toMatch(/\.st-plate\[data-size="large"\] \{ --lg-h:20px; height:20px; padding:0 7px; border-radius:6\.5px; \}/);
     expect(plateCss).toMatch(/\.st-plate\[data-size="large"\] \.st-foil \{ font-size:10px; \}/);
-    expect(plateCss).toMatch(/\.st-plate\[data-size="big"\] \{ --lg-h:34px; height:34px; padding:0 14px; \}/);
+    expect(plateCss).toMatch(/\.st-plate\[data-size="big"\] \{ --lg-h:34px; height:34px; padding:0 12px; border-radius:10px; \}/);
     expect(plateCss).toMatch(/\.st-plate\[data-size="big"\] \.st-foil \{ font-size:16px; \}/);
     expect(plateCss).toContain('--lg-t:255,204,96; --lg-tx:255,236,190;');
     expect(plateCss).toContain('--lg-t:205,214,226; --lg-tx:240,244,250;');
-    expect(plateCss).toContain('--lg-t:226,140,82; --lg-tx:255,214,184;');
+    expect(plateCss).not.toContain('data-kind="bronze"');
   });
   it('is its own component: the PRO/AM plate files are not touched or imported', () => {
     expect(read('src/features/honours/StatusPlate.tsx')).not.toMatch(/pro-label|ProLabel|member-badge/);

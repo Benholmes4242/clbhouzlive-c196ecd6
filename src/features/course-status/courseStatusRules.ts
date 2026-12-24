@@ -9,7 +9,7 @@ import type { BusinessCourseStatus, CourseStatus, TeamCourseStatus } from './cou
 
 export const COURSE_STATUS_STALE_MS = 60_000;
 export const COURSE_STATUSES_CHUNK = 500;
-export const COURSE_STATUS_TIERS: StatusTier[] = ['top1', 'top5', 'top10'];
+export const COURSE_STATUS_TIERS: StatusTier[] = ['top1', 'top5'];
 
 export const holdsCourseTier = <T extends { tier?: StatusTier | null }>(s: T | null | undefined): s is T & { tier: StatusTier } =>
   !!s && isStatusTier(s.tier);
@@ -56,7 +56,7 @@ export function teamState(c: TeamCourseStatus): TeamState {
   return 'not_in';
 }
 export const placeOfPool = (c: { place?: number | null; pool?: number | null }): string => `${placeText(c.place)} of ${poolText(c.pool)}`;
-const nextPct = (c: TeamCourseStatus): string => c.next_pct || (c.next_tier ? statusPct(c.next_tier) : '10%');
+const nextPct = (c: TeamCourseStatus): string => c.next_pct || (c.next_tier ? statusPct(c.next_tier) : '5%');
 
 export interface TeamCardCopy { title: string; sub: string; figure: string | null; unit: string | null }
 export function teamCopy(c: TeamCourseStatus, state: TeamState, lead: string): TeamCardCopy {
@@ -65,7 +65,7 @@ export function teamCopy(c: TeamCourseStatus, state: TeamState, lead: string): T
   if (state === 'top1') return { title: `Top ${statusPct(tier, c.pct)}`, sub: `${lead}${placeOfPool(c)}`, figure: two(c.above_line), unit: 'above the line' };
   if (state === 'chasing') return { title: `Top ${nextPct(c)} next`, sub: `${lead}You hold Top ${statusPct(tier, c.pct)} · ${placeOfPool(c)}`, figure: two(c.to_go), unit: 'to go' };
   if (state === 'not_in') return { title: `Top ${nextPct(c)} next`, sub: `${lead}Score ${two(c.score)} · ${placeOfPool(c)}`, figure: two(c.to_go), unit: 'to go' };
-  return { title: 'Top 10% next', sub: `${lead}No ratings in the last 12 months`, figure: null, unit: null };
+  return { title: 'Top 5% next', sub: `${lead}No ratings in the last 12 months`, figure: null, unit: null };
 }
 /** The bold part of the chasing / not-in-yet body, or null when the read gives neither figure. */
 export function neededText(c: TeamCourseStatus): string | null {

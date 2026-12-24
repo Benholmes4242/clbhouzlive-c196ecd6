@@ -45,6 +45,30 @@ const MAX_TAP_MS = 350;
 const PREROUTE_FIRE_MS = 40;
 const PREROUTE_LONGPRESS_MS = 500;
 
+// Brief 252: a phone sends a second "click" at the finger-lift point after
+// onPress has already run. If onPress opened something under the finger (a
+// sheet's backdrop), that click would close it again. One-shot: the first
+// click, or 500ms, whichever comes first.
+const FOLLOW_UP_CLICK_MS = 500;
+const FOLLOW_UP_CLICK_PX = 30;
+function guardFollowUpClick(own: HTMLElement | null, x: number, y: number) {
+  let timer = 0;
+  const stop = () => {
+    window.clearTimeout(timer);
+    document.removeEventListener('click', onClick, true);
+  };
+  const onClick = (ev: MouseEvent) => {
+    stop();
+    const target = ev.target as Node | null;
+    if (own && target && own.contains(target)) return;
+    if (Math.hypot(ev.clientX - x, ev.clientY - y) > FOLLOW_UP_CLICK_PX) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  };
+  document.addEventListener('click', onClick, true);
+  timer = window.setTimeout(stop, FOLLOW_UP_CLICK_MS);
+}
+
 interface VariantSpec {
   /** Always null (Brief 56): no press may change size. */
   pressedScale: null;
@@ -332,6 +356,7 @@ const Pressable = forwardRef<HTMLElement, PressableProps>(function Pressable(
       }
       if (onPress && !disabled) {
         onPress(e);
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') guardFollowUpClick(outerRef.current, e.clientX, e.clientY);
       }
     },
     [releasePressed, haptic, onPress, disabled, clearPrerouteTimers],

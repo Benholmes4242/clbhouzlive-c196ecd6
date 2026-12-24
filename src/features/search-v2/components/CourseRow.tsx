@@ -1,5 +1,4 @@
 import type React from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import type { CourseHit } from '../lib/searchNavigation';
 import { Highlight } from './Highlight';
 import { CourseCommunityRating } from '@/components/courses/CourseCommunityRating';
@@ -34,11 +33,9 @@ export function CourseRow({ course, query, onSelect, thumbUrl, figures, hideRati
     <button type="button" onClick={onSelect} className={ROW_BASE}>
       <CourseTile url={thumbUrl} />
       <div className="flex-1 min-w-0">
-        <CourseNameStatus as="div" courseId={course.id} name={course.name}>
           <p className="text-[15px] font-medium line-clamp-2" data-course-name style={ROW_TITLE}>
             <Highlight text={course.name} query={query} />
           </p>
-        </CourseNameStatus>
         {sub && (
           <p className="text-[13px] truncate tabular-nums" data-course-sub style={ROW_SUB}>
             {sub}

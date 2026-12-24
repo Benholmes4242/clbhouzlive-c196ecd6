@@ -9,8 +9,15 @@
  * boards can never name different holders. No second fetch, no re-derivation.
  *
  * Absent cases: no record, or any holder without a showable name → null.
- * Not tappable by brief. Brief 82: glass card presentation.
+ * Brief 82: glass card presentation. Brief 252: the card is tappable. One
+ * holder opens their profile; joint holders open the Legends tab on the Lowest
+ * gross board (the page's own ?tab=legends&cat= deep link). The empty card
+ * stays non-tappable. Press feedback is opacity only: nothing changes size.
  */
+import type { ReactNode } from 'react';
+import { useInRouterContext, useNavigate } from 'react-router-dom';
+import Pressable from '@/components/ui/Pressable';
+import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { CourseLegendRow } from '@/lib/gam/types';
 import { displayName } from '@/lib/whs/utils/initials';
 import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
@@ -31,11 +38,42 @@ export function heroRecordVisible(holders: CourseLegendRow[]): boolean {
   return heroRecordNames(holders) != null;
 }
 
+/** The Lowest gross board the joint-holder tap lands on. */
+export const HERO_RECORD_BOARD = 'lowest_gross_all_time';
+/** Brief 252 §3c: where a tap on the record card goes. */
+export function heroRecordDestination(holders: CourseLegendRow[], courseId?: string | null): string | null {
+  if (!holders.length) return null;
+  if (holders.length === 1) return holders[0].user_id ? `/profile/${holders[0].user_id}` : null;
+  return courseId ? `/courses/${courseId}?tab=legends&cat=${HERO_RECORD_BOARD}` : null;
+}
+
+/* The inner wrapper carries the card's own row layout, so the Pressable's
+   feedback box changes nothing about its size or arrangement. */
+const PRESS_INNER = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 } as const;
+function RecordPress({ to, holders, courseId, className, mine, children }: { to: string; holders: CourseLegendRow[]; courseId?: string | null; className: string; mine: boolean; children: ReactNode }) {
+  const navigate = useNavigate();
+  return (
+    <Pressable variant="card" role="link" tabIndex={0} className={className} innerStyle={PRESS_INNER}
+      data-hero-course-record data-record-mine={mine || undefined} data-record-tap={holders.length === 1 ? 'profile' : 'board'}
+      /* The Courses page hero opens the course on click; the card's own tap must not also do that. */
+      onClickCapture={(e) => e.stopPropagation()}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); navigate(to); } }}
+      onPress={() => {
+        analyticsEvents.track('course_record_holder_tap', { course_id: courseId ?? null, holders: holders.length });
+        navigate(to);
+      }}>
+      {children}
+    </Pressable>
+  );
+}
+
 /** Brief 82 §2: the record in the tour hybrid glass card (ov48 classes), names
- *  wrap to two lines with no ellipsis, the figure is white. Still not tappable:
- *  the row it replaces had no tap. */
-export function HeroCourseRecord({ holders, rounds, viewerId }: { holders: CourseLegendRow[]; rounds?: number | null; viewerId?: string | null }) {
+ *  wrap to two lines with no ellipsis, the figure is white. */
+export function HeroCourseRecord({ holders, rounds, viewerId, courseId }: { holders: CourseLegendRow[]; rounds?: number | null; viewerId?: string | null;
+  /** Brief 252: the course, for the joint-holder tap and the tap event. */
+  courseId?: string | null }) {
   const names = heroRecordNames(holders);
+  const inRouter = useInRouterContext();
   /* Brief 87 S2 — a settled zero-round course: no faces, no figure, an invitation. */
   if (!names && rounds === 0) {
     return (
@@ -55,8 +93,10 @@ export function HeroCourseRecord({ holders, rounds, viewerId }: { holders: Cours
   const mine = !!viewerId && holders.some((h) => h.is_self || h.user_id === viewerId);
   const score = holders[0].value;
   const r = Number(rounds ?? 0);
-  return (
-    <div className={`ov48-glass cp82-glass${mine ? ' cp87-me' : ''}`} data-hero-course-record data-record-mine={mine || undefined}>
+  const className = `ov48-glass cp82-glass${mine ? ' cp87-me' : ''}`;
+  const to = heroRecordDestination(holders, courseId);
+  const body = (
+    <>
       <div className="ov48-glass-left">
         <span className="ov48-faces">
           {holders.slice(0, MAX_AVATARS).map((h, i) => (
@@ -75,6 +115,8 @@ export function HeroCourseRecord({ holders, rounds, viewerId }: { holders: Cours
         {Math.round(Number(score))}
         <span className="ov48-glass-unit">Gross</span>
       </div>
-    </div>
+    </>
   );
+  if (to && inRouter) return <RecordPress to={to} holders={holders} courseId={courseId} className={className} mine={mine}>{body}</RecordPress>;
+  return <div className={className} data-hero-course-record data-record-mine={mine || undefined}>{body}</div>;
 }

@@ -2,17 +2,17 @@
 import { monthYear } from '@/features/honours/honourRules';
 import type { MemberStatus, StatusTier } from '@/features/honours/statusTypes';
 
-export type StatusKind = 'gold' | 'silver' | 'bronze';
-export const STATUS_TIERS: StatusTier[] = ['top1', 'top5', 'top10'];
-const KIND: Record<StatusTier, StatusKind> = { top1: 'gold', top5: 'silver', top10: 'bronze' };
-const PCT: Record<StatusTier, string> = { top1: '1%', top5: '5%', top10: '10%' };
-const RANK: Record<StatusTier, number> = { top1: 3, top5: 2, top10: 1 };
+export type StatusKind = 'gold' | 'silver';
+export const STATUS_TIERS: StatusTier[] = ['top1', 'top5'];
+const KIND: Record<StatusTier, StatusKind> = { top1: 'gold', top5: 'silver' };
+const PCT: Record<StatusTier, string> = { top1: '1%', top5: '5%' };
+const RANK: Record<StatusTier, number> = { top1: 2, top5: 1 };
 /** The rim's mid stop, at the mock's .45, for the at-risk edge. */
-const EDGE: Record<StatusTier, string> = { top1: 'rgba(184,137,47,.45)', top5: 'rgba(142,153,168,.45)', top10: 'rgba(169,104,58,.45)' };
+const EDGE: Record<StatusTier, string> = { top1: 'rgba(184,137,47,.45)', top5: 'rgba(142,153,168,.45)' };
 /** The foil's mid stop, at the mock's .22, for the earned glow. */
-const GLOW: Record<StatusTier, string> = { top1: 'rgba(214,168,75,.22)', top5: 'rgba(174,183,195,.22)', top10: 'rgba(192,125,76,.22)' };
+const GLOW: Record<StatusTier, string> = { top1: 'rgba(214,168,75,.22)', top5: 'rgba(174,183,195,.22)' };
 
-export const isStatusTier = (value: unknown): value is StatusTier => value === 'top1' || value === 'top5' || value === 'top10';
+export const isStatusTier = (value: unknown): value is StatusTier => value === 'top1' || value === 'top5';
 export const statusKind = (tier: StatusTier): StatusKind => KIND[tier];
 export const statusPct = (tier: StatusTier, sent?: string | null): string => sent || PCT[tier];
 export const statusEdge = (tier: StatusTier): string => EDGE[tier];
@@ -49,7 +49,7 @@ export function nextLineState(s: MemberStatus | null | undefined): NextLineState
   if (s.pool_live === false) return 'a';
   if (s.at_risk === true && isStatusTier(s.tier)) return 'b';
   if (s.tier === 'top1') return 'c';
-  if (s.tier === 'top5' || s.tier === 'top10') return 'd';
+  if (s.tier === 'top5') return 'd';
   return 'e';
 }
 

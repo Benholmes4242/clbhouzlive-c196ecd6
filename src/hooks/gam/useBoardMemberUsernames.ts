@@ -9,11 +9,11 @@ import { supabase } from '@/integrations/supabase/client';
  * username, and that signature is deployed and consumed elsewhere — widening it
  * is a schema change, not a UI change. Profiles route by username only
  * (/profile/:username), so the ids the board already holds are resolved here in
- * one keyed read of the same table the RPC joins.
+ * one keyed read of public_profiles (Brief 252: members cannot read
+ * user_profiles, so that read returned nothing and no row was tappable).
  *
- * A member without a username resolves to null and their row is NOT tappable —
- * no cursor, no press state, no event. A tap that fires and goes nowhere is the
- * one outcome that must not exist.
+ * A member without a username resolves to null; the row then opens the profile
+ * by user id, which the profile route also accepts.
  */
 export function useBoardMemberUsernames(userIds: string[]) {
   const ids = Array.from(new Set(userIds.filter(Boolean))).sort();
@@ -23,13 +23,13 @@ export function useBoardMemberUsernames(userIds: string[]) {
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('user_profiles')
+        .from('public_profiles')
         .select('id, username')
         .in('id', ids);
       if (error) return {};
       const map: Record<string, string | null> = {};
-      (data ?? []).forEach((r: { id: string; username: string | null }) => {
-        map[r.id] = r.username ?? null;
+      (data ?? []).forEach((r: { id: string | null; username: string | null }) => {
+        if (r.id) map[r.id] = r.username ?? null;
       });
       return map;
     },

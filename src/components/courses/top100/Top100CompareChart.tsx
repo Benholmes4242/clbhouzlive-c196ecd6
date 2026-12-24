@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { ChevronRight } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
@@ -45,7 +44,7 @@ function CompareRow({ row, n, selected, onSelect, onOpen, baseline }: { row: Arg
   const isSelected = selected===row.id;
   /* The wrapper owns the tap so the open panel stays tappable; the inner button carries the click by bubbling. */
   return <div className="t100b-rowwrap" data-compare-row={row.id} data-dim={selected!==null && !isSelected} data-selected={isSelected} onClick={() => onSelect(row.id)}><button type="button" className="t100b-crow" aria-label={row.name} aria-pressed={isSelected}>
-    <span className="t100b-name-line"><CourseNameStatus courseId={row.id} name={row.name}><span className="t100b-name">{shortenCourseName(row.name)}<small className="t119-rating-count" data-t119-rating-count>{row.ratingCount} ratings</small></span></CourseNameStatus><b className={tone ? `t100b-badge ${tone}` : 't100b-badge'}>{gap}</b></span>
+    <span className="t100b-name-line"><span className="t100b-name">{shortenCourseName(row.name)}<small className="t119-rating-count" data-t119-rating-count>{row.ratingCount} ratings</small></span><b className={tone ? `t100b-badge ${tone}` : 't100b-badge'}>{gap}</b></span>
     <span className="t100b-track">
       {agree ? <i className="t100b-agree" style={{ left: position(row.listRank, n) }} /> : <>
         <i className={fill ? `t100b-connector ${fill}` : 't100b-connector'} style={{ left: position(Math.min(row.listRank, row.memberRank), n), width: `calc((100% - 12px) * ${Math.abs(row.divergence) / Math.max(1, n - 1)})` }} />

@@ -13,7 +13,7 @@ import { useStatusMembers } from './useStatusMembers';
 import './status-mark.css';
 
 const StatusMarkSheet = lazy(() => import('./StatusMarkSheet'));
-const PCT: Record<StatusTier, string> = { top1: '1%', top5: '5%', top10: '10%' };
+const PCT: Record<StatusTier, string> = { top1: '1%', top5: '5%' };
 export const statusMarkLabel = (tier: StatusTier) => `Top ${PCT[tier]} on clbhouz, what this means`;
 
 export function StatusMark({ tier, userId, name, size = 'small' }: { tier: StatusTier; userId: string; name?: string; size?: 'small' | 'large' }) {

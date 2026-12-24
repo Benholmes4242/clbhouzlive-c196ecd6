@@ -2,7 +2,6 @@
  * display-only; record identity comes from the existing batched holder read.
  * shortCoursePart owns names across this card, Latest holes and the viewer. */
 import React from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { getOptimizedImageUrl, generateImageSrcSet } from '@/utils/enhancedImageOptimization';
 import { TOPAR_RED } from '@/features/courses/components/holes/analytical/tokens';
 import { CategoryScores } from '@/components/courses/course-detail/CategoryScores';
@@ -71,7 +70,7 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
       <div aria-hidden className="course-list-scrim" />
       <div className="course-list-name-block">
         {rank != null ? <div className="course-list-position">{rank}</div> : null}
-        <div className="course-list-name-column"><CourseNameStatus as="div" courseId={row.course_id} name={row.name}><h3 className="course-list-name">{shortName}</h3></CourseNameStatus>
+        <div className="course-list-name-column"><h3 className="course-list-name">{shortName}</h3>
           <div className="course-list-area">{location}{top100 && officialRank != null ? ` · Officially ${ordinal(officialRank)}` : ''}<PlayedPill status={tick.pill} /></div>
         </div>
       </div>

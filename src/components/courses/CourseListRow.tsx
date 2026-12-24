@@ -1,6 +1,5 @@
 /** Compact rows share card formatting and names, never fetch or own navigation. */
 import React from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getOptimizedImageUrl } from '@/utils/enhancedImageOptimization';
@@ -26,7 +25,7 @@ function CourseListRowBody({ row, lens, rank, top100 = false, recordMine = false
   const rowEl = <Button variant="ghost" className="course-list-row" aria-label={`View ${row.name}`} onClick={onClick} style={{ '--course-list-under': TOPAR_RED } as React.CSSProperties}>
     <span className="course-list-row-position">{rank ?? ''}</span>
     <span className="course-list-row-photo">{row.image_url ? <img alt="" loading="lazy" decoding="async" src={getOptimizedImageUrl(row.image_url, { width:96 })} srcSet={`${getOptimizedImageUrl(row.image_url, { width:144 })} 144w`} sizes="48px" /> : null}</span>
-    <span className="course-list-row-name-block"><CourseNameStatus courseId={row.course_id} name={row.name}><span className="course-list-row-name">{shortCoursePart(row.name)}</span></CourseNameStatus>
+    <span className="course-list-row-name-block"><span className="course-list-row-name">{shortCoursePart(row.name)}</span>
       <span className="course-list-row-detail">
         {lens === 'lowest' ? <span className="course-list-row-record">{row.rounds} {row.rounds === 1 ? 'round' : 'rounds'}{area ? ' · ' : ''}</span> : null}
         <span className="course-list-row-area">{area}</span><PlayedPill status={tick.pill} />

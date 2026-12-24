@@ -23,6 +23,7 @@ import {
   windowMeta,
   type FlatChip,
   type FlatRow,
+  boardRowProfile,
 } from './championsFlatBits';
 import type { LegendCategory, LegendWindow } from '@/lib/gam/types';
 
@@ -167,7 +168,7 @@ export const FlatBoardSheet: React.FC<Props> = ({
               coursePar={coursePar}
               rule={i > 0}
               deficit={champion ? deficitFor(active.key, row, champion, t) : null}
-              onPress={onRowPress && row.username ? () => onRowPress(row) : undefined}
+              onPress={onRowPress && boardRowProfile(row) ? () => onRowPress(row) : undefined}
             />
           ))}
         </div>

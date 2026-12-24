@@ -10,7 +10,7 @@ import { lookupCourseMetaV2 } from '@/lib/whs/courseNameMatcher';
 import { useCourseLegends } from '@/hooks/gam/useCourseLegends';
 import { useCourseMeta } from '@/hooks/gam/useCourseMeta';
 import { useActiveActor } from '@/context/ActiveActorContext';
-import { ChampionsLoading90, ChampionsError90 } from './flat/championsFlatBits';
+import { ChampionsLoading90, ChampionsError90, boardRowProfile } from './flat/championsFlatBits';
 import { championsBranch90, noProjectionReason90 } from './flat/champions90Rules';
 import {
   legendCategoryLabel,
@@ -563,7 +563,7 @@ export const CourseLegendsDrilldown: React.FC<Props> = ({ selection, hideHeader 
           onConnect: () => { analyticsEvents.track('champions_connect_handicap', { course_id: ctx.courseId }); navigate('/handicap'); },
           onSignIn: () => navigate('/auth'),
           onOpenFull: (key: LegendCategory) => { analyticsEvents.track('champions_see_all', { course_id: ctx.courseId, category: key }); setFullLeaderboardCategory(key); },
-          onRowPress: (row: import('./flat/championsFlatBits').FlatRow) => { if (!row.username) return; analyticsEvents.track('champions_row_tapped', { course_id: ctx.courseId, category: fieldActiveKey, member_id: row.userId, is_self: row.isSelf }); navigate(`/profile/${row.username}`); },
+          onRowPress: (row: import('./flat/championsFlatBits').FlatRow) => { const to = boardRowProfile(row); if (!to) return; analyticsEvents.track('champions_row_tapped', { course_id: ctx.courseId, category: fieldActiveKey, member_id: row.userId, is_self: row.isSelf }); navigate(to); },
           par: meta?.course_par ?? null, fieldOverPar: fieldAvgOverPar, rounds: totalCourseRounds,
           noProjection: noProjection90, differentialCount: differentialCount90,
         };
@@ -598,7 +598,8 @@ export const CourseLegendsDrilldown: React.FC<Props> = ({ selection, hideHeader 
           })
         }
         onRowPress={(row) => {
-          if (!row.username) return;
+          const to = boardRowProfile(row);
+          if (!to) return;
           analyticsEvents.track('champions_row_tapped', {
             course_id: ctx.courseId,
             category: fullLeaderboardCategory ?? activeBoardKey,
@@ -606,7 +607,7 @@ export const CourseLegendsDrilldown: React.FC<Props> = ({ selection, hideHeader 
             is_self: row.isSelf,
             surface: 'sheet',
           });
-          navigate(`/profile/${row.username}`);
+          navigate(to);
         }}
       />
 

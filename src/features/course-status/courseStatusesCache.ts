@@ -19,7 +19,7 @@ let scheduled = false;
 let generation = 0;
 let watching = false;
 
-const isTier = (value: unknown): value is StatusTier => value === 'top1' || value === 'top5' || value === 'top10';
+const isTier = (value: unknown): value is StatusTier => value === 'top1' || value === 'top5';
 
 function watchFocus() {
   if (watching || typeof document === 'undefined') return;

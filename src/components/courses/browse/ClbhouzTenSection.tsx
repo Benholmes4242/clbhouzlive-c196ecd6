@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { sizedImageSrc } from '@/utils/imageSrc';
@@ -56,7 +55,7 @@ export function ClbhouzTenSection() {
         <span className="ten222-one-rank">{one.rank}</span>
         {oneMove !== null && <span className="ten222-chip" data-ten-chip data-movement={one.movement}>{oneMove}</span>}
         <span className="ten222-one-foot">
-          <CourseNameStatus courseId={one.course_id} name={one.name}><span className="ten222-one-name">{one.name}</span></CourseNameStatus>
+          <span className="ten222-one-name">{one.name}</span>
           <span className="ten222-one-place" style={{ display: 'block' }}>{chartPlace(one)}</span>
           <span className="ten222-rule" style={{ display: 'block' }} />
           <span className="ten222-figs">
@@ -73,7 +72,7 @@ export function ClbhouzTenSection() {
           return <button type="button" key={row.course_id} className="ten222-row" data-ten-row data-ten-rank={row.rank} aria-label={`${row.rank}. ${row.name}`} onClick={() => open(row)}>
             <span className="ten222-rank">{row.rank}</span>
             <span className="ten222-thumb" data-ten-thumb={thumb ? 'photo' : 'empty'}>{thumb ? <img src={sizedImageSrc(thumb, 46)} alt="" loading="lazy" decoding="async" onError={() => fail(thumb)} /> : null}</span>
-            <span className="ten222-mid"><CourseNameStatus courseId={row.course_id} name={row.name}><span className="ten222-name">{row.name}</span></CourseNameStatus><span className="ten222-place">{chartPlace(row)}</span></span>
+            <span className="ten222-mid"><span className="ten222-name">{row.name}</span><span className="ten222-place">{chartPlace(row)}</span></span>
             <span className="ten222-points"><b>{row.points}</b><small>Points</small></span>
             <span className="ten222-move">{move !== null && <span className="ten222-mv" data-ten-move data-movement={row.movement}>{move}</span>}</span>
           </button>;

@@ -157,7 +157,7 @@ function CoursesPageHeroInner() {
             </div>
           ) : null}
           {blurb ? <div style={{ marginTop: 10, fontSize: 14, color: 'rgba(255,255,255,.9)', lineHeight: 1.45, maxWidth: 340, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{blurb}</div> : null}
-          {recordShown ? <HeroCourseRecord holders={courseRecordHolders} rounds={stats?.rounds_tracked} viewerId={user?.id} /> : null}
+          {recordShown ? <HeroCourseRecord holders={courseRecordHolders} rounds={stats?.rounds_tracked} viewerId={user?.id} courseId={courseId} /> : null}
           {factView ? <HeroFactGlass view={factView} rounds={fact?.rounds_tracked ?? 0} /> : null}
         </div>
       )}

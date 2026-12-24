@@ -9,7 +9,7 @@ export const statusKeys = {
   unseen: ['status-unseen'] as const,
 };
 
-const TIERS = ['top1', 'top5', 'top10'];
+const TIERS = ['top1', 'top5'];
 
 export function useMemberStatus(userId: string | null | undefined) {
   return useQuery({

@@ -58,7 +58,7 @@ describe('Members badge source contract', () => {
 
   it('keeps the normal badge at 16px with an inside-box white rim', () => {
     const css = rule(label, '.pro-label');
-    for (const declaration of ['--lg-h:16px', 'height:16px', 'padding:0 7px', 'border-radius:999px', 'border:0', 'box-sizing:border-box', 'backdrop-filter:blur(1.5px) saturate(1.3) brightness(1.06)']) expect(css).toContain(declaration);
+    for (const declaration of ['--lg-h:16px', 'height:16px', 'padding:0 5px', 'border-radius:5.4px', 'border:0', 'box-sizing:border-box', 'backdrop-filter:blur(1.5px) saturate(1.3) brightness(1.06)']) expect(css).toContain(declaration);
   });
 
   it('uses clipped amber foil letters with the signed-off normal type', () => {
@@ -69,13 +69,13 @@ describe('Members badge source contract', () => {
 
   it('keeps the small badge at 12px with 6.5px letters', () => {
     const css = rule(label, '.pro-label[data-size="small"]');
-    for (const declaration of ['--lg-h:12px', 'height:12px', 'padding:0 5px']) expect(css).toContain(declaration);
+    for (const declaration of ['--lg-h:12px', 'height:12px', 'padding:0 4px', 'border-radius:4.1px']) expect(css).toContain(declaration);
     expect(rule(label, '.pro-label[data-size="small"] .pro-label-text')).toContain('font-size:6.5px');
   });
 
   it('keeps the island badge at 18px with 8.5px letters and no shadow', () => {
     const css = rule(controls, '.pro-island-cell .pro-label[data-size]');
-    for (const declaration of ['--lg-h:18px', 'height:18px', 'padding:0 7.5px']) expect(css).toContain(declaration);
+    for (const declaration of ['--lg-h:18px', 'height:18px', 'padding:0 6px', 'border-radius:6.1px']) expect(css).toContain(declaration);
     expect(rule(controls, '.pro-island-cell .pro-label[data-size] .pro-label-text')).toContain('font-size:8.5px');
     expect(css).not.toContain('box-shadow');
   });

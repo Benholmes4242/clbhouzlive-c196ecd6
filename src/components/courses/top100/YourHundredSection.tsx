@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { CourseImageFallback } from '@/components/explore-tab-new/courseled/CourseImageFallback';
 import { courseRankLabels, RANK_LIST_BY_SLUG, RANK_LIST_LABEL } from '@/features/courses/_shared/courseRankLabels';
@@ -153,11 +152,9 @@ function PeekRow({ id, subject, e, onOpen }: { id: string; subject: YourHundredS
         <CourseImageFallback courseId={id} courseName={subject?.name ?? ''} imageUrl={subject?.imageUrl ?? null} cssWidth={52} style={{ height: '100%' }} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <CourseNameStatus as="div" courseId={id} name={subject?.name ?? ''}>
           <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em', color: A.INK, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {subject?.name ?? ''}
           </div>
-        </CourseNameStatus>
         {ranks ? (
           <div data-testid="peek-ranks" style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: A.BODY, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{ranks}</div>
         ) : null}

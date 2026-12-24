@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { useTranslation } from 'react-i18next';
 import { RequestCourseCTA } from '@/components/courses/RequestCourseCTA';
 import { createPortal } from 'react-dom';
@@ -421,11 +420,9 @@ function ResultRow({ course, index, onClick, isFocused, onMouseEnter, isAlreadyA
         )}
         
         <div className="flex-1 min-w-0">
-          <CourseNameStatus as="div" courseId={course.id} name={course.name}>
             <div className="truncate" style={{ fontSize: '15px', fontWeight: 600, color: 'rgba(255,255,255,0.96)' }}>
               {course.name}
             </div>
-          </CourseNameStatus>
           <div className="flex items-center gap-1.5 mt-0.5" style={{ fontSize: '13px', color: 'rgba(255,255,255,0.62)' }}>
             {(() => {
               const flagCode = getFlagCode(course.country);

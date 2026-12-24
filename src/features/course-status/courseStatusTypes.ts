@@ -10,7 +10,7 @@ export interface CourseStatus {
   pool?: number | null;
   avg_rating?: number | null;
   golfers?: number | null;
-  counts?: { top1?: number | null; top5?: number | null; top10?: number | null } | null;
+  counts?: { top1?: number | null; top5?: number | null } | null;
   window_months?: number | null;
 }
 

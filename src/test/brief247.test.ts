@@ -36,7 +36,6 @@ vi.mock('@/hooks/useSupabaseSession', () => ({ useSupabaseSession: () => ({ user
 vi.mock('@/features/activity-v2/hooks/useSharePrompt', () => ({ useSharePromptFor: () => null }));
 
 import { CourseHeroStatus, ClubHeroStatus } from '@/features/course-status/CourseHeroStatus';
-import { CourseNameStatus } from '@/features/course-status/CourseStatusMark';
 import { CourseStatusCard } from '@/features/course-status/CourseStatusCard';
 import { CourseStatusTeam } from '@/features/course-status/CourseStatusTeam';
 import { invalidateCourseStatuses } from '@/features/course-status/courseStatusesCache';
@@ -148,69 +147,15 @@ describe('Brief 247 §1 the course page hero line', () => {
 });
 
 describe('Brief 247 §2 the plate beside course names', () => {
-  const row = (id: string, name: string, onRow: () => void) => e('button', { key: id, type: 'button', 'data-row': id, onClick: onRow },
-    e(CourseNameStatus, { courseId: id, name, children: e('span', { 'data-name': id }, name) }));
-
-  it('one batched read for the rows on screen; only courses holding a status get the plate, after the name', async () => {
-    h.answers.get_course_statuses = [{ course_id: 'a', tier: 'top1', pct: '1%' }, { course_id: 'c', tier: 'top10', pct: '10%' }];
-    const onRow = vi.fn();
-    mount(e('div', null, row('a', 'Yas Links Abu Dhabi', onRow), row('b', 'Pennard Golf Club', onRow), row('c', 'Morfontaine (Grand Parcours)', onRow)));
-    await waitFor(() => expect(qa('[data-course-status-mark]')).toHaveLength(2));
-    expect(calls('get_course_statuses')).toHaveLength(1);
-    expect([...(calls('get_course_statuses')[0][1] as { p_course_ids: string[] }).p_course_ids].sort()).toEqual(['a', 'b', 'c']);
-    const a = q('[data-row="a"]')!;
-    expect(a.querySelector('[data-course-name-status]')!.getAttribute('data-course-name-status')).toBe('top1');
-    const kids = Array.from(a.querySelector('[data-course-name-status]')!.children);
-    expect(kids[0].getAttribute('data-name')).toBe('a');
-    expect(kids[1].getAttribute('data-course-status-mark')).toBe('top1');
-    /* The small plate only: no words. */
-    expect(kids[1].textContent).toBe('1%');
-    expect(kids[1].querySelector('[data-status-plate]')!.getAttribute('data-size')).toBe('small');
-    expect(q('[data-row="c"] [data-status-plate]')!.getAttribute('data-kind')).toBe('bronze');
-    /* No status: the name exactly as given, no wrapper. */
-    expect(q('[data-row="b"]')!.innerHTML).toBe('<span data-name="b">Pennard Golf Club</span>');
-  });
-  it('tapping the plate opens the card and never the row; tapping the row still opens the row', async () => {
-    h.answers.get_course_statuses = [{ course_id: 'a', tier: 'top1', pct: '1%' }];
-    h.answers.get_course_status = YAS;
-    const onRow = vi.fn();
-    mount(row('a', 'Yas Links Abu Dhabi', onRow));
-    await waitFor(() => expect(q('[data-course-status-mark]')).not.toBeNull());
-    const mark = q('[data-course-status-mark]')!;
-    expect(mark.getAttribute('role')).toBe('button');
-    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) fireEvent(mark, new Event(type, { bubbles: true, cancelable: true }));
-    fireEvent.click(mark);
-    expect(onRow).not.toHaveBeenCalled();
-    await waitFor(() => expect(q('[data-course-status-card]')).not.toBeNull());
-    expect(text('[data-course-status-body]')).toContain('Yas Links Abu Dhabi is 1st of the 285 courses');
-    /* A tap inside the open card does not reach the row either. */
-    fireEvent.click(q('[data-course-status-card]')!);
-    expect(onRow).not.toHaveBeenCalled();
-    fireEvent.click(q('[data-name="a"]')!);
-    expect(onRow).toHaveBeenCalledTimes(1);
-  });
-  it('a failed read draws no plate and leaves the row as it was', async () => {
-    h.answers.get_course_statuses = new Error('down');
-    mount(row('a', 'Yas Links Abu Dhabi', vi.fn()));
-    await waitFor(() => expect(calls('get_course_statuses')).toHaveLength(1));
-    await settle();
-    expect(q('[data-course-status-mark]')).toBeNull();
-    expect(q('[data-row="a"]')!.innerHTML).toBe('<span data-name="a">Yas Links Abu Dhabi</span>');
-  });
-  it('at most 500 ids go in one call, and the name gives way before the plate', () => {
-    expect(COURSE_STATUSES_CHUNK).toBe(500);
-    const css = readFileSync('src/features/course-status/courseStatus.css', 'utf8');
-    expect(css).toMatch(/\.cs-name \{[^}]*display:flex;[^}]*min-width:0/);
-    expect(css).toMatch(/\.cs-name > :first-child \{ min-width:0; \}/);
-    expect(css).toMatch(/\.cs-mark \{[^}]*flex:none/);
-  });
-  it.each([
-    'src/features/search-v2/components/CourseRow.tsx', 'src/components/courses/CourseSearchSheet.tsx', 'src/components/courses/CourseDirectorySheet.tsx',
-    'src/components/courses/CourseListRow.tsx', 'src/components/courses/BrowseCourseCard.tsx', 'src/components/courses/browse/ClbhouzTenSection.tsx',
-    'src/components/courses/browse/ClbhouzTenSheet.tsx', 'src/components/courses/browse/RegionRails.tsx',
-    'src/components/courses/top100/Top100CompareChart.tsx', 'src/components/courses/top100/YourHundredSection.tsx',
-  ])('%s wraps its course name', (path) => {
-    expect(readFileSync(path, 'utf8')).toContain('<CourseNameStatus ');
+  it('Brief 252: no course list carries the plate; the course page and the club profile keep their lines', () => {
+    for (const path of [
+      'src/features/search-v2/components/CourseRow.tsx', 'src/components/courses/CourseSearchSheet.tsx', 'src/components/courses/CourseDirectorySheet.tsx',
+      'src/components/courses/CourseListRow.tsx', 'src/components/courses/BrowseCourseCard.tsx', 'src/components/courses/browse/ClbhouzTenSection.tsx',
+      'src/components/courses/browse/ClbhouzTenSheet.tsx', 'src/components/courses/browse/RegionRails.tsx',
+      'src/components/courses/top100/Top100CompareChart.tsx', 'src/components/courses/top100/YourHundredSection.tsx',
+    ]) expect(readFileSync(path, 'utf8'), path).not.toContain('CourseNameStatus');
+    expect(readFileSync('src/components/golf-club/GolfClubView.tsx', 'utf8')).toContain('<CourseHeroStatus');
+    expect(readFileSync('src/pages/BusinessProfilePage.tsx', 'utf8')).toContain('<ClubHeroStatus');
   });
 });
 

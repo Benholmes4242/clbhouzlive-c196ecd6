@@ -17,7 +17,7 @@ const listeners = new Set<() => void>();
 let scheduled = false;
 let generation = 0;
 
-const isTier = (value: unknown): value is StatusTier => value === 'top1' || value === 'top5' || value === 'top10';
+const isTier = (value: unknown): value is StatusTier => value === 'top1' || value === 'top5';
 
 export function subscribeStatusMembers(listener: () => void) {
   listeners.add(listener);

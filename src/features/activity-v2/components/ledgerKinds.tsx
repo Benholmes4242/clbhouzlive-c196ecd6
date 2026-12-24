@@ -41,7 +41,7 @@ export interface KindSpec {
   /** Brief 225: the medal an honour_earned row draws on its left. */
   honour?: { kind: string; tier: 'bronze' | 'silver' | 'gold'; locked?: boolean; text?: string };
   /** Brief 227: the plate a status_earned or status_risk row draws on its left. */
-  status?: { tier: 'top1' | 'top5' | 'top10'; pct?: string };
+  status?: { tier: 'top1' | 'top5'; pct?: string };
   /** Brief 227: the row is its title over its message, exactly as sent. */
   titled?: boolean;
 }
@@ -168,8 +168,8 @@ export function resolveKind(row: {
   }
   if (isStatusNotifType(t) || isCourseStatusNotifType(t)) {
     const d = (row.data && typeof row.data === 'object' ? row.data : {}) as { tier?: unknown; pct?: unknown };
-    const tier = d.tier === 'top1' || d.tier === 'top5' || d.tier === 'top10' ? d.tier
-      : d.pct === '1%' ? 'top1' : d.pct === '5%' ? 'top5' : 'top10';
+    /* Brief 252: old tenth-tier rows never reach here (retiredActivityKinds.ts). */
+    const tier = d.tier === 'top1' || d.tier === 'top5' ? d.tier : d.pct === '1%' ? 'top1' : 'top5';
     return { left: 'status', right: 'none', isSystem: true, titled: true, status: { tier, pct: typeof d.pct === 'string' ? d.pct : undefined } };
   }
   if (t === FRIEND_STATUS_NOTIF_TYPE) return { left: 'actor', right: 'none', titled: true };

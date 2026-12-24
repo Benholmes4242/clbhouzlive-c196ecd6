@@ -58,8 +58,9 @@ export const HonourSheet: React.FC<Props> = ({ userId, kind, scope, seed, isSelf
   const detail = (all && full.data) || first.data || null;
   const titleId = React.useId();
 
-  /* A refused or failed read closes the sheet; it never shows a fault. */
-  const refused = first.isFetched && (!first.data || first.data.visible === false);
+  /* A refused or failed read in THIS open closes the sheet; it never shows a
+     fault. Brief 252: a failed read cached from an earlier open does not. */
+  const refused = first.isFetchedAfterMount && (!first.data || first.data.visible === false);
   React.useEffect(() => { if (refused) onClose(); }, [refused, onClose]);
   if (refused) return null;
 
