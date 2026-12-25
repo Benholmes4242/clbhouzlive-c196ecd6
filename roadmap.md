@@ -90,12 +90,14 @@
 - [x] Removed deployed approve-join; HTTP probe returns 404 NOT_FOUND
 - [x] Current block/error, read-cache and passport omission tests: focused 61/61; independent review clean
 - [x] Full suite completed in four sequentially saved parts: 16,829 tests / 1,246 files / 0 failed; +8/+1 in securityMessaging24Dec.test.tsx
-- [ ] One-to-one block archive repair and legacy function drops: policy dependency identified; recommend typing_indicators table removal first, awaiting Ben's row-count/database-consumer checks
+- [ ] One-to-one block archive repair and legacy drops: typing table has zero rows; all three typing function names have no repository callers; Ben may drop those functions, table without CASCADE, then legacy helper; execution unconfirmed
 - [ ] Member leaderboard output and dedicated service-role snapshot path: runtime caller compatibility resolved; wait for statement 5 confirmation, then switch/test/deploy the nightly caller before Ben runs statement 6
 - [x] Nearby drop decision and rename-dating closure recorded; no nearby rewrite or further dating investigation
 - [x] Job 83 open-to-play cron unscheduled and verified gone by Ben
 - [x] Course-history read list and typing broadcast audit reported in report-4.md; four caller-filtered views need no change on Ben's evidence
-- [ ] user_course_activity privacy filter: explicit helper approved and known; await full live view/current dependencies; recommend geocoding public history only, no privileged private-history path by default
+- [ ] user_course_activity: sixteen dependencies supplied; provisional historical classification in report-6, final production classification awaits all live bodies and view. No replacement SQL; provisional B preference, geocoding public history only
 - [ ] Remaining missing-object and fourteen-view report-only coverage: live definitions still needed; onboarding-nudge-sequence hardcoded secret remains outstanding
 - [ ] Dead open-to-play endpoint and matrix-test cleanup: awaiting explicit approval
 - [ ] Separate later brief: get_friend_rounds_since_last_visit LIMIT caps aggregate output, not input rounds; move the limit inside an ordered input subquery only when briefed
+
+- [ ] Non-urgent reported grants: anon arwdDxtm on course_ratings and gam_round_stats; unchanged, no live action
