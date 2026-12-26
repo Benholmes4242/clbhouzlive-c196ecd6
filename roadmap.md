@@ -129,9 +129,11 @@
 - [ ] Remove member Tour News entrypoints and make Newsroom amateur-only; retain all shared files
 - [ ] Add lens-driven photo rail, readiness and both v5 skeletons; shared heading ruling received
 - [ ] Correct venue status and protect deliberate tournament links
-- [x] Applied exactly E1–E9 and added 38 brief256 tests; no test edit after failures
+- [x] Applied exactly E1–E9; brief256 now has 40 tests (38 original plus 2 authorised continuation checks); only authorised new-test corrections
 - [x] Ben authorised the gate, geography warning, query/skeleton lint corrections and new-test fixture/assertion/type repairs; E9 stays unchanged
-- [ ] STOP after continuation focused run: 210 passed / 1 failed across 12 files; stylesheet assertion at brief256.test.tsx:129 still matches text-transform (second approved pattern missed). No changes or rerun after failure; full suite, lint and five screenshots unrun.
+- [x] Continuation 2 corrects only the stylesheet assertion; typecheck build OK and focused 211/211 across 12 files, committed before the full suite
+- [ ] Full suite running in one two-worker run; then lint against 0243fbbb and Tour screenshots
+- [ ] Admin Stonebridge screenshot waits on an existing signed-in admin session; user-managed Supabase prevents sandbox session minting
 - [x] Continuation typecheck build OK; gate, three readiness checks and new geography confirmation pass; continuation stop report saved
-- [ ] Verify typecheck, focused/full suite with sequential shard commits, changed-file lint counts and preview screenshots
+- [ ] Finish full-suite, changed-file lint and preview checks; focused result saved before full run, no shard split
 - [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run
