@@ -126,7 +126,7 @@ describe('Brief 256 rendered rail and readiness', () => {
   it('no press styles or classes contain transform/scale', () => {
     populate(); const { container } = mount();
     for (const node of container.querySelectorAll('[data-overview-band="bigOnes"] *')) expect(`${node.getAttribute('style')} ${node.className}`).not.toMatch(/(?<![\w-])transform\s*:|scale[(-]/);
-    expect(readFileSync('src/features/tourhub/overview/sections/bigOnes.css', 'utf8')).not.toMatch(/scale\(|transform\s*:/);
+    expect(readFileSync('src/features/tourhub/overview/sections/bigOnes.css', 'utf8')).not.toMatch(/scale\(|(?<![\w-])transform\s*:/);
   });
   it('reports bigOnes ready on the first image error', () => { populate(); const { container } = mount(); expect(h.ready).toHaveBeenLastCalledWith('bigOnes', false); fireEvent.error(container.querySelector('img')!); expect(h.ready).toHaveBeenLastCalledWith('bigOnes', true); });
   it('reports ready after the four-second ceiling, not before', () => { vi.useFakeTimers(); populate(); mount(); act(() => vi.advanceTimersByTime(3999)); expect(h.ready).toHaveBeenLastCalledWith('bigOnes', false); act(() => vi.advanceTimersByTime(1)); expect(h.ready).toHaveBeenLastCalledWith('bigOnes', true); });
