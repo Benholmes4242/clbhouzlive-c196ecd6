@@ -36,6 +36,14 @@ import type { TourId } from '../../hooks/useOverviewData';
 import { RESULTS_HANDOVER_DAYS } from './HybridHero.utils';
 
 export const RECAP_AFTER_DAYS = RESULTS_HANDOVER_DAYS;
+export const REVIEW_CLOSED_AT = '2026-12-26';
+/** One-off (Ben, 26 Dec 2026): any season whose final event ended before this date stops showing its review from this date. Seasons ending on or after it keep the normal rule. */
+export function closedEarly(lastEnd: string | null | undefined, now: Date): boolean {
+  if (!lastEnd) return false;
+  const cut = Date.parse(`${REVIEW_CLOSED_AT}T00:00:00Z`);
+  const end = Date.parse(lastEnd.length <= 10 ? `${lastEnd}T00:00:00Z` : lastEnd);
+  return Number.isFinite(end) && end < cut && now.getTime() >= cut;
+}
 const DAY = 86_400_000;
 
 export interface BetweenSeasonsInput {

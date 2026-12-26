@@ -44,7 +44,7 @@ import { useHeroFullBoard } from './useHeroFullBoard';
 import { FullBoardSheet } from '../../tournament-v2/sections/FullBoardSheet';
 import { hasStrokeBoard } from '../../_shared/eventFormat';
 import { useOverviewRecaps, useSeasonRecap, type OverviewRecapCandidate } from './useSeasonRecap';
-import { isBetweenSeasons, isResultsHandoverOver } from './seasonRecapRules';
+import { closedEarly, isBetweenSeasons, isResultsHandoverOver } from './seasonRecapRules';
 import { HybridRecapPhoto as RecapPhotoBand, HybridRecapBody as SeasonRecapBody } from './OverviewHybridRecap';
 
 const NOOP = () => {};
@@ -88,7 +88,7 @@ export function OverviewHero({ height }: OverviewHeroProps) {
         .filter((s) => s.type === 'upcoming' && s.tournament.startDate && new Date(s.tournament.startDate).getTime() >= now.getTime() - 86_400_000)
         .sort((a, b) => a.tournament.startDate.localeCompare(b.tournament.startDate))[0]?.tournament ?? candidate.nextEvent ?? null;
       /* BRIEF 213: finished seasons only, until halfway to the next season. */
-      if (isBetweenSeasons({ lastEnd: candidate.last.endDate ?? null, seasonOver: candidate.seasonOver !== false, raceFinal: candidate.raceFinal, nextSeasonStart: candidate.nextSeasonStart ?? null, now })) out.set(tour, { ...candidate, nextTournament });
+      if (isBetweenSeasons({ lastEnd: candidate.last.endDate ?? null, seasonOver: candidate.seasonOver !== false, raceFinal: candidate.raceFinal, nextSeasonStart: candidate.nextSeasonStart ?? null, now }) && !closedEarly(candidate.last.endDate ?? null, now)) out.set(tour, { ...candidate, nextTournament });
     }
     return out;
   }, [recapCandidates, mergedSlides, now]);

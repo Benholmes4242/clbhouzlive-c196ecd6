@@ -1,3 +1,12 @@
+# Brief 255 — Close this season's Tour overview review
+
+- [x] Add the one-off 26 December cutoff to the shared review set; future-season rules and all existing tests stay untouched
+- [x] New cutoff and rendered overview tests: brief255.test.tsx, 14 passed; platform build-errors.log reports build OK
+- [ ] STOP: changed-file lint fails at seasonRecapRules.ts:182:10 (existing fmtPoints toLocaleString; brief forbids changing any existing function)
+- [ ] Held at the required stop: full suite in four sequential shards and explicit production build
+- [ ] Held at the required stop: preview PGA, LPGA, Champions and Korn Ferry at 390px and unchanged DP World; no screenshots captured
+- [x] Stop report with every changed-file diff and actual versus expected suite totals
+
 # Brief 249 — Admin invitation sender checks, two findings to ignore
 
 - [x] `accept_invite` refuses with 410 when the invitation is not pending, or its sender is no longer a full admin or is suspended
