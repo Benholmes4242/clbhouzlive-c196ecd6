@@ -47,6 +47,7 @@ export function readOverviewShape(lens: string | null = 'all', now = Date.now())
     const value = JSON.parse(localStorage.getItem(shapeKey(lens)) ?? 'null');
     if (!value || typeof value !== 'object' || !Number.isFinite(value.at) || value.at > now || now - value.at > OVERVIEW_SHAPE_MAX_AGE) return emptyShape();
     const shape = emptyShape();
+    if (value.bigOnes !== undefined && typeof value.bigOnes !== 'boolean') return emptyShape();
     shape.bigOnes = value.bigOnes === true;
     if (value.hybridPhase !== undefined) {
       if (!['live', 'completed', 'upcoming', 'recap'].includes(value.hybridPhase)) return emptyShape();

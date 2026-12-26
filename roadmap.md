@@ -132,9 +132,11 @@
 - [x] Applied exactly E1–E9; brief256 now has 40 tests (38 original plus 2 authorised continuation checks); only authorised new-test corrections
 - [x] Ben authorised the gate, geography warning, query/skeleton lint corrections and new-test fixture/assertion/type repairs; E9 stays unchanged
 - [x] Continuation 2 corrects only the stylesheet assertion; typecheck build OK and focused 211/211 across 12 files, committed before the full suite
-- [ ] STOP: full suite 16,876 passed / 1 failed, 1,247 passed files / 1 failed (1,248 total). tourOverviewShellV2.test.tsx:18:156 rejects wrong types in every field; the new bigOnes flag is normalised false instead of rejecting the whole stored shape. No code/test change after failure; proposed explicit present-nonboolean guard in both readers waits on Ben.
-- [ ] Admin Stonebridge screenshot waits on an existing signed-in admin session; user-managed Supabase prevents sandbox session minting
+- [x] Continue 3 authorises the exact present-nonboolean guard in both skeleton readers; applied without any test changes, keeping missing bigOnes false, v5 key and flags arrays unchanged
+- [ ] Continue 3 checks in order: typecheck, focused files including protected skeleton, full suite, changed-file lint versus 0243fbbb (errors at most 23), four signed-out screenshots
+- [x] Continue 3 typecheck build OK 22:08:06 UTC; focused 233/233 across 13 files, 0 failures and 0 database attempts; saved before starting the full suite
+- [x] Ben dropped the admin Stonebridge screenshot and will check Venue mapping himself
 - [x] Continuation typecheck build OK; gate, three readiness checks and new geography confirmation pass; continuation stop report saved
 - [x] Full-suite inventory reconciled: 16,877 / 1,248 = baseline 16,829 / 1,246 plus Brief255 14 / 1 plus Brief256 (40 − 6) / 1; full-suite stop report saved
-- [ ] Changed-file lint against 0243fbbb and all five screenshots unrun: stopped before steps 4 and 5
+- [ ] Changed-file lint against 0243fbbb and four signed-out screenshots await the passing full suite
 - [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run
