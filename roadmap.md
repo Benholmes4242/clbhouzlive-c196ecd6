@@ -133,10 +133,11 @@
 - [x] Ben authorised the gate, geography warning, query/skeleton lint corrections and new-test fixture/assertion/type repairs; E9 stays unchanged
 - [x] Continuation 2 corrects only the stylesheet assertion; typecheck build OK and focused 211/211 across 12 files, committed before the full suite
 - [x] Continue 3 authorises the exact present-nonboolean guard in both skeleton readers; applied without any test changes, keeping missing bigOnes false, v5 key and flags arrays unchanged
-- [ ] Continue 3 checks in order: typecheck, focused files including protected skeleton, full suite, changed-file lint versus 0243fbbb (errors at most 23), four signed-out screenshots
+- [x] Continue 3 full suite passed 16,877 tests / 1,248 files / 0 failed; lint 23 errors / 28 warnings versus base 23 / 26, three new and one removed warning named in report
+- [ ] STOP at preview check.py:41: expected four menu buttons, actual three. Existing rule is four with live events / three otherwise; Ben must accept three-item evidence or authorise a labelled live fixture. No changes or rerun after failure.
 - [x] Continue 3 typecheck build OK 22:08:06 UTC; focused 233/233 across 13 files, 0 failures and 0 database attempts; saved before starting the full suite
 - [x] Ben dropped the admin Stonebridge screenshot and will check Venue mapping himself
 - [x] Continuation typecheck build OK; gate, three readiness checks and new geography confirmation pass; continuation stop report saved
 - [x] Full-suite inventory reconciled: 16,877 / 1,248 = baseline 16,829 / 1,246 plus Brief255 14 / 1 plus Brief256 (40 − 6) / 1; full-suite stop report saved
-- [ ] Changed-file lint against 0243fbbb and four signed-out screenshots await the passing full suite
+- [ ] Three signed-out lens captures and geometry/image checks passed, but rail bottoms are clipped; final fully scrolled screenshots and four-item menu evidence remain blocked by preview stop. Report and actual three-item capture saved.
 - [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run
