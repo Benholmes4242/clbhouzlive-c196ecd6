@@ -43,7 +43,7 @@ posts has actor_type and actor_id as well as user_id. Business composer posts us
 3. Replace the wrapper once: switch Watch to the editorial selector and read the Bearer from Vault beside INTERNAL_FN_SECRET, raising if either value is absent. Await statement 14's names before selecting an existing Vault entry or proposing a new name. Preserve the internal-secret header and scheduled mechanism.
 4. Verify the wrapper before tightening the member Watch function with the other thirteen; no null-session exception at any stage.
 
-One grant conflict remains unresolved in the supplied brief: it requires all three picks service-role-only, then get_watch_of_the_week to be tightened alongside the fourteen with authenticated-only grants. If these refer to the same uuid,text signature, both cannot be its final execution grant. The separate editorial selector can be service-role-only while the member function remains authenticated-only, but that distinction requires Ben's confirmation; alternatively Watch is an explicit exception to the fourteen grants. No choice is made silently.
+Ben resolved the Watch grant distinction at 16:58 UTC: get_watch_of_the_week(uuid,text) remains among the fourteen authenticated-only member repairs. The separate Watch editorial selector is service-role-only. Clip and Video editorial execution is service-role-only. Public-author/public-post candidate checks remain required alongside closed editorial grants. This resolves the grant conflict, not the outstanding live-evidence checks or the wrapper-before-member sequencing.
 
 ## Fourteen repairs and retirement — unchanged
 
