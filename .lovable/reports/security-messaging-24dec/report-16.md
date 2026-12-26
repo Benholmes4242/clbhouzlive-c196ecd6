@@ -24,11 +24,11 @@ Source: supabase/functions/generate-course-mood-blurb/index.ts.
 | Course/member identity | Otherwise upsert course_id / supplied user_id or null / unchanged mood, explicitly post_id null. Conflict target course_id,user_id,mood; on upsert error, delete matching course/member/mood with null post_id and insert | 250–290 |
 | Outcomes | Insert failure returns 500 with cache-write error; success returns blurb, used_fallback and ttl_days | 244–248, 286–300 |
 
-No second destination or mood-remapping code exists in this receiver. A wrapper request with an editorial mood but no post_id enters the course/member branch and, if successful, writes that same editorial mood with post_id null. It cannot satisfy the picks' post_id/mood/future-expiry join.
+Correction, 26 December 18:18 UTC: Ben confirms the live weekly wrapper sends course_id, post_id and mood and skips picks missing either id. The earlier attribution of missing post_id to that wrapper is withdrawn. The live expired-row refresher is the caller that omits post_id. A refresher request with an editorial mood but no post_id enters the receiver's course/member branch and, if successful, writes that same editorial mood with post_id null. It cannot satisfy the picks' post_id/mood/future-expiry join.
 
 Crucial distinction: missing post_id explains why even a successful write would be unusable by the picks; it does NOT explain the complete absence of editorial mood rows. Successful writes from this repository receiver would leave those moods present. Possible remaining causes include no eligible non-null picks, requests refused before receiver execution, HTTP failures, cache constraints or subsequent deletion. None is proved by the supplied cache snapshot.
 
-The latest-log tool returned no logs for generate-course-mood-blurb. That is no diagnostic evidence, not proof of no executions. No endpoint was invoked: an internal call would spend on generation and write cache data.
+The latest-log tool returned no logs for generate-course-mood-blurb. That is no diagnostic evidence, not proof of no executions. No endpoint was invoked: an internal call would spend on generation and write cache data. Further receiver investigation is now held for Ben's candidate funnel and format/processing breakdown; zero eligible picks is an unproved hypothesis, not an established fault.
 
 ## Scope and history: confirmed versus unproved
 
@@ -42,11 +42,11 @@ Recommendation: explicit editorial identity and payload, fail-closed public-cont
 
 ## TTL versus monthly refresh
 
-The receiver, not the wrapper, explicitly sets expiry: 30 or 7 days. Saved table default is 30 days but this writer overrides it; live defaults/triggers still need Ben's metadata. Job 51's supplied live schedule is first of month at 03:00. The live refresher only queues rows already expired, capped at 500, paced at 0.1 seconds; its integer is queued requests, never confirmed successful refreshes.
+The receiver, not the wrapper, explicitly sets expiry: 30 or 7 days. Ben's 18:18 column list confirms the live table default is 30 days; the receiver explicitly sets the seven-day fallback. Constraints/indexes/triggers still await statement 25. Job 51's supplied live schedule is first of month at 03:00. The live refresher only queues rows already expired, capped at 500, paced at 0.1 seconds; its integer is queued requests, never confirmed successful refreshes.
 
 This is a real coverage mismatch. A seven-day fallback refreshed at a monthly boundary expires about 23–24 days before the next run. A 30-day row can still be unexpired at the next monthly check (especially after a 28/29-day month), then expire just after it and wait almost another month. Request delays and failures can widen gaps. The 31/55 expired confirms current missing freshness, not duration for every row or that all members see no blurbs most of every cycle.
 
-No design evidence makes monthly deliberate for uninterrupted coverage. The Courses hero consumes why_ai only when non-empty (CoursesPageHero.tsx:89), and its hook holds data six hours with no mount/focus refetch (useExploreHero.ts:22–29), so cache expiry is not an immediate disappearance on every already-open screen. Do not silently change TTL, cadence, model calls or course read behaviour; brief the desired freshness policy separately.
+No design evidence makes monthly deliberate for uninterrupted coverage. The Courses hero consumes why_ai only when non-empty (CoursesPageHero.tsx:89), and its hook holds data six hours with no mount/focus refetch (useExploreHero.ts:22–29), so cache expiry is not an immediate disappearance on every already-open screen. Ben now requests a non-monthly proposal and authorises carrying post_id through the refresher; report 17 states the proposed cadence and removal of database sleeping. No TTL, cadence, model call or course read behaviour has yet changed.
 
 ## Watch retirement: invocation evidence first
 
