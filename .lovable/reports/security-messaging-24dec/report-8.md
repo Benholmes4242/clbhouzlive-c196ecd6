@@ -15,9 +15,9 @@ Ben is obtaining 11a, 11b and _get_user_friend_set. Results are not supplied yet
 
 Generated types list is_business_team_member, but its live definition has not been inspected here. Existence alone does not establish equivalence to msg_is_member's business_members resolution. Obtain its guarded live definition before selecting reuse or extraction.
 
-## Friend sample thresholds — proposal, not implementation
+## Friend sample thresholds — approved 26 December, 09:14 UTC; not implemented
 
-Three distinct eligible accepted friends per course before friend-name attribution; three distinct eligible accepted friends with a qualifying rating before friend_rating_avg. Multiple rows from one friend cannot satisfy either threshold. Below the first threshold omit identifying friend attribution; below the second return null, not zero. Apply permissions and blocks first. Do not silently change the member's own state, other course counts or the separate existing network-average threshold. This is small-sample presentation protection, not an anonymity guarantee: displayed names identify people. Both thresholds await Ben's approval.
+No minimum for friend-name attribution: one eligible accepted friend's name is accurate attribution, subject to that friend's visibility setting and block exclusions. Rating averages require three distinct eligible accepted friends with qualifying ratings per course; multiple rows from one person count once. Below three, return null, not zero. This applies to friend_rating_avg and raises get_friend_course_activity's network_rating_avg floor from two to three. Apply permissions and blocks before attribution, counts and averages. The member's own state and unrelated course counts remain unchanged. SQL remains held for the sequencing evidence above.
 
 ## Older builds and retirement
 

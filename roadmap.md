@@ -101,4 +101,4 @@
 - [ ] Separate later brief: get_friend_rounds_since_last_visit LIMIT caps aggregate output, not input rounds; move the limit inside an ordered input subquery only when briefed
 
 - [ ] Non-urgent reported grants: anon arwdDxtm on course_ratings and gam_round_stats; unchanged, no live action
-- [ ] Fourteen functions reading user_course_activity (26 Dec): four decisions approved in report-8.md; SQL held for 11a/11b and _get_user_friend_set. Shared membership definition and friend sample thresholds need resolution; repair all fourteen, retire only against a verified compatibility condition
+- [ ] Fourteen functions reading user_course_activity (26 Dec): decisions approved in report-8.md; names have no sample minimum, rating averages require three distinct eligible accepted friends, including network_rating_avg (raised from two). SQL held for 11a/11b, _get_user_friend_set and shared membership definition; repair all fourteen, retire only against a verified compatibility condition
