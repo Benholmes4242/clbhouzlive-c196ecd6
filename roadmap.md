@@ -95,10 +95,10 @@
 - [x] Nearby drop decision and rename-dating closure recorded; no nearby rewrite or further dating investigation
 - [x] Job 83 open-to-play cron unscheduled and verified gone by Ben
 - [x] Course-history read list and typing broadcast audit reported in report-4.md; four caller-filtered views need no change on Ben's evidence
-- [ ] user_course_activity: sixteen dependencies supplied; provisional historical classification in report-6, final production classification awaits all live bodies and view. No replacement SQL; provisional B preference, geocoding public history only
+- [ ] user_course_activity: live function classification supplied; function fixes come first, view visibility fix remains deferred; preserve all joined history branches and public-history-only geocoding
 - [ ] Remaining missing-object and fourteen-view report-only coverage: live definitions still needed; onboarding-nudge-sequence hardcoded secret remains outstanding
 - [ ] Dead open-to-play endpoint and matrix-test cleanup: awaiting explicit approval
 - [ ] Separate later brief: get_friend_rounds_since_last_visit LIMIT caps aggregate output, not input rounds; move the limit inside an ordered input subquery only when briefed
 
 - [ ] Non-urgent reported grants: anon arwdDxtm on course_ratings and gam_round_stats; unchanged, no live action
-- [ ] Fourteen functions reading user_course_activity (26 Dec): caller audit in report-7.md — app passes only the caller's own id, ten uncalled; second unchecked actor id on five feeds; friend pair needs per-friend visibility. No SQL until statement 11 and Ben's four decisions
+- [ ] Fourteen functions reading user_course_activity (26 Dec): four decisions approved in report-8.md; SQL held for 11a/11b and _get_user_friend_set. Shared membership definition and friend sample thresholds need resolution; repair all fourteen, retire only against a verified compatibility condition
