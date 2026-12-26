@@ -32901,6 +32901,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      tour_venue_course_for: {
+        Args: { p_lat: number; p_lon: number; p_venue: string }
+        Returns: string
+      }
       tournament_field_ids: {
         Args: { p_tournament_id: string }
         Returns: string[]
