@@ -101,3 +101,4 @@
 - [ ] Separate later brief: get_friend_rounds_since_last_visit LIMIT caps aggregate output, not input rounds; move the limit inside an ordered input subquery only when briefed
 
 - [ ] Non-urgent reported grants: anon arwdDxtm on course_ratings and gam_round_stats; unchanged, no live action
+- [ ] Fourteen functions reading user_course_activity (26 Dec): caller audit in report-7.md — app passes only the caller's own id, ten uncalled; second unchecked actor id on five feeds; friend pair needs per-friend visibility. No SQL until statement 11 and Ben's four decisions
