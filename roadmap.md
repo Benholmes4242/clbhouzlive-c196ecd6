@@ -132,8 +132,9 @@
 - [x] Applied exactly E1–E9; brief256 now has 40 tests (38 original plus 2 authorised continuation checks); only authorised new-test corrections
 - [x] Ben authorised the gate, geography warning, query/skeleton lint corrections and new-test fixture/assertion/type repairs; E9 stays unchanged
 - [x] Continuation 2 corrects only the stylesheet assertion; typecheck build OK and focused 211/211 across 12 files, committed before the full suite
-- [ ] Full suite running in one two-worker run; then lint against 0243fbbb and Tour screenshots
+- [ ] STOP: full suite 16,876 passed / 1 failed, 1,247 passed files / 1 failed (1,248 total). tourOverviewShellV2.test.tsx:18:156 rejects wrong types in every field; the new bigOnes flag is normalised false instead of rejecting the whole stored shape. No code/test change after failure; proposed explicit present-nonboolean guard in both readers waits on Ben.
 - [ ] Admin Stonebridge screenshot waits on an existing signed-in admin session; user-managed Supabase prevents sandbox session minting
 - [x] Continuation typecheck build OK; gate, three readiness checks and new geography confirmation pass; continuation stop report saved
-- [ ] Finish full-suite, changed-file lint and preview checks; focused result saved before full run, no shard split
+- [x] Full-suite inventory reconciled: 16,877 / 1,248 = baseline 16,829 / 1,246 plus Brief255 14 / 1 plus Brief256 (40 − 6) / 1; full-suite stop report saved
+- [ ] Changed-file lint against 0243fbbb and all five screenshots unrun: stopped before steps 4 and 5
 - [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run
