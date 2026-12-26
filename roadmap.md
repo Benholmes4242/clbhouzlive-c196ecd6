@@ -130,6 +130,8 @@
 - [ ] Add lens-driven photo rail, readiness and both v5 skeletons; shared heading ruling received
 - [ ] Correct venue status and protect deliberate tournament links
 - [x] Applied exactly E1–E9 and added 38 brief256 tests; no test edit after failures
-- [ ] STOP: focused 204 passed / 5 failed (all new brief256); A2 gate rename missed, three readiness fixture failures, text-transform false positive; fixes await Ben’s ruling
+- [x] Ben authorised the gate, geography warning, query/skeleton lint corrections and new-test fixture/assertion/type repairs; E9 stays unchanged
+- [ ] STOP after continuation focused run: 210 passed / 1 failed across 12 files; stylesheet assertion at brief256.test.tsx:129 still matches text-transform (second approved pattern missed). No changes or rerun after failure; full suite, lint and five screenshots unrun.
+- [x] Continuation typecheck build OK; gate, three readiness checks and new geography confirmation pass; continuation stop report saved
 - [ ] Verify typecheck, focused/full suite with sequential shard commits, changed-file lint counts and preview screenshots
 - [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run

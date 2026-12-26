@@ -319,7 +319,7 @@ function VenueDetail({ venue, onClose, onDone }: { venue: VenueRow; onClose: () 
         title={confirm === 'nomatch' ? 'Record no match?' : `Link to ${picked?.name ?? ''}?`}
         description={confirm === 'nomatch'
           ? `Records no match and unlinks the tournaments at ${venue.venueName} that are on the old match.`
-          : `Writes the manual mapping and links the tournaments at ${venue.venueName} that have no course or are on the old match. Tournaments set to another course keep it.`}
+          : `Writes the manual mapping and links the tournaments at ${venue.venueName} that have no course or are on the old match. Tournaments set to another course keep it.${picked && venueGeographyNote(geo, picked) ? ' ' + venueGeographyNote(geo, picked) : ''}`}
         confirmLabel={confirm === 'nomatch' ? 'Record no match' : 'Link'}
         onConfirm={async () => { const c = confirm; setConfirm(null); await write(c === 'approve' ? picked!.id : null); }}
       />

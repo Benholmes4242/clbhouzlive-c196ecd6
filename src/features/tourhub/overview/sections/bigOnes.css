@@ -1,5 +1,5 @@
 .overview-big-ones { min-width: 0; }
-.big-ones-rail { display: flex; gap: 10px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; will-change: transform; }
+.big-ones-rail { display: flex; gap: 10px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; }
 .big-ones-rail::-webkit-scrollbar { display: none; }
 .big-ones-card.big-ones-card { position: relative; display: block; flex: 0 0 268px; width: 268px; height: 380px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #16161A; scroll-snap-align: start; text-align: left; white-space: normal; color: #fff; transition: none; }
 .big-ones-card.big-ones-card:hover { background: #16161A; color: #fff; }

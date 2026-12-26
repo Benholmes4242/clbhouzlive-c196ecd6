@@ -127,11 +127,10 @@ function NewsShell({ lead = false, pair = null, list = [] }: { lead?: boolean; p
 }
 /** Brief 256: remembered rail geometry; independent launch shell keeps no read hooks. */
 function BigOnesShell() {
-  const bar = (width: number, height: number) => <span data-shell-bar className="clb-shimmer-dark" style={{ display: 'block', width, height, maxWidth: '100%', borderRadius: 6, background: MEMBER_CELL }} />;
   return <section data-tour-shell="bigOnes" style={{ minWidth: 0 }}>
-    <div style={{ margin: '0 24px 10px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}><div style={{ minWidth: 0 }}>{bar(150, 11)}<div style={{ marginTop: 8 }}>{bar(250, 24)}</div></div>{bar(64, 14)}</div>
+    <div style={{ margin: '0 24px 10px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}><div style={{ minWidth: 0 }}><Line width={150} font={11 / .62} line={.62} panel={false} /><div style={{ marginTop: 8 }}><Line width={250} font={24 / .62} line={.62} panel={false} /></div></div><Line width={64} font={14 / .62} line={.62} panel={false} /></div>
     <div style={{ display: 'flex', gap: 10, padding: '0 16px', overflow: 'hidden' }}>{[0, 1].map(i => <div key={i} style={{ flex: '0 0 268px', height: 380, borderRadius: 18, background: MEMBER_PANEL }} />)}</div>
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 5, marginTop: 14 }}>{[0, 1, 2, 3, 4, 5].map(i => <span key={i} style={{ width: i === 0 ? 16 : 6, height: 6, borderRadius: 3, background: MEMBER_CELL }} />)}</div>
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 5, marginTop: 14 }}>{[0, 1, 2, 3, 4, 5].map(i => <span key={i} style={{ width: i === 0 ? 16 : 6, height: 6, borderRadius: 3 }}><Bar width={i === 0 ? 16 : 6} font={6 / .62} panel={false} /></span>)}</div>
   </section>;
 }
 export function TourOverviewShell({ shape }: { shape: OverviewShape }) {

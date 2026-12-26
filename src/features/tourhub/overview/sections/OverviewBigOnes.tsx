@@ -24,29 +24,18 @@ export function OverviewBigOnes() {
     queryKey: ['overview', 'big-ones', today],
     queryFn: async (): Promise<BigOnesEvent[]> => {
       const { data, error } = await supabase.from('sr_tournaments')
-        .select('id, name, start_date, end_date, status, event_type, golf_course_id, venue_name, venue_course_name, venue_city, venue_state, venue_country, season:sr_seasons(tour_name, year)')
+        .select('id, name, start_date, end_date, status, event_type, golf_course_id, venue_name, venue_course_name, venue_city, venue_state, venue_country, golf_course:golf_courses(name), season:sr_seasons(tour_name, year)')
         .gte('end_date', today).order('start_date', { ascending: true });
       if (error) throw error;
       return (data ?? []) as BigOnesEvent[];
     },
     staleTime: 60 * 60 * 1000,
   });
-  const rows = query.isError ? [] : query.data ?? [];
+  const rows = useMemo(() => (query.isError ? [] : query.data ?? []), [query.isError, query.data]);
   const candidates = useMemo(() => bigOnesCandidates(rows, lens, today), [rows, lens, today]);
   const photoQuery = useBatchCourseImages(candidates.photos);
   const selection = selectBigOnes(rows, lens, today, photoQuery.isError ? new Map() : photoQuery.data);
   const cards = selection.cards;
-  const courseIds = [...new Set(cards.map(card => card.golf_course_id))];
-  const names = useQuery({
-    queryKey: ['overview', 'big-ones-course-names', courseIds],
-    enabled: courseIds.length > 0,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('golf_courses').select('id, name').in('id', courseIds);
-      if (error) throw error;
-      return new Map((data ?? []).map(row => [row.id, row.name]));
-    },
-    staleTime: 60 * 60 * 1000,
-  });
   const firstKey = cards[0] ? `${cards[0].id}:${cards[0].photo}` : null;
   const [imageSettled, setImageSettled] = useState<string | null>(null);
   const [active, setActive] = useState(0);
@@ -81,7 +70,7 @@ export function OverviewBigOnes() {
         <img src={card.photo} alt="" onLoad={() => { if (index === 0) setImageSettled(firstKey); }} onError={() => { if (index === 0) setImageSettled(firstKey); }} />
         <span className="big-ones-fade" aria-hidden />
         <span className="big-ones-when" data-big-ones-when>{bigOnesWhen(card, today) === 'THIS WEEK' ? t('overview.bigOnes.thisWeek', { defaultValue: 'THIS WEEK' }) : bigOnesWhen(card, today)}</span>
-        <span className="big-ones-bottom"><span className="big-ones-name">{displayEventName(card.name)}</span><span className="big-ones-course">{names.data?.get(card.golf_course_id) ?? ''}</span></span>
+        <span className="big-ones-bottom"><span className="big-ones-name">{displayEventName(card.name)}</span><span className="big-ones-course">{card.golf_course?.name ?? ''}</span></span>
         <span className="big-ones-press" aria-hidden />
       </Button>)}
     </div>

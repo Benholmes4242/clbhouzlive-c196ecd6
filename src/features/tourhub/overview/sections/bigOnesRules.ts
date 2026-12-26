@@ -7,6 +7,7 @@ import type { TournamentImageInput } from '../../hooks/useBatchCourseImages';
 
 export interface BigOnesEvent extends TournamentImageInput {
   name: string;
+  golf_course?: { name: string } | null;
   start_date: string;
   end_date: string;
   status: string | null;

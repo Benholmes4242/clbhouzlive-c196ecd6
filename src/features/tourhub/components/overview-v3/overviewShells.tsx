@@ -13,7 +13,7 @@ import '../../overview/sections/alsoWeek.css';
 import '../../overview/sections/comingUp.css';
 import { HybridOverviewShell } from './HybridOverviewShell';
 
-export const TOUR_OVERVIEW_GATE_IDS = ['hero', 'stories', 'alsoThisWeek', 'comingUp', 'rankings'] as const;
+export const TOUR_OVERVIEW_GATE_IDS = ['hero', 'bigOnes', 'alsoThisWeek', 'comingUp', 'rankings'] as const;
 export const OVERVIEW_SHAPE_MAX_AGE = 12 * 60 * 60 * 1000;
 /** V5 item lines are measured only from revealed DOM; v1/v2/v3/v4 entries remain untouched.
  * Shells use the live band's containers and inline geometry. Visible bars respect
