@@ -308,6 +308,13 @@
     }
   },
   "overview": {
+    "bigOnes": {
+      "eyebrow": "THE BIG ONES · {{year}}",
+      "title": "Where the season gets made",
+      "roadEyebrow": "THE ROAD AHEAD · {{year}}",
+      "roadTitle": "Where the tour goes next",
+      "thisWeek": "THIS WEEK"
+    },
     "leadersGroup": {
       "kicker": "THE LEADERS' GROUP",
       "round": "Round {{round}}",

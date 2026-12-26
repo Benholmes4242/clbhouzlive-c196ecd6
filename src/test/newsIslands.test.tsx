@@ -109,9 +109,6 @@ describe('News tab on the shared islands — hub wiring', () => {
     expect(main).toContain('{renderTab()}');
   });
 
-  it('the news tab renders with the islands prop', () => {
-    expect(main).toContain('<NewsTab immersiveHero={false} islands />');
-  });
 });
 
 describe('News tab on the shared islands — lead bleed', () => {

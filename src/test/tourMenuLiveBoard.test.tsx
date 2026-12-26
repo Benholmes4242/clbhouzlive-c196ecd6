@@ -34,16 +34,16 @@ describe('Tour menu Live board', () => {
     const { result } = renderHook(() => useTourPickerRows());
     expect(result.current.rows.filter(r => r.selected).map(r => r.tournamentId)).toEqual(['p1']);
   });
-  it('has five single-row section columns and a live-tour count', () => {
+  it('has four single-row section columns and a live-tour count', () => {
     mount();
-    expect(screen.getByTestId('tour-glance-sections').style.gridTemplateColumns).toBe('repeat(5, 1fr)');
+    expect(screen.getByTestId('tour-glance-sections').style.gridTemplateColumns).toBe('repeat(4, 1fr)');
     expect(screen.getByTestId('tour-glance-sections').querySelector('[data-tab="live"]')).toBeInTheDocument();
     expect(screen.getByTestId('tour-glance-sections').querySelector('[data-active="true"]')).toHaveClass('tour-menu-section');
     expect(screen.getByTestId('tour-menu-live-count')).toBeInTheDocument();
   });
-  it('has four columns and no live count at zero', () => {
+  it('has three columns and no live count at zero', () => {
     h.live = false; mount();
-    expect(screen.getByTestId('tour-glance-sections').style.gridTemplateColumns).toBe('repeat(4, 1fr)');
+    expect(screen.getByTestId('tour-glance-sections').style.gridTemplateColumns).toBe('repeat(3, 1fr)');
     expect(screen.queryByTestId('tour-menu-live-count')).toBeNull();
   });
   it.each([-9,0,3])('shows the surname and signed score with under-par color marker only for %s', score => {

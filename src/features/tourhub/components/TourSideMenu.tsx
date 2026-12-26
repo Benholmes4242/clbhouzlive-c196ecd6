@@ -19,7 +19,6 @@ import { SHEET_CANVAS, SHEET_CARD, SHEET_CARD_EDGE, SHEET_EDGE } from '@/lib/tok
 import type { LucideIcon } from 'lucide-react';
 import {
   Compass,
-  Newspaper,
   Trophy,
   CalendarDays,
   Users,
@@ -53,7 +52,6 @@ export interface TourSideMenuProps {
 // activeTab/onSelectTab comparisons enum-safe.
 export const DESTINATIONS: { id: string; labelKey: string; Icon: LucideIcon }[] = [
   { id: 'overview',     labelKey: 'nav.overview',     Icon: Compass },
-  { id: 'news',         labelKey: 'nav.news',         Icon: Newspaper },
   { id: 'live',         labelKey: 'nav.leaderboards', Icon: Trophy },
   { id: 'schedule',     labelKey: 'nav.schedule',     Icon: CalendarDays },
   { id: 'players',      labelKey: 'nav.players',      Icon: Users },

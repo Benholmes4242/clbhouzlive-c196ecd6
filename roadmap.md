@@ -124,3 +124,12 @@
 - [ ] Ben-run metadata dependency pre-check, non-CASCADE drop and verification (statement 23); no live SQL here
 - [ ] RPC invocation evidence (statement 24): tracking settings, resets, extension schema and retained request records before Watch drop; zero/inconclusive is not proof of never called
 - [ ] Blurb evidence: columns supplied; statement 25 constraints/indexes/triggers, candidate funnel/format counts and statement 24 invocation evidence pending. No separate editorial table inferred from columns. Daily cadence proposed, not implemented; durable queue/claim/progress storage must be checked and briefed before any pacing replacement
+
+## Brief 256 — Tour News retirement, The big ones and venue mapping
+- [ ] Remove member Tour News entrypoints and make Newsroom amateur-only; retain all shared files
+- [ ] Add lens-driven photo rail, readiness and both v5 skeletons; shared heading ruling received
+- [ ] Correct venue status and protect deliberate tournament links
+- [x] Applied exactly E1–E9 and added 38 brief256 tests; no test edit after failures
+- [ ] STOP: focused 204 passed / 5 failed (all new brief256); A2 gate rename missed, three readiness fixture failures, text-transform false positive; fixes await Ben’s ruling
+- [ ] Verify typecheck, focused/full suite with sequential shard commits, changed-file lint counts and preview screenshots
+- [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run

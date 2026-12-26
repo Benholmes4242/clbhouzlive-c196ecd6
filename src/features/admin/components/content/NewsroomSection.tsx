@@ -7,7 +7,6 @@ import { formatAgo } from '../../lib/formatAgo';
 import { radarDuration, londonDate, londonTime } from '../../lib/memberRadarDisplay';
 import { categoryLabel } from '@/features/amateur/news/categories';
 import { useNewsroom, isPermissionError, type Beat, type NewsroomQueueItem, type NewsroomStory } from '../../hooks/useContentDesk';
-import { TourStoryEditorHost } from '../wire/TheWireTab';
 import { AmateurStoryEditorHost } from '../amateur/AmateurNewsTab';
 import StorySection from './StorySection';
 import { DOT, beatColour } from './deskTokens';
@@ -86,7 +85,7 @@ export default function NewsroomSection() {
   const [view, setView] = useState<View>({ kind: 'list' });
 
   if (view.kind === 'edit') {
-    const Host = view.beat === 'tour' ? TourStoryEditorHost : AmateurStoryEditorHost;
+    const Host = AmateurStoryEditorHost;
     return <Host id={view.id} onBack={() => setView(view.back)} />;
   }
   if (view.kind === 'story') {
@@ -115,7 +114,8 @@ function NewsroomList({ onOpen, onCreate }: { onOpen: (b: Beat, id: string) => v
   const [shown, setShown] = useState(6);
 
   const d = q.data;
-  const stories = d?.stories ?? [];
+  const stories = (d?.stories ?? []).filter(s => s.kind === 'amateur');
+  const queue = (d?.queue ?? []).filter(item => item.kind === 'amateur');
   const counts = { all: stories.length, tour: stories.filter((s) => s.kind === 'tour').length, amateur: stories.filter((s) => s.kind === 'amateur').length };
   const list = useMemo(() => {
     const l = stories.filter((s) => beat === 'all' || s.kind === beat);
@@ -149,9 +149,7 @@ function NewsroomList({ onOpen, onCreate }: { onOpen: (b: Beat, id: string) => v
           {week.map((w) => {
             const isToday = w.date === today;
             const marks: { beat: Beat; scheduled: boolean }[] = [
-              ...Array.from({ length: w.tour }, () => ({ beat: 'tour' as Beat, scheduled: false })),
               ...Array.from({ length: w.amateur }, () => ({ beat: 'amateur' as Beat, scheduled: false })),
-              ...Array.from({ length: w.tour_scheduled }, () => ({ beat: 'tour' as Beat, scheduled: true })),
               ...Array.from({ length: w.amateur_scheduled }, () => ({ beat: 'amateur' as Beat, scheduled: true })),
             ].slice(0, 4);
             return (
@@ -177,7 +175,7 @@ function NewsroomList({ onOpen, onCreate }: { onOpen: (b: Beat, id: string) => v
           })}
         </div>
         <div style={{ ...STATS(2), ...RULE, gap: 12 }}>
-          {(['tour', 'amateur'] as Beat[]).map((b) => {
+          {(['amateur'] as Beat[]).map((b) => {
             const pub = sum(b); const sch = sum(`${b}_scheduled` as any);
             const c = cadenceState(pub, sch, daysLeft);
             return (
@@ -213,7 +211,7 @@ function NewsroomList({ onOpen, onCreate }: { onOpen: (b: Beat, id: string) => v
           <div style={PANEL_HEAD}>
             <span style={LABEL10}>Story by story</span>
             <span style={{ ...PANEL_META, display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 9 }}>
-              {(['tour', 'amateur'] as Beat[]).map((b) => <span key={b} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={SQ(b)} />{b}</span>)}
+              {(['amateur'] as Beat[]).map((b) => <span key={b} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={SQ(b)} />{b}</span>)}
             </span>
           </div>
           <div style={{ marginTop: 12 }}>
@@ -242,24 +240,24 @@ function NewsroomList({ onOpen, onCreate }: { onOpen: (b: Beat, id: string) => v
         <div style={LIST_HEAD}>
           <span style={PANEL_TITLE}>Up next</span>
           <span style={{ display: 'flex', gap: 6 }}>
-            {(['tour', 'amateur'] as Beat[]).map((b) => (
+            {(['amateur'] as Beat[]).map((b) => (
               <button key={b} type="button" data-create={b} onClick={() => onCreate(b)} style={{ ...btnOutline(), textTransform: 'uppercase' }}>
                 + {b === 'tour' ? 'Tour' : 'Amateur'}
               </button>
             ))}
           </span>
         </div>
-        {(d.queue ?? []).length === 0
+        {queue.length === 0
           ? <div style={EMPTY}>Nothing drafted or scheduled</div>
-          : (d.queue ?? []).map((item) => <QueueRow key={`${item.kind}:${item.id}`} item={item} onOpen={() => onOpen(item.kind, item.id)} />)}
+          : queue.map((item) => <QueueRow key={`${item.kind}:${item.id}`} item={item} onOpen={() => onOpen(item.kind, item.id)} />)}
       </section>
 
       <div style={CHIP_ROW} data-beat-chips="">
-        {(['all', 'tour', 'amateur'] as const).map((b) => {
+        {(['all', 'amateur'] as const).map((b) => {
           const on = beat === b;
           return (
             <button key={b} type="button" aria-pressed={on} onClick={() => { setBeat(b); setShown(6); }} style={chipStyle(on)}>
-              {b === 'all' ? 'All' : b === 'tour' ? 'Tour' : 'Amateur'} <span style={chipCount(on)}>{counts[b]}</span>
+              {b === 'all' ? 'All' : 'Amateur'} <span style={chipCount(on)}>{counts[b]}</span>
             </button>
           );
         })}

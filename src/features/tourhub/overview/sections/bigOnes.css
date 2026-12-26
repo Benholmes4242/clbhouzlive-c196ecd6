@@ -1,0 +1,16 @@
+.overview-big-ones { min-width: 0; }
+.big-ones-rail { display: flex; gap: 10px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; will-change: transform; }
+.big-ones-rail::-webkit-scrollbar { display: none; }
+.big-ones-card.big-ones-card { position: relative; display: block; flex: 0 0 268px; width: 268px; height: 380px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #16161A; scroll-snap-align: start; text-align: left; white-space: normal; color: #fff; transition: none; }
+.big-ones-card.big-ones-card:hover { background: #16161A; color: #fff; }
+.big-ones-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.big-ones-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.32) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 48%, rgba(0,0,0,.86) 100%); }
+.big-ones-when { position: absolute; top: 16px; left: 16px; right: 16px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
+.big-ones-bottom { position: absolute; bottom: 16px; left: 16px; right: 16px; }
+.big-ones-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.08; color: #fff; }
+.big-ones-course { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; color: rgba(255,255,255,.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.big-ones-press { position: absolute; inset: 0; background: rgba(0,0,0,.18); opacity: 0; pointer-events: none; }
+.big-ones-card[data-card-pressed="true"] .big-ones-press { opacity: 1; }
+.big-ones-dots { display: flex; justify-content: center; gap: 5px; margin-top: 14px; }
+.big-ones-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.big-ones-dots i[data-active="true"] { width: 16px; background: var(--ink, #F5F5F4); }

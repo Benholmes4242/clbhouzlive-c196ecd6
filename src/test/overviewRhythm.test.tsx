@@ -129,30 +129,5 @@ describe('Overview rhythm story slot', () => {
     const selection = selectOverviewNews([story('band'), story('slot'), ...Array.from({ length: 7 }, (_, i) => story(`news${i}`))], ['band', 'slot']);
     expect(selection.hero?.id).toBe('news0'); expect(selection.features.map(s => s.id)).toEqual(['news1', 'news2']); expect(selection.rows.map(s => s.id)).toEqual(['news3', 'news4', 'news5']);
   });
-  it('page order is hero week coming-up News rankings (Brief 65)', () => {
-    state.stories = [{ ...story('band'), tournament_id: 'hero' }, story('slot', 'lpga')]; state.rows = [event('next')];
-    const { container } = mount(<OverviewPageV3 />);
-    expect([...container.querySelectorAll('[data-order], [data-overview-band="comingUp"]')].map(e => e.getAttribute('data-order') ?? 'coming-up')).toEqual(['hero', 'week', 'coming-up', 'news', 'rankings']);
-    expect(container.querySelector('[data-overview-story-band]')).toBeNull();
-    const news = container.querySelector('[data-order="news"]');
-    expect(news).toHaveAttribute('data-lead', 'band');
-    expect(news).toHaveAttribute('data-rows', 'slot');
-  });
-  it('slot uses the News tour lens while first band selection stays unchanged', () => {
-    state.tour = 'lpga'; state.stories = [{ ...story('band'), tournament_id: 'hero' }, story('unrelated', 'euro'), story('lpga', 'lpga')];
-    const { container } = mount(<OverviewPageV3 />);
-    const news = container.querySelector('[data-order="news"]');
-    expect(news).toHaveAttribute('data-lead', 'band');
-    expect(news?.getAttribute('data-rows')?.split(',')[0]).toBe('lpga');
-  });
-  it('page has no slot when no fresh unused story remains', () => {
-    state.stories = [{ ...story('band'), tournament_id: 'hero' }];
-    const { container } = mount(<OverviewPageV3 />);
-    expect(container.querySelector('[data-overview-photo-slot]')).toBeNull();
-    const news = container.querySelector('[data-order="news"]');
-    expect(news).toHaveAttribute('data-lead', 'band');
-    expect(news).toHaveAttribute('data-rows', '');
-    expect(news?.nextElementSibling).toBe(container.querySelector('[data-order="rankings"]'));
-  });
 });
 

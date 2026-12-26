@@ -202,8 +202,8 @@ describe('Players routing', () => {
     expect(s.get('lens')).toBe('stats');
   });
 
-  it('the side menu has five items and no Leaders', () => {
-    expect(DESTINATIONS).toHaveLength(5);
+  it('the side menu has four items and no Leaders', () => {
+    expect(DESTINATIONS).toHaveLength(4);
     expect(DESTINATIONS.map((d) => d.id)).not.toContain('leaderboards');
   });
 

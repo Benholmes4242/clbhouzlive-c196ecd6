@@ -23,6 +23,7 @@ export type AlsoEventShape = { rows: number; sitLines: 1 | 2 };
 export type PicksShape = { sentenceLines: 1 | 2 | 3; recordLines: 1 | 2 };
 export type ComingNextShape = { lastLines: 1 | 2 | 3; nameLines: 1 | 2 | 3 };
 export type OverviewShape = {
+  bigOnes: boolean;
   hybridPhase?: 'live' | 'completed' | 'upcoming' | 'recap';
   hybridComingRows?: number;
   chips: boolean; movers: boolean; boardRows: number; fullLeaderboard: boolean;
@@ -31,7 +32,7 @@ export type OverviewShape = {
   newsLead: boolean; newsPair: [NewsItemShape, NewsItemShape] | null; newsList: NewsItemShape[]; at?: number;
 };
 export const EMPTY_OVERVIEW_SHAPE: OverviewShape = {
-  chips: false, movers: false, boardRows: 0, fullLeaderboard: false, picks: null,
+  bigOnes: false, chips: false, movers: false, boardRows: 0, fullLeaderboard: false, picks: null,
   leadersRows: 0, storyBand: false, alsoEvents: [], comingNext: null, comingMonths: [],
   rankingsRows: 0, climb: false, newsLead: false, newsPair: null, newsList: [],
 };
@@ -46,6 +47,7 @@ export function readOverviewShape(lens: string | null = 'all', now = Date.now())
     const value = JSON.parse(localStorage.getItem(shapeKey(lens)) ?? 'null');
     if (!value || typeof value !== 'object' || !Number.isFinite(value.at) || value.at > now || now - value.at > OVERVIEW_SHAPE_MAX_AGE) return emptyShape();
     const shape = emptyShape();
+    shape.bigOnes = value.bigOnes === true;
     if (value.hybridPhase !== undefined) {
       if (!['live', 'completed', 'upcoming', 'recap'].includes(value.hybridPhase)) return emptyShape();
       shape.hybridPhase = value.hybridPhase;
@@ -116,6 +118,7 @@ export function ShapeAfterReveal({ lens, root }: { lens: string | null; root: Re
     const next = content.querySelector('[data-coming-next]');
     const boardRows = [...content.querySelectorAll('[data-hero-board-row]')].filter(node => !node.closest('[data-overview-band="alsoThisWeek"]')).length;
     writeOverviewShape(lens, {
+      bigOnes: has('[data-big-ones-card]'),
       hybridPhase: content.querySelector('[data-overview-photo-state]')?.getAttribute('data-overview-photo-state') === 'recap' ? 'recap' : content.querySelector('[data-overview-photo-state]')?.getAttribute('data-overview-photo-state') === 'results' ? 'completed' : content.querySelector('[data-overview-photo-state]')?.getAttribute('data-overview-photo-state') === 'upcoming' ? 'upcoming' : undefined,
       hybridComingRows: content.querySelector('.ov48-coming-up') ? count('.ov48-coming-up [data-coming-up-item]', 5) : undefined,
       chips: has('[data-overview-chip-row]'), movers: has('[data-overview-movement]'),
@@ -225,8 +228,17 @@ function NewsStoryShell({ kind, item = { headline: 3, details: 1 } }: { kind: 'h
 export function NewsShell({ lead = false, pair = null, list = [] }: { lead?: boolean; pair?: [NewsItemShape, NewsItemShape] | null; list?: NewsItemShape[] }) {
   return <section data-tour-shell="news" className="overview-news"><Head width={54} />{lead && <NewsStoryShell kind="hero" />}<div style={{ padding: '0 24px' }}>{pair && <section style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 24 }}>{pair.map((item, i) => <NewsStoryShell key={i} kind="pair" item={item} />)}</section>}{list.length > 0 && <section style={{ marginTop: 10 }}>{list.map((item, i) => <div key={i} data-shell-news-list style={{ borderTop: i === 0 ? 'none' : SHELL_SEPARATOR }}><NewsStoryShell kind="row" item={item} /></div>)}</section>}</div></section>;
 }
+/** Brief 256: remembered rail geometry; independent launch shell keeps no read hooks. */
+function BigOnesShell() {
+  const bar = (width: number, height: number) => <span data-shell-bar className="clb-shimmer-dark" style={{ display: 'block', width, height, maxWidth: '100%', borderRadius: 6, background: MEMBER_CELL }} />;
+  return <section data-tour-shell="bigOnes" style={{ minWidth: 0 }}>
+    <div style={{ margin: '0 24px 10px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}><div style={{ minWidth: 0 }}>{bar(150, 11)}<div style={{ marginTop: 8 }}>{bar(250, 24)}</div></div>{bar(64, 14)}</div>
+    <div style={{ display: 'flex', gap: 10, padding: '0 16px', overflow: 'hidden' }}>{[0, 1].map(i => <div key={i} style={{ flex: '0 0 268px', height: 380, borderRadius: 18, background: MEMBER_PANEL }} />)}</div>
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 5, marginTop: 14 }}>{[0, 1, 2, 3, 4, 5].map(i => <span key={i} style={{ width: i === 0 ? 16 : 6, height: 6, borderRadius: 3, background: MEMBER_CELL }} />)}</div>
+  </section>;
+}
 export function TourOverviewShell({ shape }: { shape: OverviewShape }) {
-  const below = shape.alsoEvents.length > 0 || shape.comingNext || shape.comingMonths.length > 0 || shape.rankingsRows > 0 || shape.climb || shape.newsLead || shape.newsPair || shape.newsList.length > 0;
+  const below = shape.bigOnes || shape.alsoEvents.length > 0 || shape.comingNext || shape.comingMonths.length > 0 || shape.rankingsRows > 0 || shape.climb || shape.newsLead || shape.newsPair || shape.newsList.length > 0;
   return <div data-tour-overview-fallback aria-hidden style={{ minHeight: '100vh', background: PAGE_CANVAS }}><style>{`
 [data-tour-overview-fallback] .coming-row,
 [data-tour-overview-fallback] .also-event { border-bottom: ${SHELL_SEPARATOR}; }
@@ -241,5 +253,6 @@ export function TourOverviewShell({ shape }: { shape: OverviewShape }) {
 `}</style><HybridOverviewShell shape={shape}><div data-shell-below-column style={{ display: 'flex', flexDirection: 'column', gap: 32, paddingTop: below ? 32 : 0 }}>
 {shape.alsoEvents.length > 0 ? <section data-tour-shell="alsoThisWeek"><Head /><div className="ov48-rail" data-shell-also-events>{shape.alsoEvents.map((_, i) => <div className="ov48-also-card ov48-also-card" key={i} data-shell-also-event><Line width={110} font={9.5} /><Line width="90%" font={15} /><Line width="70%" font={15} /><Line width="95%" font={13} /><Line width="80%" font={13} /></div>)}</div></section> : null}
 {(shape.hybridComingRows || shape.comingNext || shape.comingMonths.length > 0) ? <section data-tour-shell="comingUp"><Head /><div className="ov48-card ov48-list-card">{Array.from({ length: shape.hybridComingRows ?? Math.min(5, (shape.comingNext ? 1 : 0) + shape.comingMonths.flat().length) }, (_, i) => <div key={i} className="ov48-list-row" data-shell-coming-row><div style={{ minWidth: 0, flex: 1 }}><Line width={90} font={9.5} /><Line width="90%" font={14.5} /><Line width="75%" font={11.5} /></div><Line width={45} font={15} /></div>)}</div></section> : null}
+{shape.bigOnes ? <BigOnesShell /> : null}
 {shape.storyBand ? <StoryShell /> : null}{(shape.newsLead || shape.newsPair || shape.newsList.length > 0) && <NewsShell lead={shape.newsLead} pair={shape.newsPair} list={shape.newsList} />}{(shape.rankingsRows > 0 || shape.climb) && <RankingsShell rows={shape.rankingsRows} climb={shape.climb} />}</div></HybridOverviewShell></div>;
 }

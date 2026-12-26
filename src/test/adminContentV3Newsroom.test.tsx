@@ -16,7 +16,7 @@ import { beatColour } from '@/features/admin/components/content/deskTokens';
 import { adminTheme } from '@/features/admin/theme';
 
 const story = (id: string, day: number, readers: number | null, extra: Record<string, unknown> = {}) => ({
-  id, kind: 'tour', kicker: 'Kicker', headline: `Headline ${id}`, categories: null,
+  id, kind: 'amateur', kicker: 'Kicker', headline: `Headline ${id}`, categories: null,
   published_at: new Date(Date.UTC(2026, 9, day, 12)).toISOString(), blocks: 10, readers, views: null,
   avg_read_secs: 120, est_read_secs: null, through: 70, faults: null, ...extra,
 });
@@ -85,15 +85,13 @@ describe('Story by story', () => {
 describe('Up next', () => {
   it('buttons are outlined, not filled, and still call onCreate for each beat', () => {
     const { container } = mount();
-    for (const b of ['tour', 'amateur']) {
+    for (const b of ['amateur']) {
       const btn = container.querySelector(`[data-create="${b}"]`) as HTMLElement;
       expect(btn.style.background).toBe('transparent');
     }
     // jsdom drops var() borders, so the outline is confirmed from source.
     const src = readFileSync(resolve(process.cwd(), 'src/features/admin/components/content/NewsroomSection.tsx'), 'utf8');
     expect(src).toContain("onClick={() => onCreate(b)} style={{ ...btnOutline(), textTransform: 'uppercase' }}");
-    fireEvent.click(container.querySelector('[data-create="tour"]')!);
-    expect(container.querySelector('[data-editor="tour"]')).not.toBeNull();
     cleanup();
     const again = mount();
     fireEvent.click(again.container.querySelector('[data-create="amateur"]')!);
@@ -127,7 +125,7 @@ describe('beat chips', () => {
     const row = container.querySelector('[data-beat-chips]') as HTMLElement;
     expect(row.style.flexWrap).toBe('wrap');
     expect(row.style.overflow).toBe('');
-    expect(row.querySelectorAll('button')).toHaveLength(3);
+    expect(row.querySelectorAll('button')).toHaveLength(2);
   });
 });
 

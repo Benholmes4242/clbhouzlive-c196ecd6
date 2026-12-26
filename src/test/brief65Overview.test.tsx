@@ -47,14 +47,6 @@ const EMPTY = { hero: null, features: [], rows: [] };
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => cleanup());
 
-describe('Brief 65 section order', () => {
-  it('renders News before World rankings and no longer renders StoryBand or the photo slot', () => {
-    const below = pageSource.slice(pageSource.indexOf('<ComingUpSlot />'));
-    expect(below.indexOf('<OverviewNewsSection')).toBeGreaterThan(0);
-    expect(below.indexOf('<OverviewNewsSection')).toBeLessThan(below.indexOf('<WorldRankings />'));
-    expect(pageSource).not.toMatch(/<StoryBand|<OverviewPhotoSlot|<OverviewNews /);
-  });
-});
 
 describe('Brief 65 News items', () => {
   it('builds lead, pair and rows from band, slot and selection in order without duplicates', () => {
@@ -108,9 +100,6 @@ describe('Brief 65 News items', () => {
     const settled = vi.fn();
     render(<MemoryRouter><OverviewNewsSection items={buildOverviewNewsItems(story('l', null), null, EMPTY)} onLeadSettled={settled} /></MemoryRouter>);
     expect(settled).toHaveBeenCalledWith('l');
-  });
-  it('gates the stories readiness on the lead image', () => {
-    expect(pageSource).toMatch(/StoriesReady ready=\{settled\(storiesQuery\) && leadReady/);
   });
 });
 

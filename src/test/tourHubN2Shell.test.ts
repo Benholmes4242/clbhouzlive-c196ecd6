@@ -21,7 +21,6 @@ describe('Tour Hub N2 shell ownership', () => {
     const main = source('src/features/tourhub/pages/TourHubMainPage.tsx');
     expect(main).not.toContain("paddingTop: 'var(--tour-header-h, 0px)'");
     expect(main).not.toContain("paddingTop: 'var(--sat, 0px)'");
-    expect(main).toContain('<NewsTab immersiveHero={false} islands />');
   });
 
   it('keeps one canonical foot and one shell-owned scroll control', () => {

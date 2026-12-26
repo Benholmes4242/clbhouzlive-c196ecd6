@@ -37,7 +37,6 @@ export const TOUR_GLANCE_CARD_WIDTH = 'min(346px, calc(100vw - 24px))';
 /** destination id → tile icon; labels resolve from the existing nav.* strings. */
 const SECTIONS: { id: string; labelKey: string; icon: TourIconName }[] = [
   { id: 'overview', labelKey: 'nav.overview', icon: 'compass' },
-  { id: 'news', labelKey: 'nav.news', icon: 'news' },
   { id: 'live', labelKey: 'nav.leadersShort', icon: 'trophy' },
   { id: 'schedule', labelKey: 'nav.schedule', icon: 'cal' },
   { id: 'players', labelKey: 'nav.players', icon: 'users' },

@@ -284,6 +284,8 @@ describe('Brief 184 §2 roles and priority', () => {
 });
 
 describe('Brief 184 §2 card', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW); });
+  afterEach(() => { vi.useRealTimers(); });
   const states = () => $$('[data-do-next]').map((e) => [e.getAttribute('data-do-next'), e.getAttribute('data-do-next-state'), !!e.querySelector('[data-do-next-action]')]);
 
   it('not verified with a pending claim: state attributes, and a button only where there is an action', () => {

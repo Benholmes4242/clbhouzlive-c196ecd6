@@ -3,7 +3,7 @@
  *
  * One row per DISTINCT sr_tournaments.venue_name, sorted by next event date.
  * Approving writes sr_course_map (source 'manual', confidence 1.00) AND
- * sr_tournaments.golf_course_id for every tournament on that venue_name, in one
+ * sr_tournaments.golf_course_id for unlinked or old-match events, in one
  * action - they are the same fact. "No match" is recorded as a manual row with a
  * null course so the venue stops reading as unreviewed.
  *
@@ -31,6 +31,17 @@ import {
 
 type VenueState = 'unmapped' | 'fuzzy' | 'mapped' | 'no_match';
 
+/** Automatic matches are unconfirmed until every event is linked; manual decisions win. */
+export function venueStatus(map: { source?: string; golf_course_id?: string | null } | null | undefined, linked: number, total: number): VenueState {
+  if (map?.source === 'manual') return map.golf_course_id ? 'mapped' : 'no_match';
+  if (total > 0 && linked === total) return 'mapped';
+  return map?.golf_course_id ? 'fuzzy' : 'unmapped';
+}
+/** PostgREST filter applied to the update itself, protecting independently linked events. */
+export function venueLinkFilter(mappedCourseId: string | null): string {
+  return mappedCourseId ? `golf_course_id.is.null,golf_course_id.eq.${mappedCourseId}` : 'golf_course_id.is.null';
+}
+
 interface VenueRow {
   venueName: string;
   city: string | null;
@@ -41,6 +52,7 @@ interface VenueRow {
   lastEvent: string | null;
   status: VenueState;
   mappedCourseName: string | null;
+  mappedCourseId: string | null;
 }
 
 interface Candidate {
@@ -76,7 +88,7 @@ async function fetchVenues(): Promise<VenueRow[]> {
     if (!v) {
       v = {
         venueName: r.venue_name, city: r.venue_city, state: r.venue_state, country: r.venue_country,
-        tournaments: 0, nextEvent: null, lastEvent: null, status: 'unmapped', mappedCourseName: null, linked: 0,
+        tournaments: 0, nextEvent: null, lastEvent: null, status: 'unmapped', mappedCourseName: null, mappedCourseId: null, linked: 0,
       };
       by.set(r.venue_name, v);
     }
@@ -89,9 +101,8 @@ async function fetchVenues(): Promise<VenueRow[]> {
   for (const v of by.values()) {
     const m = mapBy.get(v.venueName);
     v.mappedCourseName = m?.golf_courses?.name ?? null;
-    if (m?.source === 'manual' && !m.golf_course_id) v.status = 'no_match';
-    else if (m?.source === 'fuzzy') v.status = 'fuzzy';
-    else if ((m?.golf_course_id && m.source !== 'fuzzy') || v.linked === v.tournaments) v.status = 'mapped';
+    v.mappedCourseId = m?.golf_course_id ?? null;
+    v.status = venueStatus(m, v.linked, v.tournaments);
   }
   return [...by.values()].sort((a, b) => {
     if (a.nextEvent && b.nextEvent) return a.nextEvent.localeCompare(b.nextEvent);
@@ -102,7 +113,7 @@ async function fetchVenues(): Promise<VenueRow[]> {
 }
 
 const STATUS_LABEL: Record<VenueState, string> = {
-  unmapped: 'Unmapped', fuzzy: 'Fuzzy, unreviewed', mapped: 'Mapped', no_match: 'No match',
+  unmapped: 'Unmapped', fuzzy: 'Unconfirmed match', mapped: 'Mapped', no_match: 'No match',
 };
 const STATUS_TONE: Record<VenueState, 'danger' | 'warn' | 'ok' | 'neutral'> = {
   unmapped: 'danger', fuzzy: 'warn', mapped: 'ok', no_match: 'neutral',
@@ -228,7 +239,8 @@ function VenueDetail({ venue, onClose, onDone }: { venue: VenueRow; onClose: () 
     const { error: e2 } = await supabase
       .from('sr_tournaments')
       .update({ golf_course_id: courseId })
-      .eq('venue_name', venue.venueName);
+      .eq('venue_name', venue.venueName)
+      .or(venueLinkFilter(venue.mappedCourseId));
     setBusy(false);
     if (e2) { setErr(`Mapping saved but tournaments not updated: ${e2.message}. Retry to bring them back in line.`); return; }
     onDone();
@@ -306,8 +318,8 @@ function VenueDetail({ venue, onClose, onDone }: { venue: VenueRow; onClose: () 
         tone={confirm === 'approve' && picked && venueGeographyNote(geo, picked) ? 'danger' : 'default'}
         title={confirm === 'nomatch' ? 'Record no match?' : `Link to ${picked?.name ?? ''}?`}
         description={confirm === 'nomatch'
-          ? `All ${venue.tournaments} tournaments at ${venue.venueName} will be unlinked and the venue marked reviewed.`
-          : `Writes the manual mapping and links all ${venue.tournaments} tournaments at ${venue.venueName}.${picked && venueGeographyNote(geo, picked) ? ' ' + venueGeographyNote(geo, picked) : ''}`}
+          ? `Records no match and unlinks the tournaments at ${venue.venueName} that are on the old match.`
+          : `Writes the manual mapping and links the tournaments at ${venue.venueName} that have no course or are on the old match. Tournaments set to another course keep it.`}
         confirmLabel={confirm === 'nomatch' ? 'Record no match' : 'Link'}
         onConfirm={async () => { const c = confirm; setConfirm(null); await write(c === 'approve' ? picked!.id : null); }}
       />

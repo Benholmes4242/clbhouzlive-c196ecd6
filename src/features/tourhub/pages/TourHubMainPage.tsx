@@ -8,7 +8,6 @@ import { legacyTabRedirect } from '@/features/tourhub/players-v2/playersRules';
 import { PlayersTab as PlayersTabV2 } from '@/features/tourhub/players-v2/PlayersTab';
 import { ScheduleTab as ScheduleTabV2 } from '@/features/tourhub/schedule-v2/ScheduleTab';
 import { LeaderboardTab } from '@/features/tourhub/leaderboard/LeaderboardTab';
-import { NewsTab } from '@/features/tourhub/news/NewsTab';
 import { useTournamentStatusRealtime } from '../hooks/useTournamentStatusRealtime';
 import { useLiveTournaments } from '../hooks/useLiveTournaments';
 import { TourSelectionProvider } from '../context/TourSelectionContext';
@@ -89,7 +88,8 @@ export function TourHubMainPage() {
   useRetiredTourRedirect(searchParams, searchParams.get('event'));
   /* The left capsule on the hub is ALWAYS the burger. The hub is a bottom-nav destination, so a back chevron there is wrong regardless of how the member arrived. */
   const backMode = false;
-  const tabParam = searchParams.get('tab') as TourHubTab | null;
+  const rawTab = searchParams.get('tab');
+  const tabParam = ['overview', 'live', 'schedule', 'players'].includes(rawTab ?? '') ? rawTab as TourHubTab : null;
   const [activeTab, setActiveTab] = useState<TourHubTab>(legacyTabRedirect(searchParams) ? 'players' : tabParam || 'overview');
   /* Owned here, not in the bridge: the sub-page shell suppresses the island, so
      its own header carries the tour control and needs the same tile state. */
@@ -124,11 +124,16 @@ export function TourHubMainPage() {
       return;
     }
 
-    if (tabParam && tabParam !== activeTab) {
-      setActiveTab(tabParam);
+    if (rawTab && !tabParam) {
+      setActiveTab('overview');
+      setSearchParams(previous => { const next = new URLSearchParams(previous); next.delete('tab'); return next; }, { replace: true });
+      return;
+    }
+    if ((tabParam ?? 'overview') !== activeTab) {
+      setActiveTab(tabParam ?? 'overview');
       scrollPageToTop('auto');
     }
-  }, [tabParam]);
+  }, [rawTab, tabParam]);
 
   useEffect(() => {
     if (activeTab === 'live' && liveFetched && !liveError && !showLive) {
@@ -152,8 +157,6 @@ export function TourHubMainPage() {
     switch (activeTab) {
       case 'overview':
         return <OverviewTab />;
-      case 'news':
-        return <NewsTab immersiveHero={false} islands />;
       case 'live':
         return <LeaderboardTab />;
       case 'schedule':
