@@ -226,13 +226,15 @@ describe('Brief 237 item 2: the Top 100 lists block shows all four lists', () =>
     const tiles = qa('[data-honour-tile]').map((t) => t.getAttribute('data-honour-tile'));
     for (const scope of ['gb-i', 'global', 'usa']) expect(tiles.some((key) => key!.includes('top100') && key!.includes(scope)), scope).toBe(true);
   });
-  it('tapping a row opens that list honour sheet', async () => {
+  it('tapping the GB&I row opens the collection page', async () => {
+    h.answers.get_top100_collection = { visible: true, own: true, list: { slug: 'gb-i', name: 'GB&I Top 100' }, holder: { name: 'Owner', avatar_url: null }, total: 100, collected: 0, since: null, latest: null, tier: null, bronze: 25, silver: 50, gold: 75, nations: [], courses: [], intro_seen: true, new_course_ids: [] };
     await section(titles());
     const row = listRows()[1];
     act(() => { row.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); });
     act(() => { row.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); });
     expect(h.track).toHaveBeenCalledWith('honour_top100_list_tap', { scope: 'gb-i' });
-    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('get_honour_detail', expect.objectContaining({ p_kind: 'top100', p_scope_key: 'gb-i' })));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'gb-i' }));
+    expect(h.rpc).not.toHaveBeenCalledWith('get_honour_detail', expect.anything());
   });
   it('the block is hidden only when the read sends no lists, and never on someone else profile', async () => {
     await section(titles({ top100_progress: [] }));
