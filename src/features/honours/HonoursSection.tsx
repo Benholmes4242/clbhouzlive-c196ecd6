@@ -16,6 +16,8 @@ import { useMemberTitles } from './useTitles';
 import { TitlesBlock, TitlesShell, Top100Lists } from '@/features/titles/TitlesBlock';
 import { TitleSheet } from '@/features/titles/TitleSheet';
 import { titlesPlan, type TitleTarget } from '@/features/titles/titleRules';
+import Top100CollectionPage from '@/features/top100-collection/Top100CollectionPage';
+import { isGbITop100Honour } from '@/features/top100-collection/collectionRules';
 import './honours.css';
 
 /** Not connected and nothing earned: the four the mock shows, figure "?". */
@@ -78,7 +80,16 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const titlesQuery = useMemberTitles(userId);
   const [titleOpen, setTitleOpen] = React.useState<TitleTarget | null>(null);
   const [open, setOpen] = React.useState<{ kind: string; scope: string; seed?: HonourRow } | null>(null);
+  const [collectionOpen, setCollectionOpen] = React.useState(false);
   const data = query.data;
+  const openHonour = (kind: string, scope: string, seed?: HonourRow) => {
+    if (isGbITop100Honour(kind, scope)) {
+      setOpen(null);
+      setCollectionOpen(true);
+    } else {
+      setOpen({ kind, scope, seed });
+    }
+  };
 
   /* The deep link opens its sheet once the section has something to stand on. */
   const intentKey = intent ? `${intent.kind}:${intent.scope}` : null;
@@ -91,7 +102,7 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
         return;
       }
       const seed = data.honours.find((row) => row.kind === intent.kind && scopeOf(row) === intent.scope);
-      setOpen({ kind: intent.kind, scope: intent.scope, seed });
+      openHonour(intent.kind, intent.scope, seed);
       onIntentConsumed?.();
     };
     /* Let a same-render earned moment commit before inspecting sheet state. */
@@ -145,7 +156,7 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   /* Someone else with nothing earned, held or led: no section at all. */
   if (!own && earned.length === 0 && !plan) return null;
 
-  const openRow = (row: HonourRow) => setOpen({ kind: row.kind, scope: scopeOf(row), seed: row });
+  const openRow = (row: HonourRow) => openHonour(row.kind, scopeOf(row), row);
   const tiles = earned.map((row) => (
     <Pressable as="button" key={honourKey(row)} className="hon-tile" innerClassName="hon-tile-in" innerStyle={{ display: 'flex' }}
       data-honour-tile={honourKey(row)} aria-label={`${row.label}, ${row.value}, ${row.tier}`}
@@ -206,11 +217,12 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
         <Head86 kicker="Honours" title="" meta={earned.length > 0 ? <span className="hon-count" data-honours-count>{earned.length} earned</span> : undefined} />
         <div className="hon-sec">
           {body}
-          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => setOpen({ kind: 'top100', scope: p.scope_key,
-            seed: data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key) })} />}
+          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => openHonour('top100', p.scope_key,
+            data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key))} />}
           {plan && <TitlesBlock titles={titles} own={titlesOwn} onOpen={setTitleOpen} />}
         </div>
       </div>
+      {collectionOpen && <Top100CollectionPage userId={userId} own={own} onClose={() => setCollectionOpen(false)} />}
       {titleOpen && <TitleSheet kind={titleOpen.kind} scope={titleOpen.scope} year={titleOpen.year} onClose={() => setTitleOpen(null)} />}
       {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)}
         onOpenResults={onOpenResults} onOpenRanking={onOpenRanking} onOpenCoaching={onOpenCoaching} />}

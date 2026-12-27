@@ -38,6 +38,9 @@
 
 export const FS_OVERLAY_Z     = 200;   // FullscreenFeedOverlay root
 
+/** Brief 259: GB&I collection passport, above app chrome and below sheets. */
+export const TOP100_COLLECTION_Z = 1300;
+
 /**
  * ABOVE EVERY SHEET (12100+). CommentsSheetV2 and LikesSheet are LEAF
  * overlays: both are opened FROM the fullscreen viewer (200), the review

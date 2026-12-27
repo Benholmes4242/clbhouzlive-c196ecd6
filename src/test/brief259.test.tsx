@@ -1,0 +1,177 @@
+/** Brief 259 — GB&I Top 100 collection: pure rules, page states and the two
+ * once-only seen-marking paths. No live backend is contacted. */
+import React from 'react';
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { CollectionLogo } from '@/features/top100-collection/CollectionLogo';
+import { Top100CollectionPage } from '@/features/top100-collection/Top100CollectionPage';
+import {
+  collectionHowLabel,
+  fallbackCourseName,
+  formatCollectionDate,
+  formatCollectionMonth,
+  groupCollectionByYear,
+  logoDimensions,
+  nationLabel,
+  projectCollectionPoint,
+  sortCollectionCourses,
+  type CollectionCourse,
+  type CollectionPayload,
+} from '@/features/top100-collection/collectionRules';
+
+vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
+
+const pointer = (el: Element, type: 'pointerdown' | 'pointerup') => { act(() => { el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); }); };
+const press = (el: Element) => { pointer(el, 'pointerdown'); pointer(el, 'pointerup'); };
+const q = (selector: string) => document.querySelector<HTMLElement>(selector);
+const qa = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector));
+
+function course(rank: number, over: Partial<CollectionCourse> = {}): CollectionCourse {
+  return {
+    course_id: `course-${rank}`, rank, name: `Course ${rank}`, short_name: `Course ${rank}`,
+    logo_url: null, lat: 55, lng: -4, nation: 'Scotland', collected: rank <= 2,
+    date: rank === 1 ? '2024-06-02' : rank === 2 ? '2025-01-04' : null, how: 'played', ...over,
+  };
+}
+const courses = () => Array.from({ length: 100 }, (_, index) => course(index + 1));
+function data(over: Partial<CollectionPayload> = {}): CollectionPayload {
+  return {
+    visible: true, own: true, list: { slug: 'gb-i', name: 'GB&I Top 100' },
+    holder: { name: 'A Member', avatar_url: null }, total: 100, collected: 2,
+    since: '2024-06-02', latest: { course_id: 'course-1', short_name: 'Course 1', date: '2024-06-02' },
+    tier: null, bronze: 25, silver: 50, gold: 75,
+    nations: ['Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland'].map((nation) => ({ nation, total: 20, collected: nation === 'Scotland' ? 2 : 0 })),
+    courses: courses(), intro_seen: true, new_course_ids: [], ...over,
+  };
+}
+function mount(payload: CollectionPayload, own = true) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  rpc.mockImplementation((name: string) => Promise.resolve(name === 'get_top100_collection' ? { data: payload, error: null } : { data: {}, error: null }));
+  const onClose = vi.fn();
+  const view = render(<QueryClientProvider client={client}><MemoryRouter><Top100CollectionPage userId="member-1" own={own} onClose={onClose} /></MemoryRouter></QueryClientProvider>);
+  return { ...view, client, onClose };
+}
+const markCalls = () => rpc.mock.calls.filter(([name]) => name === 'mark_top100_seen');
+
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.useRealTimers(); });
+
+describe('Brief 259 pure collection rules', () => {
+  it('fits wide, tall and square logos by area and caps both axes', () => {
+    expect(logoDimensions(96, 400, 96).width).toBeCloseTo(88.32);
+    expect(logoDimensions(96, 400, 96).height).toBeLessThanOrEqual(67.2);
+    expect(logoDimensions(96, 48, 400).height).toBeCloseTo(67.2);
+    expect(logoDimensions(96, 48, 400).width).toBeLessThanOrEqual(88.32);
+    const square = logoDimensions(96, 100, 100);
+    expect(square.width).toBeCloseTo(square.height);
+    expect(square.width).toBeLessThan(88.32);
+  });
+  it('sorts A–Z without a leading The, by rank, and Recent by year', () => {
+    const rows = [course(2, { short_name: 'The Old Course', date: '2024-01-01' }), course(1, { short_name: 'Aberdeen', date: '2026-01-01' }), course(3, { short_name: 'Royal Birkdale', date: '2025-01-01' })];
+    expect(sortCollectionCourses(rows, 'az').map((row) => row.short_name)).toEqual(['Aberdeen', 'The Old Course', 'Royal Birkdale']);
+    expect(sortCollectionCourses(rows, 'rank').map((row) => row.rank)).toEqual([1, 2, 3]);
+    expect(sortCollectionCourses(rows, 'recent').map((row) => row.rank)).toEqual([1, 3, 2]);
+    expect(groupCollectionByYear(rows).map((group) => group.year)).toEqual(['2026', '2025', '2024']);
+  });
+  it('maps the nation label, dates, how and map projection', () => {
+    expect(nationLabel('Northern Ireland')).toBe('N. Ireland');
+    expect(nationLabel('Scotland')).toBe('Scotland');
+    expect(collectionHowLabel('played')).toBe('Handicap round');
+    expect(collectionHowLabel('rated')).toBe('Reviewed');
+    expect(collectionHowLabel('ticked')).toBe('Ticked as played');
+    expect(formatCollectionDate('2024-06-02')).toBe('2 Jun 2024');
+    expect(formatCollectionMonth('2024-06-02')).toBe('Jun 2024');
+    expect(fallbackCourseName('The Old Course (Championship)')).toBe('THE OLD COURSE');
+    expect(projectCollectionPoint(55, -4)?.x).toBeCloseTo((-4 + 10.8) * 0.5807029557 * 10);
+  });
+});
+
+describe('Brief 259 logo fallbacks', () => {
+  it('uses the bracket-free upper-case name when no logo exists', () => {
+    render(<CollectionLogo src={null} shortName="The Old Course (Championship)" size={96} />);
+    expect(screen.getByText('THE OLD COURSE')).toBeInTheDocument();
+  });
+  it('falls back when a logo fails to load', async () => {
+    render(<CollectionLogo src="broken-logo" shortName="Broken Course" size={96} />);
+    fireEvent.error(document.querySelector('img')!);
+    await waitFor(() => expect(screen.getByText('BROKEN COURSE')).toBeInTheDocument());
+  });
+});
+
+describe('Brief 259 page states', () => {
+  it('keeps five nation labels on one non-wrapping row', async () => {
+    mount(data());
+    await screen.findByText('GB&I Top 100');
+    expect(qa('[data-collection-nations] .tp100-nation')).toHaveLength(5);
+    const css = readFileSync('src/features/top100-collection/top100Collection.css', 'utf8');
+    expect(css).toMatch(/\.tp100-nations\{[^}]*flex-wrap:nowrap/);
+    expect(css).toMatch(/\.tp100-nation label\{[^}]*white-space:nowrap/);
+    expect(window.innerWidth).toBeGreaterThan(0);
+    expect(screen.getByText('N. Ireland')).toBeInTheDocument();
+  });
+  it('does not show progress, ghosts or marking calls on someone else\'s page', async () => {
+    const { onClose } = mount(data({ own: false, intro_seen: false, new_course_ids: ['course-1'] }), false);
+    await screen.findByText('GB&I Top 100');
+    expect(q('[data-collection-progress]')).toBeNull();
+    expect(q('[data-collection-section="Still to collect"]')).toBeNull();
+    expect(q('[data-collection-intro]')).toBeNull();
+    expect(q('[data-collection-spotlight]')).toBeNull();
+    expect(markCalls()).toHaveLength(0);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+  it('closes immediately when the read says visible false', async () => {
+    const { onClose } = mount(data({ visible: false }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(q('[data-collection-content]')).toBeNull();
+  });
+  it('shows the empty state with no sort switch and one hundred still to collect', async () => {
+    mount(data({ collected: 0, since: null, latest: null, courses: courses().map((row) => ({ ...row, collected: false, date: null })), nations: data().nations.map((nation) => ({ ...nation, collected: 0 })) }));
+    await screen.findByText('Play a course on the list, review it or tick it as played, and its stamp lands here.');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    const section = q('[data-collection-section="Still to collect"]');
+    expect(section).not.toBeNull();
+    expect(section?.querySelector('.tp100-count')?.textContent).toBe('100');
+  });
+  it('shows the title page only before intro_seen and marks it once on start', async () => {
+    mount(data({ intro_seen: false }));
+    await screen.findByText('Collect them all.');
+    expect(q('[data-collection-intro]')).not.toBeNull();
+    press(screen.getByRole('button', { name: 'Start collecting' }));
+    await waitFor(() => expect(markCalls()).toHaveLength(1));
+    expect(markCalls()[0][1]).toEqual({ p_list_slug: 'gb-i', p_course_ids: [], p_intro: true });
+    await waitFor(() => expect(q('[data-collection-intro]')).toBeNull());
+    expect(markCalls()).toHaveLength(1);
+  });
+  it('runs at most five spotlights and marks every new id once', async () => {
+    const newIds = Array.from({ length: 7 }, (_, index) => `course-${index + 1}`);
+    mount(data({ collected: 10, new_course_ids: newIds, intro_seen: true, courses: courses().map((row) => ({ ...row, collected: row.rank <= 10, date: `2026-12-${String(row.rank).padStart(2, '0')}` })) }));
+    await screen.findByText('GB&I Top 100');
+    await waitFor(() => expect(q('[data-collection-spotlight]')).not.toBeNull());
+    for (let index = 0; index < 5; index += 1) {
+      await waitFor(() => expect(q('[data-collection-spotlight]')).not.toBeNull());
+      press(q('[data-collection-spotlight]')!);
+    }
+    await waitFor(() => expect(markCalls()).toHaveLength(1));
+    expect(markCalls()[0][1]).toEqual({ p_list_slug: 'gb-i', p_course_ids: newIds, p_intro: false });
+    expect(q('[data-collection-spotlight]')).toBeNull();
+  });
+  it('restores the previous page and status-bar colours on close', async () => {
+    const shield = document.createElement('div'); shield.id = 'safe-area-shield'; shield.style.backgroundColor = '#444444'; document.body.appendChild(shield);
+    const meta = document.createElement('meta'); meta.name = 'theme-color'; meta.content = '#333333'; document.head.appendChild(meta);
+    document.documentElement.style.backgroundColor = '#111111'; document.body.style.backgroundColor = '#222222';
+    const htmlBefore = document.documentElement.style.backgroundColor;
+    const bodyBefore = document.body.style.backgroundColor;
+    const view = mount(data());
+    await screen.findByText('GB&I Top 100');
+    view.unmount();
+    expect(document.documentElement.style.backgroundColor).toBe(htmlBefore);
+    expect(document.body.style.backgroundColor).toBe(bodyBefore);
+    expect(shield.style.backgroundColor).toBe('rgb(68, 68, 68)');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#333333');
+    shield.remove(); meta.remove();
+  });
+});

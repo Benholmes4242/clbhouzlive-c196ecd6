@@ -156,3 +156,8 @@
 - [x] Make only the authorised brief256 title/count edit; add five brief258 season tests; live dots and skeleton unchanged
 - [x] brief256 40/40, brief257 5/5, brief258 5/5; typecheck build OK; changed-file lint 0 errors/0 warnings before and after; focused work committed before full suite
 - [x] Full suite passed with two workers: 16,887 tests / 1,250 files / 0 failed; baseline 16,882 / 1,249 plus five brief258 tests in one file. Database guard refused 1,861 requests and one realtime connection across 139 files
+
+## Brief 259 — GB&I Top 100 collection
+- [x] Add the full-screen collection passport, typed read/marking paths, GB&I-only honour routing and named z-layer
+- [x] Add 20 new tests in two files; new suites 20/20; latest typecheck build OK
+- [ ] STOP: two existing Brief 225 assertions still expect GB&I HonourSheet at honoursPhase2.test.tsx:225 and :559; Ben must rule on their authorised update before full-suite, lint and screenshot evidence
