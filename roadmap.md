@@ -154,4 +154,5 @@
 ## Brief 258 — Whole-season Big ones
 - [x] Remove the big-one cap and retain only the first photo-qualified remaining season; road-ahead unchanged
 - [x] Make only the authorised brief256 title/count edit; add five brief258 season tests; live dots and skeleton unchanged
-- [ ] Verify brief256/257/258, typecheck, changed-file lint and full suite; report exact counts and authorised edit
+- [x] brief256 40/40, brief257 5/5, brief258 5/5; typecheck build OK; changed-file lint 0 errors/0 warnings before and after; focused work committed before full suite
+- [ ] Full suite running with two workers: /tmp/brief258/full.log; expected 16,887 tests / 1,250 files (+5 tests/+1 file); report final totals on completion and stop on any unexpected failure
