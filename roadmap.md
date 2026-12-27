@@ -173,6 +173,6 @@
 - [x] Final full suite: 16,916 tests / 1,252 files / zero failures, 632.51s from 18:33:59 UTC. Baseline 16,908 plus eight added tests in brief259.test.tsx; no file-count change. Lint 0 errors / 20 warnings; six browser-fixture captures retained. See .lovable/reports/brief259b/final-verification-report.md.
 
 ## Brief 260 — Header, collection tabs and notch bleed
-- [x] Saved header, independent Collected/All tabs and fullscreen paper chrome; not complete until checks pass
-- [ ] STOP: focused tests 35 passed / 1 failed (empty own collection ghosts alphabetical instead of ranked); lint 1 error / 21 warnings. Eight tests added only; no existing tests edited. See Brief 260 stop report.
-- [ ] Full suite and browser screenshots held after unexpected test failure; expected inventory 16,924 / 1,252 (baseline plus eight).
+- [x] Saved signed-off header, independent Collected/All tabs and fullscreen paper chrome.
+- [x] Ben authorised R1/R2 in application code only; committed ab088dc986. Empty own grid is ranked and best-effort restore catch has a comment. Tests unchanged; focused 36/36, lint 0 errors / 21 warnings, typecheck build OK 20:28:24 UTC. Stop report retained as history.
+- [x] Final full suite: 16,924 tests / 1,252 files / zero failures, 611.27s from 20:32:13 UTC. Baseline 16,916 plus eight named tests in brief259.test.tsx; no file-count change. Six browser-fixture screenshots and contact sheet saved; live authentication, seen writes and physical-device notch remain unverified. See .lovable/reports/brief260/final-verification-report.md.
