@@ -196,7 +196,7 @@ describe('Brief 259B six collection fixes', () => {
     await screen.findByText('GB&I Top 100');
     const scroller = q('.tp100-scroll')!;
     scroller.scrollTop = 600;
-    press(screen.getByRole('button', { name: 'Course 1', exact: true }));
+    press(screen.getByRole('button', { name: /^Course 1$/ }));
     await waitFor(() => expect(q('[data-collection-sheet]')).not.toBeNull());
     expect(scroller.querySelector('.tp100-header')).not.toBeNull();
     expect(scroller.querySelector('.tp100-grid')).not.toBeNull();
@@ -214,19 +214,19 @@ describe('Brief 259B six collection fixes', () => {
   it('starts spotlight on Recent at scrollTop zero and releases the sort choice after landing', async () => {
     mount(data({ new_course_ids: ['course-1'] }));
     await waitFor(() => expect(q('[data-collection-spotlight]')).not.toBeNull());
-    expect(screen.getByRole('tab', { name: 'Recent', exact: true })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /^Recent$/ })).toHaveAttribute('aria-selected', 'true');
     expect(q('.tp100-scroll')?.scrollTop).toBe(0);
     expect(q('.tp100-spot')?.parentElement).toBe(q('[data-top100-collection]'));
     expect(q('.tp100-scroll .tp100-spot')).toBeNull();
     press(q('[data-collection-spotlight]')!);
     await waitFor(() => expect(q('[data-collection-spotlight]')).toBeNull());
-    press(screen.getByRole('tab', { name: 'A–Z', exact: true }));
-    expect(screen.getByRole('tab', { name: 'A–Z', exact: true })).toHaveAttribute('aria-selected', 'true');
+    press(screen.getByRole('tab', { name: /^A–Z$/ }));
+    expect(screen.getByRole('tab', { name: /^A–Z$/ })).toHaveAttribute('aria-selected', 'true');
   });
   it('retains A–Z as the default without new ids', async () => {
     mount(data());
     await screen.findByText('GB&I Top 100');
-    expect(screen.getByRole('tab', { name: 'A–Z', exact: true })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /^A–Z$/ })).toHaveAttribute('aria-selected', 'true');
     expect(q('[data-collection-spotlight]')).toBeNull();
   });
   it('uses the fixed display name for title, root, sheet and spotlight instead of list.name', async () => {
@@ -237,7 +237,7 @@ describe('Brief 259B six collection fixes', () => {
     expect(q('.tp100-spot-sub')?.textContent).toBe('No. 1 · GB&I Top 100 · 2 Jun 2024');
     press(q('[data-collection-spotlight]')!);
     await waitFor(() => expect(q('[data-collection-spotlight]')).toBeNull());
-    press(screen.getByRole('button', { name: 'Course 1', exact: true }));
+    press(screen.getByRole('button', { name: /^Course 1$/ }));
     expect(q('.tp100-sheet-sub')?.textContent).toBe('No. 1 · GB&I Top 100');
     expect(screen.queryByText(/Britain & Ireland Top 100/)).toBeNull();
   });
@@ -250,7 +250,7 @@ describe('Brief 259B six collection fixes', () => {
   it('a back pop closes only the logo sheet and a second closes the page', async () => {
     const { onClose } = mount(data());
     await screen.findByText('GB&I Top 100');
-    press(screen.getByRole('button', { name: 'Course 1', exact: true }));
+    press(screen.getByRole('button', { name: /^Course 1$/ }));
     await waitFor(() => expect(q('[data-collection-sheet]')).not.toBeNull());
     await act(async () => { await new Promise<void>((resolve) => queueMicrotask(resolve)); });
     act(() => window.dispatchEvent(new PopStateEvent('popstate')));
