@@ -169,5 +169,5 @@
 ## Brief 259B — Six collection fixes
 - [x] Separate count animation, pin overlays outside inner scroller, start spotlight on Recent, fix display name and fade; retain sheet-owned history
 - [x] Added eight tests; collection files pass 28/28; original tests unchanged
-- [ ] STOP: seven TS2769 errors in new brief259 tests (unsupported RTL exact option); no correction after stop
-- [ ] Full suite cancelled on surviving type errors, no final total. Lint 0 errors / 20 warnings; browser fixture and six fresh captures passed before error was read
+- [x] Corrected seven new-test matcher options to anchored names; latest typecheck build OK 18:33:15 UTC; focused collection tests 28/28 again, test count unchanged
+- [ ] Full suite restarted after type fix; expected 16,916 tests / 1,252 files, pending result. Lint 0 errors / 20 warnings again; prior six fresh browser-fixture captures retained
