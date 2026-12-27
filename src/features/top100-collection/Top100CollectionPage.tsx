@@ -281,7 +281,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     setStatusBarStyleColor('dark', COLLECTION_PAPER);
     return () => {
       if (!previous.fullscreen) document.body.classList.remove('route-fullscreen-overlay');
-      try { applyRouteChrome(window.location.pathname, true); } catch {}
+      try { applyRouteChrome(window.location.pathname, true); } catch { /* route chrome restore is best-effort on close */ }
       if (shield) shield.style.backgroundColor = previous.shield;
       document.documentElement.style.backgroundColor = previous.html;
       document.body.style.backgroundColor = previous.body;
@@ -414,7 +414,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     const groups = sort === 'recent' ? groupCollectionByYear(collectedCourses) : allView
       ? [{ year: `All ${data.total}`, courses: sortCollectionCourses(data.courses, sort) }]
       : [{ year: 'Collected', courses: collectedSorted }];
-    const uncollectedSorted = sortCollectionCourses(uncollectedCourses, sort === 'az' ? 'az' : 'rank');
+    const uncollectedSorted = sortCollectionCourses(uncollectedCourses, data.collected === 0 || sort !== 'az' ? 'rank' : 'az');
     const renderCell = (course: CollectionCourse) => {
       const isNew = newSet.has(course.course_id);
       const visible = !isNew || visibleNewIds.has(course.course_id);
