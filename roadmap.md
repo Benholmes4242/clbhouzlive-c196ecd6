@@ -123,7 +123,7 @@
 - [x] Report-16 corrected and report-17 added: missing post_id belongs to refresher, not weekly wrapper. Ben’s supplied funnel shows zero recent candidates above ten likes; receiver investigation stood down, not a receiver defect; no lifetime claim
 - [ ] Ben-run metadata dependency pre-check, non-CASCADE drop and verification (statement 23); no live SQL here
 - [ ] RPC invocation evidence (statement 24): tracking settings, resets, extension schema and retained request records before Watch drop; zero/inconclusive is not proof of never called
-- [ ] Blurb calibration waits on Ben’s maxima/percentiles, three/five-like counts and independent course-review-gate evidence; never change the threshold before his ruling. Statement 25 and statement 24a remain pending. Daily cadence agreed, not implemented; durable queue/claim/progress storage must be checked in its own pacing brief. Higher-priority grants, visibility and member repairs unchanged; report-18 records the correction
+- [ ] Blurb all-time evidence supplied: maximum nine likes; existing gate never passable. Threshold/window/course-gate calibration awaits Ben’s ruling, not further receiver investigation. Distribution and media counts recorded in report-19; pending-media age and deployed sweep/status evidence still with Ben; no status or row repairs authorised. Statement 25 and statement 24a remain pending. Daily cadence agreed, not implemented; durable queue/claim/progress storage must be checked in its own pacing brief. Higher-priority grants, visibility and member repairs unchanged; report-18 records the correction
 
 ## Brief 256 — Tour News retirement, The big ones and venue mapping
 - [ ] Remove member Tour News entrypoints and make Newsroom amateur-only; retain all shared files
