@@ -150,3 +150,8 @@
 - [x] Typecheck build OK; changed-file ESLint before 0 errors / 0 warnings, after 0 / 0; CSS is not covered by ESLint
 - [x] Running-app held-press checks show identical opacity, colour and dimensions on Big ones, Ten #1 and rows; Full chart retains .7 opacity. Swipe suppression and course taps pass. No physical-device check
 - [x] Full suite with two workers passed: 16,882 tests / 1,249 files / 0 failed (baseline 16,877 / 1,248 plus brief257 five / one). Database guard refused 1,861 requests and one realtime connection across 139 files
+
+## Brief 258 — Whole-season Big ones
+- [x] Remove the big-one cap and retain only the first photo-qualified remaining season; road-ahead unchanged
+- [x] Make only the authorised brief256 title/count edit; add five brief258 season tests; live dots and skeleton unchanged
+- [ ] Verify brief256/257/258, typecheck, changed-file lint and full suite; report exact counts and authorised edit

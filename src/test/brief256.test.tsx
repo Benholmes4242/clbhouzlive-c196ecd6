@@ -78,9 +78,9 @@ describe('Brief 256 big-one rules', () => {
     const rows = [event('Masters Tournament'), { ...event('U.S. Open'), golf_course_id: null }, event('The Open Championship')];
     expect(selectBigOnes(rows, 'euro', '2027-01-01', new Map([[rows[0].id, '/photo.jpg']])).cards.map(row => row.id)).toEqual([rows[0].id]);
   });
-  it('caps at six with three or more big-one cards', () => {
+  it('shows every big one in the season, with no cap', () => {
     const rows = Array.from({ length: 8 }, (_, i) => event('Masters Tournament', 'EURO', `2027-0${i + 1}-08`));
-    expect(selectBigOnes(rows, 'euro', '2027-01-01', photos(rows)).cards).toHaveLength(6);
+    expect(selectBigOnes(rows, 'euro', '2027-01-01', photos(rows)).cards).toHaveLength(8);
     expect(selectBigOnes(rows, 'euro', '2027-01-01', photos(rows)).state).toBe('big');
   });
   it('fewer than three tops up to six in date order from the same tour', () => {

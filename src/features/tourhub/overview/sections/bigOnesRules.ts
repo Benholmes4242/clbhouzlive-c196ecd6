@@ -1,5 +1,5 @@
-/** Brief 256: calendar/lens selection is member-independent. Photo eligibility
- * precedes the six-card cap; road top-up never substitutes another tour. */
+/** Brief 256/258: calendar/lens selection is member-independent. Photo eligibility
+ * selects the season's big ones, no cap; road top-up never substitutes another tour. */
 import { getMajorType } from '../../utils/majorScope';
 import { mapTourSlug } from '../../_shared/tourOrder';
 import { ACTIVE_TOUR_SLUGS, isRetiredTour } from '../../constants/tourMap';
@@ -49,7 +49,9 @@ export function bigOnesCandidates(rows: BigOnesEvent[], lens: string, today: str
 export function selectBigOnes(rows: BigOnesEvent[], lens: string, today: string, photos: Map<string, string | null> = new Map()): { state: 'big' | 'road'; cards: BigOnesCard[] } {
   const candidates = bigOnesCandidates(rows, lens, today);
   const withPhotos = (events: BigOnesEvent[]): BigOnesCard[] => events.flatMap(row => row.golf_course_id && photos.get(row.id) ? [{ ...row, golf_course_id: row.golf_course_id, photo: photos.get(row.id)! }] : []);
-  const big = withPhotos(candidates.big).slice(0, 6);
+  const withPhoto = withPhotos(candidates.big);
+  const seasonYear = withPhoto[0]?.season?.year;
+  const big = withPhoto.filter(row => row.season?.year === seasonYear);
   const state = big.length < 3 ? 'road' : 'big';
   const used = new Set(big.map(key));
   const topUp = state === 'road' ? withPhotos(candidates.next).filter(row => !used.has(key(row))).slice(0, 6 - big.length) : [];
