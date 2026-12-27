@@ -145,5 +145,7 @@
 ## Brief 257 — No tile touch feedback
 - [x] Remove Big ones press state/layer and override shared active opacity locally; preserve pointer tracking
 - [x] Remove clbhouz Ten tile/row fade and tap highlight; Full chart remains unchanged
-- [ ] Add new brief257 tests only; run brief257, brief222, brief223 and brief256
-- [ ] Full suite, changed-file lint before/after, and running-app touch verification
+- [x] Add five new brief257 tests only; brief257 5/5, brief222 115/115, brief223 57/57, brief256 40/40; 217/217 across four files
+- [x] Typecheck build OK; changed-file ESLint before 0 errors / 0 warnings, after 0 / 0; CSS is not covered by ESLint
+- [x] Running-app held-press checks show identical opacity, colour and dimensions on Big ones, Ten #1 and rows; Full chart retains .7 opacity. Swipe suppression and course taps pass. No physical-device check
+- [ ] Full suite running with two workers; expected 16,882 tests / 1,249 files (baseline 16,877 / 1,248 plus brief257 five / one). Any unexpected failure stops
