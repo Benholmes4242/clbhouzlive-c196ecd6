@@ -2,6 +2,8 @@
 
 26 December 2026, 18:18 UTC evidence. Documentation and proposal only: no SQL executed or function body saved; no deployment, rotation, Vault change, schedule change or application edit.
 
+27 December 2026 correction: report 18 supersedes the pending-funnel hypothesis and sequencing below. Ben's supplied funnel shows the like floor alone excludes every recent candidate; receiver investigation is stood down. Threshold calibration awaits Ben, and the carry-through repair follows that decision. Daily refresh is agreed, not implemented; durable worker pacing belongs to its own brief.
+
 ## Correction and confirmed schema
 
 The live weekly editorial wrapper sends course_id, post_id and mood, skipping any pick missing either id. Its payload is correct. Withdraw the earlier diagnosis that the wrapper omits post_id; report 16 is corrected in place with this dated qualification.
