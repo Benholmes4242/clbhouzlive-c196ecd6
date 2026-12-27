@@ -31,6 +31,6 @@ The upload says Claude ran steps 1 and 3; this checkout still had the cap and ol
 
 ## Full-suite status
 
-Running: `bunx vitest run --maxWorkers=2`, log /tmp/brief258/full.log; background task bgexec_6g1ymz5a2d87m8wm7ss9p3bwty. The verified baseline is 16,882 tests / 1,249 files / zero failures. This brief adds five tests in one new test file and deletes none; expected next inventory is **16,887 tests / 1,250 files**, not yet a verified full-suite result. Focused work was committed as 62701e12ff before the full suite started. Any unexpected failure stops work and is reported without editing unrelated tests.
+Passed: `bunx vitest run --maxWorkers=2`, log /tmp/brief258/full.log; background task bgexec_6g1ymz5a2d87m8wm7ss9p3bwty. **1,250 files passed / 16,887 tests passed / zero failures**, start 08:06:58 UTC, duration 603.51 seconds. Baseline 16,882 tests / 1,249 files plus five brief258 tests in one new file, with none deleted, reconciles exactly. Database guard refused 1,861 database requests and one realtime connection across 139 files. Focused work was committed as 62701e12ff before the full suite started.
 
 No browser or physical-device check ran for this brief; the five rule tests exercise the changed selection, while existing Brief256/257 tests cover the rail and touch behaviour. No application deployment or publication occurred.
