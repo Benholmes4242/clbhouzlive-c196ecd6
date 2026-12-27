@@ -2,6 +2,7 @@
  * threshold and count; this module never invents a qualification rule. */
 
 export const GB_I_SLUG = 'gb-i';
+export const GB_I_DISPLAY_NAME = 'GB&I Top 100';
 export const COLLECTION_PAPER = '#ECE6D8';
 export const COLLECTION_INK = '#1D2533';
 export const MAP_OUTLINE_URL = 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/gb-i.svg';

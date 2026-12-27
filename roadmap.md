@@ -165,3 +165,8 @@
 - [x] Real-component browser fixture captured ten requested states; screenshots and contact sheet saved in Files collection Brief 259 collection screenshots. No signed-in session was available; RPC responses were browser-mocked and no live writes occurred
 - [x] Ben authorised E3 only in brief237.test.tsx; committed c0124a893a before the full suite. Targeted Brief 237: 33/33. Extra test reconciled: weightCanonSweep generates `src/features/top100-collection uses only 400, 500, 600 and 700 in all five forms` for the new source folder (guard 184/184).
 - [x] Final full suite: 1,252 files / 16,908 tests / zero failures, 622.64s from 16:43:31 UTC. Baseline 16,887 / 1,250 + 20 new tests / two files + one generated guard case. Typecheck build OK 16:42:03 UTC; ten browser-fixture screenshots retained. See final-verification-report.md.
+
+## Brief 259B — Six collection fixes
+- [x] Separate count animation, pin overlays outside inner scroller, start spotlight on Recent, fix display name and fade; retain sheet-owned history
+- [ ] Add targeted tests and run focused checks; unexpected failures stop
+- [ ] Run full suite, changed-file lint and fresh screenshot checks; report counts and files

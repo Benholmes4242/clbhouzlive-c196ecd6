@@ -175,3 +175,89 @@ describe('Brief 259 page states', () => {
     shield.remove(); meta.remove();
   });
 });
+
+/** Brief 259B — review corrections; original Brief 259 assertions retained. */
+describe('Brief 259B six collection fixes', () => {
+  it('keeps count animation classes separate from progress-bar ticks after landing', async () => {
+    mount(data({ new_course_ids: ['course-1'] }));
+    await waitFor(() => expect(q('[data-collection-spotlight]')).not.toBeNull());
+    press(q('[data-collection-spotlight]')!);
+    await waitFor(() => expect(q('[data-collection-spotlight]')).toBeNull());
+    expect(q('.tp100-field-value.big span')?.className).toBe('tp100-count-tick');
+    expect(qa('.tp100-track .tp100-tick')).toHaveLength(3);
+    expect(q('.tp100-field-value.big .tp100-tick')).toBeNull();
+    expect(q('.tp100-track .tp100-count-tick')).toBeNull();
+    const css = readFileSync('src/features/top100-collection/top100Collection.css', 'utf8');
+    expect(css).toContain('@keyframes tp100-count-tick');
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.tp100-count-tick\{animation:none\}/);
+  });
+  it('pins the logo sheet and dim outside the scroller that holds header and grid', async () => {
+    mount(data());
+    await screen.findByText('GB&I Top 100');
+    const scroller = q('.tp100-scroll')!;
+    scroller.scrollTop = 600;
+    press(screen.getByRole('button', { name: 'Course 1', exact: true }));
+    await waitFor(() => expect(q('[data-collection-sheet]')).not.toBeNull());
+    expect(scroller.querySelector('.tp100-header')).not.toBeNull();
+    expect(scroller.querySelector('.tp100-grid')).not.toBeNull();
+    for (const selector of ['.tp100-dim', '.tp100-sheet']) {
+      expect(q(selector)?.parentElement).toBe(q('[data-top100-collection]'));
+      expect(scroller.querySelector(selector)).toBeNull();
+    }
+  });
+  it('pins the intro outside the scroller', async () => {
+    mount(data({ intro_seen: false }));
+    await screen.findByText('Collect them all.');
+    expect(q('.tp100-intro')?.parentElement).toBe(q('[data-top100-collection]'));
+    expect(q('.tp100-scroll .tp100-intro')).toBeNull();
+  });
+  it('starts spotlight on Recent at scrollTop zero and releases the sort choice after landing', async () => {
+    mount(data({ new_course_ids: ['course-1'] }));
+    await waitFor(() => expect(q('[data-collection-spotlight]')).not.toBeNull());
+    expect(screen.getByRole('tab', { name: 'Recent', exact: true })).toHaveAttribute('aria-selected', 'true');
+    expect(q('.tp100-scroll')?.scrollTop).toBe(0);
+    expect(q('.tp100-spot')?.parentElement).toBe(q('[data-top100-collection]'));
+    expect(q('.tp100-scroll .tp100-spot')).toBeNull();
+    press(q('[data-collection-spotlight]')!);
+    await waitFor(() => expect(q('[data-collection-spotlight]')).toBeNull());
+    press(screen.getByRole('tab', { name: 'A–Z', exact: true }));
+    expect(screen.getByRole('tab', { name: 'A–Z', exact: true })).toHaveAttribute('aria-selected', 'true');
+  });
+  it('retains A–Z as the default without new ids', async () => {
+    mount(data());
+    await screen.findByText('GB&I Top 100');
+    expect(screen.getByRole('tab', { name: 'A–Z', exact: true })).toHaveAttribute('aria-selected', 'true');
+    expect(q('[data-collection-spotlight]')).toBeNull();
+  });
+  it('uses the fixed display name for title, root, sheet and spotlight instead of list.name', async () => {
+    mount(data({ list: { slug: 'gb-i', name: 'Britain & Ireland Top 100' }, new_course_ids: ['course-1'] }));
+    await waitFor(() => expect(q('[data-collection-spotlight]')).not.toBeNull());
+    expect(q('.tp100-title')?.textContent).toBe('GB&I Top 100');
+    expect(q('[data-top100-collection]')).toHaveAttribute('aria-label', 'GB&I Top 100');
+    expect(q('.tp100-spot-sub')?.textContent).toBe('No. 1 · GB&I Top 100 · 2 Jun 2024');
+    press(q('[data-collection-spotlight]')!);
+    await waitFor(() => expect(q('[data-collection-spotlight]')).toBeNull());
+    press(screen.getByRole('button', { name: 'Course 1', exact: true }));
+    expect(q('.tp100-sheet-sub')?.textContent).toBe('No. 1 · GB&I Top 100');
+    expect(screen.queryByText(/Britain & Ireland Top 100/)).toBeNull();
+  });
+  it('keeps the page non-scrolling and the fade solid paper through 52 percent', () => {
+    const css = readFileSync('src/features/top100-collection/top100Collection.css', 'utf8');
+    expect(css).toMatch(/\.tp100-page\{[^}]*overflow:hidden/);
+    expect(css).toMatch(/\.tp100-scroll\{[^}]*position:absolute;inset:0;overflow-y:auto/);
+    expect(css).toContain('linear-gradient(180deg,#ECE6D8 0%,#ECE6D8 52%,rgba(236,230,216,0) 100%)');
+  });
+  it('a back pop closes only the logo sheet and a second closes the page', async () => {
+    const { onClose } = mount(data());
+    await screen.findByText('GB&I Top 100');
+    press(screen.getByRole('button', { name: 'Course 1', exact: true }));
+    await waitFor(() => expect(q('[data-collection-sheet]')).not.toBeNull());
+    await act(async () => { await new Promise<void>((resolve) => queueMicrotask(resolve)); });
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    await waitFor(() => expect(q('[data-collection-sheet]')).toBeNull());
+    expect(q('[data-top100-collection]')).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
