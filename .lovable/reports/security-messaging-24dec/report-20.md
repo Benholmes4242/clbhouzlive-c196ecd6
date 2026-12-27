@@ -2,6 +2,8 @@
 
 27 December 2026, Ben's 07:40 UTC response. Documentation only; counts and cohort interpretation below are supplied evidence, not independently queried here.
 
+07:45 UTC update: report 21 closes the conditional Watch image concern completely—its live media filter excludes images—and records the all-time vocabulary and separate member image audit. All-time complete image rows exist; earlier zero-complete framing is superseded.
+
 ## Pending media: legacy cleanup, not an incident
 
 Ben reports no pending row younger than 24 hours. Pending images: 361 rows, oldest 28 September, newest 22 December. Pending clips: 44 rows, oldest 10 October, newest 15 December. These counts have a different scope from the earlier 90-day published-media counts and must not be silently treated as the same cohort.
