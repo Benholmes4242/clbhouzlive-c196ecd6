@@ -148,4 +148,4 @@
 - [x] Add five new brief257 tests only; brief257 5/5, brief222 115/115, brief223 57/57, brief256 40/40; 217/217 across four files
 - [x] Typecheck build OK; changed-file ESLint before 0 errors / 0 warnings, after 0 / 0; CSS is not covered by ESLint
 - [x] Running-app held-press checks show identical opacity, colour and dimensions on Big ones, Ten #1 and rows; Full chart retains .7 opacity. Swipe suppression and course taps pass. No physical-device check
-- [ ] Full suite running with two workers; expected 16,882 tests / 1,249 files (baseline 16,877 / 1,248 plus brief257 five / one). Any unexpected failure stops
+- [x] Full suite with two workers passed: 16,882 tests / 1,249 files / 0 failed (baseline 16,877 / 1,248 plus brief257 five / one). Database guard refused 1,861 requests and one realtime connection across 139 files

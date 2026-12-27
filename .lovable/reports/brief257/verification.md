@@ -31,7 +31,7 @@ Command: `bunx vitest run src/test/brief257.test.tsx src/test/brief222.test.tsx 
 
 No database request or realtime connection attempted in the focused run.
 
-Full-suite command: `bunx vitest run --maxWorkers=2`. Running; no total is claimed yet. Last verified baseline: 16,877 passed / 0 failed across 1,248 files. Expected inventory: 16,882 tests / 1,249 files, entirely explained by the five tests in new brief257.test.tsx. No deleted, renamed or rewritten existing test or assertion.
+Full-suite command: `bunx vitest run --maxWorkers=2`. Completed with exit 0: 16,882 passed / 0 failed across 1,249 passed / 0 failed files. Started 07:23:45 UTC, duration 599.29 seconds. Previous verified baseline: 16,877 passed / 0 failed across 1,248 files; the increase is entirely the five tests in new brief257.test.tsx. No deleted, renamed or rewritten existing test or assertion. The database guard refused 1,861 requests and one realtime connection across 139 files; no live test access was permitted.
 
 Changed-file ESLint: before 0 errors / 0 warnings, after 0 errors / 0 warnings. Before covers the existing changed TSX; after additionally covers the new test. CSS and Markdown are not ESLint targets. CSS changes are covered by the new tests and running-app computed styles.
 
