@@ -10,9 +10,9 @@
 .tp100-fade{position:fixed;top:0;left:0;right:0;height:104px;z-index:9;pointer-events:none;background:linear-gradient(180deg,#ECE6D8 0%,#ECE6D8 52%,rgba(236,230,216,0) 100%)}
 .tp100-content{padding-top:calc(env(safe-area-inset-top,0px) + 50px);min-height:100%}
 .tp100-header{padding:0 20px 20px;border-bottom:1px solid rgba(29,37,51,.12);margin-bottom:16px}
-.tp100-title{margin:0;font-size:21px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
-.tp100-holder{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12.5px;font-weight:500;color:rgba(29,37,51,.66);min-width:0}
-.tp100-avatar{width:20px;height:20px;border-radius:34%;background:rgba(29,37,51,.07);display:grid;place-items:center;flex:none;font-size:8.5px;font-weight:700;color:#1D2533;box-shadow:inset 0 0 0 .5px rgba(29,37,51,.12);overflow:hidden}
+.tp100-title{margin:0;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.tp100-holder{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:15px;font-weight:500;color:rgba(29,37,51,.66);min-width:0}
+.tp100-avatar{width:26px;height:26px;border-radius:34%;background:rgba(29,37,51,.07);display:grid;place-items:center;flex:none;font-size:10.5px;font-weight:700;color:#1D2533;box-shadow:inset 0 0 0 .5px rgba(29,37,51,.12);overflow:hidden}
 .tp100-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .tp100-holder-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp100-mid{display:flex;align-items:center;gap:12px;margin-top:18px}
@@ -127,3 +127,9 @@
   .tp100-count-tick{animation:none}
   .tp100-dot-new,.tp100-dot-pop{animation:none}
 }
+
+/* Brief 260: independent, text-only collection view choices. */
+.tp100-view-tabs{display:flex;gap:24px;padding:0 20px;margin:2px 0 14px}
+.tp100-view-tab{border:0;background:none;padding:0 0 7px;font-size:15px;font-weight:600;color:rgba(29,37,51,.66);box-shadow:inset 0 -2px 0 transparent}
+.tp100-view-tab span{font-variant-numeric:tabular-nums lining-nums;color:inherit;opacity:.7}
+.tp100-view-tab.on{color:#1D2533;box-shadow:inset 0 -2px 0 #1D2533}

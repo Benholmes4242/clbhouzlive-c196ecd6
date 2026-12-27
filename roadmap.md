@@ -171,3 +171,8 @@
 - [x] Added eight tests; collection files pass 28/28; original tests unchanged
 - [x] Corrected seven new-test matcher options to anchored names; latest typecheck build OK 18:33:15 UTC; focused collection tests 28/28 again, test count unchanged
 - [x] Final full suite: 16,916 tests / 1,252 files / zero failures, 632.51s from 18:33:59 UTC. Baseline 16,908 plus eight added tests in brief259.test.tsx; no file-count change. Lint 0 errors / 20 warnings; six browser-fixture captures retained. See .lovable/reports/brief259b/final-verification-report.md.
+
+## Brief 260 — Header, collection tabs and notch bleed
+- [x] Saved header, independent Collected/All tabs and fullscreen paper chrome; not complete until checks pass
+- [ ] STOP: focused tests 35 passed / 1 failed (empty own collection ghosts alphabetical instead of ranked); lint 1 error / 21 warnings. Eight tests added only; no existing tests edited. See Brief 260 stop report.
+- [ ] Full suite and browser screenshots held after unexpected test failure; expected inventory 16,924 / 1,252 (baseline plus eight).

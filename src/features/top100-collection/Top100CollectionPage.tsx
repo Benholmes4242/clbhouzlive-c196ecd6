@@ -4,15 +4,16 @@
  * standing honours folder guards must remain untouched. Only the GB&I honour
  * entrypoint routes here; other honour kinds keep HonourSheet.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import Pressable from '@/components/ui/Pressable';
 import { afterSheetHistorySettled, pushSheetEntry, releaseSheetEntry } from '@/components/ui/sheetHistory';
-import { applyShieldColor, currentShieldColor, useMedianStatusBar } from '@/hooks/useMedianStatusBar';
+import { setStatusBarStyleColor } from '@/hooks/useMedianStatusBar';
 import { shortenCourseName } from '@/components/courses/top100/theArgument';
+import { applyRouteChrome } from '@/lib/routeChrome';
 import { TOP100_COLLECTION_Z } from '@/lib/zLayers';
 import { CollectionLogo } from './CollectionLogo';
 import {
@@ -222,6 +223,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const data = query.data;
   const ownView = own && data?.own !== false;
   const [sort, setSort] = useState<CollectionSort>('az');
+  const [viewTab, setViewTab] = useState<'collected' | 'all'>('collected');
   const [selected, setSelected] = useState<CollectionCourse | null>(null);
   const [introLeaving, setIntroLeaving] = useState(false);
   const [introDone, setIntroDone] = useState(false);
@@ -240,17 +242,6 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const timers = useRef<number[]>([]);
   const introMarked = useRef(false);
   const spotlightMarked = useRef(false);
-  const previousChrome = useRef<{ shield: string | null; html: string; body: string; theme: string | null } | null>(null);
-  if (previousChrome.current === null) {
-    previousChrome.current = {
-      shield: document.getElementById('safe-area-shield')?.style.backgroundColor || currentShieldColor,
-      html: document.documentElement.style.backgroundColor,
-      body: document.body.style.backgroundColor,
-      theme: document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? null,
-    };
-  }
-  useMedianStatusBar('dark', COLLECTION_PAPER);
-
   const newIds = useMemo(() => data?.new_course_ids ?? EMPTY_IDS, [data]);
   const newSet = useMemo(() => new Set(newIds), [newIds]);
   const introEligible = ownView && data?.intro_seen === false;
@@ -272,18 +263,28 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     timers.current = [];
   }, []);
 
-  useEffect(() => {
-    const previous = previousChrome.current;
+  // Brief 260: one fullscreen chrome owner, matching the feed bleed pattern.
+  useLayoutEffect(() => {
+    const shield = document.getElementById('safe-area-shield');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const previous = {
+      fullscreen: document.body.classList.contains('route-fullscreen-overlay'),
+      shield: shield?.style.backgroundColor ?? '',
+      html: document.documentElement.style.backgroundColor,
+      body: document.body.style.backgroundColor,
+      theme: meta?.getAttribute('content') ?? null,
+    };
+    document.body.classList.add('route-fullscreen-overlay');
+    if (shield) shield.style.backgroundColor = 'transparent';
+    document.documentElement.style.backgroundColor = COLLECTION_PAPER;
+    document.body.style.backgroundColor = COLLECTION_PAPER;
+    setStatusBarStyleColor('dark', COLLECTION_PAPER);
     return () => {
-      if (!previous) return;
-      if (previous.shield) applyShieldColor(previous.shield);
-      else {
-        const shield = document.getElementById('median-shield');
-        if (shield) shield.style.backgroundColor = '';
-      }
+      if (!previous.fullscreen) document.body.classList.remove('route-fullscreen-overlay');
+      try { applyRouteChrome(window.location.pathname, true); } catch {}
+      if (shield) shield.style.backgroundColor = previous.shield;
       document.documentElement.style.backgroundColor = previous.html;
       document.body.style.backgroundColor = previous.body;
-      const meta = document.querySelector('meta[name="theme-color"]');
       if (meta && previous.theme !== null) meta.setAttribute('content', previous.theme);
       else if (meta) meta.removeAttribute('content');
     };
@@ -409,7 +410,10 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     const baseCount = Math.max(0, data.collected - newIds.length);
     const headerCount = finished ? data.collected : Math.min(data.collected, baseCount + landedIds.length);
     const collectedSorted = sortCollectionCourses(collectedCourses, sort);
-    const groups = sort === 'recent' ? groupCollectionByYear(collectedCourses) : [{ year: 'Collected', courses: collectedSorted }];
+    const allView = ownView && data.collected > 0 && viewTab === 'all';
+    const groups = sort === 'recent' ? groupCollectionByYear(collectedCourses) : allView
+      ? [{ year: `All ${data.total}`, courses: sortCollectionCourses(data.courses, sort) }]
+      : [{ year: 'Collected', courses: collectedSorted }];
     const uncollectedSorted = sortCollectionCourses(uncollectedCourses, sort === 'az' ? 'az' : 'rank');
     const renderCell = (course: CollectionCourse) => {
       const isNew = newSet.has(course.course_id);
@@ -446,16 +450,20 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
           </div>
           {ownView && <CollectionProgress data={data} collected={headerCount} />}
         </header>
+        {ownView && data.collected > 0 && <div className="tp100-view-tabs" role="tablist" aria-label="Collection view">
+          <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'collected' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'collected'} onPress={() => setViewTab('collected')}>Collected <span>{data.collected}</span></Pressable>
+          <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'all' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'all'} onPress={() => setViewTab('all')}>All {data.total}</Pressable>
+        </div>}
         {collectedCourses.length > 0 && <div className="tp100-sort-wrap"><div className="tp100-sort" role="tablist" aria-label="Sort collected courses">
           {([['az', 'A–Z'], ['rank', 'Top ranked'], ['recent', 'Recent']] as const).map(([value, label]) => <Pressable as="button" variant="media" className={`tp100-sort-button ${sort === value ? 'on' : ''}`} key={value} role="tab" aria-selected={sort === value} onPress={() => setSort(value)}>{label}</Pressable>)}
         </div></div>}
         {collectedCourses.length === 0 && <p className="tp100-empty" data-collection-empty>Play a course on the list, review it or tick it as played, and its stamp lands here.</p>}
         {collectedCourses.length > 0 && groups.map((group) => <section key={group.year} data-collection-section={group.year}>
-          <div className="tp100-section-head"><span className="tp100-kicker">{group.year}</span><span className="tp100-count">{group.courses.length}</span></div>
+          <div className="tp100-section-head"><span className="tp100-kicker">{group.year}</span><span className="tp100-count">{allView && sort !== 'recent' ? `${data.collected} collected` : group.courses.length}</span></div>
           <div className="tp100-grid">{group.courses.map(renderCell)}</div>
         </section>)}
-        {ownView && uncollectedCourses.length > 0 && <section data-collection-section="Still to collect">
-          <div className="tp100-section-head"><span className="tp100-kicker">Still to collect</span><span className="tp100-count">{uncollectedCourses.length}</span></div>
+        {ownView && uncollectedCourses.length > 0 && (data.collected === 0 || (allView && sort === 'recent')) && <section data-collection-section={data.collected === 0 ? 'Still to collect' : 'Not yet collected'}>
+          <div className="tp100-section-head"><span className="tp100-kicker">{data.collected === 0 ? 'Still to collect' : 'Not yet collected'}</span><span className="tp100-count">{uncollectedCourses.length}</span></div>
           <div className="tp100-grid">{uncollectedSorted.map(renderCell)}</div>
         </section>}
       </div>

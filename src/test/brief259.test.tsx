@@ -261,3 +261,86 @@ describe('Brief 259B six collection fixes', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+/** Brief 260 — view choices and fullscreen paper chrome. */
+describe('Brief 260 collection views', () => {
+  it('hides collection tabs for visitors', async () => {
+    mount(data({ own: false }), false);
+    await screen.findByText('GB&I Top 100');
+    expect(screen.queryByRole('tablist', { name: 'Collection view' })).toBeNull();
+    expect(qa('[data-ghost="true"]')).toHaveLength(0);
+  });
+  it('hides both tab rows for an empty own collection and orders ghosts by rank', async () => {
+    mount(data({ collected: 0, courses: courses().reverse().map((row) => ({ ...row, collected: false, date: null })) }));
+    await screen.findByText('GB&I Top 100');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(qa('[data-collection-course]').map((el) => Number(el.dataset.rank))).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+  });
+  it('defaults to Collected with no ghosts or Still to collect section', async () => {
+    mount(data());
+    await screen.findByText('GB&I Top 100');
+    expect(screen.getByRole('tab', { name: /^Collected 2$/ })).toHaveAttribute('aria-selected', 'true');
+    expect(qa('[data-collection-course]')).toHaveLength(2);
+    expect(qa('[data-ghost="true"]')).toHaveLength(0);
+    expect(q('[data-collection-section="Still to collect"]')).toBeNull();
+  });
+  it('All 100 Top ranked interleaves all one hundred cells in rank order', async () => {
+    mount(data({ courses: courses().reverse().map((row) => ({ ...row, collected: row.rank % 2 === 0 })), collected: 50 }));
+    await screen.findByText('GB&I Top 100');
+    press(screen.getByRole('tab', { name: /^All 100$/ }));
+    press(screen.getByRole('tab', { name: /^Top ranked$/ }));
+    const cells = qa('[data-collection-course]');
+    expect(cells.map((el) => Number(el.dataset.rank))).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+    expect(cells.map((el) => el.dataset.ghost)).toEqual(Array.from({ length: 100 }, (_, i) => i % 2 === 0 ? 'true' : 'false'));
+    expect(qa('[data-collection-section]')).toHaveLength(1);
+    expect(q('[data-collection-section="All 100"] .tp100-count')?.textContent).toBe('50 collected');
+    press(screen.getByRole('button', { name: /^Course 1$/ }));
+    expect(q('[data-collection-sheet]')).not.toBeNull();
+  });
+  it('All A–Z alphabetises collected and ghosts together ignoring leading The', async () => {
+    mount(data({ total: 3, courses: [course(1, { short_name: 'The Zebra' }), course(2, { short_name: 'The Beta' }), course(3, { short_name: 'Alpha' })] }));
+    await screen.findByText('GB&I Top 100');
+    press(screen.getByRole('tab', { name: /^All 3$/ }));
+    expect(qa('[data-collection-course]').map((el) => el.dataset.rank)).toEqual(['3', '2', '1']);
+  });
+  it('All Recent shows collected years then Not yet collected ordered by rank', async () => {
+    mount(data({ courses: courses().reverse() }));
+    await screen.findByText('GB&I Top 100');
+    press(screen.getByRole('tab', { name: /^All 100$/ }));
+    press(screen.getByRole('tab', { name: /^Recent$/ }));
+    expect(qa('[data-collection-section]').map((el) => el.dataset.collectionSection)).toEqual(['2025', '2024', 'Not yet collected']);
+    expect(qa('[data-collection-section="Not yet collected"] [data-collection-course]').map((el) => Number(el.dataset.rank))).toEqual(Array.from({ length: 98 }, (_, i) => i + 3));
+  });
+  it('keeps sort independent of tabs and resets both choices on reopening', async () => {
+    const view = mount(data());
+    await screen.findByText('GB&I Top 100');
+    press(screen.getByRole('tab', { name: /^Recent$/ }));
+    press(screen.getByRole('tab', { name: /^All 100$/ }));
+    expect(screen.getByRole('tab', { name: /^Recent$/ })).toHaveAttribute('aria-selected', 'true');
+    press(screen.getByRole('tab', { name: /^Collected 2$/ }));
+    expect(screen.getByRole('tab', { name: /^Recent$/ })).toHaveAttribute('aria-selected', 'true');
+    view.unmount();
+    mount(data());
+    await screen.findByText('GB&I Top 100');
+    expect(screen.getByRole('tab', { name: /^Collected 2$/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /^A–Z$/ })).toHaveAttribute('aria-selected', 'true');
+  });
+  it('bleeds paper through the notch and restores the previous class shield and backgrounds', async () => {
+    const shield = document.createElement('div'); shield.id = 'safe-area-shield'; shield.style.backgroundColor = '#445566'; document.body.appendChild(shield);
+    document.body.classList.remove('route-fullscreen-overlay');
+    document.documentElement.style.backgroundColor = '#112233'; document.body.style.backgroundColor = '#223344';
+    const previous = { html: document.documentElement.style.backgroundColor, body: document.body.style.backgroundColor, shield: shield.style.backgroundColor };
+    const view = mount(data());
+    await screen.findByText('GB&I Top 100');
+    expect(document.body).toHaveClass('route-fullscreen-overlay');
+    expect(shield.style.backgroundColor).toBe('transparent');
+    expect(document.documentElement.style.backgroundColor).toBe('rgb(236, 230, 216)');
+    expect(document.body.style.backgroundColor).toBe('rgb(236, 230, 216)');
+    view.unmount();
+    expect(document.body).not.toHaveClass('route-fullscreen-overlay');
+    expect(shield.style.backgroundColor).toBe(previous.shield);
+    expect(document.documentElement.style.backgroundColor).toBe(previous.html);
+    expect(document.body.style.backgroundColor).toBe(previous.body);
+    shield.remove();
+  });
+});
