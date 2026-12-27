@@ -170,4 +170,4 @@
 - [x] Separate count animation, pin overlays outside inner scroller, start spotlight on Recent, fix display name and fade; retain sheet-owned history
 - [x] Added eight tests; collection files pass 28/28; original tests unchanged
 - [x] Corrected seven new-test matcher options to anchored names; latest typecheck build OK 18:33:15 UTC; focused collection tests 28/28 again, test count unchanged
-- [ ] Full suite restarted after type fix; expected 16,916 tests / 1,252 files, pending result. Lint 0 errors / 20 warnings again; prior six fresh browser-fixture captures retained
+- [x] Final full suite: 16,916 tests / 1,252 files / zero failures, 632.51s from 18:33:59 UTC. Baseline 16,908 plus eight added tests in brief259.test.tsx; no file-count change. Lint 0 errors / 20 warnings; six browser-fixture captures retained. See .lovable/reports/brief259b/final-verification-report.md.
