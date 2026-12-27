@@ -8334,12 +8334,14 @@ export type Database = {
           has_hosted_major: boolean | null
           id: string
           latitude: number | null
+          logo_url: string | null
           longitude: number | null
           major_championships: string[] | null
           name: string
           region: string | null
           region_key: string | null
           regional_rank: number | null
+          short_name: string | null
           sub_country: string | null
           thumbnail_image: string | null
           top100_url: string | null
@@ -8361,12 +8363,14 @@ export type Database = {
           has_hosted_major?: boolean | null
           id?: string
           latitude?: number | null
+          logo_url?: string | null
           longitude?: number | null
           major_championships?: string[] | null
           name: string
           region?: string | null
           region_key?: string | null
           regional_rank?: number | null
+          short_name?: string | null
           sub_country?: string | null
           thumbnail_image?: string | null
           top100_url?: string | null
@@ -8387,12 +8391,14 @@ export type Database = {
           has_hosted_major?: boolean | null
           id?: string
           latitude?: number | null
+          logo_url?: string | null
           longitude?: number | null
           major_championships?: string[] | null
           name?: string
           region?: string | null
           region_key?: string | null
           regional_rank?: number | null
+          short_name?: string | null
           sub_country?: string | null
           thumbnail_image?: string | null
           top100_url?: string | null
@@ -17243,6 +17249,31 @@ export type Database = {
           },
         ]
       }
+      top100_collection_seen: {
+        Row: {
+          intro_seen_at: string | null
+          list_slug: string
+          seen_course_ids: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          intro_seen_at?: string | null
+          list_slug: string
+          seen_course_ids?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          intro_seen_at?: string | null
+          list_slug?: string
+          seen_course_ids?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       top100_golfer_rank_snapshots: {
         Row: {
           course_id: string
@@ -23826,6 +23857,15 @@ export type Database = {
         Returns: unknown
       }
       _st_within: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
+      _top100_collected: {
+        Args: { p_list_slug: string; p_user_id: string }
+        Returns: {
+          course_id: string
+          d: string
+          how: string
+          rank: number
+        }[]
+      }
       accept_business_invite: { Args: { p_token: string }; Returns: Json }
       accept_golfer_verification_invite: {
         Args: { p_evidence_url?: string; p_note?: string; p_request_id: string }
@@ -29501,6 +29541,10 @@ export type Database = {
               video_url: string
             }[]
           }
+      get_top100_collection: {
+        Args: { p_list_slug?: string; p_user_id: string }
+        Returns: Json
+      }
       get_top100_course_insights: {
         Args: { target_course_id: string; target_user_id: string }
         Returns: Json
@@ -30987,6 +31031,14 @@ export type Database = {
       mark_today_visited: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      mark_top100_seen: {
+        Args: {
+          p_course_ids?: string[]
+          p_intro?: boolean
+          p_list_slug: string
+        }
+        Returns: Json
       }
       mark_verification_document_purged: {
         Args: {
