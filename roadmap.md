@@ -176,3 +176,8 @@
 - [x] Saved signed-off header, independent Collected/All tabs and fullscreen paper chrome.
 - [x] Ben authorised R1/R2 in application code only; committed ab088dc986. Empty own grid is ranked and best-effort restore catch has a comment. Tests unchanged; focused 36/36, lint 0 errors / 21 warnings, typecheck build OK 20:28:24 UTC. Stop report retained as history.
 - [x] Final full suite: 16,924 tests / 1,252 files / zero failures, 611.27s from 20:32:13 UTC. Baseline 16,916 plus eight named tests in brief259.test.tsx; no file-count change. Six browser-fixture screenshots and contact sheet saved; live authentication, seen writes and physical-device notch remain unverified. See .lovable/reports/brief260/final-verification-report.md.
+
+## Brief 261 — Collection Back chevron
+- [x] Replace the collection X with the specified Back chevron, preserving the control and close action; committed 103934d04d. Logo sheet untouched.
+- [x] Add one chevron/close test; no existing tests changed. Focused 37/37; lint zero errors / 21 warnings; last platform typecheck build OK 22:10:46 UTC.
+- [x] Full suite 16,925 tests / 1,252 files / zero failures, 621.74s from 22:11:52 UTC. Baseline 16,924 plus one named test, no file delta. Browser fixture verified geometry and close action; top-left screenshot saved. See .lovable/reports/brief261/final-verification-report.md.
