@@ -213,8 +213,9 @@ describe('Brief 225 §3.1 tile order, labels and taps', () => {
   it('the fixed order is the one in the brief', () => {
     expect([...HONOUR_ORDER]).toEqual(['wins', 'top10s', 'world_rank', 'golfers_improved', 'golfers_coached', 'course_records', 'crowns', 'course_regular', 'courses_played', 'top100:global', 'top100:gb-i', 'top100:europe', 'top100:usa', 'courses_rated', 'hole_photos', 'holes_in_one', 'albatrosses', 'eagles']);
   });
-  it("a tile shows the server's label and value at medal 60, and a tap opens its sheet", async () => {
+  it("a tile shows the server's label and value at medal 60, and a tap on GB&I opens the collection page", async () => {
     h.answers.get_honour_detail = detail();
+    h.answers.get_top100_collection = { visible: true, own: true, list: { slug: 'gb-i', name: 'GB&I Top 100' }, holder: { name: 'Owner', avatar_url: null }, total: 100, collected: 0, since: null, latest: null, tier: null, bronze: 25, silver: 50, gold: 75, nations: [], courses: [], intro_seen: true, new_course_ids: [] };
     section(honours(FULL));
     await waitFor(() => expect(qa('[data-honour-tile]').length).toBe(5));
     const tile = q('[data-honour-tile="top100:gb-i"]')!;
@@ -222,10 +223,11 @@ describe('Brief 225 §3.1 tile order, labels and taps', () => {
     expect(tile.querySelector('.hon-fig')!.textContent).toBe('27');
     expect((tile.querySelector('[data-honour-medal]') as HTMLElement).style.width).toBe('60px');
     press(tile);
-    await waitFor(() => expect(q('[data-honour-sheet="top100"]')).not.toBeNull());
-    expect(q('[data-honour-sheet]')!.getAttribute('data-honour-scope')).toBe('gb-i');
+    await waitFor(() => expect(q('[data-top100-collection]')).not.toBeNull());
+    expect(q('[data-honour-sheet]')).toBeNull();
     expect(h.track).toHaveBeenCalledWith('honour_tile_tap', { kind: 'top100', scope: 'gb-i', own: true });
-    expect(h.rpc).toHaveBeenCalledWith('get_honour_detail', { p_user_id: 'owner', p_kind: 'top100', p_scope_key: 'gb-i', p_limit: DETAIL_PAGE, p_offset: 0 });
+    expect(h.rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'gb-i' });
+    expect(h.rpc).not.toHaveBeenCalledWith('get_honour_detail', expect.anything());
   });
   it('a closest-next row opens that honour and reports the tap', async () => {
     h.answers.get_honour_detail = detail();
@@ -552,11 +554,12 @@ describe('Brief 225 §4.7 the deep link', () => {
     expect(honourProfileLink('top100', 'usa')).toBe('/profile?tab=overview&honour=top100:usa');
     expect(honourProfileLink('eagles', '')).toBe('/profile?tab=overview&honour=eagles');
   });
-  it('an intent opens that sheet once the section has loaded, and is consumed once', async () => {
-    h.answers.get_honour_detail = detail({ kind: 'top100', scope_key: 'gb-i', label: 'Top 100 · GB&I' });
+  it('a GB&I intent opens the collection page once the section has loaded, and is consumed once', async () => {
+    h.answers.get_top100_collection = { visible: true, own: true, list: { slug: 'gb-i', name: 'GB&I Top 100' }, holder: { name: 'Owner', avatar_url: null }, total: 100, collected: 0, since: null, latest: null, tier: null, bronze: 25, silver: 50, gold: 75, nations: [], courses: [], intro_seen: true, new_course_ids: [] };
     const consumed = vi.fn();
     section(honours(FULL), { intent: { kind: 'top100', scope: 'gb-i' }, onIntentConsumed: consumed });
-    await waitFor(() => expect(q('[data-honour-sheet="top100"]')).not.toBeNull());
+    await waitFor(() => expect(q('[data-top100-collection]')).not.toBeNull());
+    expect(q('[data-honour-sheet]')).toBeNull();
     expect(consumed).toHaveBeenCalledTimes(1);
   });
   it("a visitor's profile never opens a sheet from the link", async () => {
