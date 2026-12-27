@@ -160,4 +160,7 @@
 ## Brief 259 — GB&I Top 100 collection
 - [x] Add the full-screen collection passport, typed read/marking paths, GB&I-only honour routing and named z-layer
 - [x] Add 20 new tests in two files; new suites 20/20; latest typecheck build OK
-- [ ] STOP: two existing Brief 225 assertions still expect GB&I HonourSheet at honoursPhase2.test.tsx:225 and :559; Ben must rule on their authorised update before full-suite, lint and screenshot evidence
+- [x] Ben authorised exactly E1/E2 in honoursPhase2.test.tsx; applied only those edits. Focused run: 156/156 across six files, zero database requests; typecheck build OK 15:40:38 UTC
+- [x] Changed-file ESLint: 0 errors / 27 warnings (25 literal-string warnings, one hook dependency warning, one Fast Refresh export warning); no app or test changes followed
+- [x] Real-component browser fixture captured ten requested states; screenshots and contact sheet saved in Files collection Brief 259 collection screenshots. No signed-in session was available; RPC responses were browser-mocked and no live writes occurred
+- [ ] STOP: full suite failed at src/test/brief237.test.tsx:235, `tapping a row opens that list honour sheet`; it expects get_honour_detail for GB&I but the route calls get_top100_collection. Actual 1,252 files / 16,908 tests / 1 failed (16,907 passed), 609.86s. Expected 16,907, so the one-test difference is unreconciled. Ben must authorise the separate legacy assertion update; no code or test edit followed.
