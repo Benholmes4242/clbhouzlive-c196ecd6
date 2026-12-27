@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import Pressable from '@/components/ui/Pressable';
@@ -477,7 +477,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
 
   return createPortal(
     <div ref={rootRef} className="tp100-page" style={{ zIndex: TOP100_COLLECTION_Z }} data-top100-collection data-own={ownView ? 'true' : 'false'} data-sheet={selected ? 'true' : 'false'} role="dialog" aria-modal="true" aria-label={GB_I_DISPLAY_NAME}>
-      <Pressable as="button" variant="media" className="tp100-close" aria-label="Close" onPress={requestClose}><X /></Pressable>
+      <Pressable as="button" variant="media" className="tp100-close" aria-label="Back" onPress={requestClose}><ChevronLeft size={20} strokeWidth={2.2} color="#1D2533" /></Pressable>
       <div className="tp100-fade" aria-hidden="true" />
       <div ref={scrollRef} className="tp100-scroll"><div className="tp100-content">{content()}</div></div>
       {selected && data && <CollectionSheet course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} />}

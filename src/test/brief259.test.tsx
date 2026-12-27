@@ -344,3 +344,21 @@ describe('Brief 260 collection views', () => {
     shield.remove();
   });
 });
+
+/** Brief 261 — the collection page uses a Back chevron. */
+describe('Brief 261 collection back control', () => {
+  it('renders a 20px chevron instead of an X and still closes the page', async () => {
+    const { onClose } = mount(data());
+    await screen.findByText('GB&I Top 100');
+    const back = screen.getByRole('button', { name: 'Back' });
+    const icon = back.querySelector('svg');
+    expect(icon).toHaveClass('lucide-chevron-left');
+    expect(icon).toHaveAttribute('width', '20');
+    expect(icon).toHaveAttribute('height', '20');
+    expect(icon).toHaveAttribute('stroke-width', '2.2');
+    expect(icon).toHaveAttribute('stroke', '#1D2533');
+    expect(back.querySelector('.lucide-x')).toBeNull();
+    press(back);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
