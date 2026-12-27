@@ -141,3 +141,9 @@
 - [x] Full-suite inventory reconciled: 16,877 / 1,248 = baseline 16,829 / 1,246 plus Brief255 14 / 1 plus Brief256 (40 − 6) / 1; full-suite stop report saved
 - [ ] Three signed-out lens captures and geometry/image checks passed, but rail bottoms are clipped; final fully scrolled screenshots and four-item menu evidence remain blocked by preview stop. Report and actual three-item capture saved.
 - [x] Stop report records all changed files, exact E diffs, six removed assertions, counts and checks not run
+
+## Brief 257 — No tile touch feedback
+- [x] Remove Big ones press state/layer and override shared active opacity locally; preserve pointer tracking
+- [x] Remove clbhouz Ten tile/row fade and tap highlight; Full chart remains unchanged
+- [ ] Add new brief257 tests only; run brief257, brief222, brief223 and brief256
+- [ ] Full suite, changed-file lint before/after, and running-app touch verification

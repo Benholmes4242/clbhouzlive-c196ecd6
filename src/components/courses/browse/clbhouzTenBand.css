@@ -46,7 +46,8 @@
 .ten222-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 4px 0; font-size:13px; color:rgba(255,255,255,.56); }
 .ten222-foot > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ten222-full { flex:none; margin:0; padding:0; border:0; background:transparent; font-family:inherit; cursor:pointer; font-size:15px; font-weight:600; line-height:1.2; color:#FFFFFF; }
-.ten222-one:active, .ten222-row:active, .ten222-full:active { opacity:.7; }
+.ten222-full:active { opacity:.7; }
+.ten222-one, .ten222-row { -webkit-tap-highlight-color:transparent; }
 /* Pending shell: the band's shape, no glow. */
 .ten222-shell-one { height:250px; border-radius:20px; background:var(--ten-switch); }
 .ten222-shell-row { display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid rgba(255,255,255,.08); }

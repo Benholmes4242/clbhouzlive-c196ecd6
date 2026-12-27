@@ -41,7 +41,6 @@ export function OverviewBigOnes() {
   const [active, setActive] = useState(0);
   const rail = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
-  const [pressed, setPressed] = useState<string | null>(null);
   useEffect(() => {
     if (!firstKey) return;
     const timer = window.setTimeout(() => setImageSettled(firstKey), 4000);
@@ -60,18 +59,17 @@ export function OverviewBigOnes() {
       onAction={() => navigate(`/tourhub?tab=schedule&tour=${lens}`)} />
     <div className="big-ones-rail" ref={rail} onScroll={event => {
       setActive(Math.max(0, Math.min(cards.length - 1, Math.round(event.currentTarget.scrollLeft / 278))));
-      if (pointer.current && event.currentTarget.scrollLeft !== pointer.current.scroll) { pointer.current.moved = true; setPressed(null); }
+      if (pointer.current && event.currentTarget.scrollLeft !== pointer.current.scroll) { pointer.current.moved = true; }
     }}>
-      {cards.map((card, index) => <Button variant="ghost" type="button" key={card.id} className="big-ones-card" data-big-ones-card={card.id} data-card-pressed={pressed === card.id} aria-label={displayEventName(card.name)}
-        onPointerDown={event => { pointer.current = { x: event.clientX, y: event.clientY, scroll: rail.current?.scrollLeft ?? 0, moved: false }; setPressed(card.id); }}
-        onPointerMove={event => { const p = pointer.current; if (p && Math.hypot(event.clientX - p.x, event.clientY - p.y) > 8) { p.moved = true; setPressed(null); } }}
-        onPointerUp={() => setPressed(null)} onPointerCancel={() => { if (pointer.current) pointer.current.moved = true; setPressed(null); }}
-        onClick={event => { setPressed(null); if (event.detail === 0 || !pointer.current?.moved) navigate(`/courses/${card.golf_course_id}`); pointer.current = null; }}>
+      {cards.map((card, index) => <Button variant="ghost" type="button" key={card.id} className="big-ones-card" data-big-ones-card={card.id} aria-label={displayEventName(card.name)}
+        onPointerDown={event => { pointer.current = { x: event.clientX, y: event.clientY, scroll: rail.current?.scrollLeft ?? 0, moved: false }; }}
+        onPointerMove={event => { const p = pointer.current; if (p && Math.hypot(event.clientX - p.x, event.clientY - p.y) > 8) { p.moved = true; } }}
+        onPointerCancel={() => { if (pointer.current) pointer.current.moved = true; }}
+        onClick={event => { if (event.detail === 0 || !pointer.current?.moved) navigate(`/courses/${card.golf_course_id}`); pointer.current = null; }}>
         <img src={card.photo} alt="" onLoad={() => { if (index === 0) setImageSettled(firstKey); }} onError={() => { if (index === 0) setImageSettled(firstKey); }} />
         <span className="big-ones-fade" aria-hidden />
         <span className="big-ones-when" data-big-ones-when>{bigOnesWhen(card, today) === 'THIS WEEK' ? t('overview.bigOnes.thisWeek', { defaultValue: 'THIS WEEK' }) : bigOnesWhen(card, today)}</span>
         <span className="big-ones-bottom"><span className="big-ones-name">{displayEventName(card.name)}</span><span className="big-ones-course">{card.golf_course?.name ?? ''}</span></span>
-        <span className="big-ones-press" aria-hidden />
       </Button>)}
     </div>
     <div className="big-ones-dots" aria-hidden="true">{cards.map((card, index) => <i key={card.id} data-active={index === active} />)}</div>
