@@ -2,6 +2,8 @@
 
 27 December 2026, 07:54 UTC supplied ruling. Read-only source/history audit; documentation changes only. Live grant and cohort statements below are Ben's supplied evidence, not queries executed here.
 
+**08:00 UTC correction — report 23 supersedes the holds below:** Ben's format findings close the image concern for twelve functions; only get_user_course_anchored_content awaits its full body. Current pg_proc evidence confirms get_continue_watching exists: the historical dropped record is not current authority and reconciliation is not a blocker. Grants are now explicitly 2 service-role editorial functions, 7 authenticated member functions and 3 invocation-conditioned v1 drop candidates; inconclusive v1 history means authenticated-only retention for one release cycle, not indefinite compatibility.
+
 ## Backfill conclusion and its limit
 
 Accept the 22 April boundary as the end of a one-time image backfill, not evidence that an ordinary image writer broke that day. Pending/ready ordinary uploads follow the source's existing behaviour. The July source introduction and July first-observed row remain separate facts, not an inferred deployment date. No status promotion, replay or cleanup is authorised.
