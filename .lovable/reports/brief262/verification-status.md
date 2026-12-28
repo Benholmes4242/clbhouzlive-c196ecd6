@@ -37,3 +37,11 @@ Real component in the running browser, mocked collection RPCs, reference-supplie
 Frozen GB&I/header/avatar/sort/chrome/press behaviour was not restyled from older/dead mock rules; the written brief and existing canon remain authoritative. No new canon override was introduced.
 
 No SQL, migrations, deployments, feed_config changes or security actions occurred.
+
+## Update 09:47 UTC, 28 Dec 2026 — world outline resolved
+
+Ben placed `world.svg` at the brief's exact URL. Direct fetch now returns HTTP **200**, `image/svg+xml`, 108,948 bytes, `viewBox="0 0 350 120"`. The URL in `collectionRules.ts` is unchanged. The browser fixture was re-run in full and passed; the Worldwide header now shows the outline beneath the projected dots at desktop and 390px. Nine fresh captures are in Files under `brief262/`.
+
+Logos: every logo on the page is drawn from the read's `logo_url` (mapped once in `useTop100Collection.ts`, passed to `CollectionLogo`); no logo path is built in code. The only storage URLs in the folder are the two map outlines. No app change was needed for the logo move.
+
+No application or test file changed after the 16,936 / 1,253 full-suite pass, so that result stands. Brief 262 is complete. Still unverified: live authenticated reads, live seen-marking and physical-device appearance.
