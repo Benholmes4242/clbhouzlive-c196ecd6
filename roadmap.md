@@ -181,3 +181,9 @@
 - [x] Replace the collection X with the specified Back chevron, preserving the control and close action; committed 103934d04d. Logo sheet untouched.
 - [x] Add one chevron/close test; no existing tests changed. Focused 37/37; lint zero errors / 21 warnings; last platform typecheck build OK 22:10:46 UTC.
 - [x] Full suite 16,925 tests / 1,252 files / zero failures, 621.74s from 22:11:52 UTC. Baseline 16,924 plus one named test, no file delta. Browser fixture verified geometry and close action; top-left screenshot saved. See .lovable/reports/brief261/final-verification-report.md.
+
+## Brief 262 — Worldwide collection
+- [x] Generalise collection and entrypoints; Worldwide header/skeleton; remove tier bars. Committed 552609cb38.
+- [x] E1–E5 and exactly twelve tests: 48/48 collection plus 184/184 weight guard; typecheck OK; lint 0 errors / 28 warnings. Browser states checked with mocked RPCs.
+- [ ] Full suite running after implementation commit: expected 16,936 tests / 1,253 files.
+- [ ] World outline blocked: exact supplied URL returns Object not found / NoSuchKey; waiting for Ben’s working URL or asset. See .lovable/reports/brief262/verification-status.md.
