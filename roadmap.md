@@ -207,3 +207,9 @@
 - [x] Europe config/projection/map/skeleton and shared country rail; three-scope routing uses the existing HonoursSection helper, no entrypoint fork. Exactly E1–E5 edits and eight new tests.
 - [x] Focused collection/weight regressions 242/242 across six files; typecheck OK; touched-file lint 0 errors / 21 warnings. Europe 390/320 and touch-swiped rail screenshots checked with mocked RPCs.
 - [x] Full suite four sequential parts committed in order: 16,950 tests / 1,256 files / zero failures (16,943 − one authorised E3 case + eight new cases). No extra guard case. Report quotes E1–E5 and records browser screenshots; Brief 264 complete.
+
+## Pending from Ben's 28 Dec 13:40 reply
+- [ ] Own brief (not started, awaits Ben): FullscreenFeedOverlay and MediaPreviewViewer claim chrome while open and release on close, same shape as Brief 263, preserving their existing restoration.
+- [ ] Awaits Ben: pg_net status codes for jobs 125/126 and 135, 162-165, 189 (all send whs_cron_secret). Repo receivers that accept CRON_SECRET only: verification-document-purge, verification-recheck, sync-whs-due, whs-connect-sweep, whs-release, whs-sync-enqueue, whs-sync-prune, whs-sync-worker. Job-to-function mapping for 135/162-165/189 needs Ben's cron rows.
+- [ ] After that picture: propose the nightly non-200 pg_net check as its own brief.
+- [ ] Awaits Ben: backfill result (752 on derived_format) and its verification.
