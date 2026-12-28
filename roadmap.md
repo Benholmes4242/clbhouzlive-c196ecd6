@@ -216,11 +216,17 @@
 - [x] Backfill done by Ben: 752 exactly; images 1,159 all complete; clip/video untouched.
 - [x] Seven 503s explained by Ben: expired pre-auth token, known gap; worker hands back without spending attempts. No worker fix.
 - [x] Ben's global stored-URL check: zero secret query parameters, zero distinct endpoints; no rotation or cron command change needed.
-- [x] Removed URL-secret fallback from both auth blocks; deployed sync-whs-due and all five shared queue receivers. Six live unauthorised probes return 401; new auth tests 8/8, focused 69/69; build OK, independent review clean. Existing sync-whs-due lint error unchanged; full suite not rerun (expected inventory 16,958 / 1,257). Actual authorised cron runs await observation, no secrets read or changed.
+- [x] Removed URL-secret fallback from both auth blocks; six receivers deployed and accepted by Ben. Eight new auth tests pass; latest full suite includes them: 16,965 / 1,258 / zero failures. Ben reports no 401s in six hours; jobs 125/126 remain outside that observation window. No secrets read or changed.
 
 ## Brief 265 — USA collection
 - [x] Add USA config/projection and world-layout map/skeleton; only two USA-specific stroke CSS rules.
-- [ ] Exactly seven new tests and enumerated existing-test edits only; T7 USA wait held for Ben's ruling (ready waits for Europe).
+- [x] Exactly seven new tests and enumerated existing-test edits only; Ben authorised the T7 USA-heading wait and it is applied.
 - [x] Seven new tests 7/7; focused six files 64 passed / one held T7 (65 inventory); platform typecheck clean, lint 0 errors / 21 warnings. Browser desktop, 390/320, 32-state touch swipe and intro pass with mocked reads. Complete focused run awaits T7 ruling.
 - [x] Full suite four sequential committed parts: 16,965 tests / 1,258 files / zero failures (16,950 + 8 cron + 7 Brief 265). Ruled T7 USA wait applied; focused six files 65/65. Brief 265 complete.
-- [ ] Report all changed files, quote exact before/after test edits, counts and checks not exercised.
+- [x] Report all changed files, quote exact before/after test edits, counts and checks not exercised.
+
+## Tournament polling investigation — 28 Dec 2026
+- [x] Inspect schedule/date/timezone and tee-time writers, lifecycle statuses, provider cadence and shared duties; recent deployed logs confirm repeated no-live outcomes.
+- [x] Inspect recorded costs and published invocation pricing; external Supabase plan and organization quota usage are not available here. Report in security-messaging-28dec/tournament-polling-investigation.md.
+- [ ] Waits on Ben: next 14 days' live-window data coverage and current Supabase plan/Function Invocations usage; no mechanism or cadence change approved.
+- [ ] Keep push polling per minute and video reconciliation every fifteen minutes. Durable hourly history and the two overlay siblings remain separate briefs; jobs 125/126 await Ben's check.
