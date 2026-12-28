@@ -23866,6 +23866,10 @@ export type Database = {
           rank: number
         }[]
       }
+      _top100_region: {
+        Args: { p_country: string; p_list_slug: string; p_sub_country: string }
+        Returns: string
+      }
       accept_business_invite: { Args: { p_token: string }; Returns: Json }
       accept_golfer_verification_invite: {
         Args: { p_evidence_url?: string; p_note?: string; p_request_id: string }
