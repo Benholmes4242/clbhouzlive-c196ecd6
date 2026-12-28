@@ -17254,6 +17254,7 @@ export type Database = {
           intro_seen_at: string | null
           list_slug: string
           seen_course_ids: string[]
+          seen_nations: string[]
           updated_at: string
           user_id: string
         }
@@ -17262,6 +17263,7 @@ export type Database = {
           intro_seen_at?: string | null
           list_slug: string
           seen_course_ids?: string[]
+          seen_nations?: string[]
           updated_at?: string
           user_id: string
         }
@@ -17269,6 +17271,7 @@ export type Database = {
           intro_seen_at?: string | null
           list_slug?: string
           seen_course_ids?: string[]
+          seen_nations?: string[]
           updated_at?: string
           user_id?: string
         }
@@ -17345,6 +17348,25 @@ export type Database = {
           slug?: string
           sort_order?: number
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      top100_wishlist: {
+        Row: {
+          course_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -29558,6 +29580,10 @@ export type Database = {
         Args: { p_list_slug?: string; p_user_id: string }
         Returns: Json
       }
+      get_top100_collection_extras: {
+        Args: { p_list_slug?: string; p_user_id: string }
+        Returns: Json
+      }
       get_top100_collections_opened: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -31052,6 +31078,10 @@ export type Database = {
       mark_today_visited: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      mark_top100_nation_seen: {
+        Args: { p_list_slug: string; p_nation: string }
+        Returns: boolean
       }
       mark_top100_seen: {
         Args: {
@@ -32933,6 +32963,10 @@ export type Database = {
         Returns: boolean
       }
       toggle_pro_score_watch: { Args: { p_pro_id: string }; Returns: boolean }
+      toggle_top100_wishlist: {
+        Args: { p_course_id: string }
+        Returns: boolean
+      }
       top_coach_quarter_label: { Args: { p_q: string }; Returns: string }
       top_ten_block_json: {
         Args: { p_owner: string; p_viewer: string }
