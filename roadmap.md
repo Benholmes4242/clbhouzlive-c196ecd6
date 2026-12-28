@@ -229,3 +229,12 @@
 - [x] Pro confirmed by Ben; 1,770 empty scheduled outcomes in six hours extrapolate to about 212,000/month, not measured month-to-date usage. Tournament-live-sync remains per minute; live-window gating permanently withdrawn, no further timing evidence needed.
 - [x] Full-suite requirement already satisfied: 16,965 / 1,258 / zero failures includes eight cron tests and seven USA tests; no new rerun required by this report-only closure.
 - [x] Record enabled spend cap and pre-build quota-risk warnings; no cap change. Push polling per minute and video reconciliation every fifteen minutes remain unchanged.
+
+## 2027 venue mapping — season starts 14 Jan 2027
+- [x] Code read: only the admin Venue mapping Approve writes an event's course link; both matchers write the venue map only. Report: .lovable/reports/venue-mapping-2027/code-findings.md
+- [x] Zero-confidence rows traced to the in-app photo matcher (saves and shows its best candidate at any score)
+- [ ] Ben's five checks: 2027 link counts, map rows by source/confidence, the unseen database functions/view/triggers, the auto-map schedule, the six named courses
+- [ ] Confidence floor and ordering in the in-app matcher — needs a brief (member-visible; resolver tests cover the file)
+- [ ] Four wrong mappings and two 0.0 km matches corrected
+- [ ] Shared normalisation (diacritics, St., &/and, leading city)
+- [ ] Catalogue additions (about fifteen, Fields Ranch East first) and four events with no venue
