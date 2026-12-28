@@ -185,5 +185,5 @@
 ## Brief 262 — Worldwide collection
 - [x] Generalise collection and entrypoints; Worldwide header/skeleton; remove tier bars. Committed 552609cb38.
 - [x] E1–E5 and exactly twelve tests: 48/48 collection plus 184/184 weight guard; typecheck OK; lint 0 errors / 28 warnings. Browser states checked with mocked RPCs.
-- [ ] Full suite running after implementation commit: expected 16,936 tests / 1,253 files.
+- [x] Full suite after implementation commit: 16,936 tests / 1,253 files / zero failures, 659.96s. Exact reconciliation: 16,925 − one E3 case + twelve new cases; no extra guard cases.
 - [ ] World outline blocked: exact supplied URL returns Object not found / NoSuchKey; waiting for Ben’s working URL or asset. See .lovable/reports/brief262/verification-status.md.
