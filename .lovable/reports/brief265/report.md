@@ -1,4 +1,4 @@
-# Brief 265 — USA collection (T7 ruling pending)
+# Brief 265 — USA collection
 
 ## Files changed
 
@@ -13,13 +13,40 @@
 
 HonoursSection.tsx needs no edit: all entrypoints already ask isCollectionTop100Honour. Logos still come only from response logo_url. No server, SQL, migration, feed_config, get_suggested_feed_v3, round_pool_cap, guard-list or press-style change.
 
-## Hold — contradictory approved T7 wait
+## T7 wait — ruled by Ben 28 Dec 2026
 
 Brief says replace the USA block with `press(q('[data-honour-tile="top100:usa"]')!); await ready();`.
 
 Existing `ready` is `() => screen.findByRole('heading', { name: /^Europe Top 100$/ })`.
 
-The requested USA page must render USA Top 100, not Europe Top 100. Held only this existing test edit, asking permission to wait for the USA heading within the approved block. No failing run or assertion weakening. Full suite awaits this answer; no other test edited.
+The requested USA page must render USA Top 100, not Europe Top 100. Held only this existing test edit, asking permission to wait for the USA heading within the approved block. No failing run or assertion weakening.
+
+Ben's ruling (28 Dec 2026): "Yes. The USA block may wait for the "USA Top 100" heading instead of the Europe one. The page title comes from the list slug, so with p_list_slug 'usa' it shows "USA Top 100" even though the mocked payload is Europe's. Change only that wait in the approved USA block; every other test edit stays exactly as the brief wrote it."
+
+Applied exactly that: the approved block's `await ready()` became `await screen.findByRole('heading', { name: /^USA Top 100$/ })`. Every other word of the approved replacement stands unchanged.
+
+Before (Brief 264 T7, as committed at `3d9f9f1881`):
+
+```tsx
+  it('T7 opens Europe earned and one-shot intent entrypoints while USA stays a sheet', async () => {
+    ...
+    render(provider(<HonoursSection {...props} />)); press(q('[data-honour-tile="top100:usa"]')!);
+    expect(q('[data-honour-sheet]')).toHaveAttribute('data-scope', 'usa'); expect(q('[data-top100-collection]')).toBeNull();
+  });
+```
+
+After (Brief 265 approved replacement, with the ruled USA wait):
+
+```tsx
+  it('T7 opens Europe earned and one-shot intent entrypoints and USA opens its page too', async () => {
+    ...
+    render(provider(<HonoursSection {...props} />)); press(q('[data-honour-tile="top100:usa"]')!);
+    await screen.findByRole('heading', { name: /^USA Top 100$/ });
+    expect(rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'usa' }); expect(q('[data-honour-sheet]')).toBeNull();
+  });
+```
+
+The Europe earned block and the one-shot intent block are untouched.
 
 ## Exact completed existing-test edits
 
@@ -117,11 +144,11 @@ index 0126bff132..b892749e50 100644
 
 New tests: `bunx vitest run src/test/brief265.test.tsx --maxWorkers=2` — 7/7 pass.
 
-Focused command: `bunx vitest run src/test/brief259.test.tsx src/test/brief259Entry.test.tsx src/test/brief262.test.tsx src/test/brief263.test.tsx src/test/brief264.test.tsx src/test/brief265.test.tsx --maxWorkers=2 --testNamePattern='^(?!.*T7 opens Europe)'` — 64 passed, one explicitly held/skipped, 65 total / six files. No database request or realtime connection. This is not a complete focused pass; existing Brief 264 T7 has not been run because of the contradiction.
+Focused command: `bunx vitest run src/test/brief259.test.tsx src/test/brief259Entry.test.tsx src/test/brief262.test.tsx src/test/brief263.test.tsx src/test/brief264.test.tsx src/test/brief265.test.tsx --maxWorkers=2` — **65 passed / 65 total across six files**, zero failures, zero database requests and zero realtime connections. This is the complete focused pass: the previously held Brief 264 T7 now runs and passes with the ruled USA wait.
 
-Platform typecheck/build OK 14:17:02 UTC, after latest source/test changes. No tsc command run; platform's typecheck is authoritative. Touched-file ESLint: zero errors / 21 existing collection-page warnings. CSS lint unsupported; CSS diff is exactly two declarations.
+Platform typecheck/build OK 14:17:02 UTC, after latest source/test changes. No tsc command run; platform's typecheck is authoritative. Touched-file ESLint: zero errors / 21 existing collection-page warnings; `src/test/brief264.test.tsx` lints with zero errors and zero warnings. CSS lint unsupported; CSS diff is exactly two declarations.
 
-Last full pass 16,950 / 1,256 (Brief 264). Intermediate header-only cron change added eight tests / one file, focused only. This brief adds seven tests / one file, no existing-case delta. Expected full inventory 16,965 tests / 1,258 files = 16,950 + 8 + 7, files 1,256 + 1 + 1. Full suite not started while T7 waits for a ruling.
+Last full pass 16,950 / 1,256 (Brief 264). Intermediate header-only cron change added eight tests / one file, focused only. This brief adds seven tests / one file, no existing-case delta. Expected full inventory 16,965 tests / 1,258 files = 16,950 + 8 + 7, files 1,256 + 1 + 1.
 
 ## Browser evidence
 

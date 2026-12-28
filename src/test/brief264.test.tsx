@@ -87,7 +87,7 @@ describe('Brief 264', () => {
     cleanup(); mount(payload({ new_course_ids: ['course-30'] }));
     await waitFor(() => expect(q('.tp100-spot-sub')?.textContent).toBe('No. 30 · Europe Top 100 · 28 Dec 2026'));
   });
-  it('T7 opens Europe earned and one-shot intent entrypoints while USA stays a sheet', async () => {
+  it('T7 opens Europe earned and one-shot intent entrypoints and USA opens its page too', async () => {
     rpc.mockImplementation((name: string) => Promise.resolve({ data: name === 'get_top100_collection' ? payload() : {}, error: null }));
     const props = { userId: 'owner', isSelf: true, onConnect: vi.fn() };
     render(provider(<HonoursSection {...props} />));
@@ -100,7 +100,8 @@ describe('Brief 264', () => {
     view.rerender(provider(<HonoursSection {...props} intent={{ kind: 'top100', scope: 'europe' }} onIntentConsumed={consumed} />));
     expect(consumed).toHaveBeenCalledTimes(1); cleanup();
     render(provider(<HonoursSection {...props} />)); press(q('[data-honour-tile="top100:usa"]')!);
-    expect(q('[data-honour-sheet]')).toHaveAttribute('data-scope', 'usa'); expect(q('[data-top100-collection]')).toBeNull();
+    await screen.findByRole('heading', { name: /^USA Top 100$/ });
+    expect(rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'usa' }); expect(q('[data-honour-sheet]')).toBeNull();
   });
   it('T8 keeps Europe skeleton gbi with a 150 by 148 map and wrapped countries', () => {
     mount(payload(), true);
