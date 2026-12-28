@@ -37,3 +37,4 @@ Result: **16 files passed / 365 tests passed / 0 failures** (`brief266.test.tsx`
 |---|---:|---:|---:|---|
 | 1 (lines 1–315) | 315 | 4,782 | 0 | 228 requests, 1 realtime (20 files) |
 | 2 (lines 316–630) | 315 | 4,304 | 0 | 734 requests, 0 realtime (42 files) |
+| 3 (lines 631–945) | 315 | 3,828 | 0 | 225 requests, 0 realtime (28 files) |
