@@ -23866,6 +23866,15 @@ export type Database = {
           rank: number
         }[]
       }
+      _top100_list_stamps: {
+        Args: { p_list_id: string }
+        Returns: {
+          course_id: string
+          d: string
+          how: string
+          user_id: string
+        }[]
+      }
       _top100_region: {
         Args: { p_country: string; p_list_slug: string; p_sub_country: string }
         Returns: string
@@ -29547,6 +29556,14 @@ export type Database = {
           }
       get_top100_collection: {
         Args: { p_list_slug?: string; p_user_id: string }
+        Returns: Json
+      }
+      get_top100_collections_opened: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      get_top100_course_card: {
+        Args: { p_course_id: string; p_list_slug?: string; p_user_id: string }
         Returns: Json
       }
       get_top100_course_insights: {
