@@ -33019,10 +33019,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      trigger_watch_editorial_blurb_refresh: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       try_acquire_orchestrator_lock: {
         Args: { lock_name: string }
         Returns: boolean
