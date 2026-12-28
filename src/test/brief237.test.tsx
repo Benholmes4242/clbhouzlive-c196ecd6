@@ -187,35 +187,36 @@ async function section(t: MemberTitles | null, props: Partial<React.ComponentPro
   await waitFor(() => expect(q('[data-honours="loading"]')).toBeNull());
 }
 const listRows = () => qa('[data-top100-course-tile]');
-const medalOf = (row: HTMLElement) => { const m = row.querySelector('[data-honour-medal="top100"]')!; return [m.getAttribute('data-tier'), m.getAttribute('data-locked')]; };
+/* Brief 267: each list is a leather cover with no medal; the tier rides on the cover's data-tier ('none' when unearned). */
+const medalOf = (row: HTMLElement) => [row.getAttribute('data-tier'), row.querySelector('[data-honour-medal]')];
 
 describe('Brief 237 item 2, Brief 266: the Top 100 courses row shows all four lists', () => {
   it('lists every list the read sends, earned or not, in the read order and with its short labels', async () => {
     await section(titles());
     expect(listRows().map((r) => r.getAttribute('data-top100-course-tile'))).toEqual(['usa', 'gb-i', 'global', 'europe']);
-    expect(listRows().map((r) => r.querySelector('.hon-lab')!.textContent)).toEqual(['USA', 'GB&I', 'Worldwide', 'Europe']);
+    expect(listRows().map((r) => r.querySelector('.t100c-name')!.textContent)).toEqual(['USA', 'GB&I', 'Worldwide', 'Europe']);
   });
-  it('gold: the gold medal unlocked and "{value}/100"', async () => {
+  it('gold: the cover carries the gold tier, no medal, and "{value}/100"', async () => {
     await section(titles());
     const row = listRows()[0];
     expect(medalOf(row)).toEqual(['gold', null]);
-    expect(row.querySelector('.hon-fig')!.textContent).toBe('91/100');
+    expect(row.querySelector('.t100c-n')!.textContent).toBe('91/100');
   });
-  it('earned: the tier medal unlocked and the count out of 100', async () => {
+  it('earned: the cover carries its tier, no medal, and the count out of 100', async () => {
     await section(titles());
     const [, silver, bronze] = listRows();
     expect(medalOf(silver)).toEqual(['silver', null]);
-    expect(silver.querySelector('.hon-fig')!.textContent).toBe('62/100');
+    expect(silver.querySelector('.t100c-n')!.textContent).toBe('62/100');
     expect(medalOf(bronze)).toEqual(['bronze', null]);
-    expect(bronze.querySelector('.hon-fig')!.textContent).toBe('9/100');
+    expect(bronze.querySelector('.t100c-n')!.textContent).toBe('9/100');
   });
-  it('not earned: the locked bronze medal and the count out of 100, nought included', async () => {
+  it('not earned: no tier, no medal, and the count out of 100, nought included', async () => {
     await section(titles({ top100_progress: [LISTS[3], { ...LISTS[3], scope_key: 'usa', label: 'USA', value: 0 }] }));
     const [some, none] = listRows();
-    expect(medalOf(some)).toEqual(['bronze', 'true']);
-    expect(some.querySelector('.hon-fig')!.textContent).toBe('2/100');
-    expect(none.querySelector('.hon-fig')!.textContent).toBe('0/100');
-    expect(medalOf(none)).toEqual(['bronze', 'true']);
+    expect(medalOf(some)).toEqual(['none', null]);
+    expect(some.querySelector('.t100c-n')!.textContent).toBe('2/100');
+    expect(none.querySelector('.t100c-n')!.textContent).toBe('0/100');
+    expect(medalOf(none)).toEqual(['none', null]);
   });
   it('earned lists also stay as tiles in the grid', async () => {
     await section(titles());

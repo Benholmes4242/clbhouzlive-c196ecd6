@@ -1,0 +1,33 @@
+/* Brief 267 — the stamp sheet's new parts, from passport_stamp_sheet_mock.html. */
+.tp100-sheet[data-collection-sheet] { max-height:92%; overflow-y:auto; overscroll-behavior:contain; }
+.ts-stats{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#111214;border-radius:16px;padding:14px 4px}
+.ts-stats>div{text-align:center;min-width:0}
+.ts-stats>div+div{border-left:1px solid rgba(255,255,255,.08)}
+.ts-stats b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.ts-stats span{display:block;margin-top:3px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,250,252,.5)}
+.ts-k{display:block;margin:20px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,250,252,.7)}
+.ts-people{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+.ts-people-in,.ts-shell{align-items:center;gap:12px;background:#111214;border-radius:16px;padding:12px 14px;min-width:0}
+.ts-shell{display:flex;margin-top:28px}
+.ts-faces{display:flex;flex:none}
+.ts-face{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:12.5px;font-weight:700;color:#F8FAFC;border:2px solid #111214;background:#34343D}
+.ts-face img{width:100%;height:100%;object-fit:cover;display:block}
+.ts-face+.ts-face{margin-left:-10px}
+.ts-face.more{background:#22222A;color:rgba(248,250,252,.72);font-size:10.5px}
+.ts-txt{display:block;min-width:0;flex:1}
+.ts-txt b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-txt>span{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:rgba(248,250,252,.6);font-variant-numeric:tabular-nums}
+.ts-members{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111214;border-radius:16px;padding:12px 14px}
+.ts-members .ts-txt b{white-space:normal}
+.ts-rare{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#F8FAFC}
+.ts-sk{display:block;border-radius:8px;background:rgba(255,255,255,.07)}
+.ts-chev{flex:none;font-size:20px;line-height:1;color:rgba(248,250,252,.45);margin-left:4px}
+.tl-dim{z-index:10}
+.tl-sheet{z-index:11;max-height:78%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.tl-title{margin:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.tl-sub{margin:4px 0 0;text-align:center;font-size:13px;color:rgba(248,250,252,.62);font-weight:500}
+.tl-list{margin-top:16px;background:#111214;border-radius:16px;padding:2px 14px}
+.tl-row{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+.tl-row-in{align-items:center;gap:12px;padding:11px 0;min-width:0}
+.tl-row+.tl-row{border-top:1px solid rgba(255,255,255,.08)}
+.tl-row .ts-face{border-color:#111214}

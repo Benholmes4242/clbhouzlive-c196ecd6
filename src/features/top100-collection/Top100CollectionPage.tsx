@@ -38,6 +38,9 @@ import {
   type CollectionSort,
 } from './collectionRules';
 import { markTop100Seen, useTop100Collection } from './useTop100Collection';
+import { StampSheetExtras } from './StampSheetExtras';
+import { top100CardKeys } from './useTop100Card';
+import './stampSheet.css';
 import './top100Collection.css';
 
 interface Props {
@@ -141,11 +144,16 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, eur
   );
 }
 
-function CollectionSheet({ course, onClose, onOpenCourse, displayName }: {
+function CollectionSheet({ course, onClose, onOpenCourse, onOpenProfile, displayName, userId, slug, own, holderName }: {
   displayName: string;
   course: CollectionCourse;
   onClose: () => void;
   onOpenCourse: (courseId: string) => void;
+  onOpenProfile: (userId: string) => void;
+  userId: string;
+  slug: string;
+  own: boolean;
+  holderName: string;
 }) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -166,6 +174,7 @@ function CollectionSheet({ course, onClose, onOpenCourse, displayName }: {
           <div className="tp100-sheet-row"><span>Collected</span><b>{formatCollectionDate(course.date)}</b></div>
           <div className="tp100-sheet-row"><span>How</span><b>{collectionHowLabel(course.how)}</b></div>
         </div> : <p className="tp100-sheet-copy">Play it, review it or tick it as played to collect this stamp.</p>}
+        <StampSheetExtras userId={userId} courseId={course.course_id} slug={slug} courseName={shortenCourseName(course.name)} collected={collected} own={own} holderName={holderName} onOpenProfile={onOpenProfile} />
         <Pressable as="button" variant="media" className="tp100-open-course" onPress={() => onOpenCourse(course.course_id)}>Open course</Pressable>
       </section>
     </>
@@ -303,7 +312,9 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const markIntro = useCallback(() => {
     if (introMarked.current || !ownView) return;
     introMarked.current = true;
-    void markTop100Seen(queryClient, userId, slug, [], true).catch(() => undefined);
+    /* Brief 267: once a collection has been opened, the profile row's "New" label goes. */
+    void markTop100Seen(queryClient, userId, slug, [], true).catch(() => undefined)
+      .finally(() => { void queryClient.invalidateQueries({ queryKey: top100CardKeys.opened(userId) }); });
   }, [ownView, queryClient, slug, userId]);
 
   const dismissIntro = useCallback(() => {
@@ -411,6 +422,11 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     requestClose();
     afterSheetHistorySettled(() => navigate(`/courses/${courseId}`));
   };
+  const openProfile = (profileId: string) => {
+    setSelected(null);
+    requestClose();
+    afterSheetHistorySettled(() => navigate(`/profile/${profileId}`));
+  };
 
   const content = () => {
     if (query.isPending) return <CollectionSkeleton world={world} europe={europe} usa={usa} />;
@@ -492,7 +508,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
       <Pressable as="button" variant="media" className="tp100-close" aria-label="Back" onPress={requestClose}><ChevronLeft size={20} strokeWidth={2.2} color="#1D2533" /></Pressable>
       <div className="tp100-fade" aria-hidden="true" />
       <div ref={scrollRef} className="tp100-scroll"><div className="tp100-content">{content()}</div></div>
-      {selected && data && <CollectionSheet displayName={displayName} course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} />}
+      {selected && data && <CollectionSheet displayName={displayName} course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} onOpenProfile={openProfile} userId={userId} slug={slug} own={ownView} holderName={data.holder?.name ?? ''} />}
       {introActive && data && <TitlePage introLines={config.introLines} courses={data.courses} collected={data.collected} leaving={introLeaving} onStart={dismissIntro} />}
       {spotlightActive && currentCourse && <Spotlight displayName={displayName} course={currentCourse} total={data?.total ?? 0} count={spotTicked ? Math.min(data?.collected ?? 0, Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length + 1) : Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length} ticked={spotTicked} leaving={spotPhase === 'leaving'} onTap={beginLand} />}
       {flight && currentCourse && <div className={`tp100-fly ${flight.started ? 'started' : ''}`} style={flyStyle} aria-hidden="true"><CollectionLogo src={currentCourse.logo_url} shortName={currentCourse.short_name} size={230} style={{ width: '100%', height: '100%' }} /></div>}

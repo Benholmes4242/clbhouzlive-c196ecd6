@@ -25,6 +25,8 @@
 @tailwind utilities;
 
 :root { --eyebrow-ink: #F8FAFC; }
+/* Brief 267 — the one shine setting for every liquid-glass mark (honour medals, status plates, glass tags, PRO/AM, Top coach): B · Subtle. */
+:root { --lg-shine-medal: .08; --lg-shine: .10; --lg-rim-hi: .36; --lg-rim-lo: .28; --lg-inset-hi: .20; }
 /* Brief 120: shared Switch paint is independent of surface and legacy variant. */
 :root {
   --switch-track-off: rgba(255,255,255,.36);

@@ -218,9 +218,10 @@ describe('Brief 225 §3.1 tile order, labels and taps', () => {
     section(honours(FULL));
     await waitFor(() => expect(qa('[data-honour-tile]').length).toBe(5));
     const tile = q('[data-honour-tile="top100:gb-i"]')!;
-    expect(tile.querySelector('.hon-lab')!.textContent).toBe('GB&I');
-    expect(tile.querySelector('.hon-fig')!.textContent).toBe('27/100');
-    expect((tile.querySelector('[data-honour-medal]') as HTMLElement).style.width).toBe('60px');
+    /* Brief 267: the GB&I tile is a leather cover now, with no medal. */
+    expect(tile.querySelector('.t100c-name')!.textContent).toBe('GB&I');
+    expect(tile.querySelector('.t100c-n')!.textContent).toBe('27/100');
+    expect(tile.querySelector('[data-honour-medal]')).toBeNull();
     press(tile);
     await waitFor(() => expect(q('[data-top100-collection]')).not.toBeNull());
     expect(q('[data-honour-sheet]')).toBeNull();

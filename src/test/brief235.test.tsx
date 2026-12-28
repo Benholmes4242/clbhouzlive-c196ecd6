@@ -159,11 +159,11 @@ describe('Brief 235 §1 the Honours section', () => {
     await section(titles());
     const lists = qa('[data-top100-course-tile]');
     expect(lists.map((r) => r.getAttribute('data-top100-course-tile'))).toEqual(['global', 'gb-i', 'europe', 'usa']);
-    expect(lists.map((r) => r.querySelector('.hon-fig')!.textContent)).toEqual(['8/100', '27/100', '4/100', '0/100']);
-    expect(lists.map((r) => r.querySelector('.hon-lab')!.textContent)).toEqual(['Worldwide', 'GB&I', 'Europe', 'USA']);
-    const medal = lists[0].querySelector('[data-honour-medal="top100"]')!;
-    expect(medal.getAttribute('data-tier')).toBe('bronze');
-    expect(medal.getAttribute('data-locked')).toBe('true');
+    expect(lists.map((r) => r.querySelector('.t100c-n')!.textContent)).toEqual(['8/100', '27/100', '4/100', '0/100']);
+    expect(lists.map((r) => r.querySelector('.t100c-name')!.textContent)).toEqual(['Worldwide', 'GB&I', 'Europe', 'USA']);
+    /* Brief 267: leather covers, no medal. */
+    expect(lists[0].getAttribute('data-tier')).toBe('none');
+    expect(lists[0].querySelector('[data-honour-medal]')).toBeNull();
     expect(text('[data-top100-courses] .ov48-kicker')).toBe('Top 100 courses');
 
     expect(text('[data-titles-kicker]')).toBe('Titles · 2027');

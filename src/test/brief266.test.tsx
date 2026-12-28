@@ -82,17 +82,16 @@ describe('Brief 266 Top 100 courses row', () => {
     expect(top100CourseTiles(rows, null, false).map((t) => t.scope)).toEqual(['gb-i', 'usa']);
     expect(top100CourseTiles(rows, [], true).map((t) => t.scope)).toEqual(['gb-i', 'usa']);
   });
-  it('T6 draws figure out of 100, the locked medal when unearned, the note on your own only, and opens the passport', () => {
+  it('T6 draws figure out of 100, the note on your own only, and opens the passport', () => {
     const onOpen = vi.fn();
     const tiles = top100CourseTiles([], [prog('gb-i', 'GB&I', 25, 'bronze'), prog('usa', 'USA', 0, null)], true);
     render(<Top100Courses tiles={tiles} own onOpen={onOpen} />);
     const [gbi, usa] = Array.from(document.querySelectorAll('[data-top100-course-tile]'));
-    expect(gbi.querySelector('.hon-fig')!.textContent).toBe('25/100');
-    expect(gbi.querySelector('[data-honour-medal]')!.getAttribute('data-locked')).toBeNull();
-    expect(usa.querySelector('[data-honour-medal]')!.getAttribute('data-locked')).toBe('true');
-    expect(usa.querySelector('[data-honour-medal]')!.getAttribute('data-tier')).toBe('bronze');
+    /* Brief 267: the tiles are leather covers now (no medal); the figure and note are pinned in brief267 T11. */
+    expect(gbi.querySelector('.t100c-n')!.textContent).toBe('25/100');
+    expect(usa.querySelector('.t100c-n')!.textContent).toBe('0/100');
     expect(document.querySelector('[data-top100-courses] .ov48-kicker')!.textContent).toBe('Top 100 courses');
-    expect(document.querySelector('[data-top100-courses-note]')!.textContent).toBe('Tap a list to open its passport.');
+    expect(document.querySelector('[data-top100-courses-note]')).not.toBeNull();
     press(usa);
     expect(onOpen).toHaveBeenCalledWith('usa');
     expect(analyticsEvents.track).toHaveBeenCalledWith('honour_tile_tap', { kind: 'top100', scope: 'usa', own: true });

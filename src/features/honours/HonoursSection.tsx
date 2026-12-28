@@ -14,10 +14,11 @@ import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
 import { useMemberTitles } from './useTitles';
 import { TitlesBlock, TitlesShell } from '@/features/titles/TitlesBlock';
-import { Top100Courses, Top100CoursesShell, top100CourseTiles } from '@/features/top100-collection/Top100Courses';
+import { Top100Courses, Top100CoursesLive, Top100CoursesShell, top100CourseTiles } from '@/features/top100-collection/Top100Courses';
 import { TitleSheet } from '@/features/titles/TitleSheet';
 import { titlesPlan, type TitleTarget } from '@/features/titles/titleRules';
 import Top100CollectionPage from '@/features/top100-collection/Top100CollectionPage';
+import { QueryClientContext } from '@tanstack/react-query';
 import { isCollectionTop100Honour } from '@/features/top100-collection/collectionRules';
 import './honours.css';
 
@@ -82,7 +83,10 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const [titleOpen, setTitleOpen] = React.useState<TitleTarget | null>(null);
   const [open, setOpen] = React.useState<{ kind: string; scope: string; seed?: HonourRow } | null>(null);
   const [collectionSlug, setCollectionSlug] = React.useState<string | null>(null);
+  /* Brief 267: your own row reads whether you have opened a collection yet, for its "New" label. */
+  const hasQueryClient = React.useContext(QueryClientContext) != null;
   const data = query.data;
+  const openTop100 = (scope: string) => openHonour('top100', scope, data?.honours.find((row) => row.kind === 'top100' && scopeOf(row) === scope));
   const openHonour = (kind: string, scope: string, seed?: HonourRow) => {
     if (isCollectionTop100Honour(kind, scope)) {
       setOpen(null);
@@ -244,8 +248,9 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
         </div>
       </div>
     </Section86>}
-    <Top100Courses tiles={top100Tiles} own={own} onOpen={(scope) => openHonour('top100', scope,
-      data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === scope))} />
+    {own && hasQueryClient
+      ? <Top100CoursesLive userId={userId} tiles={top100Tiles} own={own} onOpen={openTop100} />
+      : <Top100Courses tiles={top100Tiles} own={own} onOpen={openTop100} />}
       {collectionSlug && <Top100CollectionPage userId={userId} own={own} slug={collectionSlug} onClose={() => setCollectionSlug(null)} />}
       {titleOpen && <TitleSheet kind={titleOpen.kind} scope={titleOpen.scope} year={titleOpen.year} onClose={() => setTitleOpen(null)} />}
       {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)}
