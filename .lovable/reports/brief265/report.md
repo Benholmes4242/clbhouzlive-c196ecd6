@@ -155,3 +155,14 @@ Last full pass 16,950 / 1,256 (Brief 264). Intermediate header-only cron change 
 USA outline returned HTTP 200. Real collection component at localhost:8080; mocked RPC responses and 100 reference logos from the signed-off mock, no live signed-in read or writes. Outline and logos decoded before captures. Desktop 1280x1800 and phone 390x844/320x844 checked: USA map width 350/280 and height 190.5/152.39 at phone widths, exact specified viewBox; all 32 state cells; touch swipe advanced rail to scrollLeft 378 without closing page. USA first-open title screenshot captured. Screenshots under /tmp/browser/brief265/screenshots; selected captures visually reviewed.
 
 Browser reports development websocket local-network errors; no page exception. No native status-bar/Safari or physical-device claim. Frozen Back/fade/header properties remain existing canon, not changed to different mock values.
+
+## Full suite — four sequential committed parts
+
+| Part | Command | Tests | Files | Failures | Committed |
+|---|---|---|---|---|---|
+| 1 | `--shard=1/4` | 4,093 | 315 | 0 | `8592c7761c` |
+| 2 | `--shard=2/4` | 4,176 | 315 | 0 | `8cd486bf03` |
+| 3 | `--shard=3/4` | 4,370 | 315 | 0 | `78ea3b784d` |
+| 4 | `--shard=4/4` | 4,326 | 313 | 0 | this commit |
+
+**Total: 16,965 tests / 1,258 files / zero failures**, verified from all four JSON reports. Reconciles exactly: last full pass 16,950 / 1,256 + eight header-only cron tests / one file + seven Brief 265 tests / one file. Each part was committed before the next started. DB guard refused 1,861 database requests and one realtime connection across 139 files; no database request reached its destination.

@@ -222,5 +222,5 @@
 - [x] Add USA config/projection and world-layout map/skeleton; only two USA-specific stroke CSS rules.
 - [ ] Exactly seven new tests and enumerated existing-test edits only; T7 USA wait held for Ben's ruling (ready waits for Europe).
 - [x] Seven new tests 7/7; focused six files 64 passed / one held T7 (65 inventory); platform typecheck clean, lint 0 errors / 21 warnings. Browser desktop, 390/320, 32-state touch swipe and intro pass with mocked reads. Complete focused run awaits T7 ruling.
-- [ ] Full suite four sequential committed parts; prior full pass 16,950 / 1,256; header-only cron +8/+1 and Brief 265 +7/+1 imply 16,965 / 1,258. Stop on any unexpected failure.
+- [x] Full suite four sequential committed parts: 16,965 tests / 1,258 files / zero failures (16,950 + 8 cron + 7 Brief 265). Ruled T7 USA wait applied; focused six files 65/65. Brief 265 complete.
 - [ ] Report all changed files, quote exact before/after test edits, counts and checks not exercised.
