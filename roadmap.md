@@ -238,3 +238,9 @@
 - [ ] Four wrong mappings and two 0.0 km matches corrected
 - [ ] Shared normalisation (diacritics, St., &/and, leading city)
 - [ ] Catalogue additions (about fifteen, Fields Ranch East first) and four events with no venue
+
+## 2027 venue linking — update 28 Dec 2026, 16:17 UTC
+- [ ] Awaiting Ben: Query A (auto-link count, photo-only failures) and Query B (photo matches under each floor), plus the seven venue checks.
+- [ ] Auto-link decision (Ben): scheduled mapper writes the link for exact and single-prefix matches. Outline in `.lovable/reports/venue-mapping-2027/auto-link-and-photo-floor.md`.
+- [ ] Photo matcher floor (Ben rules on the numbers): proposed 0.5, applied on read too.
+- [ ] Logged, not urgent: suspended hero reads `current_round_status`, which nothing writes as suspended.
