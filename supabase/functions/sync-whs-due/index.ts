@@ -110,14 +110,14 @@ Deno.serve(async (req) => {
   };
 
   try {
-    // Auth: require CRON_SECRET in either header or query param
+    // Auth: require CRON_SECRET in the header only, never in the URL.
     const cronSecret = Deno.env.get("CRON_SECRET");
     if (!cronSecret) {
       logSummary("abort=CRON_SECRET_missing");
       return Response.json({ ok: false, error: "CRON_SECRET not configured" }, { status: 500 });
     }
     const url = new URL(req.url);
-    const provided = req.headers.get("x-cron-secret") ?? url.searchParams.get("secret");
+    const provided = req.headers.get("x-cron-secret");
     if (provided !== cronSecret) {
       logSummary("abort=unauthorized");
       return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });

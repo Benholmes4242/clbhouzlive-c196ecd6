@@ -191,7 +191,7 @@
 ## Weekly editorial retirement and image completion — 28 Dec 2026
 - [x] Record cancellations; no selector, wrapper switch, calibration or weekly visibility filter built.
 - [x] Image-only complete writes in composer, restored uploads and legacy retry paths; four new tests, focused 34/34; typecheck build OK.
-- [ ] Ben runs corrected derived_format image backfill supplied in chat; affected count must be 752 or stop. No SQL committed or executed here.
+- [x] Ben completed and verified derived_format image backfill: 752 exactly. No SQL committed or executed here.
 - [x] Ben confirms job 53 gone, wrapper dropped (remaining zero), PUBLIC/anon closed and authenticated retained on all three picks. Retirement closed.
 - [ ] Statement 25, metadata dependency check, one-body Vault pass, key scheme, 88 unnamed rows, daily refresh, bounded worker and statement 5/nightly/6 await existing evidence or separate briefs.
 - [x] Historical part-3 notch failure resolved by Brief 263; all four parts restarted and pass 16,943 tests / 1,255 files / zero failures. No existing tests changed.
@@ -208,10 +208,12 @@
 - [x] Focused collection/weight regressions 242/242 across six files; typecheck OK; touched-file lint 0 errors / 21 warnings. Europe 390/320 and touch-swiped rail screenshots checked with mocked RPCs.
 - [x] Full suite four sequential parts committed in order: 16,950 tests / 1,256 files / zero failures (16,943 − one authorised E3 case + eight new cases). No extra guard case. Report quotes E1–E5 and records browser screenshots; Brief 264 complete.
 
-## Pending from Ben's 28 Dec 13:40 reply
-- [ ] Own brief (not started, awaits Ben): FullscreenFeedOverlay and MediaPreviewViewer claim chrome while open and release on close, same shape as Brief 263, preserving their existing restoration.
-- [ ] Awaits Ben: pg_net status codes for jobs 125/126 and 135, 162-165, 189 (all send whs_cron_secret). Repo receivers that accept CRON_SECRET only: verification-document-purge, verification-recheck, sync-whs-due, whs-connect-sweep, whs-release, whs-sync-enqueue, whs-sync-prune, whs-sync-worker. Job-to-function mapping for 135/162-165/189 needs Ben's cron rows.
-- [ ] After Ben's picture: propose durable non-200 logging as its own brief: hourly copy into a small table (endpoint, status code, timestamp, error), kept a few weeks. Never a nightly read of pg_net (responses expire after about six hours).
-- [x] Backfill done by Ben: 752 exactly; images 1,159 all complete; clip and video untouched.
-- [ ] Held for Ben's stored-URL check: remove the ?secret= query path. It exists in TWO places: sync-whs-due/index.ts:120 and _shared/whsQueueRuntime.ts:24 (so also whs-connect-sweep, whs-release, whs-sync-enqueue, whs-sync-prune, whs-sync-worker). Nothing in the repo sends ?secret=. If a stored URL carries one, the job command changes and the secret rotates before the path closes.
-- [ ] Awaits Ben: 503 detail by endpoint; the nine job endpoints to finish the receiver mapping. Only whs-sync-worker and pick-video-poster were observed at 200; verification-document-purge is unproven.
+## Pending from Ben's 28 Dec replies
+- [ ] Own brief (not started, awaits Ben): FullscreenFeedOverlay and MediaPreviewViewer claim/release chrome, preserving existing restoration.
+- [ ] Ben checks jobs 125/126 tomorrow 06:00–09:00: both verification-document-purge; Vault-to-environment acceptance unproven. If failing, establish overdue verification-document count without running a purge.
+- [x] Receiver mapping supplied by Ben: 125/126 verification-document-purge; 129 onboarding-nudges; 135 pick-video-poster; 162 whs-sync-enqueue; 163 whs-sync-worker; 164 whs-release; 165 whs-sync-prune; 189 whs-connect-sweep.
+- [ ] Separate brief, not implemented: hourly durable non-200 history with endpoint, status code, timestamp and first response-body portion; retained a few weeks. No nightly-only pg_net read.
+- [x] Backfill done by Ben: 752 exactly; images 1,159 all complete; clip/video untouched.
+- [x] Seven 503s explained by Ben: expired pre-auth token, known gap; worker hands back without spending attempts. No worker fix.
+- [x] Ben's global stored-URL check: zero secret query parameters, zero distinct endpoints; no rotation or cron command change needed.
+- [x] Removed URL-secret fallback from both auth blocks; deployed sync-whs-due and all five shared queue receivers. Six live unauthorised probes return 401; new auth tests 8/8, focused 69/69; build OK, independent review clean. Existing sync-whs-due lint error unchanged; full suite not rerun (expected inventory 16,958 / 1,257). Actual authorised cron runs await observation, no secrets read or changed.

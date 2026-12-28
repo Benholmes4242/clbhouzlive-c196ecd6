@@ -21,7 +21,7 @@ export function adminClient(): SupabaseClient {
 export function cronAuthFailure(req: Request): Response | null {
   const secret = Deno.env.get("CRON_SECRET");
   if (!secret) return Response.json({ ok: false, error: "CRON_SECRET not configured" }, { status: 500 });
-  const provided = req.headers.get("x-cron-secret") ?? new URL(req.url).searchParams.get("secret");
+  const provided = req.headers.get("x-cron-secret");
   if (provided !== secret) return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   return null;
 }
