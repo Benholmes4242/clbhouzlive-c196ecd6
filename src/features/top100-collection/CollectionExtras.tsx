@@ -1,5 +1,5 @@
 /** Brief 269 — the collection page's six additions (top100_extras_mock.html):
- *  the next level under the count, your place among friends, your rarest stamp,
+ *  your place among friends, your rarest stamp,
  *  the closest courses still to collect, your targets with friends' news, and the
  *  sheets they open (the friends table, a nation complete). Each part shows only
  *  when it has something to say; a failed read leaves the page as it was. */
@@ -8,26 +8,16 @@ import Pressable from '@/components/ui/Pressable';
 import { pushSheetEntry, releaseSheetEntry } from '@/components/ui/sheetHistory';
 import { CollectionLogo } from './CollectionLogo';
 import type { CollectionCourse, CollectionNation } from './collectionRules';
-import { closestToCollect, levelLine, milesLabel, pctLabel, rarestStamp, standingLines } from './extrasRules';
+import { closestToCollect, milesLabel, pctLabel, rarestStamp, standingLines } from './extrasRules';
 import { firstName, whenLabel } from './stampCardRules';
+import { PersonFace } from './StampSheetExtras';
 import type { Top100Extras } from './useTop100Card';
 
 const HOW_DID: Record<string, string> = { played: 'played', rated: 'reviewed', ticked: 'ticked off' };
 
-const Face = ({ name, url, you = false }: { name: string; url: string | null; you?: boolean }) => (
-  <i className={`tx-face${you ? ' you' : ''}`}>{url ? <img src={url} alt="" loading="lazy" /> : firstName(name).charAt(0).toUpperCase()}</i>
+const Face = ({ id, name, url, size = 26 }: { id: string; name: string; url: string | null; size?: number }) => (
+  <PersonFace person={{ user_id: id, name, avatar_url: url }} size={size} className="tx-face" />
 );
-
-/** Under "Collected": the next level, a hairline bar and how many to go. */
-export function LevelBar({ collected, total, tiers }: { collected: number; total: number; tiers: { bronze: number; silver: number; gold: number } }) {
-  const level = levelLine(collected, tiers, total);
-  return (
-    <div className="tx-level" data-collection-level={level.done ? 'done' : level.at}>
-      <span className="tx-level-bar" aria-hidden="true"><span style={{ width: `${level.pct}%` }} /></span>
-      <span className="tx-level-text">{level.done ? level.label : <>{level.label} · <b>{level.to_go} to go</b></>}</span>
-    </div>
-  );
-}
 
 export function CollectionExtras({ extras, courses, scopeLabel, own, onOpenCourse, onOpenStanding }: {
   extras: Top100Extras;
@@ -49,7 +39,7 @@ export function CollectionExtras({ extras, courses, scopeLabel, own, onOpenCours
     <div className="tx" data-collection-extras={own ? 'own' : 'visitor'}>
       {(standing || rarest) && <div className="tx-rows">
         {standing && lines && <Pressable as="button" variant="row" className="tx-row" innerClassName="tx-row-in" innerStyle={{ display: 'flex' }} data-collection-standing={standing.place} onPress={onOpenStanding}>
-          <span className="tx-faces" aria-hidden="true">{standing.rows.slice(0, 3).map((r) => <Face key={r.user_id} name={r.name} url={r.avatar_url} you={r.you} />)}</span>
+          <span className="tx-faces" aria-hidden="true">{standing.rows.slice(0, 3).map((r) => <Face key={r.user_id} id={r.user_id} name={r.name} url={r.avatar_url} />)}</span>
           <span className="tx-txt"><b>{lines.title}</b><span>{lines.sub}</span></span>
           <span className="tx-chev" aria-hidden="true">›</span>
         </Pressable>}
@@ -72,7 +62,7 @@ export function CollectionExtras({ extras, courses, scopeLabel, own, onOpenCours
       {targets.length > 0 && <section className="tx-block" data-collection-targets={targets.length}>
         <div className="tx-head"><span className="tp100-kicker">Your targets</span><span className="tx-from">{targets.length}</span></div>
         {news.map((n) => <p className="tx-news" key={`${n.user_id}-${n.course_id}`} data-target-news={n.course_id}>
-          <Face name={n.name} url={n.avatar_url} />
+          <Face id={n.user_id} name={n.name} url={n.avatar_url} size={20} />
           <span><b>{firstName(n.name)}</b> {HOW_DID[n.how] ?? 'played'} {byId.get(n.course_id)?.short_name ?? 'one of your targets'}{whenLabel(n.date) ? ` · ${whenLabel(n.date)}` : ''}</span>
         </p>)}
         <div className="tx-cards scroll">{targets.map((course) => (
@@ -122,7 +112,7 @@ export function StandingSheet({ standing, listName, onClose, onOpenProfile }: {
         <div className="tl-list">{standing.rows.map((r) => (
           <Pressable as="button" variant="row" key={r.user_id} className={`tl-row${r.you ? ' tx-you' : ''}`} innerClassName="tl-row-in" innerStyle={{ display: 'flex' }} data-standing-row={r.user_id} onPress={() => { if (!r.you) onOpenProfile(r.user_id); }}>
             <span className="tx-place">{r.place}</span>
-            <span className="ts-faces" aria-hidden="true"><i className="ts-face">{r.avatar_url ? <img src={r.avatar_url} alt="" loading="lazy" /> : firstName(r.name).charAt(0).toUpperCase()}</i></span>
+            <span className="ts-faces" aria-hidden="true"><PersonFace person={r} /></span>
             <span className="ts-txt"><b>{r.you ? 'You' : r.name}</b></span>
             <b className="tx-count">{r.count}</b>
           </Pressable>

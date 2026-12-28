@@ -21,22 +21,6 @@ export function closestToCollect(courses: CollectionCourse[], home: { lat: numbe
     .slice(0, n);
 }
 
-export interface LevelLine { label: string; to_go: number; from: number; at: number; pct: number; done: boolean }
-
-/** "Silver at 50 · 25 to go", with how far through the current step the bar sits. */
-export function levelLine(collected: number, tiers: { bronze: number; silver: number; gold: number }, total = 100): LevelLine {
-  const steps: [string, number][] = [['Bronze', tiers.bronze], ['Silver', tiers.silver], ['Gold', tiers.gold], [`All ${total}`, total]];
-  let from = 0;
-  for (const [name, at] of steps) {
-    if (collected < at) {
-      const pct = Math.max(0, Math.min(100, ((collected - from) / Math.max(1, at - from)) * 100));
-      return { label: name.startsWith('All') ? `${name}` : `${name} at ${at}`, to_go: at - collected, from, at, pct, done: false };
-    }
-    from = at;
-  }
-  return { label: `All ${total} collected`, to_go: 0, from: total, at: total, pct: 100, done: true };
-}
-
 /** A stamp is rare when fewer than one in ten of the list's collectors hold it. */
 export const isRare = (pct: number | null | undefined): boolean => pct != null && pct > 0 && pct < 10;
 

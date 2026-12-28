@@ -5,13 +5,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Pressable from '@/components/ui/Pressable';
+import { SquircleAvatar } from '@/components/ui/SquircleAvatar';
 import { pushSheetEntry, releaseSheetEntry } from '@/components/ui/sheetHistory';
 import { useTop100CourseCard, type CardPerson } from './useTop100Card';
 import { HOW_LABEL, faceOverflow, firstName, membersLine, namesLine, playedWithSub, statValue, wentLabel, whenLabel } from './stampCardRules';
 
-const Face = ({ person }: { person: Pick<CardPerson, 'name' | 'avatar_url'> }) => (
-  <i className="ts-face">{person.avatar_url ? <img src={person.avatar_url} alt="" loading="lazy" /> : firstName(person.name).charAt(0).toUpperCase()}</i>
+/** Brief 270: every face is the app's squircle avatar (SquircleAvatar), never a circle. */
+export const PersonFace = ({ person, size = 28, className = 'ts-face' }: { person: Pick<CardPerson, 'user_id' | 'name' | 'avatar_url'>; size?: number; className?: string }) => (
+  <i className={className}><SquircleAvatar size={size} src={person.avatar_url} alt={person.name} userId={person.user_id} hairlineRing /></i>
 );
+const Face = ({ person }: { person: Pick<CardPerson, 'user_id' | 'name' | 'avatar_url'> }) => <PersonFace person={person} />;
 
 const Faces = ({ people, total }: { people: CardPerson[]; total: number }) => (
   <span className="ts-faces" aria-hidden="true">

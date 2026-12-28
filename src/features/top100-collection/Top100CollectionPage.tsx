@@ -39,7 +39,7 @@ import {
 } from './collectionRules';
 import { markTop100Seen, useTop100Collection } from './useTop100Collection';
 import { StampSheetExtras } from './StampSheetExtras';
-import { CollectionExtras, ExtrasShell, LevelBar, NationCompleteSheet, StandingSheet } from './CollectionExtras';
+import { CollectionExtras, ExtrasShell, NationCompleteSheet, StandingSheet } from './CollectionExtras';
 import { isRare, nationToCelebrate } from './extrasRules';
 import './collectionExtras.css';
 import { markTop100NationSeen, toggleTop100Target, top100CardKeys, top100ExtrasKey, useTop100CourseCard, useTop100Extras, type Top100Extras } from './useTop100Card';
@@ -522,6 +522,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
       return (
         <Pressable as="button" variant="media" className="tp100-cell" key={course.course_id} data-collection-course={course.course_id} data-rank={course.rank} data-ghost={ghost ? 'true' : 'false'} data-new={isNew ? 'true' : undefined} data-rare={rare ? 'true' : undefined} data-target={target ? 'true' : undefined} aria-label={course.short_name} onPress={() => setSelected(course)}>
           <CollectionLogo src={course.logo_url} shortName={course.short_name} size={96} ghost={ghost} style={{ opacity: visible ? 1 : 0 }} />
+          {rare && <span className="tx-rare-stamp" data-rare-stamp>Rare</span>}
           <span className="tp100-label"><span className="tp100-name">{course.short_name}</span><span className="tp100-sub">{isNew && !ghost ? <><span className="tp100-new">New</span>{` · ${formatCollectionMonth(course.date)}`}</> : sub}</span></span>
         </Pressable>
       );
@@ -536,8 +537,8 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
           </div>
           <div className={world ? 'tp100-wrow' : 'tp100-mid'} data-collection-wrow={world ? '' : undefined}>
             <div className={world ? 'tp100-field' : 'tp100-left'}>
-              {world ? <><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b><LevelBar collected={data.collected} total={data.total} tiers={data} /></> : <>
-                <div className="tp100-field"><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b><LevelBar collected={data.collected} total={data.total} tiers={data} /></div>
+              {world ? <><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></> : <>
+                <div className="tp100-field"><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></div>
                 <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div>
               </>}
             </div>

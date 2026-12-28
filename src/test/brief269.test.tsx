@@ -7,7 +7,7 @@ import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Top100CollectionPage } from '@/features/top100-collection/Top100CollectionPage';
-import { closestToCollect, isRare, levelLine, milesBetween, milesLabel, nationToCelebrate, ordinal, rarestStamp, standingLines } from '@/features/top100-collection/extrasRules';
+import { closestToCollect, isRare, milesBetween, milesLabel, nationToCelebrate, ordinal, rarestStamp, standingLines } from '@/features/top100-collection/extrasRules';
 import type { CollectionCourse, CollectionPayload } from '@/features/top100-collection/collectionRules';
 
 vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o?: { defaultValue?: string }) => o?.defaultValue ?? '' }) }));
@@ -59,13 +59,7 @@ describe('Brief 269 rules', () => {
     expect(closestToCollect(COURSES, HOME).map((c) => c.course.course_id)).toEqual(['c20', 'c8', 'c11']);
     expect(closestToCollect(COURSES, null)).toEqual([]);
   });
-  it('T2 the next level and how far through the step the bar sits', () => {
-    const t = { bronze: 25, silver: 50, gold: 75 };
-    expect(levelLine(10, t)).toMatchObject({ label: 'Bronze at 25', to_go: 15, pct: 40, done: false });
-    expect(levelLine(25, t)).toMatchObject({ label: 'Silver at 50', to_go: 25, pct: 0 });
-    expect(levelLine(80, t)).toMatchObject({ label: 'All 100', to_go: 20, pct: 20 });
-    expect(levelLine(100, t)).toMatchObject({ label: 'All 100 collected', to_go: 0, done: true });
-  });
+  /* Brief 270: T2 (the next level) removed with the level bar - the covers have no medal tiers. */
   it('T3 rare is under one in ten; the rarest is the lowest share you hold', () => {
     expect([isRare(9.9), isRare(10), isRare(0), isRare(null)]).toEqual([true, false, false, false]);
     expect(rarestStamp(COURSES, { c1: 4.2, c90: 6.3, c8: 1 })?.course.course_id).toBe('c1');
@@ -88,12 +82,11 @@ describe('Brief 269 rules', () => {
 });
 
 describe('Brief 269 page', () => {
-  it('T6 reads the extras for this list, then shows the level bar, your place and your rarest stamp', async () => {
+  it('T6 reads the extras for this list, then shows your place and your rarest stamp, and no level bar', async () => {
     mount(); await ready();
     await waitFor(() => expect(q('[data-collection-extras="own"]')).not.toBeNull());
     expect(calls).toContainEqual(['get_top100_collection_extras', { p_user_id: 'owner', p_list_slug: 'gb-i' }]);
-    expect(q('[data-collection-level] .tx-level-text')!.textContent).toBe('Bronze at 25 · 21 to go');
-    expect(q('[data-collection-level] .tx-level-bar span')!.style.width).toBe('16%');
+    expect(q('[data-collection-level]')).toBeNull(); /* Brief 270: no level bar */
     expect(q('[data-collection-standing] .tx-txt')!.textContent).toBe('2nd of 3 friendsAndrew is 3 ahead');
     expect(q('[data-collection-rarest] .tx-txt b')!.textContent).toBe('Your rarest: Course 1');
     expect(q('[data-collection-rarest] .tx-txt > span')!.textContent).toBe('Held by 4% of collectors on this list');
@@ -122,7 +115,7 @@ describe('Brief 269 page', () => {
   it('T9 targets: the row, friends\' news, the grid marker and the map ring', async () => {
     mount(); await ready(); await waitFor(() => expect(q('[data-collection-targets]')).not.toBeNull());
     expect(q('[data-collection-targets]')!.getAttribute('data-collection-targets')).toBe('2');
-    expect(q('[data-target-news="c8"]')!.textContent).toBe('TThomas played Course 8 · 2 weeks ago');
+    expect(q('[data-target-news="c8"] > span:last-child')!.textContent).toBe('Thomas played Course 8 · 2 weeks ago'); /* Brief 270: the face is a SquircleAvatar now */
     press(qa('.tp100-view-tab')[1]);
     expect(q('[data-collection-course="c8"]')!.getAttribute('data-target')).toBe('true');
     expect(q('[data-collection-course="c8"] .tp100-sub')!.textContent).toBe('No. 8 · ★ Target');
@@ -163,11 +156,10 @@ describe('Brief 269 page', () => {
     await waitFor(() => expect(q('[data-nation-complete]')).toBeNull());
     expect(calls).toContainEqual(['mark_top100_nation_seen', { p_list_slug: 'gb-i', p_nation: 'Northern Ireland' }]);
   });
-  it('T14 someone else\'s page: the level bar, their rarest and foil, nothing personal', async () => {
+  it('T14 someone else\'s page: their rarest and the rare marks, nothing personal', async () => {
     mount({ visible: true, own: false, collectors: 64, rarity: { c1: 4.2 }, home: null, friends: null, wishlist: null, target_news: null, seen_nations: null }, false); await ready();
     await waitFor(() => expect(q('[data-collection-extras="visitor"]')).not.toBeNull());
     expect(q('[data-collection-rarest] .tx-txt b')!.textContent).toBe('Rarest: Course 1');
-    expect(q('[data-collection-level]')).not.toBeNull();
     for (const s of ['[data-collection-standing]', '[data-collection-closest]', '[data-collection-targets]', '[data-nation-complete]']) expect(q(s)).toBeNull();
   });
   it('T15 a failed read leaves the page as it was', async () => {
@@ -175,7 +167,7 @@ describe('Brief 269 page', () => {
     await waitFor(() => expect(calls.some((c) => c[0] === 'get_top100_collection_extras')).toBe(true));
     await act(async () => { await Promise.resolve(); });
     expect(q('[data-collection-extras]')).toBeNull();
-    expect(q('[data-collection-level]')).not.toBeNull();
+    expect(q('[data-collection-content]')).not.toBeNull();
   });
   it('T16 the styles keep house rules: weights 400-700, no amber, nothing moves when pressed', () => {
     const css = readFileSync('src/features/top100-collection/collectionExtras.css', 'utf8');
