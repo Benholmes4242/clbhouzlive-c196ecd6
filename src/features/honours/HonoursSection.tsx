@@ -17,7 +17,7 @@ import { TitlesBlock, TitlesShell, Top100Lists } from '@/features/titles/TitlesB
 import { TitleSheet } from '@/features/titles/TitleSheet';
 import { titlesPlan, type TitleTarget } from '@/features/titles/titleRules';
 import Top100CollectionPage from '@/features/top100-collection/Top100CollectionPage';
-import { isGbITop100Honour } from '@/features/top100-collection/collectionRules';
+import { isCollectionTop100Honour } from '@/features/top100-collection/collectionRules';
 import './honours.css';
 
 /** Not connected and nothing earned: the four the mock shows, figure "?". */
@@ -80,12 +80,12 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const titlesQuery = useMemberTitles(userId);
   const [titleOpen, setTitleOpen] = React.useState<TitleTarget | null>(null);
   const [open, setOpen] = React.useState<{ kind: string; scope: string; seed?: HonourRow } | null>(null);
-  const [collectionOpen, setCollectionOpen] = React.useState(false);
+  const [collectionSlug, setCollectionSlug] = React.useState<string | null>(null);
   const data = query.data;
   const openHonour = (kind: string, scope: string, seed?: HonourRow) => {
-    if (isGbITop100Honour(kind, scope)) {
+    if (isCollectionTop100Honour(kind, scope)) {
       setOpen(null);
-      setCollectionOpen(true);
+      setCollectionSlug(scope);
     } else {
       setOpen({ kind, scope, seed });
     }
@@ -222,7 +222,7 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
           {plan && <TitlesBlock titles={titles} own={titlesOwn} onOpen={setTitleOpen} />}
         </div>
       </div>
-      {collectionOpen && <Top100CollectionPage userId={userId} own={own} onClose={() => setCollectionOpen(false)} />}
+      {collectionSlug && <Top100CollectionPage userId={userId} own={own} slug={collectionSlug} onClose={() => setCollectionSlug(null)} />}
       {titleOpen && <TitleSheet kind={titleOpen.kind} scope={titleOpen.scope} year={titleOpen.year} onClose={() => setTitleOpen(null)} />}
       {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)}
         onOpenResults={onOpenResults} onOpenRanking={onOpenRanking} onOpenCoaching={onOpenCoaching} />}

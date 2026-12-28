@@ -16,7 +16,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/features/honours/useHonours', () => ({ useMemberHonours: () => ({ data: h.honours, isPending: false }) }));
 vi.mock('@/features/honours/useTitles', () => ({ useMemberTitles: () => ({ data: h.titles, isPending: false }) }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: (...args: unknown[]) => { h.track(...args); return Promise.resolve(); } } }));
-vi.mock('@/features/top100-collection/Top100CollectionPage', () => ({ default: ({ own }: { own: boolean }) => <div data-collection-page data-own={own} /> }));
+vi.mock('@/features/top100-collection/Top100CollectionPage', () => ({ default: ({ own, slug }: { own: boolean; slug?: string }) => <div data-collection-page data-own={own} data-slug={slug} /> }));
 vi.mock('@/features/honours/HonourSheet', () => ({ HonourSheet: ({ kind, scope }: { kind: string; scope: string }) => <div data-honour-sheet data-kind={kind} data-scope={scope} /> }));
 vi.mock('@/features/titles/TitleSheet', () => ({ TitleSheet: () => null }));
 vi.mock('@/features/titles/TitlesBlock', () => ({
@@ -49,7 +49,7 @@ function mount(intent: { kind: string; scope: string } | null = null) {
 
 beforeEach(() => {
   h.honours = honours([row('top100', 'gb-i'), row('top100', 'global'), row('top100', 'europe'), row('top100', 'usa'), row('courses_played')]);
-  h.titles = titles([list('gb-i'), list('global')]);
+  h.titles = titles([list('gb-i'), list('global'), list('europe')]);
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
@@ -60,7 +60,7 @@ describe('Brief 259 honour entry routing', () => {
     expect(q('[data-collection-page]')).not.toBeNull();
     expect(q('[data-honour-sheet]')).toBeNull();
   });
-  it.each(['global', 'europe', 'usa'])('keeps the %s honour in HonourSheet', (scope) => {
+  it.each(['europe', 'usa'])('keeps the %s honour in HonourSheet', (scope) => {
     mount();
     press(q(`[data-honour-tile="top100:${scope}"]`)!);
     expect(q('[data-collection-page]')).toBeNull();
@@ -72,15 +72,20 @@ describe('Brief 259 honour entry routing', () => {
     expect(q('[data-collection-page]')).toBeNull();
     expect(q('[data-honour-sheet]')?.getAttribute('data-kind')).toBe('courses_played');
   });
-  it('routes the GB&I Top 100 list row to the page and the global row to the sheet', () => {
+  it('routes the GB&I and global list rows to the page and the europe row to the sheet', () => {
     mount();
     fireEvent.click(document.querySelector('[data-testid="list-gb-i"]')!);
-    expect(q('[data-collection-page]')).not.toBeNull();
+    expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('gb-i');
     cleanup();
     mount();
     fireEvent.click(document.querySelector('[data-testid="list-global"]')!);
+    expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('global');
+    expect(q('[data-honour-sheet]')).toBeNull();
+    cleanup();
+    mount();
+    fireEvent.click(document.querySelector('[data-testid="list-europe"]')!);
     expect(q('[data-collection-page]')).toBeNull();
-    expect(q('[data-honour-sheet]')?.getAttribute('data-scope')).toBe('global');
+    expect(q('[data-honour-sheet]')?.getAttribute('data-scope')).toBe('europe');
   });
   it('opens ?honour=top100:gb-i as the page and consumes the intent', async () => {
     const { consumed } = mount({ kind: 'top100', scope: 'gb-i' });
@@ -89,7 +94,7 @@ describe('Brief 259 honour entry routing', () => {
     expect(q('[data-honour-sheet]')).toBeNull();
   });
   it('opens a non-GB&I deep link in the existing sheet', async () => {
-    const { consumed } = mount({ kind: 'top100', scope: 'global' });
+    const { consumed } = mount({ kind: 'top100', scope: 'europe' });
     await waitFor(() => expect(q('[data-honour-sheet]')).not.toBeNull());
     expect(consumed).toHaveBeenCalledTimes(1);
     expect(q('[data-collection-page]')).toBeNull();

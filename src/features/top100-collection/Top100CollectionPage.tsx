@@ -1,8 +1,8 @@
 /** Brief 259 — GB&I Top 100 collection passport.
  *
  * This is deliberately a sibling of features/honours, not a child: the
- * standing honours folder guards must remain untouched. Only the GB&I honour
- * entrypoint routes here; other honour kinds keep HonourSheet.
+ * standing honours folder guards must remain untouched. GB&I and Worldwide honour
+ * entrypoints route here; other honour kinds keep HonourSheet.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
@@ -18,8 +18,10 @@ import { TOP100_COLLECTION_Z } from '@/lib/zLayers';
 import { CollectionLogo } from './CollectionLogo';
 import {
   COLLECTION_PAPER,
-  GB_I_DISPLAY_NAME,
-  MAP_OUTLINE_URL,
+  GB_I_SLUG,
+  COLLECTION_LIST_CONFIG,
+  listDisplayName,
+  projectWorldPoint,
   collectionHowLabel,
   formatCollectionDate,
   formatCollectionMonth,
@@ -59,12 +61,21 @@ function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 3).toUpperCase();
 }
 
-function CollectionSkeleton() {
+function CollectionSkeleton({ world }: { world: boolean }) {
   return (
-    <div className="tp100-skeleton" data-collection-skeleton aria-hidden="true">
+    <div className="tp100-skeleton" data-collection-skeleton data-collection-skeleton-layout={world ? 'world' : 'gbi'} aria-hidden="true">
       <div className="tp100-header">
         <span className="tp100-sk tp100-skeleton-title" />
         <span className="tp100-sk tp100-skeleton-holder" />
+        {world ? <>
+          <div className="tp100-wrow">
+            {[{ width: 44, height: 30 }, { width: 110, height: 16 }].map((size) => <div className="tp100-field" key={size.width}>
+              <span className="tp100-sk" style={{ width: 50, height: 8 }} />
+              <span className="tp100-sk tp100-skeleton-field-value" style={size} />
+            </div>)}
+          </div>
+          <span className="tp100-sk" data-collection-skeleton-map style={{ aspectRatio: '350 / 120', borderRadius: 14, marginTop: 18 }} />
+        </> : <>
         <div className="tp100-mid">
           <div className="tp100-left">
             {[44, 70, 110].map((width, index) => (
@@ -76,13 +87,13 @@ function CollectionSkeleton() {
           </div>
           <span className="tp100-sk tp100-skeleton-map" />
         </div>
+        </>}
         <div className="tp100-nations">
           {[0, 1, 2, 3, 4].map((index) => <div className="tp100-nation" key={index}>
             <span className="tp100-sk" style={{ width: 44, height: 8 }} />
             <span className="tp100-sk" style={{ width: 30, height: 14, marginTop: 6 }} />
           </div>)}
         </div>
-        <span className="tp100-sk" style={{ width: '100%', height: 6, marginTop: 20, borderRadius: 3 }} />
       </div>
       <div className="tp100-sort-wrap"><span className="tp100-sk tp100-skeleton-sort" /></div>
       <div className="tp100-section-head"><span className="tp100-sk tp100-skeleton-kicker" /></div>
@@ -97,7 +108,10 @@ function CollectionSkeleton() {
   );
 }
 
-function CollectionMap({ data, own, newIds, visibleNewIds, landedIds }: {
+function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, mapUrl, displayName }: {
+  world: boolean;
+  mapUrl: string;
+  displayName: string;
   data: CollectionPayload;
   own: boolean;
   newIds: Set<string>;
@@ -105,41 +119,25 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds }: {
   landedIds: string[];
 }) {
   return (
-    <div className="tp100-map" data-collection-map>
-      <svg viewBox="-1 -1 76.3 91" role="img" aria-label="GB&I course collection map">
-        <image className="tp100-map-outline" href={MAP_OUTLINE_URL} x={-1} y={-1} width={76.3} height={91} preserveAspectRatio="none" aria-hidden="true" />
+    <div className={world ? "tp100-wmap" : "tp100-map"} data-collection-map>
+      <svg viewBox={world ? "0 0 350 120" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
+        <image className="tp100-map-outline" href={mapUrl} x={world ? 0 : -1} y={world ? 0 : -1} width={world ? 350 : 76.3} height={world ? 120 : 91} preserveAspectRatio="none" aria-hidden="true" />
         {data.courses.map((course) => {
-          const point = projectCollectionPoint(course.lat, course.lng);
+          const point = (world ? projectWorldPoint : projectCollectionPoint)(course.lat, course.lng);
           if (!point) return null;
           const isNew = newIds.has(course.course_id);
           const visible = !isNew || visibleNewIds.has(course.course_id);
-          if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}`} cx={point.x} cy={point.y} r={1.25} style={{ opacity: visible ? 1 : 0 }} />;
+          if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}`} cx={point.x} cy={point.y} r={world ? 1.9 : 1.25} style={{ opacity: visible ? 1 : 0 }} />;
           if (!own) return null;
-          return <circle key={course.course_id} className="tp100-dot-off" cx={point.x} cy={point.y} r={0.75} />;
+          return <circle key={course.course_id} className="tp100-dot-off" cx={point.x} cy={point.y} r={world ? 1.25 : 0.75} />;
         })}
       </svg>
     </div>
   );
 }
 
-function CollectionProgress({ data, collected }: { data: CollectionPayload; collected: number }) {
-  const total = data.total;
-  const percent = total > 0 ? Math.min(100, Math.max(0, (collected / total) * 100)) : 0;
-  const tiers = [['Bronze', data.bronze], ['Silver', data.silver], ['Gold', data.gold]] as const;
-  return (
-    <div className="tp100-progress" data-collection-progress>
-      <span className="tp100-track">
-        <i className="tp100-track-fill" style={{ width: `${percent}%` }} />
-        {tiers.map(([label, value]) => <i key={label} className={`tp100-tick ${collected >= value ? 'reached' : ''}`} style={{ left: `${total > 0 ? (value / total) * 100 : 0}%` }} />)}
-      </span>
-      <div className="tp100-progress-labels">
-        {tiers.map(([label, value]) => <span key={label} className={`tp100-progress-label ${collected >= value ? 'reached' : ''}`} style={{ left: `${total > 0 ? (value / total) * 100 : 0}%` }}>{label} {value}</span>)}
-      </div>
-    </div>
-  );
-}
-
-function CollectionSheet({ course, onClose, onOpenCourse }: {
+function CollectionSheet({ course, onClose, onOpenCourse, displayName }: {
+  displayName: string;
   course: CollectionCourse;
   onClose: () => void;
   onOpenCourse: (courseId: string) => void;
@@ -158,7 +156,7 @@ function CollectionSheet({ course, onClose, onOpenCourse }: {
         <span className="tp100-grab" aria-hidden="true" />
         <div className="tp100-sheet-logo"><CollectionLogo src={course.logo_url} shortName={course.short_name} size={200} ghost={!collected} ghostOpacity={0.22} /></div>
         <h2 id="tp100-sheet-title" className="tp100-sheet-title">{shortenCourseName(course.name)}</h2>
-        <p className="tp100-sheet-sub">No. {course.rank} · {GB_I_DISPLAY_NAME}</p>
+        <p className="tp100-sheet-sub">No. {course.rank} · {displayName}</p>
         {collected ? <div className="tp100-sheet-tile">
           <div className="tp100-sheet-row"><span>Collected</span><b>{formatCollectionDate(course.date)}</b></div>
           <div className="tp100-sheet-row"><span>How</span><b>{collectionHowLabel(course.how)}</b></div>
@@ -169,7 +167,8 @@ function CollectionSheet({ course, onClose, onOpenCourse }: {
   );
 }
 
-function TitlePage({ courses, collected, leaving, onStart }: {
+function TitlePage({ courses, collected, leaving, onStart, introLines }: {
+  introLines: readonly string[];
   courses: CollectionCourse[];
   collected: number;
   leaving: boolean;
@@ -180,7 +179,7 @@ function TitlePage({ courses, collected, leaving, onStart }: {
   return (
     <div className={`tp100-intro ${leaving ? 'leaving' : ''}`} data-collection-intro data-state={leaving ? 'leaving' : 'showing'}>
       <div className="tp100-intro-top">
-        <h1 className="tp100-intro-title">GB&amp;I<br />Top 100</h1>
+        <h1 className="tp100-intro-title">{introLines[0]}<br />{introLines[1]}</h1>
         <p className="tp100-intro-subtitle">Collect them all.</p>
       </div>
       <div className="tp100-intro-middle">
@@ -196,7 +195,8 @@ function TitlePage({ courses, collected, leaving, onStart }: {
   );
 }
 
-function Spotlight({ course, total, count, ticked, leaving, onTap }: {
+function Spotlight({ course, total, count, ticked, leaving, onTap, displayName }: {
+  displayName: string;
   course: CollectionCourse;
   total: number;
   count: number;
@@ -209,7 +209,7 @@ function Spotlight({ course, total, count, ticked, leaving, onTap }: {
       <span className="tp100-spot-kicker">New for your collection</span>
       <CollectionLogo src={course.logo_url} shortName={course.short_name} size={230} className="tp100-spot-logo" spotlight style={{ visibility: leaving ? 'hidden' : 'visible' }} />
       <span className="tp100-spot-title">{course.short_name}</span>
-      <span className="tp100-spot-sub">No. {course.rank} · {GB_I_DISPLAY_NAME} · {formatCollectionDate(course.date)}</span>
+      <span className="tp100-spot-sub">No. {course.rank} · {displayName} · {formatCollectionDate(course.date)}</span>
       <span className="tp100-spot-count"><b className={ticked ? 'tp100-count-tick' : ''}>{count}</b><em>/{total}</em></span>
       <span className="tp100-spot-skip">Tap to continue</span>
     </Pressable>
@@ -217,6 +217,9 @@ function Spotlight({ course, total, count, ticked, leaving, onTap }: {
 }
 
 export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Props) {
+  const config = COLLECTION_LIST_CONFIG[slug as keyof typeof COLLECTION_LIST_CONFIG] ?? COLLECTION_LIST_CONFIG[GB_I_SLUG];
+  const displayName = listDisplayName(slug);
+  const world = config.layout === 'world';
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const query = useTop100Collection(userId, slug);
@@ -403,7 +406,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   };
 
   const content = () => {
-    if (query.isPending) return <CollectionSkeleton />;
+    if (query.isPending) return <CollectionSkeleton world={world} />;
     if (!data || !data.visible) return null;
     const collectedCourses = data.courses.filter((course) => course.collected);
     const uncollectedCourses = ownView ? data.courses.filter((course) => !course.collected) : [];
@@ -430,25 +433,27 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     return (
       <div data-collection-content>
         <header className="tp100-header">
-          <h1 className="tp100-title">{GB_I_DISPLAY_NAME}</h1>
+          <h1 className="tp100-title">{displayName}</h1>
           <div className="tp100-holder">
             <span className="tp100-avatar">{data.holder.avatar_url ? <img src={data.holder.avatar_url} alt="" /> : initials(data.holder.name)}</span>
             <span className="tp100-holder-name">{data.holder.name}{data.since && data.collected > 0 ? ` · since ${formatCollectionMonth(data.since)}` : ''}</span>
           </div>
-          <div className="tp100-mid">
-            <div className="tp100-left">
-              <div className="tp100-field"><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></div>
-              <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div>
+          <div className={world ? 'tp100-wrow' : 'tp100-mid'} data-collection-wrow={world ? '' : undefined}>
+            <div className={world ? 'tp100-field' : 'tp100-left'}>
+              {world ? <><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></> : <>
+                <div className="tp100-field"><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></div>
+                <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div>
+              </>}
             </div>
-            <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} />
+            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} mapUrl={config.mapUrl} displayName={displayName} />}
           </div>
+          {world && <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} mapUrl={config.mapUrl} displayName={displayName} />}
           <div className="tp100-nations" data-collection-nations>
             {data.nations.map((nation) => <div className="tp100-nation" key={nation.nation}>
               <label>{nationLabel(nation.nation)}</label>
               <b className="tp100-nation-value">{nation.collected}<em>/{nation.total}</em></b>
             </div>)}
           </div>
-          {ownView && <CollectionProgress data={data} collected={headerCount} />}
         </header>
         {ownView && data.collected > 0 && <div className="tp100-view-tabs" role="tablist" aria-label="Collection view">
           <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'collected' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'collected'} onPress={() => setViewTab('collected')}>Collected <span>{data.collected}</span></Pressable>
@@ -476,13 +481,13 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   } as CSSProperties : undefined;
 
   return createPortal(
-    <div ref={rootRef} className="tp100-page" style={{ zIndex: TOP100_COLLECTION_Z }} data-top100-collection data-own={ownView ? 'true' : 'false'} data-sheet={selected ? 'true' : 'false'} role="dialog" aria-modal="true" aria-label={GB_I_DISPLAY_NAME}>
+    <div ref={rootRef} className="tp100-page" style={{ zIndex: TOP100_COLLECTION_Z }} data-top100-collection data-own={ownView ? 'true' : 'false'} data-sheet={selected ? 'true' : 'false'} role="dialog" aria-modal="true" aria-label={displayName}>
       <Pressable as="button" variant="media" className="tp100-close" aria-label="Back" onPress={requestClose}><ChevronLeft size={20} strokeWidth={2.2} color="#1D2533" /></Pressable>
       <div className="tp100-fade" aria-hidden="true" />
       <div ref={scrollRef} className="tp100-scroll"><div className="tp100-content">{content()}</div></div>
-      {selected && data && <CollectionSheet course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} />}
-      {introActive && data && <TitlePage courses={data.courses} collected={data.collected} leaving={introLeaving} onStart={dismissIntro} />}
-      {spotlightActive && currentCourse && <Spotlight course={currentCourse} total={data?.total ?? 0} count={spotTicked ? Math.min(data?.collected ?? 0, Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length + 1) : Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length} ticked={spotTicked} leaving={spotPhase === 'leaving'} onTap={beginLand} />}
+      {selected && data && <CollectionSheet displayName={displayName} course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} />}
+      {introActive && data && <TitlePage introLines={config.introLines} courses={data.courses} collected={data.collected} leaving={introLeaving} onStart={dismissIntro} />}
+      {spotlightActive && currentCourse && <Spotlight displayName={displayName} course={currentCourse} total={data?.total ?? 0} count={spotTicked ? Math.min(data?.collected ?? 0, Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length + 1) : Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length} ticked={spotTicked} leaving={spotPhase === 'leaving'} onTap={beginLand} />}
       {flight && currentCourse && <div className={`tp100-fly ${flight.started ? 'started' : ''}`} style={flyStyle} aria-hidden="true"><CollectionLogo src={currentCourse.logo_url} shortName={currentCourse.short_name} size={230} style={{ width: '100%', height: '100%' }} /></div>}
     </div>, document.body,
   );

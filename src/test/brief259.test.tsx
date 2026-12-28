@@ -184,7 +184,7 @@ describe('Brief 259B six collection fixes', () => {
     press(q('[data-collection-spotlight]')!);
     await waitFor(() => expect(q('[data-collection-spotlight]')).toBeNull());
     expect(q('.tp100-field-value.big span')?.className).toBe('tp100-count-tick');
-    expect(qa('.tp100-track .tp100-tick')).toHaveLength(3);
+    expect(q('[data-collection-progress]')).toBeNull();
     expect(q('.tp100-field-value.big .tp100-tick')).toBeNull();
     expect(q('.tp100-track .tp100-count-tick')).toBeNull();
     const css = readFileSync('src/features/top100-collection/top100Collection.css', 'utf8');

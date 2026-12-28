@@ -7,6 +7,25 @@ export const COLLECTION_PAPER = '#ECE6D8';
 export const COLLECTION_INK = '#1D2533';
 export const MAP_OUTLINE_URL = 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/gb-i.svg';
 
+export const WORLD_SLUG = 'global';
+export const WORLD_DISPLAY_NAME = 'Worldwide Top 100';
+export const COLLECTION_LIST_CONFIG = {
+  [GB_I_SLUG]: { displayName: GB_I_DISPLAY_NAME, introLines: ['GB&I', 'Top 100'], mapUrl: MAP_OUTLINE_URL, layout: 'gbi' },
+  [WORLD_SLUG]: { displayName: WORLD_DISPLAY_NAME, introLines: ['Worldwide', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/world.svg', layout: 'world' },
+} as const;
+
+export function listDisplayName(slug: string): string {
+  return (COLLECTION_LIST_CONFIG[slug as keyof typeof COLLECTION_LIST_CONFIG] ?? COLLECTION_LIST_CONFIG[GB_I_SLUG]).displayName;
+}
+
+export function projectWorldPoint(lat: number | null, lng: number | null): { x: number; y: number } | null {
+  return lat == null || lng == null ? null : { x: lng + 170, y: 72 - lat };
+}
+
+export function isCollectionTop100Honour(kind: string, scope: string | null | undefined): boolean {
+  return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG);
+}
+
 export type CollectionSort = 'az' | 'rank' | 'recent';
 export type CollectionHow = 'played' | 'rated' | 'ticked';
 
