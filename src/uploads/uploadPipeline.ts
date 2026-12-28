@@ -711,6 +711,7 @@ async function processPostJob(jobId: string, job: any): Promise<void> {
             stream_id: streamId,
             poster_url: posterUrl,
             upload_status: 'completed' as any,
+            ...(mediaType === 'image' ? { processing_status: 'complete' as const } : {}),
             // Pre-bake original (recrop source) — parallel to job.files[index].
             original_media_url: job.originalMediaUrls?.[index] ?? null,
             // Trim range (video only)
@@ -921,6 +922,7 @@ async function processPostJob(jobId: string, job: any): Promise<void> {
             studio_edits: studioEditsJson,
             filter_id: filterId,
             upload_status: 'completed' as any,
+            ...(mediaType === 'image' ? { processing_status: 'complete' as const } : {}),
           });
 
         if (mediaError) {
@@ -1201,6 +1203,7 @@ export async function retryFailedItems(jobId: string): Promise<boolean> {
             stream_id: streamId,
             poster_url: posterUrl,
             upload_status: 'completed' as any,
+            ...(file.type.startsWith('image/') ? { processing_status: 'complete' as const } : {}),
             studio_edits: studioEditsJson,
             filter_id: filterId,
             trim_start: mediaItem?.trimStart ?? null,
@@ -1223,6 +1226,7 @@ export async function retryFailedItems(jobId: string): Promise<boolean> {
           stream_id: streamId,
           poster_url: posterUrl,
           upload_status: 'completed' as any,
+          ...(file.type.startsWith('image/') ? { processing_status: 'complete' as const } : {}),
           studio_edits: studioEditsJson,
           filter_id: filterId,
           trim_start: mediaItem?.trimStart ?? null,

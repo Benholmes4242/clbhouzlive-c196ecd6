@@ -143,7 +143,8 @@ async function insertMediaRow(
     post_id: postId,
     display_order: displayOrder,
     upload_status: 'completed',
-    processing_status: 'ready',
+    // Images have no encoding stage; videos still await Stream completion.
+    processing_status: patch.media_type === 'image' ? 'complete' : 'ready',
     ...patch,
   } as never);
   if (error) throw error;
