@@ -212,7 +212,7 @@
 - [ ] Own brief (not started, awaits Ben): FullscreenFeedOverlay and MediaPreviewViewer claim/release chrome, preserving existing restoration.
 - [ ] Ben checks jobs 125/126 tomorrow 06:00–09:00: both verification-document-purge; Vault-to-environment acceptance unproven. If failing, establish overdue verification-document count without running a purge.
 - [x] Receiver mapping supplied by Ben: 125/126 verification-document-purge; 129 onboarding-nudges; 135 pick-video-poster; 162 whs-sync-enqueue; 163 whs-sync-worker; 164 whs-release; 165 whs-sync-prune; 189 whs-connect-sweep.
-- [ ] Separate brief, not implemented: hourly durable non-200 history with endpoint, status code, timestamp and first response-body portion; retained a few weeks. No nightly-only pg_net read.
+- [ ] Separate hourly failure-history brief proposed in security-messaging-28dec/hourly-failure-history-proposal.md; not implemented. Ben must verify source/correlation and approve bounded retention/access before any schema or job change.
 - [x] Backfill done by Ben: 752 exactly; images 1,159 all complete; clip/video untouched.
 - [x] Seven 503s explained by Ben: expired pre-auth token, known gap; worker hands back without spending attempts. No worker fix.
 - [x] Ben's global stored-URL check: zero secret query parameters, zero distinct endpoints; no rotation or cron command change needed.
@@ -225,8 +225,7 @@
 - [x] Full suite four sequential committed parts: 16,965 tests / 1,258 files / zero failures (16,950 + 8 cron + 7 Brief 265). Ruled T7 USA wait applied; focused six files 65/65. Brief 265 complete.
 - [x] Report all changed files, quote exact before/after test edits, counts and checks not exercised.
 
-## Tournament polling investigation — 28 Dec 2026
-- [x] Inspect schedule/date/timezone and tee-time writers, lifecycle statuses, provider cadence and shared duties; recent deployed logs confirm repeated no-live outcomes.
-- [x] Inspect recorded costs and published invocation pricing; external Supabase plan and organization quota usage are not available here. Report in security-messaging-28dec/tournament-polling-investigation.md.
-- [ ] Waits on Ben: next 14 days' live-window data coverage and current Supabase plan/Function Invocations usage; no mechanism or cadence change approved.
-- [ ] Keep push polling per minute and video reconciliation every fifteen minutes. Durable hourly history and the two overlay siblings remain separate briefs; jobs 125/126 await Ben's check.
+## Polling flag closed — Ben's final ruling, 28 Dec 2026
+- [x] Pro confirmed by Ben; 1,770 empty scheduled outcomes in six hours extrapolate to about 212,000/month, not measured month-to-date usage. Tournament-live-sync remains per minute; live-window gating permanently withdrawn, no further timing evidence needed.
+- [x] Full-suite requirement already satisfied: 16,965 / 1,258 / zero failures includes eight cron tests and seven USA tests; no new rerun required by this report-only closure.
+- [x] Record enabled spend cap and pre-build quota-risk warnings; no cap change. Push polling per minute and video reconciliation every fifteen minutes remain unchanged.
