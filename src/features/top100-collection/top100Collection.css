@@ -135,3 +135,5 @@
 .tp100-wmap svg{width:100%;height:auto;display:block;margin-top:18px;overflow:visible}
 .tp100-wmap .tp100-dot-on{stroke-width:.6}
 .tp100-wmap .tp100-dot-off{stroke-width:.45}
+.tp100-wmap-usa .tp100-dot-on{stroke-width:.9}
+.tp100-wmap-usa .tp100-dot-off{stroke-width:.7}

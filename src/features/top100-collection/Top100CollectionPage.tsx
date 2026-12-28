@@ -19,10 +19,12 @@ import {
   COLLECTION_PAPER,
   GB_I_SLUG,
   EUROPE_SLUG,
+  USA_SLUG,
   COLLECTION_LIST_CONFIG,
   listDisplayName,
   projectWorldPoint,
   projectEuropePoint,
+  projectUsaPoint,
   collectionHowLabel,
   formatCollectionDate,
   formatCollectionMonth,
@@ -62,7 +64,7 @@ function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 3).toUpperCase();
 }
 
-function CollectionSkeleton({ world, europe }: { world: boolean; europe: boolean }) {
+function CollectionSkeleton({ world, europe, usa }: { world: boolean; europe: boolean; usa: boolean }) {
   return (
     <div className="tp100-skeleton" data-collection-skeleton data-collection-skeleton-layout={world ? 'world' : 'gbi'} aria-hidden="true">
       <div className="tp100-header">
@@ -75,7 +77,7 @@ function CollectionSkeleton({ world, europe }: { world: boolean; europe: boolean
               <span className="tp100-sk tp100-skeleton-field-value" style={size} />
             </div>)}
           </div>
-          <span className="tp100-sk" data-collection-skeleton-map style={{ aspectRatio: '350 / 120', borderRadius: 14, marginTop: 18 }} />
+          <span className="tp100-sk" data-collection-skeleton-map style={{ aspectRatio: usa ? '350 / 190.5' : '350 / 120', borderRadius: 14, marginTop: 18 }} />
         </> : <>
         <div className="tp100-mid">
           <div className="tp100-left">
@@ -109,9 +111,10 @@ function CollectionSkeleton({ world, europe }: { world: boolean; europe: boolean
   );
 }
 
-function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, europe, mapUrl, displayName }: {
+function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, europe, usa, mapUrl, displayName }: {
   world: boolean;
   europe: boolean;
+  usa: boolean;
   mapUrl: string;
   displayName: string;
   data: CollectionPayload;
@@ -121,17 +124,17 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, eur
   landedIds: string[];
 }) {
   return (
-    <div className={world ? "tp100-wmap" : `tp100-map${europe ? ' tp100-map-europe' : ''}`} data-collection-map>
-      <svg viewBox={world ? "0 0 350 120" : europe ? "0 0 76 75.1" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
-        <image className="tp100-map-outline" href={mapUrl} x={world || europe ? 0 : -1} y={world || europe ? 0 : -1} width={world ? 350 : europe ? 76 : 76.3} height={world ? 120 : europe ? 75.1 : 91} preserveAspectRatio="none" aria-hidden="true" />
+    <div className={world ? `tp100-wmap${usa ? ' tp100-wmap-usa' : ''}` : `tp100-map${europe ? ' tp100-map-europe' : ''}`} data-collection-map>
+      <svg viewBox={usa ? "0 0 350 190.5" : world ? "0 0 350 120" : europe ? "0 0 76 75.1" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
+        <image className="tp100-map-outline" href={mapUrl} x={world || europe ? 0 : -1} y={world || europe ? 0 : -1} width={world ? 350 : europe ? 76 : 76.3} height={usa ? 190.5 : world ? 120 : europe ? 75.1 : 91} preserveAspectRatio="none" aria-hidden="true" />
         {data.courses.map((course) => {
-          const point = (world ? projectWorldPoint : europe ? projectEuropePoint : projectCollectionPoint)(course.lat, course.lng);
+          const point = (usa ? projectUsaPoint : world ? projectWorldPoint : europe ? projectEuropePoint : projectCollectionPoint)(course.lat, course.lng);
           if (!point) return null;
           const isNew = newIds.has(course.course_id);
           const visible = !isNew || visibleNewIds.has(course.course_id);
-          if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}`} cx={point.x} cy={point.y} r={world ? 1.9 : 1.25} style={{ opacity: visible ? 1 : 0 }} />;
+          if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}`} cx={point.x} cy={point.y} r={usa ? 3 : world ? 1.9 : 1.25} style={{ opacity: visible ? 1 : 0 }} />;
           if (!own) return null;
-          return <circle key={course.course_id} className="tp100-dot-off" cx={point.x} cy={point.y} r={world ? 1.25 : 0.75} />;
+          return <circle key={course.course_id} className="tp100-dot-off" cx={point.x} cy={point.y} r={usa ? 2.1 : world ? 1.25 : 0.75} />;
         })}
       </svg>
     </div>
@@ -223,6 +226,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const displayName = listDisplayName(slug);
   const world = config.layout === 'world';
   const europe = slug === EUROPE_SLUG;
+  const usa = slug === USA_SLUG;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const query = useTop100Collection(userId, slug);
@@ -409,7 +413,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   };
 
   const content = () => {
-    if (query.isPending) return <CollectionSkeleton world={world} europe={europe} />;
+    if (query.isPending) return <CollectionSkeleton world={world} europe={europe} usa={usa} />;
     if (!data || !data.visible) return null;
     const collectedCourses = data.courses.filter((course) => course.collected);
     const uncollectedCourses = ownView ? data.courses.filter((course) => !course.collected) : [];
@@ -448,9 +452,9 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
                 <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div>
               </>}
             </div>
-            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} mapUrl={config.mapUrl} displayName={displayName} />}
+            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
           </div>
-          {world && <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} mapUrl={config.mapUrl} displayName={displayName} />}
+          {world && <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
           <div className="tp100-nrail"><div className="tp100-nations" data-collection-nations>
             {data.nations.map((nation) => <div className="tp100-nation" key={nation.nation}>
               <label>{nationLabel(nation.nation)}</label>

@@ -60,11 +60,11 @@ describe('Brief 259 honour entry routing', () => {
     expect(q('[data-collection-page]')).not.toBeNull();
     expect(q('[data-honour-sheet]')).toBeNull();
   });
-  it.each(['usa'])('keeps the %s honour in HonourSheet', (scope) => {
+  it.each(['usa'])('opens the %s earned tile as the full-screen page', (scope) => {
     mount();
     press(q(`[data-honour-tile="top100:${scope}"]`)!);
-    expect(q('[data-collection-page]')).toBeNull();
-    expect(q('[data-honour-sheet]')?.getAttribute('data-scope')).toBe(scope);
+    expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('usa');
+    expect(q('[data-honour-sheet]')).toBeNull();
   });
   it('keeps other honour kinds in HonourSheet', () => {
     mount();
@@ -72,7 +72,7 @@ describe('Brief 259 honour entry routing', () => {
     expect(q('[data-collection-page]')).toBeNull();
     expect(q('[data-honour-sheet]')?.getAttribute('data-kind')).toBe('courses_played');
   });
-  it('routes the GB&I, global and europe list rows to the page and the usa row to the sheet', () => {
+  it('routes the GB&I, global, europe and usa list rows to the page', () => {
     mount();
     fireEvent.click(document.querySelector('[data-testid="list-gb-i"]')!);
     expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('gb-i');
@@ -89,8 +89,8 @@ describe('Brief 259 honour entry routing', () => {
     cleanup();
     mount();
     fireEvent.click(document.querySelector('[data-testid="list-usa"]')!);
-    expect(q('[data-collection-page]')).toBeNull();
-    expect(q('[data-honour-sheet]')?.getAttribute('data-scope')).toBe('usa');
+    expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('usa');
+    expect(q('[data-honour-sheet]')).toBeNull();
   });
   it('opens ?honour=top100:gb-i as the page and consumes the intent', async () => {
     const { consumed } = mount({ kind: 'top100', scope: 'gb-i' });
@@ -98,10 +98,10 @@ describe('Brief 259 honour entry routing', () => {
     expect(consumed).toHaveBeenCalledTimes(1);
     expect(q('[data-honour-sheet]')).toBeNull();
   });
-  it('opens a non-GB&I deep link in the existing sheet', async () => {
+  it('opens ?honour=top100:usa as the page and consumes the intent', async () => {
     const { consumed } = mount({ kind: 'top100', scope: 'usa' });
-    await waitFor(() => expect(q('[data-honour-sheet]')).not.toBeNull());
+    await waitFor(() => expect(q('[data-collection-page]')).not.toBeNull());
     expect(consumed).toHaveBeenCalledTimes(1);
-    expect(q('[data-collection-page]')).toBeNull();
+    expect(q('[data-honour-sheet]')).toBeNull();
   });
 });

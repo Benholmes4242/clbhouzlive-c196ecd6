@@ -36,12 +36,12 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); vi.useRealTimers(); });
 
 describe('Brief 262', () => {
   it('T1 resolves list display names and the GB&I fallback', () => {
-    expect(listDisplayName('gb-i')).toBe('GB&I Top 100'); expect(listDisplayName('global')).toBe('Worldwide Top 100'); expect(listDisplayName('europe')).toBe('Europe Top 100'); expect(listDisplayName('usa')).toBe('GB&I Top 100');
+    expect(listDisplayName('gb-i')).toBe('GB&I Top 100'); expect(listDisplayName('global')).toBe('Worldwide Top 100'); expect(listDisplayName('europe')).toBe('Europe Top 100'); expect(listDisplayName('usa')).toBe('USA Top 100'); expect(listDisplayName('unknown-list')).toBe('GB&I Top 100');
   });
   it('T2 routes exactly the two collection honour scopes', () => {
     expect(isCollectionTop100Honour('top100', 'gb-i')).toBe(true); expect(isCollectionTop100Honour('top100', 'global')).toBe(true);
     expect(isCollectionTop100Honour('top100', 'europe')).toBe(true);
-    for (const scope of ['usa']) expect(isCollectionTop100Honour('top100', scope)).toBe(false);
+    for (const scope of ['unknown-list']) expect(isCollectionTop100Honour('top100', scope)).toBe(false);
     expect(isCollectionTop100Honour('courses_played', '')).toBe(false);
   });
   it('T3 projects worldwide coordinates and rejects missing coordinates', () => {

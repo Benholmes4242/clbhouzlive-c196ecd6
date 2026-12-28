@@ -217,3 +217,10 @@
 - [x] Seven 503s explained by Ben: expired pre-auth token, known gap; worker hands back without spending attempts. No worker fix.
 - [x] Ben's global stored-URL check: zero secret query parameters, zero distinct endpoints; no rotation or cron command change needed.
 - [x] Removed URL-secret fallback from both auth blocks; deployed sync-whs-due and all five shared queue receivers. Six live unauthorised probes return 401; new auth tests 8/8, focused 69/69; build OK, independent review clean. Existing sync-whs-due lint error unchanged; full suite not rerun (expected inventory 16,958 / 1,257). Actual authorised cron runs await observation, no secrets read or changed.
+
+## Brief 265 — USA collection
+- [x] Add USA config/projection and world-layout map/skeleton; only two USA-specific stroke CSS rules.
+- [ ] Exactly seven new tests and enumerated existing-test edits only; T7 USA wait held for Ben's ruling (ready waits for Europe).
+- [x] Seven new tests 7/7; focused six files 64 passed / one held T7 (65 inventory); platform typecheck clean, lint 0 errors / 21 warnings. Browser desktop, 390/320, 32-state touch swipe and intro pass with mocked reads. Complete focused run awaits T7 ruling.
+- [ ] Full suite four sequential committed parts; prior full pass 16,950 / 1,256; header-only cron +8/+1 and Brief 265 +7/+1 imply 16,965 / 1,258. Stop on any unexpected failure.
+- [ ] Report all changed files, quote exact before/after test edits, counts and checks not exercised.

@@ -48,7 +48,7 @@ describe('Brief 264', () => {
   it('T1 resolves Europe and routes only the three collection scopes', () => {
     expect(listDisplayName('europe')).toBe('Europe Top 100');
     for (const scope of ['gb-i', 'global', 'europe']) expect(isCollectionTop100Honour('top100', scope)).toBe(true);
-    expect(isCollectionTop100Honour('top100', 'usa')).toBe(false);
+    expect(isCollectionTop100Honour('top100', 'usa')).toBe(true); expect(isCollectionTop100Honour('top100', 'unknown-list')).toBe(false);
   });
   it('T2 projects Europe coordinates and rejects either null coordinate', () => {
     const bled = projectEuropePoint(46.3683, 14.1146)!;

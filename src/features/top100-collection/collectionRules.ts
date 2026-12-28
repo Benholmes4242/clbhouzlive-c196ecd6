@@ -10,10 +10,12 @@ export const MAP_OUTLINE_URL = 'https://ybxkehyomcakqjvuhnna.supabase.co/storage
 export const WORLD_SLUG = 'global';
 export const WORLD_DISPLAY_NAME = 'Worldwide Top 100';
 export const EUROPE_SLUG = 'europe';
+export const USA_SLUG = 'usa';
 export const COLLECTION_LIST_CONFIG = {
   [GB_I_SLUG]: { displayName: GB_I_DISPLAY_NAME, introLines: ['GB&I', 'Top 100'], mapUrl: MAP_OUTLINE_URL, layout: 'gbi' },
   [WORLD_SLUG]: { displayName: WORLD_DISPLAY_NAME, introLines: ['Worldwide', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/world.svg', layout: 'world' },
   [EUROPE_SLUG]: { displayName: 'Europe Top 100', introLines: ['Europe', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/europe.svg', layout: 'gbi' },
+  [USA_SLUG]: { displayName: 'USA Top 100', introLines: ['USA', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/usa.svg', layout: 'world' },
 } as const;
 
 export function listDisplayName(slug: string): string {
@@ -25,11 +27,20 @@ export function projectWorldPoint(lat: number | null, lng: number | null): { x: 
 }
 
 export function isCollectionTop100Honour(kind: string, scope: string | null | undefined): boolean {
-  return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG || scope === EUROPE_SLUG);
+  return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG || scope === EUROPE_SLUG || scope === USA_SLUG);
 }
 
 export function projectEuropePoint(lat: number | null, lng: number | null): { x: number; y: number } | null {
   return lat == null || lng == null ? null : { x: (lng + 27.5) * 76 / 61, y: (71.6 - lat) * 2.0236797156834188 };
+}
+
+const USA_K = Math.cos(37.5 * Math.PI / 180);
+const USA_S = 350 / (58.6 * USA_K);
+const USA_HAWAII_K = Math.cos(20.5 * Math.PI / 180);
+export function projectUsaPoint(lat: number | null, lng: number | null): { x: number; y: number } | null {
+  if (lat == null || lng == null) return null;
+  if (lng < -150 && lat < 30) return { x: 4 + (lng + 160.35) * USA_HAWAII_K * USA_S * 1.25, y: 156.5 + (22.3 - lat) * USA_S * 1.25 };
+  return { x: (lng + 125.2) * USA_K * USA_S, y: (49.6 - lat) * USA_S };
 }
 
 export type CollectionSort = 'az' | 'rank' | 'recent';
