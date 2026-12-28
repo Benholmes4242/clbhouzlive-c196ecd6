@@ -72,3 +72,8 @@ New brief264.test.tsx T1–T8: +8 tests / +1 file.
 Expected: 16,950 tests / 1,256 files. No extra weight-guard case (no new feature folder).
 Four parts will run sequentially; each committed before next starts. Result pending.
 No SQL, migrations, deployments or secret changes occurred.
+
+
+## Full suite part 1
+
+4,073 passing tests / 314 files / zero failures; 159.91s from 11:38:22 UTC. Committed before starting part 2. Combined suite incomplete.
