@@ -1,5 +1,15 @@
 # 2027 venue mapping — what the code says (28 Dec 2026, 15:52 UTC)
 
+## Correction after Ben’s live checks, 20:16 UTC
+
+This is a historical source investigation, not live authority. Ben reports an
+automatic `sr_course_map_link_events` trigger: the claim below that nothing
+automatic writes event links is withdrawn. Its body and the reason Evans Scholars
+missed propagation remain unverified. Source permits a zero-confidence photo
+match write; it does not prove any such write succeeded or persists. Ben reports
+no 0.00 rows. Query A is withdrawn; catalogue coverage is the principal blocker.
+The current findings and holds are in `closure-28dec.md`.
+
 Source read only. No SQL run, no code changed, nothing deployed. Every "live" fact
 below is marked as needing Ben's query; the queries were pasted in chat.
 

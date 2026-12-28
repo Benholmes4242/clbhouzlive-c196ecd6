@@ -230,17 +230,14 @@
 - [x] Full-suite requirement already satisfied: 16,965 / 1,258 / zero failures includes eight cron tests and seven USA tests; no new rerun required by this report-only closure.
 - [x] Record enabled spend cap and pre-build quota-risk warnings; no cap change. Push polling per minute and video reconciliation every fifteen minutes remain unchanged.
 
-## 2027 venue mapping — season starts 14 Jan 2027
-- [x] Code read: only the admin Venue mapping Approve writes an event's course link; both matchers write the venue map only. Report: .lovable/reports/venue-mapping-2027/code-findings.md
-- [x] Zero-confidence rows traced to the in-app photo matcher (saves and shows its best candidate at any score)
-- [ ] Ben's five checks: 2027 link counts, map rows by source/confidence, the unseen database functions/view/triggers, the auto-map schedule, the six named courses
-- [ ] Confidence floor and ordering in the in-app matcher — needs a brief (member-visible; resolver tests cover the file)
-- [ ] Four wrong mappings and two 0.0 km matches corrected
-- [ ] Shared normalisation (diacritics, St., &/and, leading city)
-- [ ] Catalogue additions (about fifteen, Fields Ranch East first) and four events with no venue
-
-## 2027 venue linking — update 28 Dec 2026, 16:17 UTC
-- [ ] Awaiting Ben: Query A (auto-link count, photo-only failures) and Query B (photo matches under each floor), plus the seven venue checks.
-- [ ] Auto-link decision (Ben): scheduled mapper writes the link for exact and single-prefix matches. Outline in `.lovable/reports/venue-mapping-2027/auto-link-and-photo-floor.md`.
-- [ ] Photo matcher floor (Ben rules on the numbers): proposed 0.5, applied on read too.
+## 2027 venues — Ben’s live checks, 28 Dec 2026, 20:16 UTC
+- [x] Query A withdrawn: catalogue coverage is the principal blocker; no auto-link eligibility implementation is authorised.
+- [x] Six manual 1.00/null-course rows are deliberate no-match markers; preserve them.
+- [x] Saved photo matcher writes sr_course_map.confidence with source fuzzy. No separate persistent match table in this hook; absence of zero-confidence live rows remains unexplained.
+- [ ] Mapping-only 0.5 floor approved in principle: inspect references to the 0.17/0.33 rows before a scoped change. Photo floor remains unapproved and unmeasured.
+- [ ] Verify which Stonebridge Country Club row is Aurora, Illinois before linking Evans Scholars.
+- [ ] Evans Scholars propagation: obtain the live trigger/function body, establish conditions and choose touch versus reconciliation. Historical cause unconfirmed.
+- [ ] Ben: Broken Sound map row, Oak Tree National identification, sixteen catalogue additions and reliable venue sources. No catalogue implementation requested.
+- [ ] Flagged only, outside this scope: duplicate courses including Grand Reserve, and mixed country/region data.
 - [ ] Logged, not urgent: suspended hero reads `current_round_status`, which nothing writes as suspended.
+- [x] Closure/source corrections in .lovable/reports/venue-mapping-2027/closure-28dec.md; all other security, cron, overlay, repair, Vault and pacing holds unchanged.
