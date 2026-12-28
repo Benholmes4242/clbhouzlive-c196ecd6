@@ -194,11 +194,11 @@
 - [ ] Ben runs corrected derived_format image backfill supplied in chat; affected count must be 752 or stop. No SQL committed or executed here.
 - [x] Ben confirms job 53 gone, wrapper dropped (remaining zero), PUBLIC/anon closed and authenticated retained on all three picks. Retirement closed.
 - [ ] Statement 25, metadata dependency check, one-body Vault pass, key scheme, 88 unnamed rows, daily refresh, bounded worker and statement 5/nightly/6 await existing evidence or separate briefs.
-- [ ] STOP in full-suite part 3: brief259.test.tsx:337:60 expected rgb(236, 230, 216), received rgb(10, 10, 12) in the existing notch-background test. Parts 1–3: 12,621 executed / 12,620 passed / one failed / 942 files. Part 4 not started; no rerun or test/code change. Ben established real unclaimed-chrome timing defect. Brief 263 fixes collection claim only; ten isolated runs pass 29/29 each. Full-suite restarted from part 1 below. Baseline 16,936 / 1,253; expected inventory 16,940 / 1,254 (+four new image tests/one file).
+- [x] Historical part-3 notch failure resolved by Brief 263; all four parts restarted and pass 16,943 tests / 1,255 files / zero failures. No existing tests changed.
 
 - [ ] Cron receiver audit: target mapping resolved by Ben (129 onboarding-nudges; 125/126 verification-document-purge). Onboarding/poster accept CRON_SECRET or INTERNAL_FN_SECRET; verification purge and five WHS receivers require CRON_SECRET. Vault-to-deployed-environment equality remains unverified; historical hardcoded-command finding superseded.
 
 ## Brief 263 — Collection chrome claim
 - [x] Claim/release collection chrome only, preserving restoration; exactly three new tests pass 3/3; no existing tests edited. Typecheck clean, lint 0 errors / 21 warnings.
 - [x] Ten isolated brief259 runs each pass 29/29; report-only exposure for FullscreenFeedOverlay and MediaPreviewViewer; cron targets corrected.
-- [ ] Restart four full-suite parts from part 1, save each before next; expected 16,943 tests / 1,255 files.
+- [x] All four suite parts restarted and committed in order; verified 16,943 tests / 1,255 files / zero failures, matching 16,936 + four image tests + three Brief 263 tests. See .lovable/reports/brief263/report.md.
