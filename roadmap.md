@@ -199,6 +199,6 @@
 - [ ] Cron receiver audit: five WHS sources require CRON_SECRET; poster accepts CRON_SECRET or INTERNAL_FN_SECRET. Three named receivers absent; await deployed sources and Vault-to-environment equality evidence. Job 129 Vault lookup confirmed by Ben; historical hardcoded-command item superseded.
 
 ## Brief 263 — Collection chrome claim
-- [ ] Claim/release collection chrome only, preserving restoration; exactly three new tests, no existing tests edited.
-- [ ] Ten isolated brief259 runs; report other overlays and corrected cron targets.
+- [x] Claim/release collection chrome only, preserving restoration; exactly three new tests pass 3/3; no existing tests edited. Typecheck clean, lint 0 errors / 21 warnings.
+- [x] Ten isolated brief259 runs each pass 29/29; report-only exposure for FullscreenFeedOverlay and MediaPreviewViewer; cron targets corrected.
 - [ ] Restart four full-suite parts from part 1, save each before next; expected 16,943 tests / 1,255 files.

@@ -13,8 +13,8 @@ routeChrome.ts, useMedianStatusBar.ts, other overlays, styles, feed_config, get_
 Focused: bunx vitest run src/test/brief263.test.tsx --maxWorkers=2 — 3/3, one file, zero failures, 1.44s from 11:13:21 UTC. DB guard refused zero requests.
 Platform typecheck: build OK 11:12:51 UTC (no tsc run; platform's typecheck is authoritative).
 Lint: bunx eslint src/features/top100-collection/Top100CollectionPage.tsx src/test/brief263.test.tsx — zero errors / 21 warnings, all in the existing collection page; new test clean.
-Ten isolated brief259 runs: running; stop on first failure.
-Full suite restart: pending ten passes; all four parts will restart from part 1 and each result will be committed before next starts.
+Ten isolated brief259 runs: bunx vitest run src/test/brief259.test.tsx --maxWorkers=2, repeated consecutively 10 times. Runs 1–10 each passed 29/29, no failures (290 assertions/test executions across repetitions; inventory remains 29). Combined loop 36s; logs /tmp/brief263-isolated/run-1.log through run-10.log.
+Full suite restart: ten passes verified; all four parts will restart from part 1 and each result will be committed before next starts.
 
 ## Count reconciliation
 
