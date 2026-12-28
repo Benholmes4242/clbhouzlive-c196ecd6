@@ -191,7 +191,9 @@
 ## Weekly editorial retirement and image completion — 28 Dec 2026
 - [x] Record cancellations; no selector, wrapper switch, calibration or weekly visibility filter built.
 - [x] Image-only complete writes in composer, restored uploads and legacy retry paths; four new tests, focused 34/34; typecheck build OK.
-- [ ] Ben runs the approved image-only backfill supplied in chat; no SQL committed or executed here.
-- [ ] Ben confirms job 53, wrapper removal and weekly-pick grants; source alone cannot confirm live changes.
+- [ ] Ben runs corrected derived_format image backfill supplied in chat; affected count must be 752 or stop. No SQL committed or executed here.
+- [x] Ben confirms job 53 gone, wrapper dropped (remaining zero), PUBLIC/anon closed and authenticated retained on all three picks. Retirement closed.
 - [ ] Statement 25, metadata dependency check, one-body Vault pass, key scheme, 88 unnamed rows, daily refresh, bounded worker and statement 5/nightly/6 await existing evidence or separate briefs.
-- [ ] STOP in full-suite part 3: brief259.test.tsx:337:60 expected rgb(236, 230, 216), received rgb(10, 10, 12) in the existing notch-background test. Parts 1–3: 12,621 executed / 12,620 passed / one failed / 942 files. Part 4 not started; no rerun or test/code change. Await Ben’s ruling. Baseline 16,936 / 1,253; expected inventory 16,940 / 1,254 (+four new image tests/one file).
+- [ ] STOP in full-suite part 3: brief259.test.tsx:337:60 expected rgb(236, 230, 216), received rgb(10, 10, 12) in the existing notch-background test. Parts 1–3: 12,621 executed / 12,620 passed / one failed / 942 files. Part 4 not started; no rerun or test/code change. Ruling received: isolated brief259 run passes 29/29; assertion unchanged. Exact interfering test/timer not established; full-suite continuation held. Baseline 16,936 / 1,253; expected inventory 16,940 / 1,254 (+four new image tests/one file).
+
+- [ ] Cron receiver audit: five WHS sources require CRON_SECRET; poster accepts CRON_SECRET or INTERNAL_FN_SECRET. Three named receivers absent; await deployed sources and Vault-to-environment equality evidence. Job 129 Vault lookup confirmed by Ben; historical hardcoded-command item superseded.

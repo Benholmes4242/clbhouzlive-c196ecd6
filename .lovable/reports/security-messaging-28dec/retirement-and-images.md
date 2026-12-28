@@ -39,3 +39,8 @@ Platform typecheck after application edits: build OK, 10:19:29 UTC. Touched-file
 
 Ben executes and reports the approved image backfill supplied in chat; 752 is his confirmed global pending/ready cohort, not a new impact count. No guard disabled, no upload_status repaired, videos excluded.
 Ben confirms weekly retirement steps/grants and metadata 23a dependency/drop. Thirteen repairs, seven authenticated member grants/three v1 candidates, msg_can_act_as reuse, statement25, one-body Vault pass, prediction validator first, key scheme, 88 unnamed rows, agreed-not-live03:26 refresh, separate bounded worker and statement5→nightly switch→statement6 retain their existing gates. No statements inferred complete.
+
+
+## 11:03 UTC ruling supersedes earlier pending items
+
+Ben confirmed job 53 removed, wrapper dropped with remaining zero, and all three pick functions retain postgres/authenticated/service_role only (PUBLIC absent, anon false, authenticated true). Retirement is closed on his live evidence. Carry-through repair is struck entirely. Backfill uses derived_format, not the unverified media_type column; SQL is provided only in chat and never executed here. Affected count must be 752 or stop. See corrections-and-cron-receivers.md for the isolated test result and source-only authentication audit.
