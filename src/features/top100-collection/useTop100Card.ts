@@ -65,3 +65,50 @@ export function useTop100CollectionsOpened(userId: string | null | undefined, en
     },
   });
 }
+
+/** Brief 269 — the collection page's extra read: rarity for every course, and on your own
+ *  page your home, your place among friends, your targets, target news and nations seen. */
+export interface ExtrasPerson { user_id: string; name: string; avatar_url: string | null }
+export interface Top100Extras {
+  visible: boolean;
+  own: boolean;
+  collectors: number;
+  rarity: Record<string, number>;
+  home: { name: string; lat: number; lng: number; source: 'club' | 'last_round' } | null;
+  friends: { place: number; of: number; rows: (ExtrasPerson & { count: number; place: number; you: boolean })[] } | null;
+  wishlist: string[] | null;
+  target_news: (ExtrasPerson & { course_id: string; how: 'played' | 'rated' | 'ticked'; date: string | null })[] | null;
+  seen_nations: string[] | null;
+}
+
+export const top100ExtrasKey = (userId: string, slug: string) => ['top100-collection-extras', userId, slug] as const;
+
+export function useTop100Extras(userId: string | null | undefined, slug: string) {
+  return useQuery({
+    queryKey: top100ExtrasKey(userId ?? '', slug),
+    enabled: !!userId,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async (): Promise<Top100Extras | null> => {
+      try {
+        const { data, error } = await rpc('get_top100_collection_extras', { p_user_id: userId, p_list_slug: slug });
+        if (error || !data || typeof data !== 'object') return null;
+        const x = data as Top100Extras;
+        if (!x.visible) return null;
+        return { ...x, rarity: x.rarity ?? {}, wishlist: x.wishlist ?? null, target_news: x.target_news ?? null, seen_nations: x.seen_nations ?? null };
+      } catch { return null; }
+    },
+  });
+}
+
+/** Stars or unstars a target. Returns whether it is now starred, or null if the write failed. */
+export async function toggleTop100Target(courseId: string): Promise<boolean | null> {
+  try {
+    const { data, error } = await rpc('toggle_top100_wishlist', { p_course_id: courseId });
+    return error || typeof data !== 'boolean' ? null : data;
+  } catch { return null; }
+}
+
+export async function markTop100NationSeen(slug: string, nation: string): Promise<void> {
+  try { await rpc('mark_top100_nation_seen', { p_list_slug: slug, p_nation: nation }); } catch { /* best-effort */ }
+}

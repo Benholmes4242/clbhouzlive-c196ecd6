@@ -39,7 +39,10 @@ import {
 } from './collectionRules';
 import { markTop100Seen, useTop100Collection } from './useTop100Collection';
 import { StampSheetExtras } from './StampSheetExtras';
-import { top100CardKeys, useTop100CourseCard } from './useTop100Card';
+import { CollectionExtras, ExtrasShell, LevelBar, NationCompleteSheet, StandingSheet } from './CollectionExtras';
+import { isRare, nationToCelebrate } from './extrasRules';
+import './collectionExtras.css';
+import { markTop100NationSeen, toggleTop100Target, top100CardKeys, top100ExtrasKey, useTop100CourseCard, useTop100Extras, type Top100Extras } from './useTop100Card';
 import { waysLabel } from './stampCardRules';
 import './stampSheet.css';
 import './top100Collection.css';
@@ -115,8 +118,11 @@ function CollectionSkeleton({ world, europe, usa }: { world: boolean; europe: bo
   );
 }
 
-function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, europe, usa, mapUrl, displayName, nation = null }: {
+const EMPTY_TARGETS = new Set<string>();
+
+function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, europe, usa, mapUrl, displayName, nation = null, targets = EMPTY_TARGETS }: {
   nation?: string | null;
+  targets?: Set<string>;
   world: boolean;
   europe: boolean;
   usa: boolean;
@@ -140,6 +146,7 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, eur
           const dim = nation != null && course.nation !== nation ? ' tp100-dot-dim' : '';
           if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}${dim}`} cx={point.x} cy={point.y} r={usa ? 3 : world ? 1.9 : 1.25} style={{ opacity: visible ? (dim ? 0.2 : 1) : 0 }} />;
           if (!own) return null;
+          if (targets.has(course.course_id)) return <circle key={course.course_id} className={`tp100-dot-off tp100-dot-target${dim}`} cx={point.x} cy={point.y} r={usa ? 3.4 : world ? 2.1 : 1.35} />;
           return <circle key={course.course_id} className={`tp100-dot-off${dim}`} cx={point.x} cy={point.y} r={usa ? 2.1 : world ? 1.25 : 0.75} />;
         })}
       </svg>
@@ -147,7 +154,9 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, eur
   );
 }
 
-function CollectionSheet({ course, onClose, onOpenCourse, onOpenProfile, displayName, userId, slug, own, holderName }: {
+function CollectionSheet({ course, onClose, onOpenCourse, onOpenProfile, displayName, userId, slug, own, holderName, target, onToggleTarget }: {
+  target?: boolean;
+  onToggleTarget?: () => void;
   displayName: string;
   course: CollectionCourse;
   onClose: () => void;
@@ -180,6 +189,9 @@ function CollectionSheet({ course, onClose, onOpenCourse, onOpenProfile, display
           <div className="tp100-sheet-row"><span>Collected</span><b>{formatCollectionDate(course.date)}</b></div>
           <div className="tp100-sheet-row"><span>How</span><b data-stamp-how>{how}</b></div>
         </div> : <p className="tp100-sheet-copy">Play it, review it or tick it as played to collect this stamp.</p>}
+        {own && !collected && onToggleTarget && <Pressable as="button" variant="media" className={`tx-target-btn${target ? ' on' : ''}`} data-stamp-target={target ? 'on' : 'off'} aria-pressed={!!target} onPress={onToggleTarget}>
+          <span aria-hidden="true">{target ? '★' : '☆'}</span>{target ? 'On your targets' : 'Add to your targets'}
+        </Pressable>}
         <StampSheetExtras userId={userId} courseId={course.course_id} slug={slug} courseName={shortenCourseName(course.name)} collected={collected} own={own} holderName={holderName} onOpenProfile={onOpenProfile} />
         <Pressable as="button" variant="media" className="tp100-open-course" onPress={() => onOpenCourse(course.course_id)}>Open course</Pressable>
       </section>
@@ -270,6 +282,11 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const navigate = useNavigate();
   const query = useTop100Collection(userId, slug);
   const data = query.data;
+  /* Brief 269: rarity, your place, home, targets and nations seen. */
+  const extrasQuery = useTop100Extras(userId, slug);
+  const extras = extrasQuery.data ?? null;
+  const [standingOpen, setStandingOpen] = useState(false);
+  const [celebrated, setCelebrated] = useState<string[]>([]);
   const ownView = own && data?.own !== false;
   const [sort, setSort] = useState<CollectionSort>('az');
   const [viewTab, setViewTab] = useState<'collected' | 'all'>('collected');
@@ -298,6 +315,23 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const introEligible = ownView && data?.intro_seen === false;
   const introActive = !introDone && (introEligible || introLeaving);
   const spotlightActive = ownView && !introActive && data?.intro_seen === true && newIds.length > 0 && !finished;
+  /* Brief 269: a nation's complete moment waits for the title page and the spotlights. */
+  const celebrate = ownView && data && extras && !introActive && !spotlightActive && !selected
+    ? nationToCelebrate(data.nations, [...(extras.seen_nations ?? []), ...celebrated]) : null;
+  const closeCelebrate = () => {
+    if (!celebrate) return;
+    setCelebrated((previous) => [...previous, celebrate.nation]);
+    void markTop100NationSeen(slug, celebrate.nation);
+  };
+  const toggleTarget = (courseId: string) => {
+    const key = top100ExtrasKey(userId, slug);
+    const flip = (x: Top100Extras | null | undefined) => x ? { ...x, wishlist: (x.wishlist ?? []).includes(courseId) ? (x.wishlist ?? []).filter((id) => id !== courseId) : [...(x.wishlist ?? []), courseId] } : x;
+    queryClient.setQueryData<Top100Extras | null>(key, flip);
+    void toggleTop100Target(courseId).then((now) => {
+      if (now === null) queryClient.setQueryData<Top100Extras | null>(key, flip);
+      void queryClient.invalidateQueries({ queryKey: key });
+    });
+  };
   const currentNewId = spotlightActive && spotIndex !== null ? newIds[spotIndex] : undefined;
   const currentCourse = currentNewId ? data?.courses.find((course) => course.course_id === currentNewId) ?? null : null;
   const visibleNewIds = useMemo(() => new Set(finished ? newIds : landedIds), [finished, newIds, landedIds]);
@@ -469,6 +503,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     const collectedCourses = scoped.filter((course) => course.collected);
     const uncollectedCourses = ownView ? scoped.filter((course) => !course.collected) : [];
     const noneHere = collectedCourses.length === 0;
+    const targetSet = new Set(ownView ? extras?.wishlist ?? [] : []);
     const baseCount = Math.max(0, data.collected - newIds.length);
     const headerCount = finished ? data.collected : Math.min(data.collected, baseCount + landedIds.length);
     const collectedSorted = sortCollectionCourses(collectedCourses, sort);
@@ -481,9 +516,11 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
       const isNew = newSet.has(course.course_id);
       const visible = !isNew || visibleNewIds.has(course.course_id);
       const ghost = !course.collected;
-      const sub = ghost ? `No. ${course.rank}` : isNew ? `New · ${formatCollectionMonth(course.date)}` : `No. ${course.rank} · ${formatCollectionMonth(course.date)}`;
+      const rare = !ghost && isRare(extras?.rarity[course.course_id]);
+      const target = ghost && ownView && !!extras?.wishlist?.includes(course.course_id);
+      const sub = ghost ? `No. ${course.rank}${target ? ' · ★ Target' : ''}` : isNew ? `New · ${formatCollectionMonth(course.date)}` : `No. ${course.rank} · ${formatCollectionMonth(course.date)}`;
       return (
-        <Pressable as="button" variant="media" className="tp100-cell" key={course.course_id} data-collection-course={course.course_id} data-rank={course.rank} data-ghost={ghost ? 'true' : 'false'} data-new={isNew ? 'true' : undefined} aria-label={course.short_name} onPress={() => setSelected(course)}>
+        <Pressable as="button" variant="media" className="tp100-cell" key={course.course_id} data-collection-course={course.course_id} data-rank={course.rank} data-ghost={ghost ? 'true' : 'false'} data-new={isNew ? 'true' : undefined} data-rare={rare ? 'true' : undefined} data-target={target ? 'true' : undefined} aria-label={course.short_name} onPress={() => setSelected(course)}>
           <CollectionLogo src={course.logo_url} shortName={course.short_name} size={96} ghost={ghost} style={{ opacity: visible ? 1 : 0 }} />
           <span className="tp100-label"><span className="tp100-name">{course.short_name}</span><span className="tp100-sub">{isNew && !ghost ? <><span className="tp100-new">New</span>{` · ${formatCollectionMonth(course.date)}`}</> : sub}</span></span>
         </Pressable>
@@ -499,24 +536,26 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
           </div>
           <div className={world ? 'tp100-wrow' : 'tp100-mid'} data-collection-wrow={world ? '' : undefined}>
             <div className={world ? 'tp100-field' : 'tp100-left'}>
-              {world ? <><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></> : <>
-                <div className="tp100-field"><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b></div>
+              {world ? <><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b><LevelBar collected={data.collected} total={data.total} tiers={data} /></> : <>
+                <div className="tp100-field"><span className="tp100-field-label">Collected</span><b className="tp100-field-value big"><span key={headerTick} className={headerTick > 0 ? 'tp100-count-tick' : ''}>{headerCount}</span><em>/{data.total}</em></b><LevelBar collected={data.collected} total={data.total} tiers={data} /></div>
                 <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div>
               </>}
             </div>
-            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap nation={scopeNation?.nation ?? null} data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
+            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap targets={targetSet} nation={scopeNation?.nation ?? null} data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
           </div>
-          {world && <CollectionMap nation={scopeNation?.nation ?? null} data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
+          {world && <CollectionMap targets={targetSet} nation={scopeNation?.nation ?? null} data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
           <div className="tp100-nrail"><div className="tp100-nations" data-collection-nations data-filtered={scopeNation ? 'true' : undefined}>
             {[{ nation: null as string | null, label: 'All', collected: data.collected, total: data.total }, ...data.nations.map((row) => ({ nation: row.nation as string | null, label: nationLabel(row.nation), collected: row.collected, total: row.total }))].map((row) => {
               const on = (scopeNation?.nation ?? null) === row.nation;
               return <Pressable as="button" variant="media" className={`tp100-nation${on ? ' on' : ''}`} innerClassName="tp100-nation-in" key={row.nation ?? 'all'} data-collection-nation={row.nation ?? 'all'} aria-pressed={on} onPress={() => setNation(row.nation)}>
-                <label>{row.label}</label>
+                <label>{row.label}</label>{row.nation && row.total > 0 && row.collected >= row.total ? <span className="tx-seal" data-nation-sealed aria-label="complete">✓</span> : null}
                 <b className="tp100-nation-value">{row.collected}<em>/{row.total}</em></b>
               </Pressable>;
             })}
           </div></div>
         </header>
+        {extras ? <CollectionExtras extras={extras} courses={scoped} scopeLabel={scopeNation ? nationLabel(scopeNation.nation) : null} own={ownView} onOpenCourse={setSelected} onOpenStanding={() => setStandingOpen(true)} />
+          : ownView && extrasQuery.isPending ? <ExtrasShell /> : null}
         {ownView && data.collected > 0 && <div className="tp100-view-tabs" role="tablist" aria-label="Collection view">
           <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'collected' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'collected'} onPress={() => setViewTab('collected')}>Collected <span>{collectedCourses.length}</span></Pressable>
           <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'all' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'all'} onPress={() => setViewTab('all')}>All {scopeTotal}</Pressable>
@@ -547,7 +586,9 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
       <Pressable as="button" variant="media" className="tp100-close" aria-label="Back" onPress={requestClose}><ChevronLeft size={20} strokeWidth={2.2} color="#1D2533" /></Pressable>
       <div className="tp100-fade" aria-hidden="true" />
       <div ref={scrollRef} className="tp100-scroll"><div className="tp100-content">{content()}</div></div>
-      {selected && data && <CollectionSheet displayName={displayName} course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} onOpenProfile={openProfile} userId={userId} slug={slug} own={ownView} holderName={data.holder?.name ?? ''} />}
+      {selected && data && <CollectionSheet target={!!extras?.wishlist?.includes(selected.course_id)} onToggleTarget={extras ? () => toggleTarget(selected.course_id) : undefined} displayName={displayName} course={selected} onClose={() => setSelected(null)} onOpenCourse={openCourse} onOpenProfile={openProfile} userId={userId} slug={slug} own={ownView} holderName={data.holder?.name ?? ''} />}
+      {standingOpen && extras?.friends && <StandingSheet standing={extras.friends} listName={displayName} onClose={() => setStandingOpen(false)} onOpenProfile={(id) => { setStandingOpen(false); openProfile(id); }} />}
+      {celebrate && data && <NationCompleteSheet nation={celebrate} courses={data.courses} listName={displayName} onClose={closeCelebrate} />}
       {introActive && data && <TitlePage introLines={config.introLines} courses={data.courses} collected={data.collected} leaving={introLeaving} onStart={dismissIntro} />}
       {spotlightActive && currentCourse && <Spotlight displayName={displayName} course={currentCourse} total={data?.total ?? 0} count={spotTicked ? Math.min(data?.collected ?? 0, Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length + 1) : Math.max(0, (data?.collected ?? 0) - newIds.length) + landedIds.length} ticked={spotTicked} leaving={spotPhase === 'leaving'} onTap={beginLand} />}
       {flight && currentCourse && <div className={`tp100-fly ${flight.started ? 'started' : ''}`} style={flyStyle} aria-hidden="true"><CollectionLogo src={currentCourse.logo_url} shortName={currentCourse.short_name} size={230} style={{ width: '100%', height: '100%' }} /></div>}
