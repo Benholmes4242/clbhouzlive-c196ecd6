@@ -11,9 +11,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import Pressable from '@/components/ui/Pressable';
 import { afterSheetHistorySettled, pushSheetEntry, releaseSheetEntry } from '@/components/ui/sheetHistory';
-import { setStatusBarStyleColor } from '@/hooks/useMedianStatusBar';
 import { shortenCourseName } from '@/components/courses/top100/theArgument';
-import { applyRouteChrome } from '@/lib/routeChrome';
+import { claimOverlayChrome, releaseOverlayChrome } from '@/lib/routeChrome';
 import { TOP100_COLLECTION_Z } from '@/lib/zLayers';
 import { CollectionLogo } from './CollectionLogo';
 import {
@@ -281,10 +280,10 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     if (shield) shield.style.backgroundColor = 'transparent';
     document.documentElement.style.backgroundColor = COLLECTION_PAPER;
     document.body.style.backgroundColor = COLLECTION_PAPER;
-    setStatusBarStyleColor('dark', COLLECTION_PAPER);
+    claimOverlayChrome({ id: 'top100-collection', statusBarStyle: 'dark', statusBarColor: 'FFECE6D8', shieldColor: 'transparent' });
     return () => {
       if (!previous.fullscreen) document.body.classList.remove('route-fullscreen-overlay');
-      try { applyRouteChrome(window.location.pathname, true); } catch { /* route chrome restore is best-effort on close */ }
+      try { releaseOverlayChrome('top100-collection'); } catch { /* route chrome restore is best-effort on close */ }
       if (shield) shield.style.backgroundColor = previous.shield;
       document.documentElement.style.backgroundColor = previous.html;
       document.body.style.backgroundColor = previous.body;

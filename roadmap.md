@@ -197,3 +197,8 @@
 - [ ] STOP in full-suite part 3: brief259.test.tsx:337:60 expected rgb(236, 230, 216), received rgb(10, 10, 12) in the existing notch-background test. Parts 1–3: 12,621 executed / 12,620 passed / one failed / 942 files. Part 4 not started; no rerun or test/code change. Ruling received: isolated brief259 run passes 29/29; assertion unchanged. Exact interfering test/timer not established; full-suite continuation held. Baseline 16,936 / 1,253; expected inventory 16,940 / 1,254 (+four new image tests/one file).
 
 - [ ] Cron receiver audit: five WHS sources require CRON_SECRET; poster accepts CRON_SECRET or INTERNAL_FN_SECRET. Three named receivers absent; await deployed sources and Vault-to-environment equality evidence. Job 129 Vault lookup confirmed by Ben; historical hardcoded-command item superseded.
+
+## Brief 263 — Collection chrome claim
+- [ ] Claim/release collection chrome only, preserving restoration; exactly three new tests, no existing tests edited.
+- [ ] Ten isolated brief259 runs; report other overlays and corrected cron targets.
+- [ ] Restart four full-suite parts from part 1, save each before next; expected 16,943 tests / 1,255 files.
