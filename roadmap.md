@@ -211,5 +211,7 @@
 ## Pending from Ben's 28 Dec 13:40 reply
 - [ ] Own brief (not started, awaits Ben): FullscreenFeedOverlay and MediaPreviewViewer claim chrome while open and release on close, same shape as Brief 263, preserving their existing restoration.
 - [ ] Awaits Ben: pg_net status codes for jobs 125/126 and 135, 162-165, 189 (all send whs_cron_secret). Repo receivers that accept CRON_SECRET only: verification-document-purge, verification-recheck, sync-whs-due, whs-connect-sweep, whs-release, whs-sync-enqueue, whs-sync-prune, whs-sync-worker. Job-to-function mapping for 135/162-165/189 needs Ben's cron rows.
-- [ ] After that picture: propose the nightly non-200 pg_net check as its own brief.
-- [ ] Awaits Ben: backfill result (752 on derived_format) and its verification.
+- [ ] After Ben's picture: propose durable non-200 logging as its own brief: hourly copy into a small table (endpoint, status code, timestamp, error), kept a few weeks. Never a nightly read of pg_net (responses expire after about six hours).
+- [x] Backfill done by Ben: 752 exactly; images 1,159 all complete; clip and video untouched.
+- [ ] Held for Ben's stored-URL check: remove the ?secret= query path. It exists in TWO places: sync-whs-due/index.ts:120 and _shared/whsQueueRuntime.ts:24 (so also whs-connect-sweep, whs-release, whs-sync-enqueue, whs-sync-prune, whs-sync-worker). Nothing in the repo sends ?secret=. If a stored URL carries one, the job command changes and the secret rotates before the path closes.
+- [ ] Awaits Ben: 503 detail by endpoint; the nine job endpoints to finish the receiver mapping. Only whs-sync-worker and pick-video-poster were observed at 200; verification-document-purge is unproven.
