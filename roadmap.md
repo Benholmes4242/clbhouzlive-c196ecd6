@@ -206,4 +206,4 @@
 ## Brief 264 — Europe collection and country rail
 - [x] Europe config/projection/map/skeleton and shared country rail; three-scope routing uses the existing HonoursSection helper, no entrypoint fork. Exactly E1–E5 edits and eight new tests.
 - [x] Focused collection/weight regressions 242/242 across six files; typecheck OK; touched-file lint 0 errors / 21 warnings. Europe 390/320 and touch-swiped rail screenshots checked with mocked RPCs.
-- [ ] Full suite four sequential parts, commit each before next; expected 16,950 tests / 1,256 files (16,943 − one E3 case + eight new cases). No extra guard case.
+- [x] Full suite four sequential parts committed in order: 16,950 tests / 1,256 files / zero failures (16,943 − one authorised E3 case + eight new cases). No extra guard case. Report quotes E1–E5 and records browser screenshots; Brief 264 complete.

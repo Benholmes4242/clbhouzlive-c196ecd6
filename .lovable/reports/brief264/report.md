@@ -69,8 +69,8 @@ Live signed-in Europe reads/seen-marking and physical-device appearance are not 
 Last full pass: 16,943 tests / 1,255 files (Brief 263).
 E1: 0; E2: 0; E3: −1 generated Europe-sheet case; E4: 0; E5: 0.
 New brief264.test.tsx T1–T8: +8 tests / +1 file.
-Expected: 16,950 tests / 1,256 files. No extra weight-guard case (no new feature folder).
-Four parts will run sequentially; each committed before next starts. Result pending.
+Verified: 16,950 tests / 1,256 files / zero failures. No extra weight-guard case (no new feature folder).
+Four parts ran sequentially; each was committed before the next started. All passed.
 No SQL, migrations, deployments or secret changes occurred.
 
 
@@ -87,3 +87,22 @@ No SQL, migrations, deployments or secret changes occurred.
 ## Full suite part 3
 
 4,368 passing tests / 314 files / zero failures; 162.63s from 11:45:25 UTC. Parts 1–3 total 12,608 passing tests / 942 files. Committed before starting part 4. Combined suite incomplete.
+
+
+## Final verification
+
+Full-suite command for each N=1,2,3,4: bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=default --reporter=json --outputFile=/tmp/brief264-suite/part-N.json
+
+| Part | Passing tests | Passing files | Duration |
+|---|---:|---:|---:|
+| 1 | 4,073 | 314 | 159.91s |
+| 2 | 4,167 | 314 | 162.64s |
+| 3 | 4,368 | 314 | 162.63s |
+| 4 | 4,342 | 314 | 145.04s |
+| Total | 16,950 | 1,256 | 630.22s |
+
+Zero failures; verified from all four JSON reports. Sequential result commits: d1f4a59787, ac89390f70, 16c409d98f, 619ff32be0. Full count reconciles exactly: 16,943 − E3's one generated Europe-sheet case + eight new cases = 16,950; files 1,255 + one = 1,256. E1/E2/E4/E5 change no test count. No extra guard case; no other existing test edited.
+
+DB guard refused 1,861 database requests and one realtime connection across 139 files. No test reached the database. Typecheck after last application/test edit was clean; latest observed platform build OK 11:37:56 UTC. No application/test edits since. Touched-file lint 0 errors / 21 warnings. Three screenshots visually checked and grouped in Brief 264 Europe collection screenshots (all ready).
+
+Brief 264 complete. Live signed-in collection reads/seen writes and physical-device appearance remain unverified; browser used mocked responses and supplied reference logos. Worldwide country-format payload switch is still Ben's later step, not silently implemented here. No SQL, migrations, deployments or secret changes occurred.
