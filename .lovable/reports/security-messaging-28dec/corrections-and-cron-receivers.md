@@ -41,3 +41,7 @@ The related onboarding-nudges and poster auth blocks contain environment lookups
 ## Remaining evidence
 
 Deployed receiver source and secret equality confirmation are needed before diagnosing quiet failures. Exact collection isolation culprit remains unconfirmed. Statements 51/52, corrected backfill result, statement 25, metadata 23a/drop, thirteen repairs with shortlists, 7/3 grants split, msg_can_act_as reuse, single-body Vault/29 cron brief, validator-first rotation, key scheme, 88 unnamed Vault rows, 03:26 refresh, bounded worker and statement 5/nightly/6 retain their existing gates. No unrelated work or secret/auth change made.
+
+## Superseded by 11:11 UTC ruling / Brief 263
+
+The three alleged missing names were pg_cron job names, not endpoint names. Ben supplied redacted live commands: 129 calls onboarding-nudges; 125 and 126 both call verification-document-purge (retention/orphans). Exact receiver source exists. verification-document-purge compares with CRON_SECRET only (or falls back to verified full-admin bearer). No request for missing deployed receiver files remains. Vault-to-deployed-environment equality is still not confirmed. Ben independently reproduced and established the real collection timing defect; Brief 263 registers/releases the claim and adds exactly three tests. Ten isolated brief259 runs now pass 29/29 each; all four suite parts restart from part 1. See ../brief263/report.md for current verification; original partial-suite failure remains historical, not the final result.
