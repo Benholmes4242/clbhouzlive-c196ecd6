@@ -53,7 +53,7 @@ describe('Brief 262', () => {
     expect(q('[data-collection-wrow]')?.textContent).toContain('Collected'); expect(q('[data-collection-wrow]')?.textContent).toContain('Latest'); expect(q('.tp100-mid')).toBeNull();
     expect(q('[data-collection-map] svg')?.getAttribute('viewBox')).toBe('0 0 350 120'); expect(q('[data-collection-map] image')?.getAttribute('href')).toMatch(/\/maps\/world.svg$/);
     expect(qa('.tp100-dot-on').map((el) => el.getAttribute('r'))).toEqual(['1.9', '1.9']); expect(q('.tp100-dot-off')?.getAttribute('r')).toBe('1.25');
-    expect(qa('[data-collection-nations] label').map((el) => el.textContent)).toEqual(['USA', 'GB&I', 'Australasia', 'Asia', 'Elsewhere']); expect(q('[data-collection-progress]')).toBeNull();
+    expect(qa('[data-collection-nations] label').map((el) => el.textContent)).toEqual(['All', 'USA', 'GB&I', 'Australasia', 'Asia', 'Elsewhere']); /* Brief 268: All leads the rail. */  expect(q('[data-collection-progress]')).toBeNull();
   });
   it('T5 keeps Worldwide visitors collected-only and never marks seen', async () => {
     mount(payload({ own: false, intro_seen: false, new_course_ids: ['course-33'] }), false); await ready(); expect(qa('.tp100-dot-on')).toHaveLength(2); expect(q('.tp100-dot-off')).toBeNull(); expect(q('[data-ghost="true"]')).toBeNull(); expect(screen.queryByRole('tablist', { name: 'Collection view' })).toBeNull(); expect(rpc.mock.calls.filter(([name]) => name === 'mark_top100_seen')).toHaveLength(0);

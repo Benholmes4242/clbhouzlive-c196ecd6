@@ -63,7 +63,7 @@ export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; 
               </Pressable>
             ))}
           </div>
-          {own && <p className="t100c-note" data-top100-courses-note>A stamp for every Top 100 course you play, review or tick. Tap one to open it.</p>}
+          {own && <p className="t100c-note" data-top100-courses-note>A stamp for every Top 100 course you play, review or tick. Tap a passport to open it.</p>}
         </div>
       </div>
     </Section86>

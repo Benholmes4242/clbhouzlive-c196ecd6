@@ -14,7 +14,7 @@ export const USA_SLUG = 'usa';
 export const COLLECTION_LIST_CONFIG = {
   [GB_I_SLUG]: { displayName: GB_I_DISPLAY_NAME, introLines: ['GB&I', 'Top 100'], mapUrl: MAP_OUTLINE_URL, layout: 'gbi' },
   [WORLD_SLUG]: { displayName: WORLD_DISPLAY_NAME, introLines: ['Worldwide', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/world.svg', layout: 'world' },
-  [EUROPE_SLUG]: { displayName: 'Europe Top 100', introLines: ['Europe', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/europe.svg', layout: 'gbi' },
+  [EUROPE_SLUG]: { displayName: 'Europe Top 100', introLines: ['Europe', 'Top 100'], mapUrl: '/maps/top100-europe.svg', layout: 'gbi' },
   [USA_SLUG]: { displayName: 'USA Top 100', introLines: ['USA', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/usa.svg', layout: 'world' },
 } as const;
 
@@ -30,8 +30,12 @@ export function isCollectionTop100Honour(kind: string, scope: string | null | un
   return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG || scope === EUROPE_SLUG || scope === USA_SLUG);
 }
 
+/** Brief 268: the wider Europe outline (25°W to 50°E, 71.6°N to 33°N, 100 × 83.6), so the map
+ *  reaches into the space beside Collected and Latest. Same projection as public/maps/top100-europe.svg. */
+export const EUROPE_VIEW = { width: 100, height: 83.6 } as const;
+const EUROPE_S = 100 / (75 * Math.cos(52 * Math.PI / 180));
 export function projectEuropePoint(lat: number | null, lng: number | null): { x: number; y: number } | null {
-  return lat == null || lng == null ? null : { x: (lng + 27.5) * 76 / 61, y: (71.6 - lat) * 2.0236797156834188 };
+  return lat == null || lng == null ? null : { x: (lng + 25) * 100 / 75, y: (71.6 - lat) * EUROPE_S };
 }
 
 const USA_K = Math.cos(37.5 * Math.PI / 180);

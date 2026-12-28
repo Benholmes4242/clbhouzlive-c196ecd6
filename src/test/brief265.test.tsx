@@ -78,8 +78,8 @@ describe('Brief 265', () => {
   });
   it('T4 renders states unchanged and in payload order', async () => {
     mount(); await ready();
-    expect(qa('[data-collection-nations] .tp100-nation')).toHaveLength(3);
-    expect(qa('[data-collection-nations] label').map(el => el.textContent)).toEqual(['New York', 'Massachusetts', 'Hawaii']);
+    expect(qa('[data-collection-nations] .tp100-nation')).toHaveLength(4); /* Brief 268: All leads the rail. */ 
+    expect(qa('[data-collection-nations] label').map(el => el.textContent)).toEqual(['All', 'New York', 'Massachusetts', 'Hawaii']);
   });
   it('T5 uses the USA skeleton aspect while preserving the global skeleton', () => {
     mount('usa', payload(), true);
@@ -103,7 +103,7 @@ describe('Brief 265', () => {
   it('T7 preserves Worldwide, Europe and GB&I map geometry and dot sizes', async () => {
     for (const [slug, viewBox, width, height, on, off] of [
       ['global', '0 0 350 120', '350', '120', '1.9', '1.25'],
-      ['europe', '0 0 76 75.1', '76', '75.1', '1.25', '0.75'],
+      ['europe', '0 0 100 83.6', '100', '83.6', '1.25', '0.75'], /* Brief 268: the wider Europe outline */
       ['gb-i', '-1 -1 76.3 91', '76.3', '91', '1.25', '0.75'],
     ]) {
       mount(slug); await ready(slug);

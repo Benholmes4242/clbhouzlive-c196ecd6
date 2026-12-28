@@ -14,6 +14,8 @@ export interface Top100CourseCard {
   share_pct: number | null;
   rare: boolean;
   you: { rounds: number; best: number | null; rating: number | null } | null;
+  /** Brief 268: every way the holder has the stamp (played, rated, ticked). */
+  ways?: string[];
 }
 
 export const top100CardKeys = {
@@ -21,7 +23,14 @@ export const top100CardKeys = {
   opened: (userId: string) => ['top100-collections-opened', userId] as const,
 };
 
-const rpc = supabase.rpc as unknown as (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+/* Brief 268: call rpc ON the client. Brief 267 lifted it into a bare function, which loses
+   supabase-js's `this`; every live call threw, was caught, and the sheet's new parts and the
+   "New" label silently never showed. */
+type RpcResult = Promise<{ data: unknown; error: unknown }>;
+const rpc = (fn: string, args?: Record<string, unknown>): RpcResult => {
+  const client = supabase as unknown as { rpc: (f: string, a?: Record<string, unknown>) => RpcResult };
+  return args === undefined ? client.rpc(fn) : client.rpc(fn, args);
+};
 
 export function useTop100CourseCard(userId: string | null | undefined, courseId: string | null | undefined, slug: string) {
   return useQuery({

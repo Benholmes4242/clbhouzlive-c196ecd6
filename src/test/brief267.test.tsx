@@ -181,7 +181,7 @@ describe('Brief 267 covers', () => {
     expect(covers.map((c) => c.style.getPropertyValue('--t100c-leather'))).toEqual(['#4A1E27', '#1B2740', '#1D3427', '#2A2E3A']);
     expect(document.querySelector('[data-honour-medal]')).toBeNull();
     expect(COVER_LEATHER).toEqual({ 'gb-i': '#4A1E27', global: '#1B2740', europe: '#1D3427', usa: '#2A2E3A' });
-    expect(q('[data-top100-courses-note]')!.textContent).toBe('A stamp for every Top 100 course you play, review or tick. Tap one to open it.');
+    expect(q('[data-top100-courses-note]')!.textContent).toBe('A stamp for every Top 100 course you play, review or tick. Tap a passport to open it.'); /* Brief 268 */
   });
   it('T12 the New label shows on your own row only until a collection is opened', () => {
     render(<Top100Courses tiles={tiles} own isNew onOpen={vi.fn()} />);

@@ -106,7 +106,7 @@ describe('Brief 259 page states', () => {
   it('keeps five nation labels on one non-wrapping row', async () => {
     mount(data());
     await screen.findByText('GB&I Top 100');
-    expect(qa('[data-collection-nations] .tp100-nation')).toHaveLength(5);
+    expect(qa('[data-collection-nations] .tp100-nation')).toHaveLength(6); /* Brief 268: All leads the rail. */ 
     const css = readFileSync('src/features/top100-collection/top100Collection.css', 'utf8');
     expect(css).toMatch(/\.tp100-nations\{[^}]*flex-wrap:nowrap/);
     expect(css).toMatch(/\.tp100-nation label\{[^}]*white-space:nowrap/);
@@ -138,7 +138,7 @@ describe('Brief 259 page states', () => {
   });
   it('shows the title page only before intro_seen and marks it once on start', async () => {
     mount(data({ intro_seen: false }));
-    await screen.findByText('Collect them all.');
+    await screen.findByText(/^Collect them all\.\s*Build your legacy\.$/); /* Brief 268 */
     expect(q('[data-collection-intro]')).not.toBeNull();
     press(screen.getByRole('button', { name: 'Start collecting' }));
     await waitFor(() => expect(markCalls()).toHaveLength(1));
@@ -207,7 +207,7 @@ describe('Brief 259B six collection fixes', () => {
   });
   it('pins the intro outside the scroller', async () => {
     mount(data({ intro_seen: false }));
-    await screen.findByText('Collect them all.');
+    await screen.findByText(/^Collect them all\.\s*Build your legacy\.$/); /* Brief 268 */
     expect(q('.tp100-intro')?.parentElement).toBe(q('[data-top100-collection]'));
     expect(q('.tp100-scroll .tp100-intro')).toBeNull();
   });

@@ -39,7 +39,8 @@ import {
 } from './collectionRules';
 import { markTop100Seen, useTop100Collection } from './useTop100Collection';
 import { StampSheetExtras } from './StampSheetExtras';
-import { top100CardKeys } from './useTop100Card';
+import { top100CardKeys, useTop100CourseCard } from './useTop100Card';
+import { waysLabel } from './stampCardRules';
 import './stampSheet.css';
 import './top100Collection.css';
 
@@ -91,7 +92,7 @@ function CollectionSkeleton({ world, europe, usa }: { world: boolean; europe: bo
               </div>
             ))}
           </div>
-          <span className="tp100-sk tp100-skeleton-map" data-collection-skeleton-map style={europe ? { width: 150, height: 148 } : undefined} />
+          <span className="tp100-sk tp100-skeleton-map" data-collection-skeleton-map style={europe ? { width: 200, height: 167 } : undefined} />
         </div>
         </>}
         <div className="tp100-nrail"><div className="tp100-nations">
@@ -114,7 +115,8 @@ function CollectionSkeleton({ world, europe, usa }: { world: boolean; europe: bo
   );
 }
 
-function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, europe, usa, mapUrl, displayName }: {
+function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, europe, usa, mapUrl, displayName, nation = null }: {
+  nation?: string | null;
   world: boolean;
   europe: boolean;
   usa: boolean;
@@ -128,16 +130,17 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, eur
 }) {
   return (
     <div className={world ? `tp100-wmap${usa ? ' tp100-wmap-usa' : ''}` : `tp100-map${europe ? ' tp100-map-europe' : ''}`} data-collection-map>
-      <svg viewBox={usa ? "0 0 350 190.5" : world ? "0 0 350 120" : europe ? "0 0 76 75.1" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
-        <image className="tp100-map-outline" href={mapUrl} x={world || europe ? 0 : -1} y={world || europe ? 0 : -1} width={world ? 350 : europe ? 76 : 76.3} height={usa ? 190.5 : world ? 120 : europe ? 75.1 : 91} preserveAspectRatio="none" aria-hidden="true" />
+      <svg viewBox={usa ? "0 0 350 190.5" : world ? "0 0 350 120" : europe ? "0 0 100 83.6" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
+        <image className="tp100-map-outline" href={mapUrl} x={world || europe ? 0 : -1} y={world || europe ? 0 : -1} width={world ? 350 : europe ? 100 : 76.3} height={usa ? 190.5 : world ? 120 : europe ? 83.6 : 91} preserveAspectRatio="none" aria-hidden="true" />
         {data.courses.map((course) => {
           const point = (usa ? projectUsaPoint : world ? projectWorldPoint : europe ? projectEuropePoint : projectCollectionPoint)(course.lat, course.lng);
           if (!point) return null;
           const isNew = newIds.has(course.course_id);
           const visible = !isNew || visibleNewIds.has(course.course_id);
-          if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}`} cx={point.x} cy={point.y} r={usa ? 3 : world ? 1.9 : 1.25} style={{ opacity: visible ? 1 : 0 }} />;
+          const dim = nation != null && course.nation !== nation ? ' tp100-dot-dim' : '';
+          if (course.collected) return <circle key={course.course_id} className={`tp100-dot-on ${landedIds.includes(course.course_id) ? 'tp100-dot-pop' : ''}${dim}`} cx={point.x} cy={point.y} r={usa ? 3 : world ? 1.9 : 1.25} style={{ opacity: visible ? (dim ? 0.2 : 1) : 0 }} />;
           if (!own) return null;
-          return <circle key={course.course_id} className="tp100-dot-off" cx={point.x} cy={point.y} r={usa ? 2.1 : world ? 1.25 : 0.75} />;
+          return <circle key={course.course_id} className={`tp100-dot-off${dim}`} cx={point.x} cy={point.y} r={usa ? 2.1 : world ? 1.25 : 0.75} />;
         })}
       </svg>
     </div>
@@ -162,6 +165,9 @@ function CollectionSheet({ course, onClose, onOpenCourse, onOpenProfile, display
     return () => releaseSheetEntry(entry);
   }, []);
   const collected = course.collected;
+  /* Brief 268: once the card is read (shared with the parts below), How says every way. */
+  const card = useTop100CourseCard(userId, course.course_id, slug);
+  const how = (collected && waysLabel(card.data?.ways, own)) || collectionHowLabel(course.how);
   return (
     <>
       <Pressable as="button" variant="media" className="tp100-dim" aria-label="Close course details" onPress={onClose} />
@@ -172,13 +178,35 @@ function CollectionSheet({ course, onClose, onOpenCourse, onOpenProfile, display
         <p className="tp100-sheet-sub">No. {course.rank} · {displayName}</p>
         {collected ? <div className="tp100-sheet-tile">
           <div className="tp100-sheet-row"><span>Collected</span><b>{formatCollectionDate(course.date)}</b></div>
-          <div className="tp100-sheet-row"><span>How</span><b>{collectionHowLabel(course.how)}</b></div>
+          <div className="tp100-sheet-row"><span>How</span><b data-stamp-how>{how}</b></div>
         </div> : <p className="tp100-sheet-copy">Play it, review it or tick it as played to collect this stamp.</p>}
         <StampSheetExtras userId={userId} courseId={course.course_id} slug={slug} courseName={shortenCourseName(course.name)} collected={collected} own={own} holderName={holderName} onOpenProfile={onOpenProfile} />
         <Pressable as="button" variant="media" className="tp100-open-course" onPress={() => onOpenCourse(course.course_id)}>Open course</Pressable>
       </section>
     </>
   );
+}
+
+/** True once every URL has loaded or failed, or after a ceiling so a slow logo never holds the page. */
+export function useLogosReady(urls: string[], ceilingMs = 2500): boolean {
+  const key = urls.join('|');
+  const [ready, setReady] = useState(urls.length === 0);
+  useEffect(() => {
+    const list = key ? key.split('|') : [];
+    if (list.length === 0 || typeof Image === 'undefined') { setReady(true); return; }
+    let left = list.length;
+    let done = false;
+    const finish = () => { if (!done) { done = true; setReady(true); } };
+    const images = list.map((url) => {
+      const image = new Image();
+      image.onload = image.onerror = () => { left -= 1; if (left <= 0) finish(); };
+      image.src = url;
+      return image;
+    });
+    const ceiling = window.setTimeout(finish, ceilingMs);
+    return () => { done = true; window.clearTimeout(ceiling); images.forEach((image) => { image.onload = image.onerror = null; }); };
+  }, [key, ceilingMs]);
+  return ready;
 }
 
 function TitlePage({ courses, collected, leaving, onStart, introLines }: {
@@ -190,13 +218,15 @@ function TitlePage({ courses, collected, leaving, onStart, introLines }: {
 }) {
   const logos = courses.filter((course) => course.logo_url).sort((a, b) => a.rank - b.rank);
   const rows = [0, 22, 44].map((start) => logos.slice(start, start + 22));
+  /* Brief 268: every row's logos load first, then all three rows fade in together. */
+  const ready = useLogosReady(rows.flat().map((course) => course.logo_url as string));
   return (
     <div className={`tp100-intro ${leaving ? 'leaving' : ''}`} data-collection-intro data-state={leaving ? 'leaving' : 'showing'}>
       <div className="tp100-intro-top">
         <h1 className="tp100-intro-title">{introLines[0]}<br />{introLines[1]}</h1>
-        <p className="tp100-intro-subtitle">Collect them all.</p>
+        <p className="tp100-intro-subtitle">Collect them all.<br />Build your legacy.</p>
       </div>
-      <div className="tp100-intro-middle">
+      <div className={`tp100-intro-middle${ready ? ' ready' : ''}`} data-intro-logos={ready ? 'ready' : 'loading'}>
         {rows.map((row, index) => <div className={`tp100-marquee-row ${index === 1 ? 'reverse' : ''} ${index === 2 ? 'third' : ''}`} key={index}>
           {[...row, ...row].map((course, copy) => <CollectionLogo key={`${course.course_id}-${copy}`} src={course.logo_url} shortName={course.short_name} size={112} />)}
         </div>)}
@@ -243,6 +273,8 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const ownView = own && data?.own !== false;
   const [sort, setSort] = useState<CollectionSort>('az');
   const [viewTab, setViewTab] = useState<'collected' | 'all'>('collected');
+  /* Brief 268: the nation rail filters the list; null is All. */
+  const [nation, setNation] = useState<string | null>(null);
   const [selected, setSelected] = useState<CollectionCourse | null>(null);
   const [introLeaving, setIntroLeaving] = useState(false);
   const [introDone, setIntroDone] = useState(false);
@@ -431,16 +463,20 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const content = () => {
     if (query.isPending) return <CollectionSkeleton world={world} europe={europe} usa={usa} />;
     if (!data || !data.visible) return null;
-    const collectedCourses = data.courses.filter((course) => course.collected);
-    const uncollectedCourses = ownView ? data.courses.filter((course) => !course.collected) : [];
+    const scopeNation = nation ? data.nations.find((row) => row.nation === nation) ?? null : null;
+    const scoped = scopeNation ? data.courses.filter((course) => course.nation === scopeNation.nation) : data.courses;
+    const scopeTotal = scopeNation ? scopeNation.total : data.total;
+    const collectedCourses = scoped.filter((course) => course.collected);
+    const uncollectedCourses = ownView ? scoped.filter((course) => !course.collected) : [];
+    const noneHere = collectedCourses.length === 0;
     const baseCount = Math.max(0, data.collected - newIds.length);
     const headerCount = finished ? data.collected : Math.min(data.collected, baseCount + landedIds.length);
     const collectedSorted = sortCollectionCourses(collectedCourses, sort);
     const allView = ownView && data.collected > 0 && viewTab === 'all';
     const groups = sort === 'recent' ? groupCollectionByYear(collectedCourses) : allView
-      ? [{ year: `All ${data.total}`, courses: sortCollectionCourses(data.courses, sort) }]
+      ? [{ year: `All ${scopeTotal}`, courses: sortCollectionCourses(scoped, sort) }]
       : [{ year: 'Collected', courses: collectedSorted }];
-    const uncollectedSorted = sortCollectionCourses(uncollectedCourses, data.collected === 0 || sort !== 'az' ? 'rank' : 'az');
+    const uncollectedSorted = sortCollectionCourses(uncollectedCourses, noneHere || sort !== 'az' ? 'rank' : 'az');
     const renderCell = (course: CollectionCourse) => {
       const isNew = newSet.has(course.course_id);
       const visible = !isNew || visibleNewIds.has(course.course_id);
@@ -468,30 +504,33 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
                 <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div>
               </>}
             </div>
-            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
+            {world ? <div className="tp100-field"><span className="tp100-field-label">Latest</span><b className="tp100-field-value small">{data.latest?.short_name || '—'}</b></div> : <CollectionMap nation={scopeNation?.nation ?? null} data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
           </div>
-          {world && <CollectionMap data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
-          <div className="tp100-nrail"><div className="tp100-nations" data-collection-nations>
-            {data.nations.map((nation) => <div className="tp100-nation" key={nation.nation}>
-              <label>{nationLabel(nation.nation)}</label>
-              <b className="tp100-nation-value">{nation.collected}<em>/{nation.total}</em></b>
-            </div>)}
+          {world && <CollectionMap nation={scopeNation?.nation ?? null} data={data} own={ownView} newIds={newSet} visibleNewIds={visibleNewIds} landedIds={landedIds} world={world} europe={europe} usa={usa} mapUrl={config.mapUrl} displayName={displayName} />}
+          <div className="tp100-nrail"><div className="tp100-nations" data-collection-nations data-filtered={scopeNation ? 'true' : undefined}>
+            {[{ nation: null as string | null, label: 'All', collected: data.collected, total: data.total }, ...data.nations.map((row) => ({ nation: row.nation as string | null, label: nationLabel(row.nation), collected: row.collected, total: row.total }))].map((row) => {
+              const on = (scopeNation?.nation ?? null) === row.nation;
+              return <Pressable as="button" variant="media" className={`tp100-nation${on ? ' on' : ''}`} innerClassName="tp100-nation-in" key={row.nation ?? 'all'} data-collection-nation={row.nation ?? 'all'} aria-pressed={on} onPress={() => setNation(row.nation)}>
+                <label>{row.label}</label>
+                <b className="tp100-nation-value">{row.collected}<em>/{row.total}</em></b>
+              </Pressable>;
+            })}
           </div></div>
         </header>
         {ownView && data.collected > 0 && <div className="tp100-view-tabs" role="tablist" aria-label="Collection view">
-          <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'collected' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'collected'} onPress={() => setViewTab('collected')}>Collected <span>{data.collected}</span></Pressable>
-          <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'all' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'all'} onPress={() => setViewTab('all')}>All {data.total}</Pressable>
+          <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'collected' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'collected'} onPress={() => setViewTab('collected')}>Collected <span>{collectedCourses.length}</span></Pressable>
+          <Pressable as="button" variant="media" className={`tp100-view-tab ${viewTab === 'all' ? 'on' : ''}`} role="tab" aria-selected={viewTab === 'all'} onPress={() => setViewTab('all')}>All {scopeTotal}</Pressable>
         </div>}
         {collectedCourses.length > 0 && <div className="tp100-sort-wrap"><div className="tp100-sort" role="tablist" aria-label="Sort collected courses">
           {([['az', 'A–Z'], ['rank', 'Top ranked'], ['recent', 'Recent']] as const).map(([value, label]) => <Pressable as="button" variant="media" className={`tp100-sort-button ${sort === value ? 'on' : ''}`} key={value} role="tab" aria-selected={sort === value} onPress={() => setSort(value)}>{label}</Pressable>)}
         </div></div>}
-        {collectedCourses.length === 0 && <p className="tp100-empty" data-collection-empty>Play a course on the list, review it or tick it as played, and its stamp lands here.</p>}
-        {collectedCourses.length > 0 && groups.map((group) => <section key={group.year} data-collection-section={group.year}>
-          <div className="tp100-section-head"><span className="tp100-kicker">{group.year}</span><span className="tp100-count">{allView && sort !== 'recent' ? `${data.collected} collected` : group.courses.length}</span></div>
+        {noneHere && <p className="tp100-empty" data-collection-empty>{scopeNation && data.collected > 0 ? `Nothing collected in ${nationLabel(scopeNation.nation)} yet. Play one, review it or tick it as played, and its stamp lands here.` : 'Play a course on the list, review it or tick it as played, and its stamp lands here.'}</p>}
+        {!noneHere && groups.map((group) => <section key={group.year} data-collection-section={group.year}>
+          <div className="tp100-section-head"><span className="tp100-kicker">{group.year}</span><span className="tp100-count">{allView && sort !== 'recent' ? `${collectedCourses.length} collected` : group.courses.length}</span></div>
           <div className="tp100-grid">{group.courses.map(renderCell)}</div>
         </section>)}
-        {ownView && uncollectedCourses.length > 0 && (data.collected === 0 || (allView && sort === 'recent')) && <section data-collection-section={data.collected === 0 ? 'Still to collect' : 'Not yet collected'}>
-          <div className="tp100-section-head"><span className="tp100-kicker">{data.collected === 0 ? 'Still to collect' : 'Not yet collected'}</span><span className="tp100-count">{uncollectedCourses.length}</span></div>
+        {ownView && uncollectedCourses.length > 0 && (noneHere || (allView && sort === 'recent')) && <section data-collection-section={noneHere ? 'Still to collect' : 'Not yet collected'}>
+          <div className="tp100-section-head"><span className="tp100-kicker">{noneHere ? 'Still to collect' : 'Not yet collected'}</span><span className="tp100-count">{uncollectedCourses.length}</span></div>
           <div className="tp100-grid">{uncollectedSorted.map(renderCell)}</div>
         </section>}
       </div>

@@ -8,7 +8,7 @@
 .tp100-page[data-sheet="true"] .tp100-close{z-index:7}
 .tp100-close svg{position:relative;left:-1px;width:20px;height:20px;stroke-width:2.2}
 .tp100-fade{position:fixed;top:0;left:0;right:0;height:104px;z-index:9;pointer-events:none;background:linear-gradient(180deg,#ECE6D8 0%,#ECE6D8 52%,rgba(236,230,216,0) 100%)}
-.tp100-content{padding-top:calc(env(safe-area-inset-top,0px) + 50px);min-height:100%}
+.tp100-content{padding-top:calc(env(safe-area-inset-top,0px) + 66px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px);min-height:100%;box-sizing:border-box}
 .tp100-header{padding:0 20px 20px;border-bottom:1px solid rgba(29,37,51,.12);margin-bottom:16px}
 .tp100-title{margin:0;font-size:36px;font-weight:700;letter-spacing:-.04em;line-height:1}
 .tp100-holder{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:15px;font-weight:500;color:rgba(29,37,51,.66);min-width:0}
@@ -16,7 +16,7 @@
 .tp100-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .tp100-holder-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp100-mid{display:flex;align-items:center;gap:12px;margin-top:18px}
-.tp100-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.tp100-left{flex:0 1 auto;max-width:48%;min-width:0;display:flex;flex-direction:column;gap:14px}
 .tp100-field{min-width:0}
 .tp100-field-label{display:block;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(29,37,51,.42)}
 .tp100-field-value{display:block;margin-top:4px;font-size:18px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"kern" 1,"liga" 1}
@@ -24,9 +24,11 @@
 .tp100-field-value em{font-style:normal;font-size:13px;font-weight:600;color:rgba(29,37,51,.66);letter-spacing:0}
 .tp100-field-value.big em{font-size:15px}
 .tp100-field-value.small{font-size:14px;font-weight:600;letter-spacing:-.015em;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.tp100-map{width:150px;height:180px;flex:none;overflow:visible}
-.tp100-map-europe{height:148px}
-.tp100-map svg{display:block;width:100%;height:100%;overflow:visible}
+.tp100-map{flex:1;min-width:0;height:180px;display:flex;justify-content:center;overflow:visible}
+/* Brief 268: each map is centred in the space beside the figures rather than pinned right. */
+.tp100-map-europe{height:auto}
+.tp100-map.tp100-map-europe svg{width:100%;max-width:230px;height:auto;aspect-ratio:100/83.6}
+.tp100-map svg{display:block;width:150px;height:100%;flex:none;overflow:visible}
 .tp100-map-outline{overflow:visible}
 .tp100-dot-off{fill:none;stroke:rgba(29,37,51,.4);stroke-width:.32}
 .tp100-dot-on{fill:#1D2533;stroke:#ECE6D8;stroke-width:.45}
@@ -41,6 +43,14 @@
 .tp100-nation label{display:block;white-space:nowrap;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,37,51,.42)}
 .tp100-nation-value{display:block;margin-top:4px;font-size:16px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"kern" 1,"liga" 1;white-space:nowrap}
 .tp100-nation-value em{font-style:normal;font-size:11.5px;font-weight:600;color:rgba(29,37,51,.66);letter-spacing:0}
+.tp100-nation{border:0;padding:0;margin:0;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:opacity .2s}
+/* Brief 268: the rail is a filter. All comes first; the chosen one is underlined and the rest fade back. */
+.tp100-nation-in{display:flex;flex-direction:column;align-items:center}
+.tp100-nation-in::after{content:'';display:block;width:100%;height:2px;margin-top:7px;border-radius:2px;background:transparent}
+.tp100-nation.on .tp100-nation-in::after{background:#1D2533}
+.tp100-nation.on label{color:#1D2533}
+.tp100-nations[data-filtered] .tp100-nation:not(.on){opacity:.45}
+.tp100-dot-dim{opacity:.2}
 .tp100-sort-wrap{padding:0 16px;margin-bottom:6px}
 .tp100-sort{display:flex;background:rgba(29,37,51,.07);border-radius:12px;padding:3px}
 .tp100-sort-button{flex:1;border:0;background:transparent;font-size:13px;font-weight:600;color:rgba(29,37,51,.66);padding:8px 0;border-radius:9px;cursor:pointer}
@@ -71,6 +81,7 @@
 .tp100-sheet-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font-size:14px}
 .tp100-sheet-row+.tp100-sheet-row{border-top:1px solid rgba(255,255,255,.08)}
 .tp100-sheet-row span{color:rgba(248,250,252,.62);font-weight:500}
+.tp100-sheet-row b{text-align:right;min-width:0}
 .tp100-sheet-row b{font-weight:600;font-variant-numeric:tabular-nums lining-nums;text-align:right}
 .tp100-sheet-copy{margin:16px 8px 0;text-align:center;font-size:13px;line-height:1.5;color:rgba(248,250,252,.72)}
 .tp100-open-course{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;background:#27272E;color:#F8FAFC;font-size:14px;font-weight:600;padding:12px 0;cursor:pointer}
@@ -80,6 +91,9 @@
 .tp100-intro-title{margin:0;font-size:52px;line-height:.98;font-weight:700;letter-spacing:-.05em}
 .tp100-intro-subtitle{margin:14px 0 0;font-size:21px;font-weight:600;letter-spacing:-.02em;color:rgba(29,37,51,.66)}
 .tp100-intro-middle{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:30px;padding:24px 0;overflow:hidden}
+/* Brief 268: the rows wait for every logo, then fade in as one. */
+.tp100-intro-middle{opacity:0;transition:opacity .6s ease}
+.tp100-intro-middle.ready{opacity:1}
 .tp100-marquee-row{display:flex;gap:30px;width:max-content;animation:tp100-marquee 60s linear infinite}
 .tp100-marquee-row.reverse{animation-direction:reverse;animation-duration:70s}
 .tp100-marquee-row.third{animation-duration:80s}
@@ -104,7 +118,7 @@
 .tp100-skeleton-title{width:170px;height:22px}
 .tp100-skeleton-holder{width:150px;height:12px;margin-top:10px}
 .tp100-skeleton-field-value{margin-top:7px}
-.tp100-skeleton-map{width:150px;height:180px;border-radius:18px}
+.tp100-skeleton-map{width:150px;height:180px;border-radius:18px;margin:0 auto}
 .tp100-skeleton-sort{height:38px;border-radius:12px}
 .tp100-skeleton-kicker{width:70px;height:10px}
 .tp100-skeleton-cell-box{width:76px;height:62px;border-radius:16px;margin:4px auto 0}

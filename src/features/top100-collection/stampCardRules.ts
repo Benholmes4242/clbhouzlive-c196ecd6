@@ -79,3 +79,17 @@ export function membersLine(card: Pick<Top100CourseCard, 'members' | 'list_colle
 
 export const statValue = (n: number | null | undefined, decimals = 0): string =>
   n == null || !Number.isFinite(Number(n)) || (decimals === 0 && Number(n) <= 0) ? '—' : Number(n).toFixed(decimals);
+
+/** Brief 268: every way the holder has the stamp, for the sheet's How row.
+ *  "Handicap round · Reviewed"; a handicap round outranks a tick; on your own
+ *  stamp, no review yet reads "· Not yet reviewed". Null when there is nothing to say. */
+export function waysLabel(ways: readonly string[] | null | undefined, own: boolean): string | null {
+  if (!ways || ways.length === 0) return null;
+  const has = (w: string) => ways.includes(w);
+  const parts: string[] = [];
+  if (has('played')) parts.push('Handicap round');
+  else if (has('ticked')) parts.push('Ticked as played');
+  if (has('rated')) parts.push('Reviewed');
+  else if (own) parts.push('Not yet reviewed');
+  return parts.join(' · ');
+}
