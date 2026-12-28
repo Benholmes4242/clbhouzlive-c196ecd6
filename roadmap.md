@@ -202,3 +202,8 @@
 - [x] Claim/release collection chrome only, preserving restoration; exactly three new tests pass 3/3; no existing tests edited. Typecheck clean, lint 0 errors / 21 warnings.
 - [x] Ten isolated brief259 runs each pass 29/29; report-only exposure for FullscreenFeedOverlay and MediaPreviewViewer; cron targets corrected.
 - [x] All four suite parts restarted and committed in order; verified 16,943 tests / 1,255 files / zero failures, matching 16,936 + four image tests + three Brief 263 tests. See .lovable/reports/brief263/report.md.
+
+## Brief 264 — Europe collection and country rail
+- [x] Europe config/projection/map/skeleton and shared country rail; three-scope routing uses the existing HonoursSection helper, no entrypoint fork. Exactly E1–E5 edits and eight new tests.
+- [x] Focused collection/weight regressions 242/242 across six files; typecheck OK; touched-file lint 0 errors / 21 warnings. Europe 390/320 and touch-swiped rail screenshots checked with mocked RPCs.
+- [ ] Full suite four sequential parts, commit each before next; expected 16,950 tests / 1,256 files (16,943 − one E3 case + eight new cases). No extra guard case.

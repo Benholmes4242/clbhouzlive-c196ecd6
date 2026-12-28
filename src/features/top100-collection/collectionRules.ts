@@ -9,9 +9,11 @@ export const MAP_OUTLINE_URL = 'https://ybxkehyomcakqjvuhnna.supabase.co/storage
 
 export const WORLD_SLUG = 'global';
 export const WORLD_DISPLAY_NAME = 'Worldwide Top 100';
+export const EUROPE_SLUG = 'europe';
 export const COLLECTION_LIST_CONFIG = {
   [GB_I_SLUG]: { displayName: GB_I_DISPLAY_NAME, introLines: ['GB&I', 'Top 100'], mapUrl: MAP_OUTLINE_URL, layout: 'gbi' },
   [WORLD_SLUG]: { displayName: WORLD_DISPLAY_NAME, introLines: ['Worldwide', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/world.svg', layout: 'world' },
+  [EUROPE_SLUG]: { displayName: 'Europe Top 100', introLines: ['Europe', 'Top 100'], mapUrl: 'https://ybxkehyomcakqjvuhnna.supabase.co/storage/v1/object/public/course-logos/maps/europe.svg', layout: 'gbi' },
 } as const;
 
 export function listDisplayName(slug: string): string {
@@ -23,7 +25,11 @@ export function projectWorldPoint(lat: number | null, lng: number | null): { x: 
 }
 
 export function isCollectionTop100Honour(kind: string, scope: string | null | undefined): boolean {
-  return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG);
+  return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG || scope === EUROPE_SLUG);
+}
+
+export function projectEuropePoint(lat: number | null, lng: number | null): { x: number; y: number } | null {
+  return lat == null || lng == null ? null : { x: (lng + 27.5) * 76 / 61, y: (71.6 - lat) * 2.0236797156834188 };
 }
 
 export type CollectionSort = 'az' | 'rank' | 'recent';
