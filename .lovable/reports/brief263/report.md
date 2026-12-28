@@ -40,3 +40,8 @@ WHS jobs also require environment CRON_SECRET; poster accepts CRON_SECRET or INT
 ## Restart part 1 complete
 
 4,086 tests / 314 files / zero failures; 201.13s from 11:15:26 UTC. Saved and committed before starting part 2. Combined result remains incomplete.
+
+
+## Restart part 2 complete
+
+4,168 tests / 314 files / zero failures; 166.34s from 11:20:23 UTC. Parts 1–2 total 8,254 passing tests / 628 files. Saved and committed before starting part 3; combined result remains incomplete.
