@@ -35,3 +35,8 @@ Ben's live cron read maps job 129 onboarding-nudge-sequence to onboarding-nudges
 Job 125 verification-document-retention-purge calls verification-document-purge with mode retention at 03:15 UTC every day. Job 126 verification-document-orphan-purge calls the same receiver with mode orphans at 03:45 UTC Sundays. Both send Vault whs_cron_secret.
 verification-document-purge/index.ts:90–93 compares x-cron-secret with nonempty environment CRON_SECRET only; otherwise it attempts verified full-admin bearer auth. It does not accept INTERNAL_FN_SECRET as a cron alternative. Thus both jobs require their Vault whs_cron_secret value to equal deployed CRON_SECRET. Names alone do not prove mismatches. No secrets inspected or exposed; no side-effecting auth probe.
 WHS jobs also require environment CRON_SECRET; poster accepts CRON_SECRET or INTERNAL_FN_SECRET. These are repository comparisons, not verification of deployed secret equality. Missing endpoint-source request resolved by corrected job/endpoint mapping, not newly downloaded code.
+
+
+## Restart part 1 complete
+
+4,086 tests / 314 files / zero failures; 201.13s from 11:15:26 UTC. Saved and committed before starting part 2. Combined result remains incomplete.
