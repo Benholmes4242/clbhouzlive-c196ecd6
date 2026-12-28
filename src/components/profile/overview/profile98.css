@@ -119,3 +119,9 @@
 /* Waiting card management action: quiet text link, opacity press only. */
 .pf98-linked-manage.pf98-linked-manage{display:block;margin:10px 0 0;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#F8FAFC;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pf98-linked-manage.pf98-linked-manage:active{opacity:.6}
+
+/* Brief 266 — the bio's More / Less end its last line, straight after the dots. */
+.pf98-bio-wrap { position:relative; margin:14px 20px 0; }
+.pf98-bio-wrap .pf98-bio { margin:0; }
+.pf98-bio-measure { position:absolute; left:0; right:0; top:0; visibility:hidden; pointer-events:none; }
+.pf98-bio .pf98-more { display:inline; margin:0; color:var(--ov48-ink); font-weight:600; }

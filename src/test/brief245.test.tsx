@@ -238,7 +238,7 @@ describe('Brief 245 §3 closest next for pros', () => {
     section(honours(TOUR), { pro: 'tour_pro' });
     await waitFor(() => expect(q('[data-honours="earned"]')).not.toBeNull());
     expect(qa('[data-honour-tile]').map((t) => t.getAttribute('data-honour-tile'))).toEqual(['world_rank', 'top10s', 'top100:gb-i']);
-    expect(text('[data-honours-count]')).toBe('3 earned');
+    expect(text('[data-honours-count]')).toBe('2 earned');
     expect(qa('[data-honour-closest]').map((r) => r.getAttribute('data-honour-closest'))).toEqual(['top10s', 'world_rank', 'wins']);
     expect(q('[data-honour-closest="wins"] .hon-nline')!.textContent).toBe('0 of 1 · your first win is bronze');
     expect(q('[data-honour-closest="world_rank"] .hon-nline')!.textContent).toBe('Best 667 · gold is inside 300');

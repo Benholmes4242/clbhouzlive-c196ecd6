@@ -92,7 +92,7 @@ describe('Brief 265', () => {
     const props = { userId: 'owner', isSelf: true, onConnect: vi.fn() };
     mockRead(); render(provider(<HonoursSection {...props} />)); press(q('[data-honour-tile="top100:usa"]')!); await ready();
     expect(rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'usa' }); expect(q('[data-honour-sheet]')).toBeNull();
-    cleanup(); vi.clearAllMocks(); mockRead(); render(provider(<HonoursSection {...props} />)); fireEvent.click(screen.getByTestId('list-usa')); await ready();
+    cleanup(); vi.clearAllMocks(); mockRead(); render(provider(<HonoursSection {...props} />)); press(q('[data-top100-course-tile="usa"]')!); await ready();
     expect(rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'usa' }); expect(q('[data-honour-sheet]')).toBeNull();
     cleanup(); vi.clearAllMocks(); mockRead(); const consumed = vi.fn();
     const section = () => provider(<HonoursSection {...props} intent={{ kind: 'top100', scope: 'usa' }} onIntentConsumed={consumed} />);

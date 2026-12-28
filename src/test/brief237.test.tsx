@@ -186,39 +186,35 @@ async function section(t: MemberTitles | null, props: Partial<React.ComponentPro
   await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('get_member_titles', { p_user_id: 'owner' }));
   await waitFor(() => expect(q('[data-honours="loading"]')).toBeNull());
 }
-const listRows = () => qa('[data-honour-top100-list]');
+const listRows = () => qa('[data-top100-course-tile]');
 const medalOf = (row: HTMLElement) => { const m = row.querySelector('[data-honour-medal="top100"]')!; return [m.getAttribute('data-tier'), m.getAttribute('data-locked')]; };
 
-describe('Brief 237 item 2: the Top 100 lists block shows all four lists', () => {
-  it('lists every list the read sends, earned or not, in the read order and with its labels', async () => {
+describe('Brief 237 item 2, Brief 266: the Top 100 courses row shows all four lists', () => {
+  it('lists every list the read sends, earned or not, in the read order and with its short labels', async () => {
     await section(titles());
-    expect(listRows().map((r) => r.getAttribute('data-honour-top100-list'))).toEqual(['usa', 'gb-i', 'global', 'europe']);
-    expect(listRows().map((r) => r.querySelector('b')!.textContent)).toEqual(['USA', 'GB&I', 'Worldwide', 'Continental Europe']);
+    expect(listRows().map((r) => r.getAttribute('data-top100-course-tile'))).toEqual(['usa', 'gb-i', 'global', 'europe']);
+    expect(listRows().map((r) => r.querySelector('.hon-lab')!.textContent)).toEqual(['USA', 'GB&I', 'Worldwide', 'Europe']);
   });
-  it('gold: the gold medal unlocked, "{value} · gold" and a full bar', async () => {
+  it('gold: the gold medal unlocked and "{value}/100"', async () => {
     await section(titles());
     const row = listRows()[0];
     expect(medalOf(row)).toEqual(['gold', null]);
-    expect(row.querySelector('.hon-nline')!.textContent).toBe('91 · gold');
-    expect(row.querySelector('.hon-bar i')!.getAttribute('style')).toContain('100%');
+    expect(row.querySelector('.hon-fig')!.textContent).toBe('91/100');
   });
-  it('earned with a next step: the tier medal unlocked, the gap to the next tier, the bar against next_at', async () => {
+  it('earned: the tier medal unlocked and the count out of 100', async () => {
     await section(titles());
     const [, silver, bronze] = listRows();
     expect(medalOf(silver)).toEqual(['silver', null]);
-    expect(silver.querySelector('.hon-nline')!.textContent).toBe('62 of 90 · 28 to gold');
-    expect(silver.querySelector('.hon-bar i')!.getAttribute('style')).toContain('69%');
+    expect(silver.querySelector('.hon-fig')!.textContent).toBe('62/100');
     expect(medalOf(bronze)).toEqual(['bronze', null]);
-    expect(bronze.querySelector('.hon-nline')!.textContent).toBe('9 of 45 · 36 to silver');
-    expect(bronze.querySelector('.hon-bar i')!.getAttribute('style')).toContain('20%');
+    expect(bronze.querySelector('.hon-fig')!.textContent).toBe('9/100');
   });
-  it('not earned: the locked bronze medal and the gap to bronze; nothing yet reads "none yet"', async () => {
+  it('not earned: the locked bronze medal and the count out of 100, nought included', async () => {
     await section(titles({ top100_progress: [LISTS[3], { ...LISTS[3], scope_key: 'usa', label: 'USA', value: 0 }] }));
     const [some, none] = listRows();
     expect(medalOf(some)).toEqual(['bronze', 'true']);
-    expect(some.querySelector('.hon-nline')!.textContent).toBe('2 of 5 · 3 to bronze');
-    expect(some.querySelector('.hon-bar i')!.getAttribute('style')).toContain('40%');
-    expect(none.querySelector('.hon-nline')!.textContent).toBe('0 of 5 · none yet');
+    expect(some.querySelector('.hon-fig')!.textContent).toBe('2/100');
+    expect(none.querySelector('.hon-fig')!.textContent).toBe('0/100');
     expect(medalOf(none)).toEqual(['bronze', 'true']);
   });
   it('earned lists also stay as tiles in the grid', async () => {
@@ -226,22 +222,24 @@ describe('Brief 237 item 2: the Top 100 lists block shows all four lists', () =>
     const tiles = qa('[data-honour-tile]').map((t) => t.getAttribute('data-honour-tile'));
     for (const scope of ['gb-i', 'global', 'usa']) expect(tiles.some((key) => key!.includes('top100') && key!.includes(scope)), scope).toBe(true);
   });
-  it('tapping the GB&I row opens the collection page', async () => {
+  it('tapping the GB&I tile opens the collection page', async () => {
     h.answers.get_top100_collection = { visible: true, own: true, list: { slug: 'gb-i', name: 'GB&I Top 100' }, holder: { name: 'Owner', avatar_url: null }, total: 100, collected: 0, since: null, latest: null, tier: null, bronze: 25, silver: 50, gold: 75, nations: [], courses: [], intro_seen: true, new_course_ids: [] };
     await section(titles());
     const row = listRows()[1];
     act(() => { row.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); });
     act(() => { row.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); });
-    expect(h.track).toHaveBeenCalledWith('honour_top100_list_tap', { scope: 'gb-i' });
+    expect(h.track).toHaveBeenCalledWith('honour_tile_tap', { kind: 'top100', scope: 'gb-i', own: true });
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'gb-i' }));
     expect(h.rpc).not.toHaveBeenCalledWith('get_honour_detail', expect.anything());
   });
-  it('the block is hidden only when the read sends no lists, and never on someone else profile', async () => {
+  it('with no lists in the read the row falls back to the earned lists; someone else sees only their earned lists', async () => {
     await section(titles({ top100_progress: [] }));
-    expect(q('[data-honours-top100-lists]')).toBeNull();
+    expect(listRows().map((r) => r.getAttribute('data-top100-course-tile'))).toEqual(['gb-i', 'global', 'usa']);
+    expect(q('[data-top100-courses-note]')).not.toBeNull();
     cleanup();
     await section(titles({ own: false }), { isSelf: false }, { ...HONOURS, own: false });
-    expect(q('[data-honours-top100-lists]')).toBeNull();
+    expect(listRows().map((r) => r.getAttribute('data-top100-course-tile'))).toEqual(['gb-i', 'global', 'usa']);
+    expect(q('[data-top100-courses-note]')).toBeNull();
   });
   it('the row rule reads every figure from the read', () => {
     expect(top100ListRow({ value: 3, tier: null, bronze: 8 })).toEqual({ tier: 'bronze', locked: true, line: '3 of 8 · 5 to bronze', bar: '38%' });

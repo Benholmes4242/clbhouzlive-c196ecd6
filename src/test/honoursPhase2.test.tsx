@@ -124,14 +124,13 @@ describe('Brief 225 §3 the six states of the Honours section', () => {
     expect(q('[data-honours-grid]')).not.toBeNull();
   });
 
-  it('(1) yours, connected, earned: the grid, the count, then Closest next', async () => {
+  it('(1) yours, connected, earned: the grid and the count, no Closest next, the Top 100 list in its own row', async () => {
     section(honours(FULL));
     await waitFor(() => expect(q('[data-honours="earned"]')).not.toBeNull());
-    expect(q('[data-honours-count]')!.textContent).toBe('5 earned');
-    expect(qa('[data-honour-tile]')).toHaveLength(5);
-    expect(q('[data-honours-closest]')!.classList.contains('nofirst')).toBe(false);
-    expect(q('[data-honours-closest] .ov48-kicker')!.textContent).toBe('Closest next');
-    expect(qa('[data-honour-closest]').length).toBeLessThanOrEqual(3);
+    expect(q('[data-honours-count]')!.textContent).toBe('4 earned');
+    expect(qa('[data-honours-grid] [data-honour-tile]')).toHaveLength(4);
+    expect(q('[data-honours-closest]')).toBeNull();
+    expect(q('[data-top100-course-tile="gb-i"]')).not.toBeNull();
     expect(qa('[data-honour-locked]')).toHaveLength(0);
     expect(q('[data-honours-unlock]')).toBeNull();
     expect(q('[data-cp86-section="honours"]')).not.toBeNull();
@@ -146,15 +145,15 @@ describe('Brief 225 §3 the six states of the Honours section', () => {
     expect(q('[data-honours-unlock]')).toBeNull();
   });
 
-  it('(3) yours, connected, nothing earned: no grid, no count, the line, rows with no top hairline', async () => {
+  it('(3) yours, connected, nothing earned: the closest as locked tiles, no count, the line, no Closest next', async () => {
     section(honours([row('courses_played', 19, null, { label: 'Courses played' }), row('eagles', 2, null, { label: 'Eagles', next_at: 3 }), row('crowns', 4, null, { label: 'Crowns' })]));
     await waitFor(() => expect(q('[data-honours="none"]')).not.toBeNull());
-    expect(q('[data-honours-none]')!.textContent).toBe('None yet. These are the closest.');
-    expect(q('[data-honours-grid]')).toBeNull();
+    expect(q('[data-honours-none]')!.textContent).toBe('None yet. Tap one to see what it takes.');
     expect(q('[data-honours-count]')).toBeNull();
-    expect(q('[data-honours-closest]')!.classList.contains('nofirst')).toBe(true);
-    expect(q('[data-honours-closest] .ov48-kicker')).toBeNull();
-    expect(qa('[data-honour-closest]').map((n) => n.getAttribute('data-honour-closest'))).toEqual(['courses_played', 'eagles', 'crowns']);
+    expect(q('[data-honours-closest]')).toBeNull();
+    expect(qa('[data-honour-locked-tile]').map((n) => n.getAttribute('data-honour-locked-tile'))).toEqual(['courses_played', 'eagles', 'crowns']);
+    expect(qa('[data-honour-locked-tile] .hon-fig').map((n) => n.textContent)).toEqual(['19', '2', '4']);
+    expect(qa('[data-honour-locked-tile] [data-honour-medal]').map((n) => n.getAttribute('data-locked'))).toEqual(['true', 'true', 'true']);
   });
 
   it('(4) yours, not connected, nothing earned: four locked "?" tiles and the unlock card', async () => {
@@ -219,8 +218,8 @@ describe('Brief 225 §3.1 tile order, labels and taps', () => {
     section(honours(FULL));
     await waitFor(() => expect(qa('[data-honour-tile]').length).toBe(5));
     const tile = q('[data-honour-tile="top100:gb-i"]')!;
-    expect(tile.querySelector('.hon-lab')!.textContent).toBe('Top 100 · GB&I');
-    expect(tile.querySelector('.hon-fig')!.textContent).toBe('27');
+    expect(tile.querySelector('.hon-lab')!.textContent).toBe('GB&I');
+    expect(tile.querySelector('.hon-fig')!.textContent).toBe('27/100');
     expect((tile.querySelector('[data-honour-medal]') as HTMLElement).style.width).toBe('60px');
     press(tile);
     await waitFor(() => expect(q('[data-top100-collection]')).not.toBeNull());
@@ -229,11 +228,11 @@ describe('Brief 225 §3.1 tile order, labels and taps', () => {
     expect(h.rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'gb-i' });
     expect(h.rpc).not.toHaveBeenCalledWith('get_honour_detail', expect.anything());
   });
-  it('a closest-next row opens that honour and reports the tap', async () => {
+  it('a locked tile in the nothing-earned state opens that honour and reports the tap', async () => {
     h.answers.get_honour_detail = detail();
-    section(honours(FULL));
-    await waitFor(() => expect(q('[data-honour-closest]')).not.toBeNull());
-    press(q('[data-honour-closest="courses_played"]')!);
+    section(honours([row('courses_played', 19, null, { label: 'Courses played' }), row('eagles', 2, null, { label: 'Eagles', next_at: 3 })]));
+    await waitFor(() => expect(q('[data-honour-locked-tile]')).not.toBeNull());
+    press(q('[data-honour-locked-tile="courses_played"]')!);
     await waitFor(() => expect(q('[data-honour-sheet="courses_played"]')).not.toBeNull());
     expect(h.track).toHaveBeenCalledWith('honour_closest_tap', { kind: 'courses_played', scope: '' });
   });
@@ -250,15 +249,15 @@ describe('Brief 225 §3.2 closest next', () => {
   it('a row with no value or no next rung is never a candidate', () => {
     expect(closestNext([row('e', 0, null), row('f', 9, 'gold', { next_at: null, next_tier: null })])).toEqual([]);
   });
-  it('reads "{value} of {next_at} · {gap} to {next_tier}" and draws the locked medal in the next tone', async () => {
+  it('reads "{value} of {next_at} · {gap} to {next_tier}"; a locked tile draws the medal in the next tone', async () => {
     expect(closestLine(closestNext([row('eagles', 7, 'bronze', { next_at: 10 })])[0])).toBe('7 of 10 · 3 to silver');
-    section(honours([row('eagles', 7, 'bronze', { label: 'Eagles', next_at: 10 })]));
-    await waitFor(() => expect(q('[data-honour-closest="eagles"]')).not.toBeNull());
-    const medal = q('[data-honour-closest="eagles"] [data-honour-medal]')!;
-    expect(medal.getAttribute('data-tier')).toBe('silver');
+    section(honours([row('eagles', 7, null, { label: 'Eagles', next_at: 10 })]));
+    await waitFor(() => expect(q('[data-honour-locked-tile="eagles"]')).not.toBeNull());
+    const medal = q('[data-honour-locked-tile="eagles"] [data-honour-medal]')!;
+    expect(medal.getAttribute('data-tier')).toBe('bronze');
     expect(medal.getAttribute('data-locked')).toBe('true');
-    expect(medal.style.width).toBe('34px');
-    expect((q('[data-honour-closest="eagles"] .hon-bar > i') as HTMLElement).style.width).toBe('70%');
+    expect(medal.style.width).toBe('60px');
+    expect(q('[data-honour-locked-tile="eagles"] .hon-fig')!.textContent).toBe('7');
   });
   it('nothing earned: fewer than three are filled with Courses played, Courses rated, Hole photos at their first threshold', () => {
     const rows = [row('eagles', 2, null, { next_at: 3 }), row('courses_rated', 0, null, { next_at: 12 }), row('hole_photos', 0, null, { next_at: null, next_tier: null, bronze: 8 }), row('courses_played', 0, null, { next_at: 25 })];

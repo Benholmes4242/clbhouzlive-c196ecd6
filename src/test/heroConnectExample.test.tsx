@@ -113,13 +113,13 @@ describe('CE1 fixed connected example', () => {
     render(hero());
     expect(panel()).not.toBeNull();
   });
-  it('moves the chart analytics and Handicap action to Overview, without example handles in Hero', () => {
+  it('leaves no example handles in Hero, and the Overview no longer draws the index chart (Brief 266)', () => {
     f.state.linked = true;
     f.state.connected = true;
     const view = render(hero());
     expect(view.container.querySelector('[data-example-chart], [data-example-index], [data-pf98-form-chart]')).toBeNull();
     const overview = readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx', 'utf8');
-    expect(overview).toContain("analyticsEvents.track('profile_index_chart_tap', { window_days: 90 }); onOpenHandicap();");
+    expect(overview).not.toContain('IndexWindowChart');
   });
   it('is absent when the hide setting is set', () => {
     render(hero({ hideConnectPrompt: true }));

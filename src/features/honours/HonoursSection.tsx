@@ -9,11 +9,12 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { HonourMedal } from './HonourMedal';
 import { HonourSheet } from './HonourSheet';
 import { useMemberHonours } from './useHonours';
-import { closestBar, closestLine, closestNext, closestNextWithFill, earnedInOrder, grouped, honourKey, lowerIsBetter, proClosestNext, tileLabel, top100ListRow, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
+import { closestBar, closestLine, closestNextWithFill, earnedInOrder, grouped, honourKey, lowerIsBetter, proClosestNext, tileLabel, type ClosestRow, type HonourTarget, type ProHonourKind } from './honourRules';
 import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
 import { useMemberTitles } from './useTitles';
-import { TitlesBlock, TitlesShell, Top100Lists } from '@/features/titles/TitlesBlock';
+import { TitlesBlock, TitlesShell } from '@/features/titles/TitlesBlock';
+import { Top100Courses, Top100CoursesShell, top100CourseTiles } from '@/features/top100-collection/Top100Courses';
 import { TitleSheet } from '@/features/titles/TitleSheet';
 import { titlesPlan, type TitleTarget } from '@/features/titles/titleRules';
 import Top100CollectionPage from '@/features/top100-collection/Top100CollectionPage';
@@ -131,7 +132,7 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   }, [titleIntentKey, settled, data?.visible]);
 
   if (query.isPending || titlesQuery.isPending) {
-    return (
+    return (<>
       <Section86 testId="honours">
         <div data-honours="loading" aria-hidden="true">
           <Head86 kicker="Honours" title="" />
@@ -140,21 +141,23 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
           ))}</Grid><TitlesShell year={new Date().getFullYear()} /></div>
         </div>
       </Section86>
-    );
+      <Top100CoursesShell />
+    </>);
   }
   if (!data || !data.visible) return null;
 
   const own = isSelf && data.own !== false;
-  const earned = earnedInOrder(data.honours);
+  /* Brief 266: the Top 100 lists leave the grid for their own section underneath. */
+  const earned = earnedInOrder(data.honours).filter((row) => row.kind !== 'top100');
   /* Brief 245: a pro has no handicap to connect, so never the connect state. */
   const connected = !!pro || data.connected !== false;
   const titles = titlesQuery.data ?? null;
   const titlesOwn = own && titles?.own !== false;
   const plan = titlesPlan(titles, titlesOwn);
-  /* Brief 237: every list the read sends, in its order; earned ones also stay as tiles in the grid. */
-  const lists = titlesOwn && titles ? titles.top100_progress.filter((p) => top100ListRow(p) != null) : [];
+  /* Brief 266: own profile, every list the titles read sends; someone else's, only the lists they have earned. */
+  const top100Tiles = top100CourseTiles(data.honours, titlesOwn && titles ? titles.top100_progress : null, own);
   /* Someone else with nothing earned, held or led: no section at all. */
-  if (!own && earned.length === 0 && !plan) return null;
+  if (!own && earned.length === 0 && !plan && top100Tiles.length === 0) return null;
 
   const openRow = (row: HonourRow) => openHonour(row.kind, scopeOf(row), row);
   const tiles = earned.map((row) => (
@@ -189,9 +192,10 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
           onPress={() => { void analyticsEvents.track('honour_connect_tap'); onConnect(); }}>Connect handicap</Pressable>
       </div>
     </>;
-  } else if (earned.length === 0) {
+  } else if (earned.length === 0 && pro) {
     state = 'none';
-    const rows = pro ? proClosestNext(data.honours, pro) : closestNextWithFill(data.honours);
+    /* Brief 245: a pro keeps their own Closest next (Brief 266 leaves pros as they are). */
+    const rows = proClosestNext(data.honours, pro);
     body = checklist ? <>
       <p className="hon-none" data-honours-none>None yet. Here is where you stand.</p>
       <div className="hon-next nofirst" data-honours-checklist>{checklist}</div>
@@ -200,10 +204,26 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
       <p className="hon-none" data-honours-none>None yet. These are the closest.</p>
       {rows.length > 0 && <ClosestRows rows={rows} first={false} onOpen={openRow} />}
     </>;
+  } else if (earned.length === 0) {
+    state = 'none';
+    /* Brief 266: no Closest next list; the nearest four show as locked tiles with where the member stands. */
+    const rows = closestNextWithFill(data.honours.filter((row) => row.kind !== 'top100'), 4);
+    body = <>
+      {rows.length > 0 && <Grid>{rows.map((c) => (
+        <Pressable as="button" key={honourKey(c.row)} className="hon-tile" innerClassName="hon-tile-in" innerStyle={{ display: 'flex' }}
+          data-honour-locked-tile={honourKey(c.row)} aria-label={`${c.row.label}, ${lowerIsBetter(c.row) ? grouped(c.value) : c.value}`}
+          onPress={() => { void analyticsEvents.track('honour_closest_tap', { kind: c.row.kind, scope: scopeOf(c.row) }); openRow(c.row); }}>
+          <HonourMedal kind={c.row.kind} tier={c.nextTier} size={60} locked />
+          <b className="hon-fig">{lowerIsBetter(c.row) ? grouped(c.value) : c.value}</b>
+          <span className="hon-lab">{tileLabel(c.row)}</span>
+        </Pressable>
+      ))}</Grid>}
+      <p className="hon-none" data-honours-none>None yet. Tap one to see what it takes.</p>
+    </>;
   } else {
     state = 'earned';
-    /* Brief 245 ruling: a pro's list is their own three kinds, in their fixed order. */
-    const rows = pro ? proClosestNext(data.honours, pro) : closestNext(data.honours);
+    /* Brief 266: golfers lose Closest next; a pro keeps their own three (Brief 245 ruling). */
+    const rows = pro ? proClosestNext(data.honours, pro) : [];
     body = <>
       <Grid>{tiles}</Grid>
       {checklist && <div className="hon-next" data-honours-checklist>{checklist}</div>}
@@ -211,22 +231,26 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
     </>;
   }
 
+  /* Someone else with only Top 100 lists earned: no Honours heading, just the lists. */
+  const showHonoursBlock = own || earned.length > 0 || !!plan;
   return (
-    <Section86 testId="honours">
+    <>
+    {showHonoursBlock && <Section86 testId="honours">
       <div data-honours={state}>
         <Head86 kicker="Honours" title="" meta={earned.length > 0 ? <span className="hon-count" data-honours-count>{earned.length} earned</span> : undefined} />
         <div className="hon-sec">
           {body}
-          {lists.length > 0 && <Top100Lists rows={lists} onOpen={(p) => openHonour('top100', p.scope_key,
-            data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === p.scope_key))} />}
           {plan && <TitlesBlock titles={titles} own={titlesOwn} onOpen={setTitleOpen} />}
         </div>
       </div>
+    </Section86>}
+    <Top100Courses tiles={top100Tiles} own={own} onOpen={(scope) => openHonour('top100', scope,
+      data.honours.find((row) => row.kind === 'top100' && scopeOf(row) === scope))} />
       {collectionSlug && <Top100CollectionPage userId={userId} own={own} slug={collectionSlug} onClose={() => setCollectionSlug(null)} />}
       {titleOpen && <TitleSheet kind={titleOpen.kind} scope={titleOpen.scope} year={titleOpen.year} onClose={() => setTitleOpen(null)} />}
       {open && <HonourSheet userId={userId} kind={open.kind} scope={open.scope} seed={open.seed} isSelf={own} onClose={() => setOpen(null)}
         onOpenResults={onOpenResults} onOpenRanking={onOpenRanking} onOpenCoaching={onOpenCoaching} />}
-    </Section86>
+    </>
   );
 };
 

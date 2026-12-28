@@ -155,17 +155,16 @@ describe('Brief 235 §5 the title medal', () => {
 });
 
 describe('Brief 235 §1 the Honours section', () => {
-  it('(part 1) own during the year: Top 100 lists not yet earned, then every race with your place', async () => {
+  it('(part 1) own during the year: the Top 100 courses row, then every race with your place', async () => {
     await section(titles());
-    const lists = qa('[data-honour-top100-list]');
-    expect(lists.map((r) => r.getAttribute('data-honour-top100-list'))).toEqual(['global', 'gb-i', 'europe', 'usa']);
-    expect(lists.map((r) => r.querySelector('.hon-nline')!.textContent)).toEqual(['8 of 25 · 17 to bronze', '27 · bronze', '4 of 25 · 21 to bronze', '0 of 25 · none yet']);
-    expect(lists.map((r) => r.querySelector('b')!.textContent)).toEqual(['Worldwide', 'GB&I', 'Continental Europe', 'USA']);
-    expect(lists[0].querySelector('.hon-bar i')!.getAttribute('style')).toContain('32%');
+    const lists = qa('[data-top100-course-tile]');
+    expect(lists.map((r) => r.getAttribute('data-top100-course-tile'))).toEqual(['global', 'gb-i', 'europe', 'usa']);
+    expect(lists.map((r) => r.querySelector('.hon-fig')!.textContent)).toEqual(['8/100', '27/100', '4/100', '0/100']);
+    expect(lists.map((r) => r.querySelector('.hon-lab')!.textContent)).toEqual(['Worldwide', 'GB&I', 'Europe', 'USA']);
     const medal = lists[0].querySelector('[data-honour-medal="top100"]')!;
     expect(medal.getAttribute('data-tier')).toBe('bronze');
     expect(medal.getAttribute('data-locked')).toBe('true');
-    expect(text('[data-honours-top100-lists] .ov48-kicker')).toBe('Top 100 lists');
+    expect(text('[data-top100-courses] .ov48-kicker')).toBe('Top 100 courses');
 
     expect(text('[data-titles-kicker]')).toBe('Titles · 2027');
     expect(text('[data-titles-right]')).toBe('Awarded 31 Dec');
@@ -181,9 +180,10 @@ describe('Brief 235 §1 the Honours section', () => {
     expect(rows[1].querySelector('[data-honour-medal-text]')!.textContent).toBe('2');
     expect(rows[2].querySelector('[data-honour-medal-text]')!.textContent).toBe('4');
     expect(rows[1].querySelector('[data-honour-medal="title"]')!.getAttribute('data-locked')).toBe('true');
-    /* Order: grid, lists, titles, all inside the one section. */
-    const order = qa('[data-honours] .hon-sec > *').map((n) => (n.hasAttribute('data-honours-grid') ? 'grid' : n.hasAttribute('data-honours-top100-lists') ? 'lists' : n.hasAttribute('data-titles') ? 'titles' : 'other'));
-    expect(order.filter((x) => x !== 'other')).toEqual(['grid', 'lists', 'titles']);
+    /* Brief 266 order: grid then titles inside Honours; the Top 100 courses row is its own section after it. */
+    const order = qa('[data-honours] .hon-sec > *').map((n) => (n.hasAttribute('data-honours-grid') ? 'grid' : n.hasAttribute('data-titles') ? 'titles' : 'other'));
+    expect(order.filter((x) => x !== 'other')).toEqual(['grid', 'titles']);
+    expect(qa('[data-cp86-section]').map((n) => n.getAttribute('data-cp86-section'))).toEqual(['honours', 'top100-courses']);
   });
   it('leading and level reads "level, ahead on helpful votes"; a lone course is singular', () => {
     expect(raceLine(race({ lead_by: 0 }))).toBe('Leading · 6 Kent courses · level, ahead on helpful votes');
@@ -254,10 +254,10 @@ describe('Brief 235 §1 the Honours section', () => {
     expect(qa('[data-title-row]')).toHaveLength(0);
     expect(text('[data-titles-note]')).toBe('Review 3 different courses in one county this year, or 5 on a Top 100 list, and you are in its race.');
   });
-  it('before 2027 (racing false) with nothing held: no Titles block, and the Top 100 lists still show', async () => {
+  it('before 2027 (racing false) with nothing held: no Titles block, and the Top 100 courses row still shows', async () => {
     await section(titles({ year: 2026, racing: false, races: [] }));
     expect(q('[data-titles]')).toBeNull();
-    expect(q('[data-honours-top100-lists]')).not.toBeNull();
+    expect(q('[data-top100-courses]')).not.toBeNull();
   });
   it('a failed titles read hides the titles surfaces and leaves Honours standing', async () => {
     await section(null);

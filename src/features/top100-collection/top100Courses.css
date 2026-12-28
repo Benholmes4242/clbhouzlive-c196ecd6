@@ -1,0 +1,5 @@
+/* Brief 266 — the profile's Top 100 courses row, from profile_overview_mock.html. Tiles reuse the honours grid. */
+[data-top100-courses] .cp86-title:empty { display:none; }
+[data-top100-courses] .cp86-head { align-items:baseline; }
+.t100c-fig em { font-style:normal; font-size:11px; font-weight:600; color:rgba(248,250,252,.5); margin-left:1px; }
+.t100c-note { margin:4px 0 0; font-size:12.5px; line-height:1.45; color:rgba(248,250,252,.55); }

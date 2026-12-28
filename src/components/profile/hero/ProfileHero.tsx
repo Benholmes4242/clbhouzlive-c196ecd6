@@ -23,6 +23,7 @@ import { formatNumber } from '@/i18n/format';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openExternalUrl } from '@/utils/median/openExternalUrl';
 import { HeroPill } from './HeroShell';
+import { fitBio } from '@/lib/profile/bioFit';
 import { ProfileCoverBand } from './ProfileCoverBand';
 import { ProClubKickerSlot } from './ProClubKicker';
 import { HeroConnectExample } from './HeroConnectExample';
@@ -88,6 +89,47 @@ interface Props {
 }
 
 export const BIO_COLLAPSED_LINES = 3;
+const BIO_CLAMP: React.CSSProperties = { display: '-webkit-box', WebkitLineClamp: BIO_COLLAPSED_LINES, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
+
+/** Brief 266 — the bio's More sits straight after the dots on its last line.
+ *  The page still measures overflow on `bioRef` (the full bio, clamped and
+ *  hidden); when it overflows, the visible copy is cut at a word so that
+ *  "… More" fits on the third line. Opened, Less ends the last line. */
+const HeroBio: React.FC<{ bio: string; bioRef?: React.Ref<HTMLDivElement>; expanded: boolean; overflows: boolean; onToggle?: () => void; moreLabel: string; lessLabel: string }> = ({ bio, bioRef, expanded, overflows, onToggle, moreLabel, lessLabel }) => {
+  const fitRef = React.useRef<HTMLDivElement>(null);
+  const [cut, setCut] = React.useState<string | null>(null);
+  React.useLayoutEffect(() => {
+    if (expanded || !overflows) { setCut(null); return; }
+    const el = fitRef.current;
+    if (!el) return;
+    const run = () => {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 20;
+      const max = lineHeight * BIO_COLLAPSED_LINES + 1;
+      const more = document.createElement('span');
+      more.className = 'pf98-more';
+      more.textContent = moreLabel;
+      setCut(fitBio(bio, (candidate) => { el.replaceChildren(document.createTextNode(`${candidate} … `), more); return el.offsetHeight <= max; }));
+    };
+    run();
+    if (typeof ResizeObserver === 'undefined' || !el.parentElement) return;
+    const ro = new ResizeObserver(run);
+    ro.observe(el.parentElement);
+    return () => ro.disconnect();
+  }, [bio, expanded, overflows, moreLabel]);
+  const toggle = (label: string) => <button type="button" className="pf98-more" data-bio-toggle onClick={onToggle}>{label}</button>;
+  if (expanded) {
+    return <div className="pf98-bio-wrap"><div ref={bioRef} className="pf98-bio" data-bio-visible>{bio}{' '}{toggle(lessLabel)}</div></div>;
+  }
+  return (
+    <div className="pf98-bio-wrap">
+      <div ref={bioRef} className="pf98-bio pf98-bio-measure" aria-hidden="true" style={BIO_CLAMP}>{bio}</div>
+      {overflows && <div ref={fitRef} className="pf98-bio pf98-bio-measure" aria-hidden="true" />}
+      <div className="pf98-bio" data-bio-visible style={overflows && cut != null ? undefined : BIO_CLAMP}>
+        {overflows ? <>{cut ?? bio}<span className="pf98-bio-ell"> … </span>{toggle(moreLabel)}</> : bio}
+      </div>
+    </div>
+  );
+};
 
 const ExternalGlyph = () => (
   <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
@@ -217,12 +259,12 @@ export const ProfileHero: React.FC<Props> = ({
 
       {actionsRow && <ActionsRow>{actionsRow}</ActionsRow>}
       {!locked && <>
-        {bio ? <div ref={bioRef} className="pf98-bio" style={bioExpanded ? undefined : { display: '-webkit-box', WebkitLineClamp: BIO_COLLAPSED_LINES, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{bio}</div> : isSelf ? (
+        {bio ? <HeroBio bio={bio} bioRef={bioRef} expanded={bioExpanded} overflows={bioOverflows} onToggle={onToggleBio}
+          moreLabel={t('hero.more', 'More')} lessLabel={t('hero.less', 'Less')} /> : isSelf ? (
           <button type="button" className="pf98-add-bio" onClick={onEdit}>{t('hero.addBio', '+ Add a bio')}</button>
         ) : null}
-        {(website || bioOverflows || bioExpanded) && <div className="pf98-meta">
-          {website && <button type="button" className="pf98-website" onClick={() => openExternalUrl(website)}><ExternalGlyph /><span>{websiteDisplay ?? website}</span></button>}
-          {(bioOverflows || bioExpanded) && <button type="button" className="pf98-more" onClick={onToggleBio}>{bioExpanded ? t('hero.less', 'Less') : t('hero.more', 'More')}</button>}
+        {website && <div className="pf98-meta">
+          <button type="button" className="pf98-website" onClick={() => openExternalUrl(website)}><ExternalGlyph /><span>{websiteDisplay ?? website}</span></button>
         </div>}
         {afterMeta}
 

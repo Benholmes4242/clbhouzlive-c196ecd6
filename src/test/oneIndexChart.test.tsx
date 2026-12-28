@@ -86,9 +86,6 @@ describe('FIX_INDEX_WINDOW_PARTIAL_HISTORY span labels', () => {
     vi.restoreAllMocks();
     const src = readFileSync('src/components/profile/hero/ProfileHero.tsx', 'utf8');
     expect(src).toMatch(/shortSpan: span90/);
-    const overview = readFileSync('src/components/profile/overview/ProfileOverviewTab.tsx', 'utf8');
-    expect(overview).toContain('shortSpan: span90');
-    expect(overview).toContain('spanLabel={span90}');
   });
   it('full history: covered, labels unchanged', () => {
     const w = indexWindow([{ observed_at: ago(200), handicap_index: 12 }, { observed_at: ago(3), handicap_index: 11.5 }], 90, NOW);

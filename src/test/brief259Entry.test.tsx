@@ -72,23 +72,23 @@ describe('Brief 259 honour entry routing', () => {
     expect(q('[data-collection-page]')).toBeNull();
     expect(q('[data-honour-sheet]')?.getAttribute('data-kind')).toBe('courses_played');
   });
-  it('routes the GB&I, global, europe and usa list rows to the page', () => {
+  it('routes the GB&I, global, europe and usa Top 100 tiles to the page', () => {
     mount();
-    fireEvent.click(document.querySelector('[data-testid="list-gb-i"]')!);
+    press(q('[data-top100-course-tile="gb-i"]')!);
     expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('gb-i');
     cleanup();
     mount();
-    fireEvent.click(document.querySelector('[data-testid="list-global"]')!);
+    press(q('[data-top100-course-tile="global"]')!);
     expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('global');
     expect(q('[data-honour-sheet]')).toBeNull();
     cleanup();
     mount();
-    fireEvent.click(document.querySelector('[data-testid="list-europe"]')!);
+    press(q('[data-top100-course-tile="europe"]')!);
     expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('europe');
     expect(q('[data-honour-sheet]')).toBeNull();
     cleanup();
     mount();
-    fireEvent.click(document.querySelector('[data-testid="list-usa"]')!);
+    press(q('[data-top100-course-tile="usa"]')!);
     expect(q('[data-collection-page]')?.getAttribute('data-slug')).toBe('usa');
     expect(q('[data-honour-sheet]')).toBeNull();
   });
