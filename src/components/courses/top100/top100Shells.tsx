@@ -25,6 +25,7 @@ import { TOP100_PHOTO_H } from '../BrowseCourseCard';
 import { CourseListRowsShell } from '../CourseListRow';
 import { TOP100_CARD_GAP } from '../Top100CoursesHubPanel';
 import './top100Compare.css';
+import { Top100PassportStripShell } from './Top100PassportStrip';
 
 
 function Head({ children }: { children: React.ReactNode }) {
@@ -112,9 +113,10 @@ export function ListHeadShell() {
 }
 
 /** The Top 100 tab's gate fallback, in page order. A section the list was last seen without is left out, so the reveal only ever grows. */
-export function Top100PageShell({ comparison = true, listView = false }: { comparison?: boolean; listView?: boolean }) {
+export function Top100PageShell({ comparison = true, listView = false, passport = false }: { comparison?: boolean; listView?: boolean; passport?: boolean }) {
   return (
     <div className="t100b" aria-hidden data-top100-fallback>
+      {passport ? <Top100PassportStripShell /> : null}
       {comparison ? <ComparisonShell /> : null}
       <ListHeadShell />
       <div className="t119-list-content">{listView ? <CourseListRowsShell /> : <Top100CardListShell />}</div>

@@ -1,0 +1,32 @@
+/* Brief 276 — the passport strip on the Top 100 tab, and the stamp on collected course cards (top100_tab_passport_mock.html). */
+.t276-pp-btn { display:block; width:calc(100% - 32px); margin:16px 16px 0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+.t276-pp { display:flex; align-items:center; gap:14px; min-height:72px; padding:12px 14px; border-radius:18px; background:#141418; box-sizing:border-box; }
+.t276-pp-shell { margin:16px 16px 0; }
+.t276-mini { position:relative; flex:none; width:50px; aspect-ratio:.76; display:flex; align-items:center; justify-content:center; border-radius:4px 8px 8px 4px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.18)), var(--t100c-leather); box-shadow:inset 2px 0 0 rgba(0,0,0,.28), 0 4px 10px rgba(0,0,0,.35); color:#E9DFC6; }
+.t276-mini.t100c-s3 { box-shadow:inset 2px 0 0 rgba(0,0,0,.28), 1px 1px 0 #D8CDAF, 0 4px 10px rgba(0,0,0,.35); }
+.t276-mini.t100c-s4, .t276-mini.t100c-s5 { box-shadow:inset 2px 0 0 rgba(0,0,0,.28), 1px 1px 0 #D8CDAF, 2px 2px 0 #B9AE90, 0 4px 10px rgba(0,0,0,.35); }
+.t276-mini .t100c-crest { margin:0; }
+.t276-wait { position:absolute; top:-6px; right:-7px; z-index:1; padding:2px 5px; border-radius:999px; background:#E9DFC6; color:#1D2533; box-shadow:0 0 0 2px #141418; font-size:9.5px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; }
+.t276-txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.t276-big { font-size:22px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:#F8FAFC; font-variant-numeric:tabular-nums; }
+.t276-big em { font-style:normal; font-size:13px; font-weight:600; letter-spacing:0; color:rgba(248,250,252,.55); }
+.t276-line { font-size:12.5px; line-height:1.4; color:rgba(248,250,252,.6); }
+.t276-start { font-size:14.5px; font-weight:700; color:#F8FAFC; }
+.t276-go { flex:none; font-size:13px; font-weight:600; color:rgba(248,250,252,.85); white-space:nowrap; }
+.t276-sk { display:block; border-radius:6px; background:rgba(255,255,255,.06); }
+.t276-mini.t276-sk { box-shadow:none; background:rgba(255,255,255,.06); }
+.t276-sk-a { width:64px; height:20px; } .t276-sk-b { width:150px; height:12px; margin-top:4px; }
+/* the stamp: an ink mark on the photo, left of the played tick */
+.t276-stamp { position:absolute; top:12px; right:58px; z-index:2; width:74px; height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:50%; border:2px solid rgba(240,232,212,.92); box-shadow:inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(240,232,212,.6); background:rgba(10,10,12,.18); color:rgba(240,232,212,.95); text-align:center; transform:rotate(-12deg); pointer-events:none; }
+.t276-stamp b { font-size:9px; font-weight:700; letter-spacing:.16em; }
+.t276-stamp span { margin-top:2px; font-size:8.5px; font-weight:600; letter-spacing:.08em; }
+.t276-stamp i { margin-bottom:2px; font-style:normal; font-size:7.5px; font-weight:700; letter-spacing:.14em; opacity:.85; }
+.t276-stamp[data-rare] { border-color:#E5484D; color:#E5484D; box-shadow:inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(229,72,77,.55); }
+/* the collect filter: scrolls sideways on small phones, like the passport's nation rail */
+.t276-filter { display:flex; gap:16px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; padding-right:16px; -webkit-mask-image:linear-gradient(90deg, #000 88%, transparent); mask-image:linear-gradient(90deg, #000 88%, transparent); }
+.t276-filter::-webkit-scrollbar { display:none; }
+.t276-filter button { flex:none; padding:0 0 7px; border:0; border-bottom:2px solid transparent; background:none; font:inherit; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(248,250,252,.45); cursor:pointer; }
+.t276-filter button b { margin-left:4px; font-size:13px; letter-spacing:0; color:rgba(248,250,252,.6); font-variant-numeric:tabular-nums; }
+.t276-filter button[aria-pressed="true"] { color:#F8FAFC; border-bottom-color:#F8FAFC; }
+.t276-filter button[aria-pressed="true"] b { color:#F8FAFC; }
+.t276-filter-empty { padding:0 16px; font-size:13px; color:rgba(248,250,252,.55); }

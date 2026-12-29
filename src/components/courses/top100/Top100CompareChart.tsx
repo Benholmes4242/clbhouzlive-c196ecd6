@@ -5,22 +5,31 @@ import { CourseImageFallback } from '@/components/explore-tab-new/courseled/Cour
 import { ordinal } from '@/lib/text/numbers';
 import { shortenCourseName, whyLine, type ArgumentRow } from './theArgument';
 import './top100Compare.css';
-import { comparisonLead, type CompareView } from './top100Tab119Rules';
+import { CHART_CAP, MOVERS_MIN_RATINGS, comparisonLead, type CompareView } from './top100Tab119Rules';
 import { emphasiseDigitRuns } from '../browse/coursesTab118Rules';
 import '../browse/coursesTab118.css';
 
-/** Brief 126: rows in the chosen view's order (listRank or memberRank), first `limit`. */
+/** Brief 126: rows in the chosen view's order (listRank or memberRank). Brief 276: movers order by the size of the gap,
+ *  then more ratings, then official order, and count only courses with 3 or more ratings and a gap. */
+export function moverRows(rows: ArgumentRow[]): ArgumentRow[] {
+  return rows.filter(r => r.divergence !== 0 && r.ratingCount >= MOVERS_MIN_RATINGS)
+    .sort((a,b) => Math.abs(b.divergence)-Math.abs(a.divergence) || b.ratingCount-a.ratingCount || a.listRank-b.listRank);
+}
 export function sortedRows(rows: ArgumentRow[], view: CompareView): ArgumentRow[] {
+  if (view === 'movers') return moverRows(rows);
   return [...rows].sort((a,b) => view === 'official' ? a.listRank-b.listRank : a.memberRank-b.memberRank);
 }
 export function chartRows(rows: ArgumentRow[], view: CompareView = 'official'): ArgumentRow[] {
-  return sortedRows(rows, view).slice(0, 10);
+  return sortedRows(rows, view).slice(0, CHART_CAP);
 }
-function ViewToggle({ view, onChange, labels, className }: { view: CompareView; onChange: (v: CompareView) => void; labels: Record<CompareView, [string, string]>; className?: string }) {
-  return <span className={className ? `t100b-segments ${className}` : 't100b-segments'} aria-label="Comparison order" data-compare-toggle>{(['official','golfers'] as const).map(v => <button type="button" className="t100b-segment" key={v} data-compare-view={v} aria-pressed={view===v} onClick={() => onChange(v)}><span className="t100b-long">{labels[v][0]}</span><span className="t100b-short">{labels[v][1]}</span></button>)}</span>;
+/** Brief 276: the page opens on Biggest movers whenever there is one to show. */
+export const defaultCompareView = (rows: ArgumentRow[]): CompareView => moverRows(rows).length > 0 ? 'movers' : 'official';
+function ViewToggle({ view, onChange, labels, className }: { view: CompareView; onChange: (v: CompareView) => void; labels: Partial<Record<CompareView, [string, string]>>; className?: string }) {
+  return <span className={className ? `t100b-segments ${className}` : 't100b-segments'} aria-label="Comparison order" data-compare-toggle>{(Object.keys(labels) as CompareView[]).map(v => <button type="button" className="t100b-segment" key={v} data-compare-view={v} aria-pressed={view===v} onClick={() => onChange(v)}><span className="t100b-long">{labels[v]![0]}</span><span className="t100b-short">{labels[v]![1]}</span></button>)}</span>;
 }
-const PAGE_LABELS: Record<CompareView, [string, string]> = { official: ['Official top 10', 'Official'], golfers: ['Golfers’ top 10', 'Golfers’'] };
-const SHEET_LABELS: Record<CompareView, [string, string]> = { official: ['Official order', 'Official order'], golfers: ['Golfers’ order', 'Golfers’ order'] };
+/* Brief 276: Biggest movers first; the sheet keeps the two full orders. */
+const PAGE_LABELS: Partial<Record<CompareView, [string, string]>> = { movers: ['Biggest movers', 'Movers'], official: ['Official', 'Official'], golfers: ['Golfers’', 'Golfers’'] };
+const SHEET_LABELS: Partial<Record<CompareView, [string, string]>> = { official: ['Official order', 'Official order'], golfers: ['Golfers’ order', 'Golfers’ order'] };
 /** Opens inside the tapped row, under its track; a tap anywhere on the row except View course toggles it. */
 function Detail({ row, n, onOpen, baseline }: { row: ArgumentRow; n:number; onOpen:(id:string)=>void; baseline?: Map<string, number> }) {
   /* Brief 73: positive = golfers moved it up over the last four weeks; zero or unknown renders nothing. */
@@ -64,16 +73,17 @@ function Chart({ rows,n,selected,onSelect,onOpen,baseline }: { rows:ArgumentRow[
 }
 /** Selection and view are local to each list-keyed chart (so both reset with the list);
  * the sheet opens in the page view with its own toggle; sheet course taps close before navigation. */
-export function Top100CompareChart({ rows,onOpenCourse,baseline,listLabel = 'Global' }: { rows:ArgumentRow[];onOpenCourse:(id:string)=>void;baseline?:Map<string, number>;listLabel?:string }) {
+/** Brief 276: the page passes initialView (Biggest movers when there is one); on its own the chart opens in official order. */
+export function Top100CompareChart({ rows,onOpenCourse,baseline,listLabel = 'Global',initialView = 'official' }: { rows:ArgumentRow[];onOpenCourse:(id:string)=>void;baseline?:Map<string, number>;listLabel?:string;initialView?:CompareView }) {
   const [selected,setSelected]=useState<string|null>(null), [all,setAll]=useState(false);
-  const [view,setView]=useState<CompareView>('official'), [sheetView,setSheetView]=useState<CompareView>('official');
+  const [view,setView]=useState<CompareView>(initialView), [sheetView,setSheetView]=useState<CompareView>('official');
   const select=(id:string) => setSelected(current => current===id ? null : id);
   const changeView=(v:CompareView) => { setView(v); setSelected(null); };
   const changeSheetView=(v:CompareView) => setSheetView(v);
-  const openAll=() => { setSheetView(view); setAll(true); };
-  const n=rows.length, capped=n>10;
-  return <div className="t100b-chart"><div className="ct118-lead" data-ct118-lead>{emphasiseDigitRuns(comparisonLead(n,listLabel,view)).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div>
-    <div className="t100b-togglerow" data-compare-togglerow><ViewToggle view={view} onChange={changeView} labels={PAGE_LABELS} />{capped ? <button type="button" className="t100b-see-all" onClick={openAll}>SEE ALL {n}<ChevronRight size={12} aria-hidden /></button> : null}</div>
+  const openAll=() => { setSheetView(view === 'movers' ? 'official' : view); setAll(true); };
+  const n=rows.length, capped=n>CHART_CAP, movers=moverRows(rows).length;
+  return <div className="t100b-chart"><div className="ct118-lead" data-ct118-lead>{emphasiseDigitRuns(comparisonLead(n,listLabel,view,movers)).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div>
+    <div className="t100b-togglerow" data-compare-togglerow><ViewToggle view={view} onChange={changeView} labels={PAGE_LABELS} />{capped ? <button type="button" className="t100b-see-all" onClick={openAll}><span className="t100b-long">SEE </span>ALL {n}<ChevronRight size={12} aria-hidden /></button> : null}</div>
     <Chart rows={chartRows(rows, view)} baseline={baseline} n={n} selected={selected} onSelect={select} onOpen={onOpenCourse} />
     {all ? <BottomSheet open onClose={() => setAll(false)} scrollBody ariaLabelledBy="t100b-all-title"><div className="t100b"><div className="t100b-sheet" data-compare-sheet><div className="t100b-kicker">GOLFERS VERSUS THE OFFICIAL LIST</div><div id="t100b-all-title" className="t100b-title">All {n} compared</div><div className="t100b-sub">{sheetView === 'official' ? 'In official order. Tap a course to see why.' : 'In golfers’ order. Tap a course to see why.'}</div><div className="t100b-sheet-toggle"><ViewToggle view={sheetView} onChange={changeSheetView} labels={SHEET_LABELS} /></div><div className="t100b-chart"><Chart rows={sortedRows(rows, sheetView)} baseline={baseline} n={n} selected={selected} onSelect={select} onOpen={id => { setAll(false); onOpenCourse(id); }} /></div></div></div></BottomSheet> : null}
   </div>;

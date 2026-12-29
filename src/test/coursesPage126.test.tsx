@@ -72,7 +72,7 @@ describe('Brief 126 Top 100 tab', () => {
     expect(a).toBeGreaterThan(0); expect(w).toBeGreaterThan(a); expect(l).toBeGreaterThan(w);
   });
   it("'race' is gone from the gate and the count line still reads the board", () => {
-    expect(panel).toMatch(/TOP100_GATE_IDS = \['list', 'progress', 'enrichment'\] as const/);
+    expect(panel).toMatch(/TOP100_GATE_IDS = \['list', 'progress', 'enrichment', 'passport'\] as const/); /* Brief 276 */
     expect(panel).toMatch(/top100ControlCount\(courses\.length,boardMe\)/);
   });
   it('remembered shape keeps cmp only and ignores a stored near', () => {
@@ -100,39 +100,39 @@ describe('Brief 126 list cards', () => {
 });
 
 describe('Brief 126 comparison toggle', () => {
-  it('default official view shows listRank 1–10', () => {
+  it('default official view shows listRank 1–5', () => { /* Brief 276 */
     const { container } = render(<Top100CompareChart rows={rows(19)} onOpenCourse={vi.fn()} />);
-    expect(ids(container)).toEqual(Array.from({ length: 10 }, (_, i) => `c${i + 1}`));
+    expect(ids(container)).toEqual(Array.from({ length: 5 }, (_, i) => `c${i + 1}`));
   });
-  it('golfers view shows memberRank 1–10', () => {
+  it('golfers view shows memberRank 1–5', () => { /* Brief 276 */
     const { container } = render(<Top100CompareChart rows={rows(19)} onOpenCourse={vi.fn()} />);
     fireEvent.click(container.querySelector('[data-compare-view="golfers"]')!);
-    expect(ids(container)).toEqual(Array.from({ length: 10 }, (_, i) => `c${19 - i}`));
-    expect(chartRows(rows(19), 'golfers').map(r => r.memberRank)).toEqual([1,2,3,4,5,6,7,8,9,10]);
+    expect(ids(container)).toEqual(Array.from({ length: 5 }, (_, i) => `c${19 - i}`));
+    expect(chartRows(rows(19), 'golfers').map(r => r.memberRank)).toEqual([1,2,3,4,5]);
   });
   it('all four lead strings', () => {
-    expect(comparisonLead(19, 'Global', 'official')).toBe('The official top 10 of the 19 Global courses with 2 or more golfer ratings, and where golfers put each. Tap a course to see why.');
-    expect(comparisonLead(19, 'Global', 'golfers')).toBe('Golfers’ top 10 of the 19 Global courses with 2 or more golfer ratings, and where the official list puts each. Tap a course to see why.');
-    expect(comparisonLead(8, 'Global', 'official')).toBe('The 8 Global courses with 2 or more golfer ratings, in official order. Tap a course to see why.');
-    expect(comparisonLead(8, 'Global', 'golfers')).toBe('The 8 Global courses with 2 or more golfer ratings, in golfers’ order. Tap a course to see why.');
+    expect(comparisonLead(19, 'Global', 'official')).toBe('The official top 5 of the 19 Global courses with 2 or more golfer ratings, and where golfers put each. Tap a course to see why.');
+    expect(comparisonLead(19, 'Global', 'golfers')).toBe('Golfers’ top 5 of the 19 Global courses with 2 or more golfer ratings, and where the official list puts each. Tap a course to see why.');
+    expect(comparisonLead(5, 'Global', 'official')).toBe('The 5 Global courses with 2 or more golfer ratings, in official order. Tap a course to see why.');
+    expect(comparisonLead(5, 'Global', 'golfers')).toBe('The 5 Global courses with 2 or more golfer ratings, in golfers’ order. Tap a course to see why.'); /* Brief 276 */
   });
   it('toggle aria-pressed and long/short labels', () => {
     const { container } = render(<Top100CompareChart rows={rows(19)} onOpenCourse={vi.fn()} />);
     const off = container.querySelector('[data-compare-togglerow] [data-compare-view="official"]')!;
     const gol = container.querySelector('[data-compare-togglerow] [data-compare-view="golfers"]')!;
     expect(off.getAttribute('aria-pressed')).toBe('true'); expect(gol.getAttribute('aria-pressed')).toBe('false');
-    expect(off.querySelector('.t100b-long')?.textContent).toBe('Official top 10'); expect(off.querySelector('.t100b-short')?.textContent).toBe('Official');
-    expect(gol.querySelector('.t100b-long')?.textContent).toBe('Golfers’ top 10'); expect(gol.querySelector('.t100b-short')?.textContent).toBe('Golfers’');
+    expect(off.querySelector('.t100b-long')?.textContent).toBe('Official'); /* Brief 276 */ expect(off.querySelector('.t100b-short')?.textContent).toBe('Official');
+    expect(gol.querySelector('.t100b-long')?.textContent).toBe('Golfers’'); /* Brief 276 */ expect(gol.querySelector('.t100b-short')?.textContent).toBe('Golfers’');
     fireEvent.click(gol); expect(gol.getAttribute('aria-pressed')).toBe('true');
     const css = read('src/components/courses/top100/top100Compare.css');
     expect(css).toMatch(/@media \(max-width:359px\) \{ \.t100b-long \{ display:none; \} \.t100b-short \{ display:inline; \} \}/);
   });
-  it('See all shows only when n > 10, in the toggle row; the key has its own row', () => {
+  it('See all shows only when n > 5, in the toggle row; the key has its own row', () => { /* Brief 276 */
     const big = render(<Top100CompareChart rows={rows(11)} onOpenCourse={vi.fn()} />);
     expect(big.container.querySelector('[data-compare-togglerow] .t100b-see-all')?.textContent).toMatch(/SEE ALL 11/);
     expect(big.container.querySelector('.t100b-keyrow .t100b-see-all')).toBeNull();
     big.unmount();
-    const small = render(<Top100CompareChart rows={rows(10)} onOpenCourse={vi.fn()} />);
+    const small = render(<Top100CompareChart rows={rows(5)} onOpenCourse={vi.fn()} />);
     expect(small.container.querySelector('.t100b-see-all')).toBeNull();
   });
   it('switching view clears the open row detail', () => {

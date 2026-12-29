@@ -1,5 +1,5 @@
 import { shortenCourseName, type ArgumentRow } from './theArgument';
-import { Top100CompareChart } from './Top100CompareChart';
+import { Top100CompareChart, defaultCompareView } from './Top100CompareChart';
 import './top100Compare.css';
 import { ordinal } from '@/lib/text/numbers';
 import { Head86 } from '../course-detail/about/lower86Bits';
@@ -24,7 +24,7 @@ export function TheArgumentSection({ rows, renderedList, listLabel = 'Global', b
   return (
     <section className="t100b-section" data-golfers-versus={renderedList}>
       <Head86 kicker="Golfers versus the official list" title={`Golfers put ${shortenCourseName(leader.name)} 1st. The list has it ${ordinal(leader.publishedRank)}.`} />
-      <Top100CompareChart rows={all} listLabel={listLabel} baseline={baseline} onOpenCourse={onOpenCourse} />
+      <Top100CompareChart rows={all} listLabel={listLabel} baseline={baseline} onOpenCourse={onOpenCourse} initialView={defaultCompareView(all)} />
     </section>
   );
 }

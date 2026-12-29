@@ -5,12 +5,19 @@ import type { StatBrowseRow } from '../useStatBrowse';
 import { courseListLead } from '../courseListCardRules';
 import { ordinal } from '@/lib/text/numbers';
 
-export type CompareView = 'official' | 'golfers';
-/** Brief 126: lead for the page's top-10 view. */
-export function comparisonLead(n: number, listLabel: string, view: CompareView = 'official'): string {
-  if (n > 10) return view === 'official'
-    ? `The official top 10 of the ${n} ${listLabel} courses with 2 or more golfer ratings, and where golfers put each. Tap a course to see why.`
-    : `Golfers’ top 10 of the ${n} ${listLabel} courses with 2 or more golfer ratings, and where the official list puts each. Tap a course to see why.`;
+export type CompareView = 'movers' | 'official' | 'golfers';
+/** Brief 276: the page chart shows 5 rows; Biggest movers counts only courses with 3 or more ratings. */
+export const CHART_CAP = 5;
+export const MOVERS_MIN_RATINGS = 3;
+
+export function comparisonLead(n: number, listLabel: string, view: CompareView = 'official', movers = 0): string {
+  if (view === 'movers') {
+    const eligible = movers;
+    return `The ${eligible === 1 ? 'course' : `${Math.min(eligible, CHART_CAP)} courses`} where golfers and the official list disagree most, from the ${listLabel} courses with ${MOVERS_MIN_RATINGS} or more golfer ratings. Tap a course to see why.`;
+  }
+  if (n > CHART_CAP) return view === 'official'
+    ? `The official top ${CHART_CAP} of the ${n} ${listLabel} courses with 2 or more golfer ratings, and where golfers put each. Tap a course to see why.`
+    : `Golfers’ top ${CHART_CAP} of the ${n} ${listLabel} courses with 2 or more golfer ratings, and where the official list puts each. Tap a course to see why.`;
   return `The ${n} ${listLabel} courses with 2 or more golfer ratings, in ${view === 'official' ? 'official' : 'golfers’'} order. Tap a course to see why.`;
 }
 

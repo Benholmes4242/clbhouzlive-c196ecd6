@@ -16,6 +16,8 @@ import { ordinal } from '@/lib/text/numbers';
 import { fmtCount } from './browse/format';
 import './courseListCard.css';
 import { PlayedPill, PlayedTickButton, PlayedYouLine, WithPlayedTick, OFF_TICK, type Tick, type PlayedTickSource } from '@/features/played/PlayedTick';
+import { stampMonth, stampWord, type CardStamp } from './top100/top100PassportRules';
+import './top100/top100Passport.css';
 
 export const PHOTO_H = 190;
 export const TOP100_PHOTO_H = 190;
@@ -37,6 +39,8 @@ interface BrowseCourseCardProps {
   viewerId?: string | null;
   /** Brief 50: opt-in played tick, pill and you-line (Courses + Top 100 lists only). */
   playedTick?: PlayedTickSource;
+  /** Brief 276: the passport stamp on a collected Top 100 course; replaces the PLAYED/REVIEWED pill. */
+  stamp?: CardStamp | null;
 }
 export function BrowseCourseCard(props: BrowseCourseCardProps) {
   return props.playedTick
@@ -44,7 +48,7 @@ export function BrowseCourseCard(props: BrowseCourseCardProps) {
     : <BrowseCourseCardBody {...props} tick={OFF_TICK} />;
 }
 function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played', rank = null,
-  officialRank = null, golfersRank = null, recordHolder = null, players = [], holder = null, viewerId = null, tick }: BrowseCourseCardProps & { tick: Tick }) {
+  officialRank = null, golfersRank = null, recordHolder = null, players = [], holder = null, viewerId = null, stamp = null, tick }: BrowseCourseCardProps & { tick: Tick }) {
   const top100 = variant === 'top100';
   const ratedTop100 = top100 && hasTop100Rating(row.review_count);
   const effectiveLens = top100 ? (ratedTop100 || officialRank != null ? 'rated' : 'played') : lens;
@@ -68,10 +72,11 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
         srcSet={generateImageSrcSet(row.image_url, [{ width: 400 }, { width: 640 }, { width: 800 }])}
         sizes="100vw" alt="" loading="lazy" decoding="async" /> : null}
       <div aria-hidden className="course-list-scrim" />
+      {stamp ? <CardStampMark stamp={stamp} /> : null}
       <div className="course-list-name-block">
         {rank != null ? <div className="course-list-position">{rank}</div> : null}
         <div className="course-list-name-column"><h3 className="course-list-name">{shortName}</h3>
-          <div className="course-list-area">{location}{top100 && officialRank != null ? ` · Officially ${ordinal(officialRank)}` : ''}<PlayedPill status={tick.pill} /></div>
+          <div className="course-list-area">{location}{top100 && officialRank != null ? ` · Officially ${ordinal(officialRank)}` : ''}<PlayedPill status={stamp ? null : tick.pill} /></div>
         </div>
       </div>
     </div>
@@ -108,5 +113,12 @@ function BrowseCourseCardBody({ row, onClick, variant = 'browse', lens = 'played
     <PlayedTickButton courseId={row.course_id} name={row.name} variant="card" tick={tick} />
     <PlayedYouLine courseId={row.course_id} tick={tick} />
   </div>;
+}
+/** Brief 276: the ink stamp, tilted, left of the played tick; red with RARE for a rare stamp. */
+function CardStampMark({ stamp }: { stamp: CardStamp }) {
+  const month = stampMonth(stamp.date);
+  return <span className="t276-stamp" aria-hidden data-card-stamp={stamp.how} data-rare={stamp.rare ? '' : undefined}>
+    {stamp.rare ? <i>RARE</i> : null}<b>{stampWord(stamp.how)}</b>{month ? <span>{month}</span> : null}
+  </span>;
 }
 export default BrowseCourseCard;

@@ -37,6 +37,10 @@ import { TOP100_PROGRESS_STALE_TIME, useTop100ProgressForUser } from '@/hooks/us
 import { useTop100GolferBaseline } from '@/hooks/top100/useTop100GolferBaseline';
 import './top100/top100Compare.css';
 import { WaitingForRating, type WaitingCourse } from '@/features/played/WaitingForRating';
+import { useTop100Collection } from '@/features/top100-collection/useTop100Collection';
+import { useTop100Extras, useTop100NewCounts } from '@/features/top100-collection/useTop100Card';
+import { Top100PassportStrip, Top100PassportStripShell } from './top100/Top100PassportStrip';
+import { PASSPORT_COPY, cardStamps, collectFilterEmpty, passesCollectFilter, showCollectFilter, type CollectFilter } from './top100/top100PassportRules';
 
 const LISTS = [
   { id: 'global', label: 'Global' },
@@ -194,11 +198,21 @@ const Top100CoursesHubPanel: React.FC = () => {
   const ids = useMemo(() => courses.map((course) => course.id), [courses]);
   const { data: enrichment, isLoading: enrichmentLoading } = useTop100Enrichment(ids, user?.id, renderedList);
   const holders = useCourseRecordHolders(ids, { includePlayers: false });
+  /* Brief 276: your passport for the list on screen - the strip, the stamps on collected cards, the collect filter.
+     Both reads are the passport page's own; members only (a guest or signed-out visitor sees none of it). */
+  const passport = useTop100Collection(memberId ?? null, renderedList);
+  const passportExtras = useTop100Extras(memberId, renderedList);
+  const passportWaiting = useTop100NewCounts(memberId, Boolean(memberId));
+  const stamps = useMemo(() => cardStamps(passport.data, passportExtras.data?.rarity, passportExtras.data?.collectors ?? 0), [passport.data, passportExtras.data]);
+  const [collect, setCollect] = useState<CollectFilter>('all');
+  useEffect(() => { setCollect('all'); }, [renderedList]);
+  const collectOn = showCollectFilter(passport.data);
+  const collectFilter: CollectFilter = collectOn ? collect : 'all';
+  const collectedHere = useMemo(() => courses.filter((course) => stamps.has(course.id)).length, [courses, stamps]);
   const visibleCourses = useMemo(() => {
     const q = nameQuery.trim().toLowerCase();
-    if (!q) return courses;
-    return courses.filter((course) => (course.name ?? '').toLowerCase().includes(q));
-  }, [courses, nameQuery]);
+    return courses.filter((course) => (!q || (course.name ?? '').toLowerCase().includes(q)) && passesCollectFilter(collectFilter, course.id, stamps));
+  }, [courses, nameQuery, collectFilter, stamps]);
   /* Community order is computed on the FULL list, then search filters each
      group, so a search never renumbers positions. */
   const community = useMemo(
@@ -212,7 +226,7 @@ const Top100CoursesHubPanel: React.FC = () => {
   );
   const matchesQuery = (course: SearchedCourseWithRating) => {
     const q = nameQuery.trim().toLowerCase();
-    return !q || (course.name ?? '').toLowerCase().includes(q);
+    return (!q || (course.name ?? '').toLowerCase().includes(q)) && passesCollectFilter(collectFilter, course.id, stamps);
   };
   const communityRated = community.rated.filter(({ course }) => matchesQuery(course));
   const communityUnrated = community.unrated.filter(matchesQuery);
@@ -225,6 +239,7 @@ const Top100CoursesHubPanel: React.FC = () => {
       <div key={course.id} id={`top100-card-${course.id}`} style={{ scrollMarginTop: 'max(env(safe-area-inset-top, 0px), 47px)', marginBottom: gapBelow && view !== 'list' ? TOP100_CARD_GAP : 0 }}>
         {view === 'list' ? <CourseListRow row={row} lens={ranking === 'community' ? 'rated' : 'played'} rank={rank} top100 recordMine={holders.map.get(course.id)?.holderId === user?.id} playedTick="top100_list" onClick={() => openCourse(course.id)} /> : <BrowseCourseCard
           playedTick="top100_list"
+          stamp={stamps.get(course.id) ?? null}
           row={row}
           variant="top100"
           rank={rank}
@@ -321,12 +336,14 @@ const Top100CoursesHubPanel: React.FC = () => {
       <div className="ov48-switcher cp82-switcher t119-picker" role="tablist" aria-label="Top 100 region">
         {LISTS.map(list => <button type="button" role="tab" key={list.id} aria-pressed={selectedList === list.id} aria-selected={selectedList === list.id} onClick={() => chooseList(list.id)}>{list.label}</button>)}
       </div>
-      <PageLoadGate expect={TOP100_GATE_IDS} fallback={<Top100PageShell comparison={shape.cmp} listView={view === 'list'} />}>
+      <PageLoadGate expect={TOP100_GATE_IDS} fallback={<Top100PageShell comparison={shape.cmp} listView={view === 'list'} passport={Boolean(memberId)} />}>
       <div className="t100b">
       <GateReport id="list" ready={!isLoading} />
       {/* isLoading false does not mean the server has answered — it means we have something to draw. For a member's own figures those are different things, and the gap between them is how a member gets shown last season's totals with no loading state. */}
       <GateReport id="progress" ready={user?.id ? progressReady : !progressLoading} />
       <GateReport id="enrichment" ready={!enrichmentLoading} />
+      <GateReport id="passport" ready={!memberId || passport.isFetched || passport.isError} />
+      {memberId ? (passport.data ? <Top100PassportStrip slug={renderedList} label={listLabel} data={passport.data} waiting={passportWaiting.data?.[renderedList] ?? 0} /> : passport.isPending ? <Top100PassportStripShell /> : null) : null}
       {comparisonRows.length >= MIN_QUALIFYING ? (
         <TheArgumentSection
           key={renderedList}
@@ -344,7 +361,8 @@ const Top100CoursesHubPanel: React.FC = () => {
         <Head86 kicker="The list" title={heading} meta={<span className="t100b-segments" aria-label="List order">{RANKING_OPTIONS.map(opt => <button type="button" className="t100b-segment" key={opt.value} aria-pressed={ranking===opt.value} onClick={() => chooseRanking(opt.value)}>{opt.label}</button>)}</span>} />
         {ranking === 'community' ? <div className="ct118-lead" data-ct118-lead>{emphasiseDigitRuns(`Ranked by golfers’ average rating across the ${community.rated.length} courses with 2 or more ratings. The rest follow in official order.`).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div> : null}
         <div className="t119-controls" data-t119-controls>
-          <div className="t119-control-count">{emphasiseDigitRuns(top100ControlCount(courses.length,boardMe)).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div>
+          {collectOn ? <div className="t276-filter" role="group" aria-label={PASSPORT_COPY.filterLabel} data-collect-filter>{([['all', courses.length], ['to', courses.length - collectedHere], ['got', collectedHere]] as const).map(([key, count]) => <button type="button" key={key} aria-pressed={collectFilter === key} data-collect-filter-option={key} onClick={() => setCollect(key)}>{PASSPORT_COPY.filter[key]}<b>{count}</b></button>)}</div>
+            : <div className="t119-control-count">{emphasiseDigitRuns(top100ControlCount(courses.length,boardMe)).map((part,i) => part.emphasis ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>)}</div>}
           <button type="button" className="t119-search" aria-label="Search this list" aria-expanded={searchOpen} onClick={() => { if (searchOpen) setNameQuery(''); setSearchOpen(prev => !prev); }}>{searchOpen ? <X size={16} aria-hidden /> : <Search size={16} aria-hidden />}</button>
           <CourseListViewToggle view={view} onChange={changeView} />
         </div>
@@ -361,6 +379,7 @@ const Top100CoursesHubPanel: React.FC = () => {
           </div>
         ) : ranking === 'community' ? (
           <div>
+            {collectFilter !== 'all' && nameQuery.trim().length === 0 && communityRated.length === 0 && communityUnrated.length === 0 ? <div className="t276-filter-empty" data-collect-filter-empty>{collectFilterEmpty(collectFilter)}</div> : null}
             {nameQuery.trim().length > 0 && communityRated.length === 0 && communityUnrated.length === 0 ? (
               <div style={{ padding: '0 16px', color: A.MUTE, fontSize: 13 }}>
                 {`No course on this list matches ${nameQuery.trim()}.`}
@@ -380,6 +399,7 @@ const Top100CoursesHubPanel: React.FC = () => {
           </div>
         ) : (
           <div>
+            {collectFilter !== 'all' && nameQuery.trim().length === 0 && visibleCourses.length === 0 ? <div className="t276-filter-empty" data-collect-filter-empty>{collectFilterEmpty(collectFilter)}</div> : null}
             {nameQuery.trim().length > 0 && visibleCourses.length === 0 ? (
               <div style={{ padding: '0 16px', color: A.MUTE, fontSize: 13 }}>
                 {`No course on this list matches ${nameQuery.trim()}.`}
@@ -399,7 +419,7 @@ const Top100CoursesHubPanel: React.FC = () => {
 
 export default Top100CoursesHubPanel;
 
-const TOP100_GATE_IDS = ['list', 'progress', 'enrichment'] as const;
+const TOP100_GATE_IDS = ['list', 'progress', 'enrichment', 'passport'] as const;
 
 /** Reports panel-owned readiness from inside the gate's context. */
 function GateReport({ id, ready }: { id: string; ready: boolean }) {
