@@ -210,7 +210,7 @@
 
 ## Pending from Ben's 28 Dec replies
 - [ ] Own brief (not started, awaits Ben): FullscreenFeedOverlay and MediaPreviewViewer claim/release chrome, preserving existing restoration.
-- [ ] Ben checks jobs 125/126 tomorrow 06:00–09:00: both verification-document-purge; Vault-to-environment acceptance unproven. If failing, establish overdue verification-document count without running a purge.
+- [x] Jobs 125/126 investigation closed by Ben, 29 Dec: daily retention job 125 succeeded seven days/seven runs; weekly orphan purge 126 (45 3 * * 0) succeeded 27 Dec at 03:45 UTC. No overdue-document investigation needed.
 - [x] Receiver mapping supplied by Ben: 125/126 verification-document-purge; 129 onboarding-nudges; 135 pick-video-poster; 162 whs-sync-enqueue; 163 whs-sync-worker; 164 whs-release; 165 whs-sync-prune; 189 whs-connect-sweep.
 - [ ] Separate hourly failure-history brief proposed in security-messaging-28dec/hourly-failure-history-proposal.md; not implemented. Ben must verify source/correlation and approve bounded retention/access before any schema or job change.
 - [x] Backfill done by Ben: 752 exactly; images 1,159 all complete; clip/video untouched.
@@ -235,9 +235,18 @@
 - [x] Six manual 1.00/null-course rows are deliberate no-match markers; preserve them.
 - [x] Saved photo matcher writes sr_course_map.confidence with source fuzzy. No separate persistent match table in this hook; absence of zero-confidence live rows remains unexplained.
 - [ ] Mapping-only 0.5 floor approved in principle: inspect references to the 0.17/0.33 rows before a scoped change. Photo floor remains unapproved and unmeasured.
-- [ ] Verify which Stonebridge Country Club row is Aurora, Illinois before linking Evans Scholars.
-- [ ] Evans Scholars propagation: obtain the live trigger/function body, establish conditions and choose touch versus reconciliation. Historical cause unconfirmed.
-- [ ] Ben: Broken Sound map row, Oak Tree National identification, sixteen catalogue additions and reliable venue sources. No catalogue implementation requested.
+- [x] Stonebridge/Aurora: Ben established both named candidates are wrong; the earlier linkable-today claim is withdrawn. No further investigation requested.
+- [x] Propagation-defect claim withdrawn on Ben’s resolver evidence; no propagation repair proposed.
+- [ ] Ben: Broken Sound map row, Oak Tree National identification, seventeen catalogue decisions including Royal Mayfair; Royal Ottawa also missing. No catalogue implementation requested.
 - [ ] Flagged only, outside this scope: duplicate courses including Grand Reserve, and mixed country/region data.
 - [ ] Logged, not urgent: suspended hero reads `current_round_status`, which nothing writes as suspended.
 - [x] Closure/source corrections in .lovable/reports/venue-mapping-2027/closure-28dec.md; all other security, cron, overlay, repair, Vault and pacing holds unchanged.
+
+## Venue repairs confirmed by Ben — 29 Dec 2026, 08:23 UTC
+- [x] Ben verified Memorial Park five event-row repairs, Pinnacle one and Heritage one; Birkdale/Porthcawl/Riyadh coordinate corrections and Bedminster/La Paloma/Riyadh location corrections. Heritage coordinates added only after identity/link repair. No independent live check here.
+- [x] Supplied contradiction audit reduced from ten to five rows: Turkish National two, Hong Kong three. No new investigation requested.
+- [ ] Writer brief awaits Ben: qualified names retained as candidates; correct geography beats wrong bare exact name; uniqueness and ordering replace .limit(1) arbitrariness.
+- [ ] Ben: Turkish National three-row duplicate merge; Hong Kong known-exception suppression; Royal Mayfair addition/2026 wrong Mayfair link; Intercontinental Riyadh Palms Qatar misfiling.
+- [ ] Safeguards await Ben: coarse gate-three contradiction veto (not 5 km), manual-contradiction admin report, daily exhaustive audit with unverifiable bucket, atomic photo upsert protection for exact/manual; mapping-only 0.5 floor then two bad fuzzy rows.
+- [ ] Backfill tooling, if separately approved, must verify identity before copying coordinates; coordinate coverage is regionally absent, so sub_country checks remain independent.
+- [ ] Existing catalogue/duplicate, security, hourly failure-history, overlay, grant, member-repair, Vault, key, blurb-refresh, pacing and statement 5 → nightly switch → statement 6 holds remain unchanged.
