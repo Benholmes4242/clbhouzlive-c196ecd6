@@ -26,8 +26,9 @@
 .tp100-field-value.small{font-size:14px;font-weight:600;letter-spacing:-.015em;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tp100-map{flex:1;min-width:0;height:180px;display:flex;justify-content:center;overflow:visible}
 /* Brief 268: each map is centred in the space beside the figures rather than pinned right. */
-.tp100-map-europe{height:auto}
-.tp100-map.tp100-map-europe svg{width:100%;max-width:230px;height:auto;aspect-ratio:100/83.6}
+/* Brief 274: the soft-edged Europe map runs to the screen edge; its land fades into the page, so nothing ends on a line. */
+.tp100-map-europe{height:auto;margin-right:-20px}
+.tp100-map.tp100-map-europe svg{width:100%;height:auto;aspect-ratio:100/77.8}
 .tp100-map svg{display:block;width:150px;height:100%;flex:none;overflow:visible}
 .tp100-map-outline{overflow:visible}
 .tp100-dot-off{fill:none;stroke:rgba(29,37,51,.4);stroke-width:.32}

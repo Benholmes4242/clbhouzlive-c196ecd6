@@ -95,7 +95,7 @@ function CollectionSkeleton({ world, europe, usa }: { world: boolean; europe: bo
               </div>
             ))}
           </div>
-          <span className="tp100-sk tp100-skeleton-map" data-collection-skeleton-map style={europe ? { width: 200, height: 167 } : undefined} />
+          <span className="tp100-sk tp100-skeleton-map" data-collection-skeleton-map style={europe ? { width: 220, height: 171 } : undefined} />
         </div>
         </>}
         <div className="tp100-nrail"><div className="tp100-nations">
@@ -136,8 +136,8 @@ function CollectionMap({ data, own, newIds, visibleNewIds, landedIds, world, eur
 }) {
   return (
     <div className={world ? `tp100-wmap${usa ? ' tp100-wmap-usa' : ''}` : `tp100-map${europe ? ' tp100-map-europe' : ''}`} data-collection-map>
-      <svg viewBox={usa ? "0 0 350 190.5" : world ? "0 0 350 120" : europe ? "0 0 100 83.6" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
-        <image className="tp100-map-outline" href={mapUrl} x={world || europe ? 0 : -1} y={world || europe ? 0 : -1} width={world ? 350 : europe ? 100 : 76.3} height={usa ? 190.5 : world ? 120 : europe ? 83.6 : 91} preserveAspectRatio="none" aria-hidden="true" />
+      <svg viewBox={usa ? "0 0 350 190.5" : world ? "0 0 350 120" : europe ? "0 0 100 77.8" : "-1 -1 76.3 91"} role="img" aria-label={`${displayName} course collection map`}>
+        <image className="tp100-map-outline" href={mapUrl} x={world || europe ? 0 : -1} y={world || europe ? 0 : -1} width={world ? 350 : europe ? 100 : 76.3} height={usa ? 190.5 : world ? 120 : europe ? 77.8 : 91} preserveAspectRatio="none" aria-hidden="true" />
         {data.courses.map((course) => {
           const point = (usa ? projectUsaPoint : world ? projectWorldPoint : europe ? projectEuropePoint : projectCollectionPoint)(course.lat, course.lng);
           if (!point) return null;

@@ -52,15 +52,15 @@ describe('Brief 264', () => {
   });
   it('T2 projects Europe coordinates and rejects either null coordinate', () => {
     const bled = projectEuropePoint(46.3683, 14.1146)!;
-    /* Brief 268: the wider outline, 25°W to 50°E. */ expect(bled.x).toBeCloseTo(52.15); expect(bled.y).toBeCloseTo(54.64);
+    /* Brief 274: the soft-edged outline, 32°W to 62°E. */ expect(bled.x).toBeCloseTo(49.06); expect(bled.y).toBeCloseTo(46.02);
     const west = projectEuropePoint(42.18, -8.66)!;
-    expect(west.x).toBeCloseTo(21.79); expect(west.y).toBeCloseTo(63.71);
+    expect(west.x).toBeCloseTo(24.83); expect(west.y).toBeCloseTo(53.26);
     expect(projectEuropePoint(null, 1)).toBeNull(); expect(projectEuropePoint(1, null)).toBeNull();
   });
   it('T3 renders Europe in the stacked header with its map and dot sizes', async () => {
     mount(); await ready();
     expect(q('.tp100-mid')).not.toBeNull(); expect(q('[data-collection-map]')).toHaveClass('tp100-map-europe');
-    expect(q('[data-collection-map] svg')).toHaveAttribute('viewBox', '0 0 100 83.6'); /* Brief 268 */
+    expect(q('[data-collection-map] svg')).toHaveAttribute('viewBox', '0 0 100 77.8'); /* Brief 274 */
     expect(q('[data-collection-map] image')?.getAttribute('href')).toBe('/maps/top100-europe.svg');
     expect(q('.tp100-dot-on')).toHaveAttribute('r', '1.25'); expect(q('.tp100-dot-off')).toHaveAttribute('r', '0.75');
     expect(q('[data-collection-progress]')).toBeNull();
@@ -103,10 +103,10 @@ describe('Brief 264', () => {
     await screen.findByRole('heading', { name: /^USA Top 100$/ });
     expect(rpc).toHaveBeenCalledWith('get_top100_collection', { p_user_id: 'owner', p_list_slug: 'usa' }); expect(q('[data-honour-sheet]')).toBeNull();
   });
-  it('T8 keeps Europe skeleton gbi with a 200 by 167 map and wrapped countries', () => {
+  it('T8 keeps Europe skeleton gbi with a 220 by 171 map and wrapped countries', () => {
     mount(payload(), true);
     expect(q('[data-collection-skeleton]')).toHaveAttribute('data-collection-skeleton-layout', 'gbi');
-    expect(q('[data-collection-skeleton-map]')?.style.width).toBe('200px'); expect(q('[data-collection-skeleton-map]')?.style.height).toBe('167px'); /* Brief 268 */
+    expect(q('[data-collection-skeleton-map]')?.style.width).toBe('220px'); expect(q('[data-collection-skeleton-map]')?.style.height).toBe('171px'); /* Brief 274 */
     expect(qa('.tp100-nrail .tp100-nations .tp100-nation')).toHaveLength(5);
   });
 });

@@ -103,7 +103,7 @@ describe('Brief 265', () => {
   it('T7 preserves Worldwide, Europe and GB&I map geometry and dot sizes', async () => {
     for (const [slug, viewBox, width, height, on, off] of [
       ['global', '0 0 350 120', '350', '120', '1.9', '1.25'],
-      ['europe', '0 0 100 83.6', '100', '83.6', '1.25', '0.75'], /* Brief 268: the wider Europe outline */
+      ['europe', '0 0 100 77.8', '100', '77.8', '1.25', '0.75'], /* Brief 274: the soft-edged Europe outline */
       ['gb-i', '-1 -1 76.3 91', '76.3', '91', '1.25', '0.75'],
     ]) {
       mount(slug); await ready(slug);

@@ -151,7 +151,7 @@ describe('Brief 268 layout', () => {
     const css = readFileSync('src/features/top100-collection/top100Collection.css', 'utf8');
     expect(css).toContain('.tp100-content{padding-top:calc(env(safe-area-inset-top,0px) + 66px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px)');
     expect(css).toContain('.tp100-map{flex:1;min-width:0;height:180px;display:flex;justify-content:center;overflow:visible}');
-    expect(css).toContain('.tp100-map.tp100-map-europe svg{width:100%;max-width:230px;height:auto;aspect-ratio:100/83.6}');
+    expect(css).toContain('.tp100-map.tp100-map-europe svg{width:100%;height:auto;aspect-ratio:100/77.8}'); /* Brief 274 */
   });
   it('T11 Europe: the wider outline ships with the app and the projection matches it', () => {
     const svg = readFileSync('public/maps/top100-europe.svg', 'utf8');

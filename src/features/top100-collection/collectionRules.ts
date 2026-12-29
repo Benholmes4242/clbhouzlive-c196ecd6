@@ -30,12 +30,13 @@ export function isCollectionTop100Honour(kind: string, scope: string | null | un
   return kind === 'top100' && (scope === GB_I_SLUG || scope === WORLD_SLUG || scope === EUROPE_SLUG || scope === USA_SLUG);
 }
 
-/** Brief 268: the wider Europe outline (25°W to 50°E, 71.6°N to 33°N, 100 × 83.6), so the map
- *  reaches into the space beside Collected and Latest. Same projection as public/maps/top100-europe.svg. */
-export const EUROPE_VIEW = { width: 100, height: 83.6 } as const;
-const EUROPE_S = 100 / (75 * Math.cos(52 * Math.PI / 180));
+/** Brief 274: the soft-edged Europe map (32°W to 62°E, 73°N to 28°N, 100 × 77.8). The land runs past Europe and
+ *  fades into the page, so the outline has no straight edges. Same projection as public/maps/top100-europe.svg. */
+export const EUROPE_VIEW = { width: 100, height: 77.8 } as const;
+const EUROPE_X = 100 / 94;
+const EUROPE_S = 100 / (94 * Math.cos(52 * Math.PI / 180));
 export function projectEuropePoint(lat: number | null, lng: number | null): { x: number; y: number } | null {
-  return lat == null || lng == null ? null : { x: (lng + 25) * 100 / 75, y: (71.6 - lat) * EUROPE_S };
+  return lat == null || lng == null ? null : { x: (lng + 32) * EUROPE_X, y: (73 - lat) * EUROPE_S };
 }
 
 const USA_K = Math.cos(37.5 * Math.PI / 180);
