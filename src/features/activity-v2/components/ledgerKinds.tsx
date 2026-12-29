@@ -9,8 +9,7 @@ import {
   Heart, MessageSquare, UserPlus, Users, Building2, Bell,
   Star, Reply, AtSign, BadgeCheck, XCircle, Trophy, Clock,
   MailQuestion, Ban, Flag, Crown, TrendingUp, Flame, Swords, ShieldAlert, Award,
-  Video,
-} from 'lucide-react';
+  Video, Stamp } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 
@@ -173,6 +172,10 @@ export function resolveKind(row: {
     return { left: 'status', right: 'none', isSystem: true, titled: true, status: { tier, pct: typeof d.pct === 'string' ? d.pct : undefined } };
   }
   if (t === FRIEND_STATUS_NOTIF_TYPE) return { left: 'actor', right: 'none', titled: true };
+  /* Brief 271: a friend collected one of your Top 100 targets - their face, the sentence, nothing on the right. */
+  if (t === 'top100_target') return { left: 'actor', right: 'none' };
+  /* Brief 271: your own new Top 100 stamp - a neutral stamp tile, its title over the course and list. */
+  if (t === 'top100_stamp') return { left: 'tile', right: 'none', tile: { icon: Stamp, fg: ACT.INK_60, bg: ACT.NEUTRAL }, isSystem: true, titled: true };
   if (t === 'team_profile_invite') return { left: 'actor', right: 'none', bold: 'business_name' };
   /* Brief 215: pro listing notices. LedgerRow draws the sentence, the business
      logo for the two the pro receives, and the request row's Approve / Decline. */

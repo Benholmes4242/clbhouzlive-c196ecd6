@@ -11,7 +11,7 @@ import { Head86, Section86 } from '@/components/courses/course-detail/about/lowe
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { HonourRow, HonourTier } from '@/features/honours/honourTypes';
 import type { Top100Progress } from '@/features/honours/titleTypes';
-import { useTop100CollectionsOpened } from './useTop100Card';
+import { useTop100CollectionsOpened, useTop100NewCounts } from './useTop100Card';
 import './top100Courses.css';
 
 export interface Top100CourseTile { scope: string; label: string; value: number; tier: HonourTier | null }
@@ -41,7 +41,7 @@ export const CoverCrest: React.FC<{ size?: number }> = ({ size = 22 }) => (
   </svg>
 );
 
-export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; isNew?: boolean; onOpen: (scope: string) => void }> = ({ tiles, own, isNew = false, onOpen }) => {
+export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; isNew?: boolean; waiting?: Record<string, number> | null; onOpen: (scope: string) => void }> = ({ tiles, own, isNew = false, waiting = null, onOpen }) => {
   if (tiles.length === 0) return null;
   return (
     <Section86 testId="top100-courses">
@@ -56,6 +56,7 @@ export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; 
                 style={{ ['--t100c-leather' as string]: COVER_LEATHER[tile.scope] ?? '#2A2E3A' }}
                 data-honour-tile={`top100:${tile.scope}`} data-top100-course-tile={tile.scope} data-tier={tile.tier ?? 'none'} aria-label={`${tile.label} Top 100, ${tile.value} of 100`}
                 onPress={() => { void analyticsEvents.track('honour_tile_tap', { kind: 'top100', scope: tile.scope, own }); onOpen(tile.scope); }}>
+                {own && (waiting?.[tile.scope] ?? 0) > 0 && <span className="t100c-waiting" data-top100-waiting={waiting![tile.scope]}>+{waiting![tile.scope]}</span>}
                 <CoverCrest />
                 <span className="t100c-name">{tile.label}</span>
                 <span className="t100c-sub">Top 100</span>
@@ -74,7 +75,9 @@ export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; 
  *  Only mounted when there are covers to show, so it never reads for nothing. */
 export const Top100CoursesLive: React.FC<{ userId: string; tiles: Top100CourseTile[]; own: boolean; onOpen: (scope: string) => void }> = ({ userId, ...props }) => {
   const opened = useTop100CollectionsOpened(userId, props.own && props.tiles.length > 0);
-  return <Top100Courses {...props} isNew={opened.data === false} />;
+  /* Brief 271: "+3" on a cover when stamps are waiting on a list you have opened before. */
+  const waiting = useTop100NewCounts(userId, props.own && props.tiles.length > 0);
+  return <Top100Courses {...props} isNew={opened.data === false} waiting={waiting.data ?? null} />;
 };
 
 export const Top100CoursesShell: React.FC = () => (

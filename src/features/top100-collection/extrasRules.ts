@@ -21,8 +21,11 @@ export function closestToCollect(courses: CollectionCourse[], home: { lat: numbe
     .slice(0, n);
 }
 
-/** A stamp is rare when fewer than one in ten of the list's collectors hold it. */
-export const isRare = (pct: number | null | undefined): boolean => pct != null && pct > 0 && pct < 10;
+/** Brief 271: a stamp is rare when under 5% of the list's collectors hold it, and only once
+ *  at least 20 members collect the list (one in ten marked 63 of GB&I's 82 held courses). */
+export const RARE_MIN_COLLECTORS = 20;
+export const isRare = (pct: number | null | undefined, collectors: number): boolean =>
+  collectors >= RARE_MIN_COLLECTORS && pct != null && pct > 0 && pct < 5;
 
 /** The rarest stamp you hold, by share of collectors. */
 export function rarestStamp(courses: CollectionCourse[], rarity: Record<string, number>): { course: CollectionCourse; pct: number } | null {

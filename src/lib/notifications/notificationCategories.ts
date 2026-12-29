@@ -51,7 +51,9 @@ export const CATEGORIES: { key: string; label: string; sub: string; types: strin
       /* Honours Phase 3 (Brief 227): status marks join this group. */
       'status_earned', 'status_risk', 'friend_status_top1',
       /* Honours Phase 4 (Brief 235 follow-up): the yearly-title types join this group. */
-      'title_entered', 'title_lead', 'title_lost_lead', 'title_won', 'friend_title_won'] },
+      'title_entered', 'title_lead', 'title_lost_lead', 'title_won', 'friend_title_won',
+      /* Brief 271: a friend collected one of your Top 100 targets; you collected a new stamp. */
+      'top100_target', 'top100_stamp'] },
   { key: 'rounds',       label: 'Your rounds and handicap',
     sub: 'When your synced rounds or handicap arrive',
     types: ['rounds_released', 'handicap_country_live', 'handicap_authority_live'] },

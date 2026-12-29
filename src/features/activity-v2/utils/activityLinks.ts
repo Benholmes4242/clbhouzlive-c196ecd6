@@ -173,6 +173,13 @@ export function getActivityLink(row: ActivityFeedRowV2): string {
     return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
   }
 
+  // --- Top 100 targets (Brief 271) --------------------------------------
+  // A friend collected one of your targets, or you collected a new stamp:
+  // open that list's collection.
+  if (type === 'top100_target' || type === 'top100_stamp') {
+    return `/profile?tab=overview&honour=top100:${data.list_slug || 'gb-i'}`;
+  }
+
   // --- yearly titles (Brief 235) -----------------------------------------
   // Your own row opens your profile with that title's sheet; a friend's win
   // opens the friend's profile and the same sheet.

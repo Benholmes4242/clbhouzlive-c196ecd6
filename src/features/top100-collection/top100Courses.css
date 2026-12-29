@@ -5,7 +5,7 @@
 .t100c-new { display:inline-block; margin-left:0; padding:3px 7px; border-radius:999px; background:#F8FAFC; color:#0A0A0C; font-size:9.5px; font-weight:700; letter-spacing:.1em; line-height:1.2; vertical-align:1px; }
 .t100c-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:14px; min-width:0; }
 .t100c-cover { display:block; width:100%; min-width:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:center; }
-.t100c-cover-in { position:relative; aspect-ratio:.76; flex-direction:column; align-items:center; justify-content:center; min-width:0; overflow:hidden; padding:11px 4px 9px; border-radius:6px 12px 12px 6px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.18)), var(--t100c-leather); box-shadow:inset 3px 0 0 rgba(0,0,0,.28), inset 4px 0 0 rgba(255,255,255,.05), 0 6px 16px rgba(0,0,0,.35); color:#E9DFC6; }
+.t100c-cover-in { position:relative; aspect-ratio:.76; flex-direction:column; align-items:center; justify-content:center; min-width:0; overflow:visible; padding:11px 4px 9px; border-radius:6px 12px 12px 6px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.18)), var(--t100c-leather); box-shadow:inset 3px 0 0 rgba(0,0,0,.28), inset 4px 0 0 rgba(255,255,255,.05), 0 6px 16px rgba(0,0,0,.35); color:#E9DFC6; }
 .t100c-crest { flex:none; opacity:.9; margin-bottom:auto; }
 .t100c-name { display:block; max-width:100%; margin-top:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:700; letter-spacing:-.025em; line-height:1.1; }
 .t100c-sub { display:block; margin-top:3px; font-size:8.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; opacity:.7; }
@@ -14,3 +14,5 @@
 .t100c-note { margin:12px 0 0; font-size:12.5px; line-height:1.45; color:rgba(248,250,252,.55); }
 .t100c-shell { display:block; aspect-ratio:.76; border-radius:6px 12px 12px 6px; background:rgba(255,255,255,.06); }
 @media (max-width:360px) { .t100c-cover-in { padding-left:3px; padding-right:3px; } .t100c-name { font-size:11px; letter-spacing:-.02em; } .t100c-n { font-size:18px; } }
+/* Brief 271: the count sits on the cover's top-right corner like a badge, ringed in the page canvas (#0A0A0C), so it never touches the crest at any width. */
+.t100c-waiting { position:absolute; top:-6px; right:-6px; z-index:1; min-width:14px; padding:2px 5px; border-radius:999px; background:#E9DFC6; color:#1D2533; box-shadow:0 0 0 2px #0A0A0C; font-size:9.5px; font-weight:700; line-height:1.2; letter-spacing:-.01em; text-align:center; font-variant-numeric:tabular-nums; }

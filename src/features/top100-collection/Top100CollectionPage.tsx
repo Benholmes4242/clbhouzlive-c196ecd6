@@ -42,7 +42,7 @@ import { StampSheetExtras } from './StampSheetExtras';
 import { CollectionExtras, ExtrasShell, NationCompleteSheet, StandingSheet } from './CollectionExtras';
 import { isRare, nationToCelebrate } from './extrasRules';
 import './collectionExtras.css';
-import { markTop100NationSeen, toggleTop100Target, top100CardKeys, top100ExtrasKey, useTop100CourseCard, useTop100Extras, type Top100Extras } from './useTop100Card';
+import { markTop100NationSeen, toggleTop100Target, top100CardKeys, top100ExtrasKey, top100NewCountsKey, useTop100CourseCard, useTop100Extras, type Top100Extras } from './useTop100Card';
 import { waysLabel } from './stampCardRules';
 import './stampSheet.css';
 import './top100Collection.css';
@@ -380,7 +380,10 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
     introMarked.current = true;
     /* Brief 267: once a collection has been opened, the profile row's "New" label goes. */
     void markTop100Seen(queryClient, userId, slug, [], true).catch(() => undefined)
-      .finally(() => { void queryClient.invalidateQueries({ queryKey: top100CardKeys.opened(userId) }); });
+      .finally(() => {
+        void queryClient.invalidateQueries({ queryKey: top100CardKeys.opened(userId) });
+        void queryClient.invalidateQueries({ queryKey: top100NewCountsKey(userId) });
+      });
   }, [ownView, queryClient, slug, userId]);
 
   const dismissIntro = useCallback(() => {
@@ -392,7 +395,9 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
   const markSpotlight = useCallback(() => {
     if (spotlightMarked.current || !ownView || newIds.length === 0) return;
     spotlightMarked.current = true;
-    void markTop100Seen(queryClient, userId, slug, newIds, false).catch(() => undefined);
+    /* Brief 271: once the spotlights have run, the cover's "+3" goes. */
+    void markTop100Seen(queryClient, userId, slug, newIds, false).catch(() => undefined)
+      .finally(() => { void queryClient.invalidateQueries({ queryKey: top100NewCountsKey(userId) }); });
   }, [newIds, ownView, queryClient, slug, userId]);
 
   const requestClose = useCallback(() => {
@@ -516,7 +521,7 @@ export function Top100CollectionPage({ userId, own, onClose, slug = 'gb-i' }: Pr
       const isNew = newSet.has(course.course_id);
       const visible = !isNew || visibleNewIds.has(course.course_id);
       const ghost = !course.collected;
-      const rare = !ghost && isRare(extras?.rarity[course.course_id]);
+      const rare = !ghost && !!extras && isRare(extras.rarity[course.course_id], extras.collectors);
       const target = ghost && ownView && !!extras?.wishlist?.includes(course.course_id);
       const sub = ghost ? `No. ${course.rank}${target ? ' · ★ Target' : ''}` : isNew ? `New · ${formatCollectionMonth(course.date)}` : `No. ${course.rank} · ${formatCollectionMonth(course.date)}`;
       return (

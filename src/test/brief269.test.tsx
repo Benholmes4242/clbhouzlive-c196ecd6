@@ -45,7 +45,7 @@ const P = (id: string, name: string) => ({ user_id: id, name, avatar_url: null }
 const extras = (over: Record<string, unknown> = {}) => ({ visible: true, own: true, collectors: 64, rarity: { c1: 4.2, c5: 30, c90: 6.3, c7: 22 },
   home: { name: 'Sundridge Park', ...HOME, source: 'club' },
   friends: { place: 2, of: 3, rows: [{ ...P('a', 'Andrew Yetzes'), count: 7, place: 1, you: false }, { ...P('me', 'Ben Holmes'), count: 4, place: 2, you: true }, { ...P('t', 'Thomas Holmes'), count: 2, place: 3, you: false }] },
-  wishlist: ['c8', 'c4'], target_news: [{ ...P('t', 'Thomas Holmes'), course_id: 'c8', how: 'played', date: new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10) }], seen_nations: ['Northern Ireland'], ...over });
+  wishlist: ['c8', 'c4'], target_news: [{ ...P('t', 'Thomas Holmes'), course_id: 'c8', how: 'played', date: new Date(Date.now() - 20 * 86400000).toISOString().slice(0, 10) }] /* Brief 271: 20 days, so it reads "2 weeks ago" at any time of day (14 days read "13 days ago" before noon UTC) */, seen_nations: ['Northern Ireland'], ...over });
 function mount(x: unknown = extras(), own = true) {
   answers.map = { get_top100_collection: payload(own), get_top100_collection_extras: x, get_top100_course_card: null, toggle_top100_wishlist: false, mark_top100_nation_seen: true };
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Top100CollectionPage userId="owner" own={own} slug="gb-i" onClose={vi.fn()} /></MemoryRouter></QueryClientProvider>);
@@ -60,8 +60,9 @@ describe('Brief 269 rules', () => {
     expect(closestToCollect(COURSES, null)).toEqual([]);
   });
   /* Brief 270: T2 (the next level) removed with the level bar - the covers have no medal tiers. */
-  it('T3 rare is under one in ten; the rarest is the lowest share you hold', () => {
-    expect([isRare(9.9), isRare(10), isRare(0), isRare(null)]).toEqual([true, false, false, false]);
+  it('T3 rare is under 5% of 20 or more collectors; the rarest is the lowest share you hold', () => {
+    /* Brief 271: under 5%, and only once 20 members collect the list. */
+    expect([isRare(4.9, 64), isRare(5, 64), isRare(9.9, 64), isRare(0, 64), isRare(null, 64), isRare(1, 19)]).toEqual([true, false, false, false, false, false]);
     expect(rarestStamp(COURSES, { c1: 4.2, c90: 6.3, c8: 1 })?.course.course_id).toBe('c1');
     expect(rarestStamp(COURSES, {})).toBeNull();
   });
@@ -141,7 +142,7 @@ describe('Brief 269 page', () => {
   });
   it('T12 rare stamps carry the foil; a complete country is sealed on the row', async () => {
     mount(); await ready(); await waitFor(() => expect(q('[data-collection-extras]')).not.toBeNull());
-    expect(qa('[data-rare="true"]').map((c) => c.getAttribute('data-collection-course')).sort()).toEqual(['c1', 'c90']);
+    expect(qa('[data-rare="true"]').map((c) => c.getAttribute('data-collection-course')).sort()).toEqual(['c1']); /* Brief 271: c90 at 6.3% is no longer rare */
     expect(qa('[data-nation-sealed]')).toHaveLength(1);
     expect(q('[data-collection-nation="Northern Ireland"] [data-nation-sealed]')).not.toBeNull();
     expect(q('[data-collection-nation="Northern Ireland"] label')!.textContent).toBe('N. Ireland');

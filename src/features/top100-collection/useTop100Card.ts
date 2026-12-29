@@ -112,3 +112,21 @@ export async function toggleTop100Target(courseId: string): Promise<boolean | nu
 export async function markTop100NationSeen(slug: string, nation: string): Promise<void> {
   try { await rpc('mark_top100_nation_seen', { p_list_slug: slug, p_nation: nation }); } catch { /* best-effort */ }
 }
+
+/** Brief 271 — stamps waiting to be seen on each list you have opened, for the "+3" on your covers. */
+export const top100NewCountsKey = (userId: string) => ['top100-new-counts', userId] as const;
+
+export function useTop100NewCounts(userId: string | null | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: top100NewCountsKey(userId ?? ''),
+    enabled: enabled && !!userId,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async (): Promise<Record<string, number> | null> => {
+      try {
+        const { data, error } = await rpc('get_top100_new_counts');
+        return error || !data || typeof data !== 'object' || Array.isArray(data) ? null : (data as Record<string, number>);
+      } catch { return null; }
+    },
+  });
+}

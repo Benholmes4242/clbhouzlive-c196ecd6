@@ -115,6 +115,12 @@ export function routeForNotif(input: NotifRouteInput): string {
     return `/profile?tab=overview&honour=${kind}${data.scope_key ? `:${data.scope_key}` : ''}`;
   }
 
+  // --- Top 100 targets (Brief 271) --------------------------------------
+  // Same deep link as the Activity row: that list's collection on your profile.
+  if (type === 'top100_target' || type === 'top100_stamp') {
+    return `/profile?tab=overview&honour=top100:${data.list_slug || 'gb-i'}`;
+  }
+
   // --- yearly titles (Brief 235) -----------------------------------------
   // Same deep link as the Activity row: the title's sheet on your own
   // profile, or on the friend's for a friend's win.

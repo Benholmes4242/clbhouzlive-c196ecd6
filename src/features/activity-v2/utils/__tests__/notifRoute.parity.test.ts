@@ -66,6 +66,9 @@ const FIXTURES: Fixture[] = [
   { name: 'crown_lost', row: { notif_type: 'crown_lost', data: { course_id: CID } } },
   { name: 'legend_earned', row: { notif_type: 'legend_earned', data: { course_id: CID } } },
   { name: 'honour_earned', row: { notif_type: 'honour_earned', data: { kind: 'top100', scope_key: 'gb-i', tier: 'bronze', value: 27, honour_event_id: 7 } } },
+  /* Brief 271 */
+  { name: 'top100_stamp', row: { notif_type: 'top100_stamp', entity_type: 'course', entity_id: 'c1', data: { course_id: 'c1', how: 'rated', list_slug: 'usa' } } },
+  { name: 'top100_target', row: { notif_type: 'top100_target', entity_type: 'course', entity_id: 'c1', data: { course_id: 'c1', friend_id: 'f1', how: 'played', list_slug: 'europe', route: '/profile?tab=overview&honour=top100:europe' } } },
   { name: 'status_earned', row: { notif_type: 'status_earned', data: { tier: 'top5', pct: '5%', index: -3.1 } } },
   { name: 'status_risk', row: { notif_type: 'status_risk', data: { tier: 'top5', pct: '5%', index: -2.7, line: -2.6 } } },
   { name: 'friend_status_top1', row: { notif_type: 'friend_status_top1', data: { friend_id: 'u2', index: -4.6 } } },
