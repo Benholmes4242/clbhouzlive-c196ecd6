@@ -14,7 +14,8 @@ import type { HonourRow } from './honourTypes';
 import { somethingElseIsOpen } from './honourSheetAvailability';
 import { useMemberTitles } from './useTitles';
 import { TitlesBlock, TitlesShell } from '@/features/titles/TitlesBlock';
-import { Top100Courses, Top100CoursesLive, Top100CoursesShell, top100CourseTiles } from '@/features/top100-collection/Top100Courses';
+import { Top100Courses, Top100CoursesLive, Top100CoursesShell, top100CourseTiles, top100ShortLabel } from '@/features/top100-collection/Top100Courses';
+import { useTop100ListCounts } from '@/features/top100-collection/useTop100Card';
 import { TitleSheet } from '@/features/titles/TitleSheet';
 import { titlesPlan, type TitleTarget } from '@/features/titles/titleRules';
 import Top100CollectionPage from '@/features/top100-collection/Top100CollectionPage';
@@ -85,6 +86,9 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const [collectionSlug, setCollectionSlug] = React.useState<string | null>(null);
   /* Brief 267: your own row reads whether you have opened a collection yet, for its "New" label. */
   const hasQueryClient = React.useContext(QueryClientContext) != null;
+  /* Brief 272: someone else's lists show from one stamp, read here so a member with stamps
+     but no honours still gets the section. */
+  const listCounts = useTop100ListCounts(userId, !isSelf);
   const data = query.data;
   const openTop100 = (scope: string) => openHonour('top100', scope, data?.honours.find((row) => row.kind === 'top100' && scopeOf(row) === scope));
   const openHonour = (kind: string, scope: string, seed?: HonourRow) => {
@@ -159,7 +163,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   const titlesOwn = own && titles?.own !== false;
   const plan = titlesPlan(titles, titlesOwn);
   /* Brief 266: own profile, every list the titles read sends; someone else's, only the lists they have earned. */
-  const top100Tiles = top100CourseTiles(data.honours, titlesOwn && titles ? titles.top100_progress : null, own);
+  const visitorLists = !own && listCounts.data ? listCounts.data.map((row) => ({ scope: row.scope_key, label: top100ShortLabel(row.scope_key, row.label), value: Number(row.value) || 0, tier: null })) : null;
+  const top100Tiles = visitorLists ?? top100CourseTiles(data.honours, titlesOwn && titles ? titles.top100_progress : null, own);
   /* Someone else with nothing earned, held or led: no section at all. */
   if (!own && earned.length === 0 && !plan && top100Tiles.length === 0) return null;
 

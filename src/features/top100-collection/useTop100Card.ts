@@ -1,6 +1,7 @@
 /** Brief 267 — the stamp sheet's read and the "New" label's flag. Both return
  *  null on any error, so a failed read only leaves the extra parts out. */
-import { useQuery } from '@tanstack/react-query';
+import { useContext } from 'react';
+import { QueryClient, QueryClientContext, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface CardPerson { user_id: string; name: string; avatar_url: string | null; how?: 'played' | 'rated' | 'ticked'; date?: string | null }
@@ -129,4 +130,27 @@ export function useTop100NewCounts(userId: string | null | undefined, enabled: b
       } catch { return null; }
     },
   });
+}
+
+/** Brief 272 — a member's lists with one or more stamps, for their profile row as
+ *  someone else sees it. Safe without a QueryClient (renders as if not yet read). */
+export interface Top100ListCount { scope_key: string; label: string; value: number }
+const FALLBACK_CLIENT = new QueryClient();
+export const top100ListCountsKey = (userId: string) => ['top100-list-counts', userId] as const;
+
+export function useTop100ListCounts(userId: string | null | undefined, enabled: boolean) {
+  const client = useContext(QueryClientContext);
+  return useQuery({
+    queryKey: top100ListCountsKey(userId ?? ''),
+    enabled: enabled && !!userId && client != null,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async (): Promise<Top100ListCount[] | null> => {
+      try {
+        const { data, error } = await rpc('get_top100_list_counts', { p_user_id: userId });
+        if (error || !Array.isArray(data)) return null;
+        return (data as Top100ListCount[]).filter((row) => row && typeof row.scope_key === 'string' && Number(row.value) > 0);
+      } catch { return null; }
+    },
+  }, client ?? FALLBACK_CLIENT);
 }

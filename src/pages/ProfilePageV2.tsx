@@ -391,6 +391,22 @@ const ProfilePageV2Content: React.FC = () => {
     observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [searchParams, setSearchParams]);
+  /* Brief 272: `?top100=1` scrolls to the Top 100 courses row once it has drawn (the launch message links here). */
+  useEffect(() => {
+    if (searchParams.get('top100') !== '1') return;
+    const reveal = () => {
+      const row = document.querySelector('[data-top100-courses="own"], [data-top100-courses="visitor"]');
+      if (!row) return false;
+      row.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      const next = new URLSearchParams(searchParams); next.delete('top100');
+      setSearchParams(next, { replace: true });
+      return true;
+    };
+    if (reveal()) return;
+    const observer = new MutationObserver(() => { if (reveal()) observer.disconnect(); });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [searchParams, setSearchParams]);
   useEffect(() => {
     if (searchParams.get('pro_rank') !== '1') return;
     const reveal = () => {
