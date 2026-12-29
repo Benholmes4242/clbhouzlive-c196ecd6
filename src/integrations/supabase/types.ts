@@ -29738,6 +29738,7 @@ export type Database = {
           username: string
         }[]
       }
+      get_top100_list_counts: { Args: { p_user_id: string }; Returns: Json }
       get_top100_list_progress: {
         Args: {
           p_list_slug: string
