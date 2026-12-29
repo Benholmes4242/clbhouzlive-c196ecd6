@@ -31468,6 +31468,7 @@ export type Database = {
         Args: { p_review_id: string; p_user_id: string }
         Returns: undefined
       }
+      notify_top100_new_stamps: { Args: { p_dry?: boolean }; Returns: Json }
       notify_top100_target_hits: { Args: { p_dry?: boolean }; Returns: Json }
       notify_video_credits: { Args: { p_post_id: string }; Returns: undefined }
       ordinal: { Args: { p: number }; Returns: string }
