@@ -388,3 +388,22 @@ button[data-coach-golfer] { border-left:0;border-right:0;border-bottom:0;font:in
 [data-coach171] .coach122-empty>b{font-size:15px;font-weight:600;color:var(--coach171-ink)}
 [data-coach171] .coach122-empty p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--coach171-mute)}
 [data-coach171] button:active{opacity:.7}
+
+/* Brief 273: coach profile restructure. The golfer count and average time sit on the results card above the bar they add up to; the viewer's relationship or the invitation is the foot of the starting-handicap card. */
+.coach-strip { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-top:18px;font-size:12px;color:var(--club-you-muted);font-variant-numeric:tabular-nums; }
+.coach-strip b { color:var(--coach-ink);font-weight:600;font-size:15px;letter-spacing:-.01em; }
+.coach-strip + .coach-split { margin-top:8px; }
+.coach-levels-slot { margin-top:16px;padding-top:16px;border-top:1px solid var(--coach-row-hair); }
+.coach-levels-slot > .coach108-relationship, .coach-levels-slot > .coach108-invite { margin:0;padding:0;border:0;border-radius:0;background:none; }
+.coach-levels-slot.coach-levels-slot > * + * { margin-top:16px; }
+.coach-levels-slot .coach108-kicker { color:var(--coach-dim); }
+.coach-levels-slot .coach108-relationship p { color:var(--coach123-lead); }
+.coach-levels-slot .coach108-index-row { display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;border-radius:14px;background:var(--coach273-well); }
+.coach-levels-slot .coach108-index-row > div { padding:10px 0;text-align:center; }
+.coach-levels-slot .coach108-index-row b { font-size:18px; }
+.coach-levels-slot .coach108-index-row span { font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--coach-dim); }
+.coach-levels-slot .coach108-invite { display:block; }
+.coach-levels-slot .coach108-invite span { margin-top:4px;font-size:13px;line-height:1.45; }
+.coach-levels-slot .coach108-invite .coach-action { width:100%;height:44px;margin-top:12px;font-size:14px;white-space:normal; }
+.coach-levels-slot > .coach108-action-row { margin-left:0;margin-right:0;margin-bottom:0; }
+.coach-levels-slot > .coach108-action-row:first-child { margin-top:0; }

@@ -14,7 +14,6 @@ import { useProfileClubs } from '@/components/profile/hooks/useProfileClubs';
 import { useHomeClubStatus } from '@/features/home-club/useHomeClubStatus';
 import { pronounFor } from '@/lib/profile/profile98Rules';
 import './profile98.css';
-import { CoachingSection } from '@/features/coach/CoachingSection';
 import { HonoursSection } from '@/features/honours/HonoursSection';
 import type { HonourTarget } from '@/features/honours/honourRules';
 import type { TitleTarget } from '@/features/titles/titleRules';
@@ -82,7 +81,7 @@ export const ProfileOverviewTab: React.FC<Props> = ({
 
   return (
     <div className="pf98" data-profile-overview>
-      {/* Brief 113: guests see coaching results too. */}{proMember?.pro_kind === 'teaching_pro' && <CoachingSection target={{ coachUserId: userId }} name={displayName} gender={ownerGender} viewerId={viewerUserId ?? undefined} isSelf={isSelf && !!viewerUserId} />}
+      {/* Brief 273: Coaching moved out of Overview; it sits above the tabs on a teaching pro's page. */}
       {/* Brief 266: Form is gone (the hero's index tile carries it); the compare row it held moves to the top. */}
       {showIndex && showCompareEntry && !isSelf && viewerUserId && <Section86 testId="compare"><div className="pf98-compare"><HeadToHeadEntryRow
         viewerUserId={viewerUserId} memberUserId={userId} memberFirstName={ownerFirstName}

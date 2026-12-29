@@ -63,7 +63,6 @@ import { ProfileHero } from '@/components/profile/hero/ProfileHero';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
 import { CoachProfileLine } from '@/features/coach/BusinessCoachCards';
 import { useMemberCoach } from '@/features/coach/hooks';
-import { TeachingProHero } from '@/features/coach/TeachingProHero';
 import { VerifiedAccountsNote } from '@/components/profile/VerifiedAccountsNote';
 import { AddCourseModal } from '@/components/profile/courses/AddCourseModal';
 import { PrivateProfileGate } from '@/components/profile/PrivateProfileGate';
@@ -136,6 +135,7 @@ import { useMemberRoundTotal } from '@/hooks/profile/useMemberRoundTotal';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
+import { CoachingSection } from '@/features/coach/CoachingSection';
 import { parseHonourParam } from '@/features/honours/honourRules';
 import { parseTitleParam } from '@/features/titles/titleRules';
 import { useMemberStatus } from '@/features/honours/useStatus';
@@ -1222,7 +1222,8 @@ const ProfilePageV2Content: React.FC = () => {
           line, the handicap trend panel and the trophies row. */}
       {profile?.id && (
         <div className="relative z-10 pointer-events-auto" data-hero-wrap="">
-          {<TeachingProHero enabled={proMember?.pro_kind === 'teaching_pro'} userId={profile.id} viewerId={user?.id}><ProfileHero
+          {<ProfileHero
+            hideTiles={proMember?.pro_kind === 'teaching_pro'}
             userId={profile.id}
             onOpenRanking={() => { setSearchParams({ tab: 'ranking' }); tabBarRef.current?.scrollIntoView({ block: 'start' }); }}
             onOpenRound={(scoreId) => {
@@ -1361,7 +1362,7 @@ const ProfilePageV2Content: React.FC = () => {
                 navigate(`/profile/${username}/followers?tab=following&filter=friends`);
               }
             }}
-          /></TeachingProHero>}
+          />}
         </div>
       )}
 
@@ -1377,6 +1378,8 @@ const ProfilePageV2Content: React.FC = () => {
           ownerFirstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName}
           ownerGender={(profile as { gender?: string | null }).gender ?? null}
         /> : <>
+          {/* Brief 273: a teaching pro's Coaching sits above the tabs and stays whichever tab is open; Overview below is honours, Top 100, Top 10 and clubs. */}
+          {proMember?.pro_kind === 'teaching_pro' && profile?.id && <div className="pf98 pf98-coach-page" data-coach-page-section><CoachingSection target={{ coachUserId: profile.id }} name={displayName} gender={(profile as { gender?: string | null }).gender ?? null} viewerId={user?.id ?? undefined} isSelf={isSelf && !!user?.id} /></div>}
           <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} proTabPending={proTabPending} />
           <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-0 px-0' : 'pt-4 px-4')}>
             {getCurrentContent()}

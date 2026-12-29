@@ -125,3 +125,6 @@
 .pf98-bio-wrap .pf98-bio { margin:0; }
 .pf98-bio-measure { position:absolute; left:0; right:0; top:0; visibility:hidden; pointer-events:none; }
 .pf98-bio .pf98-more { display:inline; margin:0; color:var(--ov48-ink); font-weight:600; }
+
+/* Brief 273: a teaching pro's Coaching above the tabs; the tab bar keeps its own 16px, this adds the rest of the 30px gap. */
+.pf98-coach-page { padding-bottom:14px; }

@@ -82,6 +82,8 @@ interface Props {
   ratedSettled?: boolean;
   coachingResults?: { hidden?: true; coached: number; avg_change?: number | null } | null;
   onOpenCoaching?: () => void;
+  /** Brief 273: a teaching pro's page has no hero tiles; under the links it goes straight into Coaching. */
+  hideTiles?: boolean;
   proGlass?: React.ReactNode;
   /** Brief 227: passed in by the page, so the hero imports no status read. */
   statusLine?: React.ReactNode;
@@ -158,7 +160,7 @@ export const ProfileHero: React.FC<Props> = ({
   bio, bioRef, bioExpanded = false, bioOverflows = false, onToggleBio, website,
   websiteDisplay, afterMeta, onEdit, onConnect, actionsRow, onOpenRanking,
   postsCount, playedCount, ratedCount, postsSettled = false, playedSettled = false, ratedSettled = false,
-  coachingResults, onOpenCoaching, proGlass, proTiles, statusLine,
+  coachingResults, onOpenCoaching, hideTiles = false, proGlass, proTiles, statusLine,
 }) => {
   const { t } = useTranslation('profile');
   const { data: connection } = useWhsConnection(userId);
@@ -268,7 +270,7 @@ export const ProfileHero: React.FC<Props> = ({
         </div>}
         {afterMeta}
 
-        {proTiles ?? <div className="ov48-tiles pf98-tiles" data-pf98-hero-tiles>
+        {hideTiles ? null : proTiles ?? <div className="ov48-tiles pf98-tiles" data-pf98-hero-tiles>
           {tiles.map((tile) => {
             const isCoachTile = tile.id === 'coached' || tile.id === 'coachChange';
             const content = <>{isCoachTile && <span className="coach108-tile-arrow" aria-hidden>›</span>}<b className={tile.coachTone ? `coach-change-${tile.coachTone}` : tile.amber ? 'pf98-amber' : undefined}>{tile.value}</b><span className="ov48-tile-label">{tile.label}</span>
