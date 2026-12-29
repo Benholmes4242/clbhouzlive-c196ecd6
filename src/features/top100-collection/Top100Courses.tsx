@@ -32,14 +32,25 @@ export function top100CourseTiles(honours: HonourRow[], progress: Top100Progress
     .map((row) => ({ scope: row.scope_key ?? '', label: top100ShortLabel(row.scope_key ?? '', row.label), value: Number(row.value) || 0, tier: row.tier }));
 }
 
-export const CoverCrest: React.FC<{ size?: number }> = ({ size = 22 }) => (
-  <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" className="t100c-crest">
-    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3" />
-    <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="1.4" />
-    <path d="M44 72 V27 l20 7 -20 7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round" />
-    <path d="M32 73 q18 -7 36 0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-  </svg>
-);
+/** Brief 275: the cover's finish follows the stamp count - 1-9 as it was, 10 gilt crest, 25 page block, 50 gilt rule, 100 complete. */
+export function coverStage(value: number): 1 | 2 | 3 | 4 | 5 {
+  const n = Number.isFinite(value) ? value : 0;
+  return n >= 100 ? 5 : n >= 50 ? 4 : n >= 25 ? 3 : n >= 10 ? 2 : 1;
+}
+
+export const CoverCrest: React.FC<{ size?: number; foil?: boolean }> = ({ size = 22, foil = false }) => {
+  const id = `t100c-gilt${React.useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const stroke = foil ? `url(#${id})` : 'currentColor';
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" className={foil ? 't100c-crest t100c-crest-foil' : 't100c-crest'}>
+      {foil && <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FBEFCB" /><stop offset=".45" stopColor="#D9B86A" /><stop offset=".7" stopColor="#F3DFAA" /><stop offset="1" stopColor="#B8954C" /></linearGradient></defs>}
+      <circle cx="50" cy="50" r="46" fill="none" stroke={stroke} strokeWidth="3" />
+      <circle cx="50" cy="50" r="38" fill="none" stroke={stroke} strokeWidth="1.4" />
+      <path d="M44 72 V27 l20 7 -20 7" fill="none" stroke={stroke} strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M32 73 q18 -7 36 0" fill="none" stroke={stroke} strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+};
 
 export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; isNew?: boolean; waiting?: Record<string, number> | null; onOpen: (scope: string) => void }> = ({ tiles, own, isNew = false, waiting = null, onOpen }) => {
   if (tiles.length === 0) return null;
@@ -51,18 +62,19 @@ export const Top100Courses: React.FC<{ tiles: Top100CourseTile[]; own: boolean; 
         </div>
         <div className="hon-sec">
           <div className="t100c-row" data-top100-courses-grid>
-            {tiles.map((tile) => (
-              <Pressable as="button" key={tile.scope} className="t100c-cover" innerClassName="t100c-cover-in" innerStyle={{ display: 'flex' }}
+            {tiles.map((tile) => { const stage = coverStage(tile.value); const foil = stage === 5 ? ' t100c-foil' : ''; return (
+              <Pressable as="button" key={tile.scope} className="t100c-cover" innerClassName={`t100c-cover-in t100c-s${stage}`} innerStyle={{ display: 'flex' }} data-cover-stage={stage}
                 style={{ ['--t100c-leather' as string]: COVER_LEATHER[tile.scope] ?? '#2A2E3A' }}
                 data-honour-tile={`top100:${tile.scope}`} data-top100-course-tile={tile.scope} data-tier={tile.tier ?? 'none'} aria-label={`${tile.label} Top 100, ${tile.value} of 100`}
                 onPress={() => { void analyticsEvents.track('honour_tile_tap', { kind: 'top100', scope: tile.scope, own }); onOpen(tile.scope); }}>
                 {own && (waiting?.[tile.scope] ?? 0) > 0 && <span className="t100c-waiting" data-top100-waiting={waiting![tile.scope]}>+{waiting![tile.scope]}</span>}
-                <CoverCrest />
-                <span className="t100c-name">{tile.label}</span>
-                <span className="t100c-sub">Top 100</span>
-                <b className="t100c-n">{tile.value}<em>/100</em></b>
+                {stage >= 4 && <i className="t100c-rule" aria-hidden="true" data-cover-rule />}
+                <CoverCrest foil={stage >= 2} />
+                <span className={`t100c-name${foil}`}>{tile.label}</span>
+                <span className={`t100c-sub${foil}`}>{stage === 5 ? 'Complete' : 'Top 100'}</span>
+                <b className={`t100c-n${foil}`}>{tile.value}{stage < 5 && <em>/100</em>}</b>
               </Pressable>
-            ))}
+            ); })}
           </div>
           {own && <p className="t100c-note" data-top100-courses-note>A stamp for every Top 100 course you play, review or tick. Tap a passport to open it.</p>}
         </div>
