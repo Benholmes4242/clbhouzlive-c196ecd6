@@ -257,4 +257,5 @@
 - [x] Corrected title, stamp geometry and both in-place passport entries checked at 1280/390/320px: 30 browser scenarios, including unchanged route and scroll 500 restoration; 51 focused tests pass. T11-only diff verified, 3 → 9 assertion sites.
 - [ ] Corrected full suite part 1 passed: 318 files / 4,132 tests / 0 failures. Remaining parts not started at the dual-rank stop. Baseline 1,270 files / 17,095 tests; only T11 updated.
 - [ ] STOP before rank implementation: Ben approved stored list scopes, but live catalogue has 86 courses with BOTH regional_rank and usa_rank. Report in .lovable/reports/brief278/dual-rank-stop.md. Rank screenshots wait for Ben’s data ruling; no selection made.
+- [x] Corrected full suite, four parts: 1,270 files / 17,095 tests / 0 failures; equals the baseline. Rank source report in .lovable/reports/brief278/rank-source.md; rank line still waits on Ben (memberships as authority; "Global"/"Europe" stored labels vs mock).
 - [x] In-place passport reuses existing collection history/chrome, with caller scroll restoration; T11 explicitly authorised and rewritten with positive/negative/closing assertions.
