@@ -50,6 +50,7 @@ import { useFeedCommentPreview } from '@/hooks/feed/useFeedCommentPreview';
 import { usePostGolfTags } from '@/hooks/feed/usePostGolfTags';
 import { FeedCard } from './FeedCard';
 import { FeedReviewTop100Provider } from '@/hooks/feed/useTop100CourseIds';
+import { FeedPostStampsProvider } from '@/hooks/feed/useFeedPostStamps';
 import type { PostRound } from '@/hooks/feed/usePostRounds';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import type { RoundMedalCounts } from '@/features/explore-magazine/useBatchRoundMedals';
@@ -1419,6 +1420,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
 
   return (
     <FeedReviewTop100Provider posts={posts}>
+    <FeedPostStampsProvider posts={posts} viewerId={currentUserId}>
     <div
       ref={containerRef}
       style={{
@@ -1518,6 +1520,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       </div>
 
     </div>
+    </FeedPostStampsProvider>
     </FeedReviewTop100Provider>
   );
 });

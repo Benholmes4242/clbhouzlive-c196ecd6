@@ -20,6 +20,8 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
 import { CourseNameLink } from '@/components/shared/CourseNameLink';
 import React, { useState } from 'react';
 import { useFeedReviewTop100 } from '@/hooks/feed/useTop100CourseIds';
+import { useFeedPostStamp } from '@/hooks/feed/useFeedPostStamps';
+import { FeedStampLine, FeedStampTile, useStampPress } from './FeedPostStamp';
 import './feedReviewGlass.css';
 import { useTranslation } from 'react-i18next';
 import type { FeedPost } from '@/components/media-system/types/media';
@@ -123,6 +125,16 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
     : activeVideo ? 'review-video' as const : 'review' as const;
   const top100Ids = useFeedReviewTop100();
   const isTop100 = top100Ids.has(review?.courseId ?? post.courseId ?? '');
+  /* Brief 277: the stamp this post earned (first review post of a Top 100 course only), option C — the tile on
+     the photo and the line under the course name; one press-once phase drives both. */
+  const { stamp, own: ownStamp } = useFeedPostStamp(post);
+  const stampTile = !!stamp && !!media;
+  const { phase: stampPhase, observe: observeStamp } = useStampPress(post.id, !!stamp);
+  const stampLine = stamp ? (
+    <div data-feed-stamp-line-wrap={mediaLeads ? 'media' : 'words'}>
+      <FeedStampLine stamp={stamp} own={ownStamp} authorId={post.userId} displayName={post.displayName} phase={stampPhase} observe={stampTile ? undefined : observeStamp} />
+    </div>
+  ) : null;
   /* FEED MEDIA CHROME §7-8: one row — course name (17px) and region left,
      the golfer's overall against the average right (Brief 143). */
   const verdict = reviewVsAverage(rating, courseContext, review?.courseId ?? post.courseId ?? null);
@@ -176,7 +188,8 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
         </div>
       </div>
       <ReviewScoreRow overall={rating} breakdown={scores} style={{ flex: 'none', padding: `0 ${GUTTER}px 14px` }} />
-      </> : null}
+      {stampLine}
+      </> : stampLine}
       {body ? (
         <div data-review-body-wrap style={{ flex: 'none', display: 'flex', padding: mediaLeads ? '10px 16px 0' : `0 ${GUTTER}px 6px` }}>
           <div data-review-body style={{ fontSize: 15, lineHeight: 1.4, color: A.INK, ...REVIEW_BODY_CLAMP }}>
@@ -274,6 +287,7 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
           }}
         >
           {mediaLeads ? media : <div style={{ position: 'absolute', inset: 0 }}>{media}</div>}
+          {stamp && stampTile ? <FeedStampTile stamp={stamp} own={ownStamp} authorId={post.userId} phase={stampPhase} observe={observeStamp} video={activeVideo} /> : null}
           {people && onPlayedWithProfile && <PlayedWithMediaOverlay key={post.id} people={people} onOpenProfile={onPlayedWithProfile} resetKey={activeMediaIndex} offset={withBottom} />}
         </div>
       ) : null}

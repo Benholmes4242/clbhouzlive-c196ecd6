@@ -137,6 +137,7 @@ import { openHomeClubPicker } from '@/features/home-club/homeClubPickerStore';
 import { ProfileOverviewTab } from '@/components/profile/overview/ProfileOverviewTab';
 import { CoachingSection } from '@/features/coach/CoachingSection';
 import { parseHonourParam } from '@/features/honours/honourRules';
+import { isCollectionTop100Honour } from '@/features/top100-collection/collectionRules';
 import { parseTitleParam } from '@/features/titles/titleRules';
 import { useMemberStatus } from '@/features/honours/useStatus';
 import { useStatusHeroReady } from '@/features/honours/useStatusHeroReady';
@@ -366,6 +367,8 @@ const ProfilePageV2Content: React.FC = () => {
   const honourLink = useMemo(() => parseHonourParam(searchParams.get('honour')), [searchParams]);
   const coachCardIntent = honourLink?.kind === TOP_COACH_KIND;
   const honourIntent = coachCardIntent ? null : honourLink;
+  // Brief 277: a Top 100 passport link (the feed's stamp) opens that passport on anyone's profile, like `?title=`.
+  const passportLink = !!honourIntent && isCollectionTop100Honour(honourIntent.kind, honourIntent.scope);
   const consumeHonourIntent = useCallback(() => {
     const next = new URLSearchParams(searchParams); next.delete('honour');
     setSearchParams(next, { replace: true });
@@ -1063,7 +1066,7 @@ const ProfilePageV2Content: React.FC = () => {
       case 'overview':
         if (isTourPro && proMember) return <TourProOverview state={tourPro114} pro={proMember} name={displayName} owner={isSelf} viewerId={user?.id} onSeeAllResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }}
           honours={profile?.id ? <HonoursSection userId={profile.id} isSelf={isSelf} onConnect={() => {}} pro="tour_pro"
-            intent={isSelf ? honourIntent : null} onIntentConsumed={consumeHonourIntent}
+            intent={isSelf || passportLink ? honourIntent : null} onIntentConsumed={consumeHonourIntent}
             titleIntent={titleIntent} onTitleIntentConsumed={consumeTitleIntent}
             onOpenResults={() => { setActiveSection('tour'); setSearchParams({ tab: 'tour' }); tabBarRef.current?.scrollIntoView?.({ block: 'start' }); }}
             onOpenRanking={() => { setActiveSection('overview'); setSearchParams({ tab: 'overview', pro_rank: '1' }, { replace: true }); }} /> : undefined}
@@ -1120,7 +1123,7 @@ const ProfilePageV2Content: React.FC = () => {
             ? <TopCoachChecklist status={coachStatus.data} onAddGolfer={() => setCoachAddGolferOpen(true)} /> : undefined}
           onOpenHonourCoaching={openCoachingResults}
           onConnectHandicap={() => navigate('/manage/handicap')}
-          honourIntent={isSelf ? honourIntent : null}
+          honourIntent={isSelf || passportLink ? honourIntent : null}
           onHonourIntentConsumed={consumeHonourIntent}
           titleIntent={titleIntent}
           onTitleIntentConsumed={consumeTitleIntent}

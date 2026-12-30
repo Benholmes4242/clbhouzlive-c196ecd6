@@ -47,6 +47,7 @@ import { vperfFeedActivateStart, vperfFeedActivateEnd, vperfConsumeEarlyStarted,
 import { FeedCard } from '@/components/feed/FeedCard';
 import { reviewEngagementPost } from '@/components/fullscreen-feed/useViewerEngagement';
 import { FeedReviewTop100Provider } from '@/hooks/feed/useTop100CourseIds';
+import { FeedPostStampsProvider } from '@/hooks/feed/useFeedPostStamps';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 const PAGE_BG = A.CANVAS;
@@ -783,6 +784,7 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
 
   return (
     <FeedReviewTop100Provider posts={posts}>
+    <FeedPostStampsProvider posts={posts} viewerId={currentUserId}>
     <div style={{ width: '100%', background: PAGE_BG }} data-card-feed="light">
       {scrollParent && (
         <Virtuoso
@@ -810,6 +812,7 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
         />
       )}
     </div>
+    </FeedPostStampsProvider>
     </FeedReviewTop100Provider>
   );
 

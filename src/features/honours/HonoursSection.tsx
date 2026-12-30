@@ -103,7 +103,8 @@ export const HonoursSection: React.FC<Props> = ({ userId, isSelf, onConnect, int
   /* The deep link opens its sheet once the section has something to stand on. */
   const intentKey = intent ? `${intent.kind}:${intent.scope}` : null;
   React.useEffect(() => {
-    if (!intent || !isSelf || !data?.visible) return;
+    // Brief 277: a Top 100 passport link opens on anyone's profile; every other honour link stays the owner's.
+    if (!intent || !(isSelf || isCollectionTop100Honour(intent.kind, intent.scope)) || !data?.visible) return;
     let timer: number;
     const tryOpen = () => {
       if (somethingElseIsOpen()) {
