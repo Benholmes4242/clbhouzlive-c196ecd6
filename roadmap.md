@@ -272,5 +272,5 @@
 ## Brief 280 — pinned feed stamp
 - [x] Reproduce the exact five-file supplied patch; only authorised existing-test edits.
 - [x] Exact patch committed as 537c1e2b71; requested diff empty; build OK.
-- [ ] Run and commit each full-suite part before starting the next; expected 1,273 files / 17,117 tests.
-- [ ] Report reconciliation and authorised test edits; no deployment, SQL, migrations or generated-type changes.
+- [x] Full suite passed: 1,273 files / 17,117 tests / 0 failures / 0 skipped. Each part committed before starting the next. Exact +1 file / +6 tests versus 1,272 / 17,111.
+- [x] Final reconciliation and authorised test edits recorded; exact patch diff empty; typecheck exit 0; no deployment, SQL, migrations or generated-type changes.
