@@ -81,8 +81,8 @@ describe('Brief 277 rules', () => {
   it('T1 ordinals, list names and the line', () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 100, 101, 111, 112].map(stampOrdinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '100th', '101st', '111th', '112th']);
     expect(STAMP_LIST_LABEL).toEqual({ global: 'Global', 'gb-i': 'GB&I', europe: 'Europe', usa: 'USA' });
-    expect(stampSub({ ordinal: 23, list_slug: 'gb-i', rare: false })).toBe('23rd on the GB&I Top 100');
-    expect(stampSub({ ordinal: 1, list_slug: 'global', rare: true })).toBe('A rare one · 1st on the Global Top 100');
+    expect(stampSub({ ordinal: 23, list_slug: 'gb-i' })).toBe('Their 23rd GB&I Top 100 course');
+    expect(stampSub({ ordinal: 1, list_slug: 'global' })).toBe('Their 1st Global Top 100 course');
     expect(stampCaption('2026-12-04')).toBe('DEC 2026');
     expect(stampCaption(null)).toBeNull();
   });
@@ -117,20 +117,20 @@ describe('Brief 277 on the card', () => {
     expect(tile.querySelector('img')!.getAttribute('src')).toBe(LOGO);
     expect(tile.textContent).toBe('DEC 2026');
     const line = container.querySelector('[data-feed-stamp-line]')!;
-    expect(line.textContent).toBe('Max earned a stamp23rd on the GB&I Top 100Passport ›');
+    expect(line.textContent).toBe('Max earned a stampTheir 23rd GB&I Top 100 coursePassport ›');
     const score = container.querySelector('[data-review-score-container]')!;
     const body = container.querySelector('[data-review-body]')!;
     expect(score.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(line.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect((container.querySelector('[data-feed-stamp-line-wrap]') as HTMLElement).dataset.feedStampLineWrap).toBe('media');
   });
-  it('T7 your own post says "You"; a rare course carries the RARE band and says so', async () => {
+  it('T7 your own post says "You"; a rare course shows no rarity on the feed', async () => {
     s.stamps = [stampRow('p1', { rare: true })];
     const { container } = feed([review('p1', { userId: 'viewer' })], 'viewer');
     await waitFor(() => expect(container.querySelector('[data-feed-stamp-line]')).not.toBeNull());
     expect(container.querySelector('[data-feed-stamp-line] b')!.textContent).toBe('You earned a stamp');
-    expect(container.querySelector('[data-feed-stamp-line]')!.textContent).toContain('A rare one · 23rd on the GB&I Top 100');
-    expect(container.querySelector('.fs277-rare')!.textContent).toBe('RARE');
+    expect(container.querySelector('[data-feed-stamp-line]')!.textContent).toBe('You earned a stampYour 23rd GB&I Top 100 coursePassport ›');
+    expect(container.textContent).not.toMatch(/rare/i);
   });
   it('T8 a post the read does not answer for carries nothing; neither does a failed read', async () => {
     s.stamps = [stampRow('p1')];
@@ -230,7 +230,7 @@ describe('Brief 277 press once', () => {
     expect(a.container.querySelector('[data-feed-stamp-line] button')!.classList.contains('fs277-wait')).toBe(true);
     act(() => IO.fire());
     expect(btn().classList.contains('fs277-go')).toBe(true);
-    expect(a.container.querySelector('.fs277-ink')!.classList.contains('fs277-go')).toBe(true);
+    expect(a.container.querySelector('[data-feed-stamp-tile] [data-feed-stamp-pin]')).not.toBeNull();
     expect(a.container.querySelector('[data-feed-stamp-line] button')!.classList.contains('fs277-go')).toBe(true);
     cleanup();
     const b = feed([review('p1')]);

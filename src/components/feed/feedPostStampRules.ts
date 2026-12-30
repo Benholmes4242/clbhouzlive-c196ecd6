@@ -40,10 +40,11 @@ export function stampTitle(displayName: string | null | undefined, own: boolean)
   return first ? STAMP_COPY.them(first) : STAMP_COPY.someone;
 }
 
-/** "23rd on the GB&I Top 100"; rare: "A rare one · 23rd on the GB&I Top 100". */
-export function stampSub(stamp: Pick<FeedPostStamp, 'ordinal' | 'list_slug' | 'rare'>): string {
-  const line = STAMP_COPY.line(stampOrdinal(stamp.ordinal), STAMP_LIST_LABEL[stamp.list_slug] ?? STAMP_LIST_LABEL.global);
-  return stamp.rare ? `${STAMP_COPY.rare} · ${line}` : line;
+/** Brief 280: the member's count, never the course's rank. "Their 22nd GB&I Top 100 course"; on your own post
+ *  "Your 22nd GB&I Top 100 course". Rarity shows in the passport only, never on the feed, so `rare` is not read. */
+export function stampSub(stamp: Pick<FeedPostStamp, 'ordinal' | 'list_slug'>, own = false): string {
+  const label = STAMP_LIST_LABEL[stamp.list_slug] ?? STAMP_LIST_LABEL.global;
+  return STAMP_COPY.line(own ? 'Your' : 'Their', stampOrdinal(stamp.ordinal), label);
 }
 
 /** "DEC 2026", the month the stamp was earned. */
@@ -55,7 +56,7 @@ export function stampPassportHref(slug: string, authorId: string, own: boolean):
   return own ? `/profile?tab=overview&honour=${honour}` : `/profile/${authorId}?tab=overview&honour=${honour}`;
 }
 
-/** Session memory: a stamp presses down once, the first time its post comes into view. */
+/** Session memory: a stamp swings onto its pin once, the first time its post comes into view. */
 const pressed = new Set<string>();
 export const stampPressed = (postId: string): boolean => pressed.has(postId);
 export const markStampPressed = (postId: string): void => { pressed.add(postId); };
@@ -65,9 +66,7 @@ export const STAMP_COPY = {
   you: 'You earned a stamp',
   them: (first: string) => `${first} earned a stamp`,
   someone: 'A stamp earned',
-  line: (ordinal: string, label: string) => `${ordinal} on the ${label} Top 100`,
-  rare: 'A rare one',
-  rareBand: 'RARE',
+  line: (whose: 'Your' | 'Their', ordinal: string, label: string) => `${whose} ${ordinal} ${label} Top 100 course`,
   open: 'Passport ›',
   openLabel: (label: string) => `Open the ${label} passport`,
 } as const;
