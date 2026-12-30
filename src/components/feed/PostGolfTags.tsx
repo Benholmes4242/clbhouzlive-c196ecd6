@@ -65,6 +65,11 @@ function useEscape(open: boolean, close: () => void) {
  *  MediaCarousel) wherever the two share media. The closed chip keeps 20. */
 export const PLAYED_WITH_PANEL_Z = 31;
 
+/** Brief 279: on a photo the panel may grow to the photo's height less 56px (the hole chip's band at the top);
+ *  the full-screen viewer, where the panel opens above its chip, caps it at 60% of the screen instead. */
+export const PLAYED_WITH_PANEL_MAX = 'calc(100% - 56px)';
+export const PLAYED_WITH_VIEWER_MAX = '60vh';
+
 export function PlayedWithChip({ people, expanded, onToggle, style, offset }: { people: ReadonlyArray<PlayedWithPerson>; expanded: boolean; onToggle: () => void; style?: React.CSSProperties; offset?: PlayedWithOffset }) {
   const text = withLine(people.map((p) => p.name));
   if (!text) return null;
@@ -102,15 +107,18 @@ export function PlayedWithPanel({ people, onClose, onOpenProfile, style, panelRe
       style={{
         position: 'absolute', left: 12, zIndex: PLAYED_WITH_PANEL_Z, width: 'min(300px, calc(100% - 24px))', boxSizing: 'border-box',
         borderRadius: 16, padding: '6px 6px 6px 12px', background: 'rgba(22,22,26,0.55)', backdropFilter: GLASS_BLUR, WebkitBackdropFilter: GLASS_BLUR,
-        border: '1px solid rgba(255,255,255,0.16)', color: INK, pointerEvents: 'auto', textAlign: 'left', ...style,
+        border: '1px solid rgba(255,255,255,0.16)', color: INK, pointerEvents: 'auto', textAlign: 'left',
+        /* Brief 279: the panel grows to show everyone the chip counts, up to the photo's height less the hole
+           chip's band; only a longer list than that scrolls inside it. */
+        display: 'flex', flexDirection: 'column', maxHeight: PLAYED_WITH_PANEL_MAX, ...style,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0 2px' }}>
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0 2px' }}>
         <span data-eyebrow="post-golf-tags-1" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.16em', color: INK }}>PLAYED WITH</span>
         <button type="button" aria-label="Close" data-testid="played-with-close" onClick={(e) => { e.stopPropagation(); onClose(); }}
           style={{ width: 28, height: 28, borderRadius: '50%', border: 0, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, color: INK, background: 'rgba(255,255,255,0.08)', cursor: 'pointer', fontFamily: 'inherit' }}>×</button>
       </div>
-      <div role="list" style={{ maxHeight: 4 * 44, overflowY: 'auto' }}>
+      <div role="list" data-played-with-list style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
         {people.map((p) => (
           <button type="button" role="listitem" key={entityKey(p)} data-played-with-row data-tag-kind={p.kind ?? 'user'} onClick={(e) => { e.stopPropagation(); onOpenProfile(p.userId, p.kind ?? 'user'); }}
             style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, paddingRight: 6, width: '100%', background: 'transparent', border: 0, padding: '0 6px 0 0', color: INK, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
@@ -186,7 +194,7 @@ export function PlayedWithViewerChip({ people, onOpenProfile, style }: { people:
       <PlayedWithChip people={people} expanded={open} onToggle={() => setOpen((v) => !v)} style={{ position: 'relative', left: 0, bottom: 'auto', display: 'inline-flex', maxWidth: '100%', zIndex: 'auto' }} />
       {open && (
         <PlayedWithPanel people={people}  onClose={close} onOpenProfile={(id, kind) => { setOpen(false); onOpenProfile(id, kind); }}
-          style={{ left: 0, bottom: 'calc(100% + 8px)', width: 'min(300px, calc(100vw - 24px))' }} />
+          style={{ left: 0, bottom: 'calc(100% + 8px)', width: 'min(300px, calc(100vw - 24px))', maxHeight: PLAYED_WITH_VIEWER_MAX }} />
       )}
     </div>
   );

@@ -5,6 +5,8 @@
 .fs277-tile-wrap { position: absolute; top: 16px; left: 16px; width: 76.8px; height: 94.4px; z-index: 2; }
 .fs277-tile-wrap.fs277-video { top: 48px; }
 [data-review-media]:has([data-feed-hole-open]) .fs277-tile-wrap { visibility: hidden; }
+/* Brief 279: so does an open Played with panel, which now grows up the photo. */
+[data-review-media]:has([data-testid='played-with-panel']) .fs277-tile-wrap { visibility: hidden; }
 
 .fs277-tile-btn, .fs277-line-btn { appearance: none; -webkit-appearance: none; display: block; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fs277-tile-btn { width: 100%; height: 100%; transform: rotate(-6deg); }

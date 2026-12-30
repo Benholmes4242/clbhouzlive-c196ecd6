@@ -79,10 +79,10 @@ export function useStampPress(postId: string, active: boolean): { phase: StampPh
 }
 
 function StampLogo({ src, size }: { src: string | null; size: 'tile' | 'mini' }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { setFailed(false); }, [src]);
-  if (!src || failed) return <span className="fs277-crest" aria-hidden><CoverCrest size={size === 'tile' ? 44 : 22} /></span>;
-  return <img className={size === 'tile' ? 'fs277-tile-logo' : 'fs277-mini-logo'} src={src} alt="" draggable={false} onError={() => setFailed(true)} />;
+  /* Held against the src it failed for (Brief 279), never reset by an effect that can run after the event. */
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (!src || failedSrc === src) return <span className="fs277-crest" aria-hidden><CoverCrest size={size === 'tile' ? 44 : 22} /></span>;
+  return <img className={size === 'tile' ? 'fs277-tile-logo' : 'fs277-mini-logo'} src={src} alt="" draggable={false} onError={() => setFailedSrc(src)} />;
 }
 
 export function FeedStampTile({ stamp, own, authorId, phase, observe, video }: {
