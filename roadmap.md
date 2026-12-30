@@ -250,3 +250,11 @@
 - [ ] Safeguards await Ben: coarse gate-three contradiction veto (not 5 km), manual-contradiction admin report, daily exhaustive audit with unverifiable bucket, atomic photo upsert protection for exact/manual; mapping-only 0.5 floor then two bad fuzzy rows.
 - [ ] Backfill tooling, if separately approved, must verify identity before copying coordinates; coordinate coverage is regionally absent, so sub_country checks remain independent.
 - [ ] Existing catalogue/duplicate, security, hourly failure-history, overlay, grant, member-repair, Vault, key, blurb-refresh, pacing and statement 5 → nightly switch → statement 6 holds remain unchanged.
+
+## Brief 278 — course hero and feed stamps
+- [x] Hero bracket typography and signed-off 33px at 320px / 40px normally; photo, scrim and protected furniture unchanged.
+- [x] Stamp top-left placement and 80% dimensions; absolute inset, rotation, radius and shadow retained.
+- [x] Mocked-data browser checks at 1280/390/320px: normal/long hero titles and single/two/three/four/seven-photo layouts, including upright/wide grids. 51 focused tests pass.
+- [ ] Full-suite reconciliation against 1,270 files / 17,095 tests; existing tests unchanged.
+- [ ] Published rank line awaits Ben's scope ruling: supplied regional_rank is GB&I/Continental Europe, not the national ranks in the mock.
+- [ ] In-place passport routing awaits explicit permission to change Brief 277 T11; skipped card did not override the brief's no-existing-test-edits rule.

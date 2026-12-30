@@ -1,8 +1,8 @@
 /* Brief 277 — the Top 100 stamp on the review post that earned it (feed_stamp_options.html, option C). */
 
-/* The tile, pressed onto the photo, top right. A video's length chip owns the top right corner, so on a
-   video the tile sits below it; an open hole card covers the top of the photo, so the tile steps aside. */
-.fs277-tile-wrap { position: absolute; top: 16px; right: 16px; width: 96px; height: 118px; z-index: 2; }
+/* Brief 278: top left over the lead photograph in every layout, at 80% size.
+   Insets, rotation, corner radius and shadow stay absolute and unchanged. */
+.fs277-tile-wrap { position: absolute; top: 16px; left: 16px; width: 76.8px; height: 94.4px; z-index: 2; }
 .fs277-tile-wrap.fs277-video { top: 48px; }
 [data-review-media]:has([data-feed-hole-open]) .fs277-tile-wrap { visibility: hidden; }
 
@@ -12,12 +12,13 @@
   position: relative; width: 100%; height: 100%; box-sizing: border-box;
   border-radius: 10px; background: #ECE6D8;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(29, 37, 51, 0.08);
-  flex-direction: column; align-items: center; justify-content: center; padding: 10px 8px 8px;
+  flex-direction: column; align-items: center; justify-content: center; padding: 8px 6.4px 6.4px;
 }
-.fs277-tile-logo { display: block; max-width: 64px; max-height: 76px; object-fit: contain; }
+.fs277-tile-logo { display: block; max-width: 51.2px; max-height: 60.8px; object-fit: contain; }
 .fs277-crest { display: flex; color: rgba(29, 37, 51, 0.6); }
-.fs277-cap { margin-top: 7px; font-size: 8px; font-weight: 700; letter-spacing: 0.16em; line-height: 1.2; color: rgba(29, 37, 51, 0.6); white-space: nowrap; }
-.fs277-rare { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); padding: 2px 7px; border-radius: 999px; background: #E5484D; color: #FFFFFF; font-size: 8px; font-weight: 700; letter-spacing: 0.16em; line-height: 1.3; white-space: nowrap; }
+.fs277-tile .fs277-crest svg { width:35.2px; height:35.2px; }
+.fs277-cap { margin-top: 5.6px; font-size: 6.4px; font-weight: 700; letter-spacing: 0.16em; line-height: 1.2; color: rgba(29, 37, 51, 0.6); white-space: nowrap; }
+.fs277-rare { position: absolute; top: -5.6px; left: 50%; transform: translateX(-50%); padding: 1.6px 5.6px; border-radius: 999px; background: #E5484D; color: #FFFFFF; font-size: 6.4px; font-weight: 700; letter-spacing: 0.16em; line-height: 1.3; white-space: nowrap; }
 .fs277-ink { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: 0; }
 
 /* The line under the course name: whose stamp, its number on which list, and the way to the passport. */

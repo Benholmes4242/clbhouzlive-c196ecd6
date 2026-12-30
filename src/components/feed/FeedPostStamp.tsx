@@ -1,5 +1,5 @@
 /** Brief 277 — the Top 100 stamp on the review post that earned it (feed_stamp_options.html, option C, signed off).
- *  The tile: the club's own logo on a cream passport-page tile pressed onto the photo, top right, with the month
+ *  The tile: the club's own logo on a cream passport-page tile pressed onto the photo, top left (Brief 278), with the month
  *  it was earned (and a RARE band when rare). The line: whose stamp, which number on which list, and the way to
  *  the passport. The stamp presses down once, the first time the post comes into view in a session, then the
  *  line eases up; reduced motion shows both still. */
