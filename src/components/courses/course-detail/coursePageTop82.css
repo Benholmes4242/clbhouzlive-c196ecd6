@@ -12,6 +12,13 @@
 .cp82-hero > .ov48-kicker { margin-bottom:8px; }
 .cp82-hero > .ov48-title { margin-top:0; margin-bottom:10px; }
 .cp82-hero > .cp82-venue { margin-top:0; margin-bottom:5px; }
+.cp82-rank {
+  font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+  color:rgba(248,250,252,0.62); line-height:1.35; margin:0 4px;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.cp82-rank b { color:rgba(248,250,252,0.92); font-weight:700; }
+.cp82-rank-part { white-space:nowrap; }
 .cp82-glass .ov48-glass-name { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; overflow-wrap:anywhere; }
 .cp82-glass .ov48-glass-figure { color:var(--ov48-ink); }
 .cp82-glass .ov48-face { position:relative; box-shadow:0 0 0 2px #1a1b1f; }

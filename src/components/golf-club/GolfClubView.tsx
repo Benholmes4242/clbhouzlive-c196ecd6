@@ -36,6 +36,7 @@ import { useTranslation } from 'react-i18next';
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { CourseHeroStatus } from '@/features/course-status/CourseHeroStatus';
+import { CourseHeroRank } from '@/components/courses/course-detail/CourseHeroRank';
 import { heroBandSpacing, HERO_BAND_ATTR } from '@/lib/heroHeights';
 import { TAB_LEAD_IN } from '@/components/courses/course-detail/about/AboutSection';
 import { useHeroReferenceLine } from '@/components/courses/course-detail/about/useHeroReferenceLine';
@@ -561,6 +562,8 @@ export const CourseTitleOverlay: React.FC<CourseTitleOverlayProps> = ({
           {venue}
         </button>
       ) : null}
+      {/* Brief 278: published ranks from list memberships, absent when on no list. */}
+      <CourseHeroRank courseId={courseId} />
       {/* Brief 247 §1: the course's Top 1/5/10% line, only once the read says a tier is held. */}
       <CourseHeroStatus courseId={courseId} name={course.name} />
       <HeroCourseRecord holders={recordHolders} rounds={courseStats ? rounds : null} viewerId={viewerId} courseId={courseId} />
