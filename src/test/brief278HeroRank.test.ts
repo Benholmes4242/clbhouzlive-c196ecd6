@@ -35,9 +35,9 @@ describe('Brief 278 hero rank line', () => {
     expect(line([])).toBeNull();
     expect(heroRankPlacements(undefined)).toBeNull();
   });
-  it('two regional lists: no line, never a chosen one', () => {
+  it('two regional lists: Global alone when held, otherwise no line, never a chosen one', () => {
+    expect(line([row(67, GLOBAL), row(30, GBI), row(12, EUROPE)])).toBe('Global #67');
     expect(line([row(30, GBI), row(12, EUROPE)])).toBeNull();
-    expect(line([row(67, GLOBAL), row(30, GBI), row(12, EUROPE)])).toBeNull();
   });
   it('never reads the course rank columns', () => {
     const src = readFileSync('src/components/courses/course-detail/CourseHeroRank.tsx', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

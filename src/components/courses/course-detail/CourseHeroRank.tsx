@@ -10,8 +10,9 @@
  * "USA"), never derived from the course's country and never reworded.
  *
  * STATES: Global + one list, list only, Global only, or nothing at all (no
- * placeholder, no reserved space). A course on TWO regional lists draws no line:
- * choosing one is Ben's ruling, never this component's.
+ * placeholder, no reserved space). A course on TWO regional lists never has one
+ * chosen for it: the regional half is dropped and the Global rank, if held,
+ * stands alone; with no Global membership there is no line (Ben, 30 Dec 2026).
  *
  * WRAP: each placement is unbreakable and the "·" stays with the first, so a
  * long line wraps as a unit; the type is never shrunk to fit.
@@ -24,8 +25,10 @@ export function heroRankPlacements(rank: ListRank | null | undefined): ListPlace
   if (!rank || rank.length === 0) return null;
   const global = rank.filter((p) => p.slug === 'global');
   const regional = rank.filter((p) => p.slug !== 'global');
-  if (global.length > 1 || regional.length > 1) return null;
-  return [...global, ...regional];
+  if (global.length > 1) return null;
+  // Two regional lists: drop only the ambiguous half, keep what is true.
+  const out = regional.length > 1 ? global : [...global, ...regional];
+  return out.length ? out : null;
 }
 
 export const CourseHeroRank: React.FC<{ courseId: string | null }> = ({ courseId }) => {
