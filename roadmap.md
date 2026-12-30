@@ -255,6 +255,6 @@
 - [x] Hero bracket typography; restored original title size/weight/tracking/wrapping at every width per Ben’s 19:00 ruling; requested vertical margins only.
 - [x] Stamp top-left placement and 80% dimensions; absolute inset, rotation, radius and shadow retained.
 - [x] Corrected title, stamp geometry and both in-place passport entries checked at 1280/390/320px: 30 browser scenarios, including unchanged route and scroll 500 restoration; 51 focused tests pass. T11-only diff verified, 3 → 9 assertion sites.
-- [ ] Restart full suite after corrections; prior in-progress run cancelled as superseded. Baseline 1,270 files / 17,095 tests; only T11 updated.
-- [ ] Published rank line awaits Ben's scope ruling: supplied regional_rank is GB&I/Continental Europe, not the national ranks in the mock.
+- [ ] Corrected full suite part 1 passed: 318 files / 4,132 tests / 0 failures. Remaining parts not started at the dual-rank stop. Baseline 1,270 files / 17,095 tests; only T11 updated.
+- [ ] STOP before rank implementation: Ben approved stored list scopes, but live catalogue has 86 courses with BOTH regional_rank and usa_rank. Report in .lovable/reports/brief278/dual-rank-stop.md. Rank screenshots wait for Ben’s data ruling; no selection made.
 - [x] In-place passport reuses existing collection history/chrome, with caller scroll restoration; T11 explicitly authorised and rewritten with positive/negative/closing assertions.
