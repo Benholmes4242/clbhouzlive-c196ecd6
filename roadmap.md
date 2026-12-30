@@ -255,7 +255,11 @@
 - [x] Hero bracket typography; restored original title size/weight/tracking/wrapping at every width per Ben’s 19:00 ruling; requested vertical margins only.
 - [x] Stamp top-left placement and 80% dimensions; absolute inset, rotation, radius and shadow retained.
 - [x] Corrected title, stamp geometry and both in-place passport entries checked at 1280/390/320px: 30 browser scenarios, including unchanged route and scroll 500 restoration; 51 focused tests pass. T11-only diff verified, 3 → 9 assertion sites.
-- [ ] Corrected full suite part 1 passed: 318 files / 4,132 tests / 0 failures. Remaining parts not started at the dual-rank stop. Baseline 1,270 files / 17,095 tests; only T11 updated.
-- [x] Rank line built from list memberships with stored labels (Ben 19:35); no course on two regional lists (400 memberships / 329 courses checked). 6 new tests in brief278HeroRank.test.ts; 12 browser scenarios at 390/320px, longest line holds on one line. Screenshots sent; WAITING on Ben before going further (full suite after not yet run; expected 1,271 files / 17,101 tests).
-- [x] Corrected full suite, four parts: 1,270 files / 17,095 tests / 0 failures; equals the baseline. Rank source report in .lovable/reports/brief278/rank-source.md; rank line still waits on Ben (memberships as authority; "Global"/"Europe" stored labels vs mock).
+- [x] Pre-rank corrected full suite passed: 1,270 files / 17,095 tests / 0 failures; T11 updated in place.
+- [x] Rank line built from list memberships with stored labels (Ben 19:35); no course on two regional lists (400 memberships / 329 courses checked). 6 new tests in brief278HeroRank.test.ts; 12 browser scenarios at 390/320px, longest line holds on one line. Screenshots sent; subsequent fallback ruling and final suite completed below.
+- [x] Corrected full suite, four parts: 1,270 files / 17,095 tests / 0 failures; equals the baseline. Rank source report in .lovable/reports/brief278/rank-source.md; subsequent source and label rulings applied.
 - [x] In-place passport reuses existing collection history/chrome, with caller scroll restoration; T11 explicitly authorised and rewritten with positive/negative/closing assertions.
+
+- [x] Two-regional fallback: keep Global alone when held, otherwise no line; existing test updated in place with both literal branches, six tests unchanged. Commit 260a9e38e8.
+- [x] Final suite: 1,271 files / 17,101 tests / 0 failures / 0 skipped; exact +1 file / +6 tests versus 1,270 / 17,095. Typecheck exit 0. See final-suite.md.
+- [x] Stopped as requested: no deployment, SQL, migrations, generated-type changes or orphaned-rank edits.
