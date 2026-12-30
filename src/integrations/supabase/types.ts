@@ -29777,6 +29777,7 @@ export type Database = {
         }[]
       }
       get_top100_new_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_top100_post_stamps: { Args: { p_post_ids: string[] }; Returns: Json }
       get_top100_progress_for_user: {
         Args: { target_user_id: string }
         Returns: Json
