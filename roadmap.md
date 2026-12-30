@@ -263,3 +263,8 @@
 - [x] Two-regional fallback: keep Global alone when held, otherwise no line; existing test updated in place with both literal branches, six tests unchanged. Commit 260a9e38e8.
 - [x] Final suite: 1,271 files / 17,101 tests / 0 failures / 0 skipped; exact +1 file / +6 tests versus 1,270 / 17,095. Typecheck exit 0. See final-suite.md.
 - [x] Stopped as requested: no deployment, SQL, migrations, generated-type changes or orphaned-rank edits.
+
+## Brief 279 — logos, round strip and Played with
+- [x] Exact six-file supplied patch committed as 6464b22008; SHA-256 confirmed; requested commit diff check empty; build OK.
+- [ ] Run four full-suite parts, saving and committing each part before the next. Expected 1,272 files / 17,111 tests (baseline 1,271 / 17,101 plus brief279.test.tsx and ten tests). Stop on any unexpected failure.
+- [ ] Report final reconciliation; no existing-test edits, SQL, migrations, generated types or deployment.
