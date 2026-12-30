@@ -3,19 +3,15 @@
    scoped by cp82 so tour pages are untouched. Press feedback is opacity only. */
 .cp82-hero { position:relative; margin:0 16px; z-index:1; min-width:0; }
 .cp82-venue { display:block; padding:0; border:0; background:transparent; text-align:left; font-variant-numeric:tabular-nums lining-nums; }
-/* Brief 278: only course-detail text takes the signed-off bracket treatment.
-   The narrow mock's 33px title wins at 320px; shared Tour type and the record card stay untouched. */
+/* Brief 278: only the bracket lines take the signed-off treatment.
+   Title type and wrapping stay inherited at every width; only its vertical margins change. */
 .cp82-hero > .ov48-kicker, .cp82-hero > .cp82-venue {
   font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
   color:rgba(248,250,252,0.62); line-height:1.35; margin-left:4px; margin-right:4px;
 }
 .cp82-hero > .ov48-kicker { margin-bottom:8px; }
-.cp82-hero > .ov48-title {
-  font-size:40px; font-weight:700; letter-spacing:-0.02em; line-height:1.02;
-  color:#F8FAFC; margin:0 4px 10px;
-}
+.cp82-hero > .ov48-title { margin-top:0; margin-bottom:10px; }
 .cp82-hero > .cp82-venue { margin-top:0; margin-bottom:5px; }
-@media(max-width:320px) { .cp82-hero > .ov48-title { font-size:33px; } }
 .cp82-glass .ov48-glass-name { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; overflow-wrap:anywhere; }
 .cp82-glass .ov48-glass-figure { color:var(--ov48-ink); }
 .cp82-glass .ov48-face { position:relative; box-shadow:0 0 0 2px #1a1b1f; }

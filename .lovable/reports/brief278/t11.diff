@@ -1,0 +1,62 @@
+diff --git a/src/test/brief277.test.tsx b/src/test/brief277.test.tsx
+index 22f1a8b1f7..a44620228a 100644
+--- a/src/test/brief277.test.tsx
++++ b/src/test/brief277.test.tsx
+@@ -164,13 +164,50 @@ describe('Brief 277 on the card', () => {
+   });
+   it('T11 the line and the tile open the author\'s passport', async () => {
+     s.stamps = [stampRow('p1')];
+-    const { container } = feed([review('p1')]);
+-    await waitFor(() => expect(container.querySelector('[data-feed-stamp-line] button')).not.toBeNull());
+-    press(container.querySelector('[data-feed-stamp-line] button')!);
+-    expect(loc).toBe('/profile/u9?tab=overview&honour=top100:gb-i');
+-    loc = '';
+-    press(container.querySelector('[data-feed-stamp-tile] button')!);
+-    expect(loc).toBe('/profile/u9?tab=overview&honour=top100:gb-i');
++    const { supabase } = await import('@/integrations/supabase/client');
++    const { UNSAFE_NavigationContext } = await import('react-router-dom');
++    const rpcClient = supabase as unknown as { rpc: (fn: string, args: unknown) => Promise<{ data: unknown; error: unknown }> };
++    const originalRpc = rpcClient.rpc;
++    const rpc = vi.spyOn(rpcClient, 'rpc').mockImplementation(async (fn, args) => {
++      if (fn === 'get_top100_collection') return { data: {
++        visible: true, own: false, list: { slug: 'gb-i', name: 'GB&I Top 100' },
++        holder: { name: 'Max Ranson', avatar_url: null }, total: 100, collected: 1,
++        courses: [], nations: [], intro_seen: true, new_course_ids: [],
++      }, error: null };
++      return originalRpc(fn, args);
++    });
++    let navigator: React.ContextType<typeof UNSAFE_NavigationContext>['navigator'];
++    function OriginProbe() { navigator = React.useContext(UNSAFE_NavigationContext).navigator; return <Probe />; }
++    const scroller = document.createElement('div');
++    scroller.id = 'root';
++    document.body.appendChild(scroller);
++    const posts = [review('p1')];
++    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
++    const view = render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/clubhouse']}><OriginProbe />
++      <FeedReviewTop100Provider posts={posts}><FeedPostStampsProvider posts={posts} viewerId="viewer">
++        <FeedCard post={posts[0]} liked={false} likeCount={0} commentCount={0} onLike={vi.fn()} onComment={vi.fn()} onShare={vi.fn()} onOpenMedia={vi.fn()} onProfile={vi.fn()} layout="mediaFirst" currentUserId="viewer" />
++      </FeedPostStampsProvider></FeedReviewTop100Provider>
++    </MemoryRouter></QueryClientProvider>, { container: scroller });
++    const push = vi.spyOn(navigator!, 'push');
++    try {
++      await waitFor(() => expect(view.container.querySelector('[data-feed-stamp-line] button')).not.toBeNull());
++      scroller.scrollTop = 480;
++      for (const selector of ['[data-feed-stamp-line] button', '[data-feed-stamp-tile] button']) {
++        press(view.container.querySelector(selector)!);
++        await waitFor(() => expect(document.querySelector('[role="dialog"][aria-label="GB&I Top 100"]')).not.toBeNull());
++        expect(loc).toBe('/clubhouse');
++        expect(push).not.toHaveBeenCalled();
++        expect(scroller.querySelector('[data-feed-stamp-line]')).not.toBeNull();
++        const dialog = document.querySelector('[role="dialog"][aria-label="GB&I Top 100"]')!;
++        press(dialog.querySelector('button[aria-label="Back"]')!);
++        await waitFor(() => expect(document.querySelector('[data-top100-collection]')).toBeNull());
++        expect(loc).toBe('/clubhouse');
++        expect(scroller.scrollTop).toBe(480);
++        expect(push).not.toHaveBeenCalled();
++      }
++    } finally {
++      view.unmount(); scroller.remove(); push.mockRestore(); rpc.mockRestore();
++    }
+   });
+   it('T12 one read per page of new posts; posts already read are not asked about again', async () => {
+     s.stamps = [stampRow('p1')];

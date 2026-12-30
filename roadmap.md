@@ -252,9 +252,9 @@
 - [ ] Existing catalogue/duplicate, security, hourly failure-history, overlay, grant, member-repair, Vault, key, blurb-refresh, pacing and statement 5 → nightly switch → statement 6 holds remain unchanged.
 
 ## Brief 278 — course hero and feed stamps
-- [x] Hero bracket typography and signed-off 33px at 320px / 40px normally; photo, scrim and protected furniture unchanged.
+- [x] Hero bracket typography; restored original title size/weight/tracking/wrapping at every width per Ben’s 19:00 ruling; requested vertical margins only.
 - [x] Stamp top-left placement and 80% dimensions; absolute inset, rotation, radius and shadow retained.
-- [x] Mocked-data browser checks at 1280/390/320px: normal/long hero titles and single/two/three/four/seven-photo layouts, including upright/wide grids. 51 focused tests pass.
-- [ ] Full-suite reconciliation against 1,270 files / 17,095 tests; existing tests unchanged.
+- [x] Corrected title, stamp geometry and both in-place passport entries checked at 1280/390/320px: 30 browser scenarios, including unchanged route and scroll 500 restoration; 51 focused tests pass. T11-only diff verified, 3 → 9 assertion sites.
+- [ ] Restart full suite after corrections; prior in-progress run cancelled as superseded. Baseline 1,270 files / 17,095 tests; only T11 updated.
 - [ ] Published rank line awaits Ben's scope ruling: supplied regional_rank is GB&I/Continental Europe, not the national ranks in the mock.
-- [ ] In-place passport routing awaits explicit permission to change Brief 277 T11; skipped card did not override the brief's no-existing-test-edits rule.
+- [x] In-place passport reuses existing collection history/chrome, with caller scroll restoration; T11 explicitly authorised and rewritten with positive/negative/closing assertions.

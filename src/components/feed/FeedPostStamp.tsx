@@ -4,14 +4,51 @@
  *  the passport. The stamp presses down once, the first time the post comes into view in a session, then the
  *  line eases up; reduced motion shows both still. */
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Pressable from '@/components/ui/Pressable';
 import { CoverCrest } from '@/features/top100-collection/Top100Courses';
 import {
-  STAMP_COPY, STAMP_LIST_LABEL, markStampPressed, stampCaption, stampPassportHref, stampPressed, stampSub, stampTitle,
+  STAMP_COPY, STAMP_LIST_LABEL, markStampPressed, stampCaption, stampPressed, stampSub, stampTitle,
   type FeedPostStamp,
 } from './feedPostStampRules';
 import './feedPostStamp.css';
+import { getScrollAncestor } from '@/lib/getScrollParent';
+import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
+import { afterSheetHistorySettled } from '@/components/ui/sheetHistory';
+
+const StampPassport = React.lazy(() => import('@/features/top100-collection/Top100CollectionPage'));
+
+/** Brief 278: both stamp entrypoints open the existing passport over their caller.
+ * The passport owns its sheet marker and chrome; no profile navigation is involved.
+ * Preserve the actual originating scroller as well as the shared page scroll lock. */
+function useStampPassport(stamp: FeedPostStamp, authorId: string, own: boolean) {
+  const location = useLocation();
+  const route = `${location.pathname}${location.search}`;
+  const currentRoute = React.useRef(route);
+  currentRoute.current = route;
+  const [origin, setOrigin] = useState<{ scroller?: HTMLElement; top: number; left: number; route: string } | null>(null);
+  useEffect(() => {
+    if (!origin) return;
+    lockBodyScroll();
+    return () => {
+      unlockBodyScroll();
+      afterSheetHistorySettled(() => {
+        if (origin.scroller?.isConnected && currentRoute.current === origin.route) {
+          origin.scroller.scrollTop = origin.top;
+          origin.scroller.scrollLeft = origin.left;
+        }
+      });
+    };
+  }, [origin]);
+  const open = (el: HTMLElement) => {
+    const scroller = getScrollAncestor(el);
+    setOrigin({ scroller, top: scroller?.scrollTop ?? 0, left: scroller?.scrollLeft ?? 0, route });
+  };
+  const passport = origin ? <React.Suspense fallback={null}>
+    <StampPassport userId={authorId} own={own} slug={stamp.list_slug} onClose={() => setOrigin(null)} />
+  </React.Suspense> : null;
+  return { open, passport };
+}
 
 export type StampPhase = 'wait' | 'go' | 'still';
 
@@ -51,37 +88,37 @@ function StampLogo({ src, size }: { src: string | null; size: 'tile' | 'mini' })
 export function FeedStampTile({ stamp, own, authorId, phase, observe, video }: {
   stamp: FeedPostStamp; own: boolean; authorId: string; phase: StampPhase; observe?: (el: Element | null) => void; video?: boolean;
 }) {
-  const navigate = useNavigate();
+  const { open, passport } = useStampPassport(stamp, authorId, own);
   const caption = stampCaption(stamp.date);
   const label = STAMP_LIST_LABEL[stamp.list_slug] ?? STAMP_LIST_LABEL.global;
   return (
-    <div className={`fs277-tile-wrap${video ? ' fs277-video' : ''}`} data-feed-stamp-tile={stamp.list_slug} data-stamp-phase={phase} ref={observe}>
+    <><div className={`fs277-tile-wrap${video ? ' fs277-video' : ''}`} data-feed-stamp-tile={stamp.list_slug} data-stamp-phase={phase} ref={observe}>
       <Pressable as="button" type="button" className={`fs277-tile-btn fs277-${phase}`} innerClassName="fs277-tile" innerStyle={{ display: 'flex' }}
         data-feed-stamp-rare={stamp.rare ? '' : undefined} aria-label={STAMP_COPY.openLabel(label)}
-        onPress={(e) => { e.stopPropagation(); navigate(stampPassportHref(stamp.list_slug, authorId, own)); }}>
+        onPress={(e) => { e.stopPropagation(); open(e.currentTarget); }}>
         {stamp.rare ? <span className="fs277-rare">{STAMP_COPY.rareBand}</span> : null}
         <StampLogo src={stamp.logo_url} size="tile" />
         {caption ? <span className="fs277-cap">{caption}</span> : null}
       </Pressable>
       <span aria-hidden className={`fs277-ink fs277-${phase}`} />
-    </div>
+    </div>{passport}</>
   );
 }
 
 export function FeedStampLine({ stamp, own, authorId, displayName, phase, observe }: {
   stamp: FeedPostStamp; own: boolean; authorId: string; displayName: string | null | undefined; phase: StampPhase; observe?: (el: Element | null) => void;
 }) {
-  const navigate = useNavigate();
+  const { open, passport } = useStampPassport(stamp, authorId, own);
   const label = STAMP_LIST_LABEL[stamp.list_slug] ?? STAMP_LIST_LABEL.global;
   return (
-    <div ref={observe} data-feed-stamp-line={stamp.list_slug}>
+    <><div ref={observe} data-feed-stamp-line={stamp.list_slug}>
       <Pressable as="button" type="button" className={`fs277-line-btn fs277-${phase}`} innerClassName="fs277-line" innerStyle={{ display: 'flex' }}
         aria-label={`${stampTitle(displayName, own)}. ${stampSub(stamp)}. ${STAMP_COPY.openLabel(label)}`}
-        onPress={(e) => { e.stopPropagation(); navigate(stampPassportHref(stamp.list_slug, authorId, own)); }}>
+        onPress={(e) => { e.stopPropagation(); open(e.currentTarget); }}>
         <span className="fs277-mini" aria-hidden><StampLogo src={stamp.logo_url} size="mini" /></span>
         <span className="fs277-txt"><b>{stampTitle(displayName, own)}</b><span>{stampSub(stamp)}</span></span>
         <span className="fs277-go">{STAMP_COPY.open}</span>
       </Pressable>
-    </div>
+    </div>{passport}</>
   );
 }
