@@ -266,5 +266,5 @@
 
 ## Brief 279 — logos, round strip and Played with
 - [x] Exact six-file supplied patch committed as 6464b22008; SHA-256 confirmed; requested commit diff check empty; build OK.
-- [ ] Run four full-suite parts, saving and committing each part before the next. Expected 1,272 files / 17,111 tests (baseline 1,271 / 17,101 plus brief279.test.tsx and ten tests). Stop on any unexpected failure.
-- [ ] Report final reconciliation; no existing-test edits, SQL, migrations, generated types or deployment.
+- [x] Full suite passed: 1,272 files / 17,111 tests / 0 failures / 0 skipped. Each part committed before starting the next; exact +1 file / +10 tests versus baseline 1,271 / 17,101.
+- [x] Final reconciliation saved; empty exact-patch diff rechecked; typecheck exit 0; no existing-test edits, SQL, migrations, generated types or deployment.
