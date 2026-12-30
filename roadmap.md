@@ -268,3 +268,9 @@
 - [x] Exact six-file supplied patch committed as 6464b22008; SHA-256 confirmed; requested commit diff check empty; build OK.
 - [x] Full suite passed: 1,272 files / 17,111 tests / 0 failures / 0 skipped. Each part committed before starting the next; exact +1 file / +10 tests versus baseline 1,271 / 17,101.
 - [x] Final reconciliation saved; empty exact-patch diff rechecked; typecheck exit 0; no existing-test edits, SQL, migrations, generated types or deployment.
+
+## Brief 280 — pinned feed stamp
+- [x] Reproduce the exact five-file supplied patch; only authorised existing-test edits.
+- [x] Exact patch committed as 537c1e2b71; requested diff empty; build OK.
+- [ ] Run and commit each full-suite part before starting the next; expected 1,273 files / 17,117 tests.
+- [ ] Report reconciliation and authorised test edits; no deployment, SQL, migrations or generated-type changes.
