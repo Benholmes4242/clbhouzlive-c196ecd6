@@ -292,7 +292,7 @@
 - [x] A1/A2 authorised: generic Share and WHS invite reads/cleanup removed; three revised tests and existing member-contact sends pass mocked checks.
 - [x] A3/A4/A5 and F caller/retention/reporting answers recorded in phase4-closeout audit.
 - [ ] B deletion blocked by live imports of useCircleLatestRounds and Discover’s lazy declaration; no listed file deleted.
-- [x] C authorised: incoming Hide for me wired with actor-local optimistic filtering; actor isolation, refetch, single tap and error recovery pass mocked checks. msg_hide/get_thread deployment remains Ben’s work, not checked live.
+- [x] C authorised: incoming Hide for me wired with actor-local optimistic filtering; actor isolation, refetch, single tap and error recovery pass mocked checks. Ben confirms msg_hide deployed with the exact signature and get_thread hidden-message filtering (10:03 UTC); Section C deployment hold cleared. Independent signed-in live check remains unavailable.
 - [x] D retains shared-round-count sorting and changes heading/documentation to “Most shared rounds first”; no existing test edits.
 
 - [x] Continuation: 6 focused files / 157 tests passed; four authorised existing-test edits preserve counts, eight new tests are named/reconciled. Full suite not rerun (expected 1,276 / 17,128). Signed-in browser checks unavailable on user-managed backend.

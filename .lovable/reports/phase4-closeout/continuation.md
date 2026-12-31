@@ -68,3 +68,7 @@ No SQL, migrations, generated-type changes, database-function bodies, publicatio
 - `roadmap.md`
 - `.lovable/reports/phase4-closeout/report.md`
 - `.lovable/reports/phase4-closeout/continuation.md`
+
+## Ben’s deployment confirmation — 31 Dec 2026, 10:03 UTC
+
+Ben confirms msg_hide is deployed with the exact brief signature and get_thread filters hidden messages. Section C is clear to deploy; the earlier database-deployment hold is superseded. This records Ben’s confirmation, not an independent signed-in live verification. No app publication or function deployment was performed by this confirmation update.
