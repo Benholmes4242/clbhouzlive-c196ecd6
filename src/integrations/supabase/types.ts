@@ -31222,6 +31222,14 @@ export type Database = {
         Args: { p_actor_id: string; p_actor_type: string }
         Returns: string
       }
+      msg_hide: {
+        Args: {
+          p_as_actor_id: string
+          p_as_actor_type: string
+          p_message_id: string
+        }
+        Returns: undefined
+      }
       msg_is_admin: {
         Args: {
           p_actor_id: string
