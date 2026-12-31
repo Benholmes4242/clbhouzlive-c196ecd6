@@ -300,5 +300,5 @@
 ## Brief 283 — steady momentum scrolling
 - [x] Exact twelve-file patch committed as 99c3b4220a; SHA-256 confirmed; required diff empty; build OK.
 - [x] Ben ruled honoursStageB.test.ts:135:71 the single inherited failure; leave all erasure code/tests untouched.
-- [ ] Rerun and commit all four suite parts sequentially; stop on any other failure.
-- [ ] Final totals and authorised existing-test edits reconciled against 1,276 files / 17,128 tests; expected 1,277 / 17,140.
+- [x] All four suite parts rerun and committed sequentially; only the ruled inherited failure, no others.
+- [x] Verified 1,277 files / 17,140 tests: 17,139 passed, one inherited failure, zero skipped. Exact +1 file / +12 tests; all twelve Brief 283 tests pass; patch diff remains empty.
