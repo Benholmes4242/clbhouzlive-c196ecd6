@@ -4,7 +4,7 @@ Command: `bunx vitest run --shard=1/4 --maxWorkers=2 --reporter=json --outputFil
 
 Files: 320. Tests: 4,134. Passed: 4,133. Failed: 1. Skipped/pending: 0. Runtime errors: 0.
 
-No test, implementation or erasure edits. The one inherited failure remains unsuppressed under the supplied Brief 284 rule.
+No additional implementation edits during the suite. No existing tests or erasure code changed. The one inherited failure remains unsuppressed under the supplied Brief 284 rule.
 
 Known inherited failure: `/dev-server/src/test/honoursStageB.test.ts:135:71`
 Honours Stage B: the removal paths keep everything else handicap erasure touches every table it did before, minus the dropped ones
