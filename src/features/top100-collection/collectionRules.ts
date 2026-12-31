@@ -63,6 +63,8 @@ export interface CollectionCourse {
   collected: boolean;
   date: string | null;
   how: CollectionHow | null;
+  /** Brief 281: the moment behind the stamp (a review's or tick's own time; a round from the start of its day). */
+  at?: string | null;
 }
 
 export interface CollectionNation {
@@ -149,13 +151,19 @@ function nameForSort(course: CollectionCourse): string {
   return course.short_name.replace(/^the\s+/i, '').trim().toLocaleLowerCase('en-GB');
 }
 
+function collectedAtMs(course: CollectionCourse): number {
+  const ms = course.at ? Date.parse(course.at) : NaN;
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 export function sortCollectionCourses(courses: CollectionCourse[], sort: CollectionSort): CollectionCourse[] {
   return [...courses].sort((a, b) => {
     if (sort === 'rank') return a.rank - b.rank || nameForSort(a).localeCompare(nameForSort(b), 'en-GB');
     if (sort === 'recent') {
       const aDate = a.date ?? '';
       const bDate = b.date ?? '';
-      return bDate.localeCompare(aDate) || a.rank - b.rank;
+      /* Brief 281: same-day stamps in the order they were really collected, latest first; rank only as a last tie-break. */
+      return bDate.localeCompare(aDate) || collectedAtMs(b) - collectedAtMs(a) || a.rank - b.rank;
     }
     return nameForSort(a).localeCompare(nameForSort(b), 'en-GB') || a.rank - b.rank;
   });
