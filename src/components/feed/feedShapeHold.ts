@@ -16,9 +16,10 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { holdScrollAnchor } from './stableDrops';
+import { markScrolled, scrollClock, scrollIsIdle, SCROLL_IDLE_MS, track } from './scrollIdle';
 
-/** No scroll event for this long = the finger is off and the glide has ended. */
-export const SCROLL_IDLE_MS = 250;
+export { scrollIsIdle, SCROLL_IDLE_MS };
+
 /** A later page waits at most this long for its card-shaping reads (the feeds' existing cap). */
 export const LATE_READ_CAP_MS = 1500;
 
@@ -38,22 +39,6 @@ export function canDropCard(card: Box, viewport: Box, idle: boolean): boolean {
   return false;
 }
 
-const lastScrollAt = new WeakMap<HTMLElement, number>();
-const tracked = new WeakSet<HTMLElement>();
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-
-function track(scroller: HTMLElement) {
-  if (tracked.has(scroller)) return;
-  tracked.add(scroller);
-  scroller.addEventListener('scroll', () => lastScrollAt.set(scroller, now()), { passive: true });
-}
-
-/** True when the scroller has not scrolled for SCROLL_IDLE_MS (or never has). */
-export function scrollIsIdle(scroller: HTMLElement, at: number = now()): boolean {
-  const last = lastScrollAt.get(scroller);
-  return last == null || at - last >= SCROLL_IDLE_MS;
-}
-
 /**
  * Runs `check(idle)` now, at most once per frame while the scroller moves, and once more SCROLL_IDLE_MS after it
  * stops. Returns the cleanup.
@@ -67,7 +52,7 @@ export function watchScroll(scroller: HTMLElement, check: (idle: boolean) => voi
     timer = setTimeout(() => { timer = null; check(true); }, SCROLL_IDLE_MS);
   };
   const onScroll = () => {
-    lastScrollAt.set(scroller, now());
+    markScrolled(scroller, scrollClock());
     if (!frame) frame = requestAnimationFrame(() => { frame = 0; check(false); });
     armIdle();
   };

@@ -14,6 +14,7 @@
 import type { FeedPost } from '@/components/media-system/types/media';
 import type { PostGolfContext } from '@/hooks/feed/usePostGolfContext';
 import { isDetailedVideo, type PostVideoDetails } from '@/features/video-details/videoDetailsModel';
+import { scrollIsIdle, track } from './scrollIdle';
 
 /** What the page-level reads say about one card (Brief 254 §2.4/§2.5). */
 export interface CardEnrichment { golf: PostGolfContext | null; video: PostVideoDetails | null; /** The Top 10 block is here. */ ten?: boolean }
@@ -86,7 +87,15 @@ export function isOutsideViewport(card: { top: number; bottom: number }, viewpor
 
 /** Records the first card in view; the returned function puts it back where
  *  it was over the next frames (the list re-measures after a change). */
+/* Brief 284: the anchor only ever corrects for the LIST moving, never for the member's own scroll. It measures where
+   the first card in view sits on screen, so a finger dragging the list (or a glide still running) looks exactly like a
+   card above it changing height: correcting for it pulled the list back against the finger, a few frames at a time,
+   once per late read (the top post "bouncing" off the top islands after the Clubhouse loads). While the list is being
+   scrolled nothing it is allowed to change can move that card (Brief 283 holds every change above the viewport until
+   scrolling is idle), so there is nothing to correct: the anchor stands down. It also stands down the moment the
+   member touches, wheels or presses the list during its settle frames. */
 export function holdScrollAnchor(scroller: HTMLElement): () => void {
+  track(scroller);
   const box = scroller.getBoundingClientRect();
   let anchor: { el: HTMLElement; top: number } | null = null;
   for (const el of scroller.querySelectorAll<HTMLElement>('[data-post-id]')) {
@@ -94,27 +103,37 @@ export function holdScrollAnchor(scroller: HTMLElement): () => void {
     if (!isOutsideViewport(rect, box)) { anchor = { el, top: rect.top }; break; }
   }
   return () => {
-    if (!anchor) return;
+    if (!anchor || !scrollIsIdle(scroller)) return;
     const held = anchor;
-    const fix = () => {
-      if (!held.el.isConnected) return;
+    let stopped = false;
+    const gestures = ['touchstart', 'touchmove', 'wheel', 'pointerdown'] as const;
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => fix());
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      observer?.disconnect();
+      for (const g of gestures) scroller.removeEventListener(g, stop);
+    };
+    for (const g of gestures) scroller.addEventListener(g, stop, { passive: true });
+    function fix() {
+      if (stopped || !held.el.isConnected) return;
       const delta = held.el.getBoundingClientRect().top - held.top;
       if (Math.abs(delta) >= 1) scroller.scrollTop += delta;
-    };
+    }
     fix();
     /* The list re-lays itself out after the change (and may correct itself
        too): a ResizeObserver fires after that layout and BEFORE the frame is
        painted, so the anchor is back in place in the same frame it moved. */
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fix);
     if (observer) {
       for (const el of scroller.querySelectorAll('[data-testid="virtuoso-item-list"], [data-viewport-type]')) observer.observe(el, { box: 'border-box' });
       if (scroller.firstElementChild) observer.observe(scroller.firstElementChild, { box: 'border-box' });
     }
     let frames = 0;
     const settle = () => {
+      if (stopped) return;
       fix();
       if (++frames < 8) requestAnimationFrame(settle);
-      else observer?.disconnect();
+      else stop();
     };
     requestAnimationFrame(settle);
   };
