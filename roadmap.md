@@ -308,3 +308,10 @@
 - [x] Focused 51/51 across Briefs 284/283/254; platform compilation clean; four-file lint clean.
 - [x] Full suite: four sequentially committed parts; 1,278 unique files / 17,145 tests / 17,144 passed / the one inherited erasure failure / zero skipped.
 - [x] Reconciled every part and every file-count delta; final report saved. No existing tests or erasure code changed. Signed-in live scrolling unavailable; Chromium served-module fixture passes.
+
+## Native score sharing — 31 Dec 2026
+- [x] Read build brief and confirm existing source contracts; paste fallback removed from scope.
+- [x] Part A: Median documentation confirms containing-app launch with URL/subject callback; this app’s entitlement and actual MyEG payload remain unverified.
+- [ ] Part A waits on Ben: Median licence/plugin panel and device-captured MyEG payload; no native binary work.
+- [ ] Part B STOP: existing whs_scores writes require connection_id; evaluator resolves member through whs_connections. Need approved connection-independent storage/write contract and actual score-response structure; no invented connection or new migration.
+- [ ] Part C waits on Part A confirmation and completed ingestion; existing credential connection remains untouched.
