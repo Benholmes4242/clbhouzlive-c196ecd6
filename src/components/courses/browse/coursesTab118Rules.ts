@@ -53,12 +53,29 @@ export function heroFactView(fact: HeroCourseFactRow | null | undefined): HeroFa
   return null;
 }
 
+/** A name that ends on a joining word or mark ("&", "and", "+", "-", "/", ",") has been cut mid-name. */
+export function endsOnJoiner(name: string): boolean {
+  return /(?:\s(?:&|and|\+|-|\/)|,)$/i.test(name.trim());
+}
+
+/** A hero title wraps to two lines when it is taller than one and a half of its lines. */
+export function heroTitleIsTwoLines(height: number, lineHeight: number): boolean {
+  return lineHeight > 0 && height > lineHeight * 1.5;
+}
+
 export function heroVenueParts({ courseName, ratingAvg, reviewCount }: {
   courseName: string;
   ratingAvg: number | null | undefined;
   reviewCount: number | null | undefined;
 }, share: (name: string) => { short: string; variant: string | null }, formatRating: (value: number) => string) {
-  const { short, variant } = share(courseName);
+  let { short, variant } = share(courseName);
+  /* 31 Dec 2026: trimming a suffix can leave the name hanging on a joining word ("Portmarnock Hotel & Golf Links
+     (Jameson)" -> "Portmarnock Hotel &"). Then the name is not split: the variant completes the title
+     ("Portmarnock Hotel & Jameson"), or with no variant the name is shown whole. */
+  if (endsOnJoiner(short)) {
+    if (variant) { short = `${short} ${variant}`; variant = null; }
+    else short = courseName.trim();
+  }
   let rating: string | null = null;
   if (ratingAvg != null) {
     const formatted = formatRating(Number(ratingAvg));

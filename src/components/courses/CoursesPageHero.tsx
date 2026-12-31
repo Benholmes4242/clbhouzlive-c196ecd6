@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Flag, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -21,7 +21,7 @@ import { shareCourseName } from '@/lib/courses/shareCourseName';
 import { useCourseRecordSummary } from './course-detail/useCourseRecordSummary';
 import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import { HeroCourseRecord, heroRecordVisible } from './course-detail/about/HeroCourseRecord';
-import { heroFactView, heroVenueParts, type HeroFactView } from './browse/coursesTab118Rules';
+import { heroFactView, heroTitleIsTwoLines, heroVenueParts, type HeroFactView } from './browse/coursesTab118Rules';
 import '@/styles/tour-overview-hybrid.css';
 import './course-detail/coursePageTop82.css';
 import './browse/coursesTab118.css';
@@ -122,6 +122,24 @@ function CoursesPageHeroInner() {
   };
   const loading = isLoading || !hero || (!!courseId && place.isPending);
 
+  /* 31 Dec 2026: a title that runs to two lines drops to the smaller size (24px). Measured at the full size with the
+     marker off, so it can never flip back and forth; re-measured when the name, the loading state or the screen width changes. */
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const titleText = names?.short ?? '';
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const measure = () => {
+      el.removeAttribute('data-two-line');
+      const style = getComputedStyle(el);
+      const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.02;
+      if (heroTitleIsTwoLines(el.scrollHeight, lineHeight)) el.setAttribute('data-two-line', '');
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [titleText, loading]);
+
   return (
     <div
       role={hero && !loading ? 'link' : undefined}
@@ -146,7 +164,7 @@ function CoursesPageHeroInner() {
       {loading ? <HeroBones /> : (
         <div className="cp82-hero" data-ct118-hero>
           {kicker ? <div className="ov48-kicker">{kicker}</div> : null}
-          <h1 className="ov48-title ct118-hero-title" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+          <h1 ref={titleRef} className="ov48-title ct118-hero-title" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             <span>{names?.short}</span>
           </h1>
           {names?.venue ? (

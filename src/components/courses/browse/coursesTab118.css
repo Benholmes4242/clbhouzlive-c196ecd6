@@ -20,6 +20,8 @@
 .ct118-fact-icon { width:48px; height:48px; flex:none; border-radius:16px; background:#232329; display:grid; place-items:center; color:rgba(248,250,252,.8); }
 .ct118-hero-title { display:flex; align-items:baseline; gap:10px; clamp:2; }
 .ct118-hero-venue b { color:var(--ov48-ink); font-weight:600; }
+/* 31 Dec 2026: a hero title on two lines drops from 30px to 24px. */
+.ov48-title.ct118-hero-title[data-two-line] { font-size:24px; line-height:1.08; }
 @media(max-width:359px) { .ct118-tile b { font-size:20px; } }
 
 /* Brief 126: Tour-style section heads on the Courses and Top 100 tabs (heroes are not .cp86-head). */

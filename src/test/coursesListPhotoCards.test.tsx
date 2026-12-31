@@ -112,36 +112,28 @@ describe('courses list photo cards — boards', () => {
 });
 
 describe('courses list photo cards — the list head', () => {
-  it('shows the scope caption and the three figures, above the control bar and not sticky itself', () => {
+  it('shows the scope caption and title only (no count line, no figure tiles), above the control bar and not sticky itself', () => {
     const { container } = renderBrowse();
     const h = head(container);
-    expect(h.textContent).toContain('Every course played');
-    expect(h.textContent).toContain('Courses');
-    expect(h.textContent).toContain('Rounds');
-    expect(h.textContent).toContain('Holes');
-    expect(h.textContent).not.toContain('Plays to');
-    // Whole scope: 4 courses, 44+12+8+3 = 67 all rounds, 67 × 18 = 1,206 holes.
-    expect(h.textContent).toContain('4');
-    expect(h.textContent).toContain('67');
-    expect(h.textContent).toContain('1,206');
+    expect(h.textContent).toBe('Every course playedRated by golfers');
+    expect(h.querySelector('[data-ct118-lead]')).toBeNull();
+    expect(h.querySelector('[data-ct118-tiles]')).toBeNull();
     expect(h.style.position).not.toBe('sticky');
     const bar = container.querySelector('[role="tablist"]') as HTMLElement;
     // eslint-disable-next-line no-bitwise
     expect(h.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('a region scope counts all rounds while retaining the region tile scored average', () => {
+  it('a region scope captions the head with the region and shows no figures (the figures are still computed for other uses)', () => {
     const { container } = renderBrowse('/courses?country=England&region=Kent');
     const h = head(container);
-    expect(h.textContent).toContain('Every course in Kent');
+    expect(h.textContent).toBe('Every course in KentRated by golfers');
     const tile = groupBrowseRegions(fx.baseRows).find((r) => r.region === 'Kent');
     expect(tile).toBeDefined();
     const figures = browseFiguresForScope(fx.baseRows, { region: 'Kent' });
     expect(figures).toEqual({ courses: 2, rounds: 56, holes: 1008, avgToPar: tile?.avgToPar });
-    expect(h.textContent).toContain('2');
-    expect(h.textContent).toContain('56');
-    expect(h.textContent).toContain('1,008');
-    expect(h.textContent).toContain('\u22121.6 to par');
+    expect(h.textContent).not.toContain('1,008');
+    expect(h.textContent).not.toContain('to par');
   });
 
   it('an area scope with no region captions the head with the area', () => {
@@ -282,12 +274,11 @@ describe('BRIEF_COURSE_CARD_V3 — gaps and scope header', () => {
     expect(figures.rounds).toBeGreaterThan(0);
     expect(figures.holes).toBe(figures.rounds * 18);
   });
-  it('labels the header COURSES / ROUNDS / HOLES in order with no Plays to', () => {
-    const view = render(<ListScopeHeader region={null} country={null} figures={{ courses: 312, rounds: 4314, holes: 77652, avgToPar: -1.2 }} />);
+  it('the header shows no figure tiles or count line, whatever figures it is given', () => {
+    const view = render(<ListScopeHeader region={null} country={null} figures={{ courses: 312, rounds: 4314, holes: 77652, avgToPar: -1.2 }} countSentence="312 of 23,391 courses tracked via WHS official handicaps." />);
     const text = view.container.textContent ?? '';
-    expect(text.indexOf('Courses')).toBeLessThan(text.indexOf('Rounds'));
-    expect(text.indexOf('Rounds')).toBeLessThan(text.indexOf('Holes'));
-    expect(text).toContain('77,652');
+    expect(text).toBe('Every course playedRated by golfers');
+    expect(text).not.toContain('77,652');
     expect(text).not.toContain('Plays to');
   });
 });
