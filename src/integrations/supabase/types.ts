@@ -24746,6 +24746,7 @@ export type Database = {
         Args: { p_business_id: string; p_coach_user_id: string }
         Returns: boolean
       }
+      coach_is_verified: { Args: { p_coach_user_id: string }; Returns: boolean }
       coach_level_band: { Args: { p_index: number }; Returns: string }
       coach_link_change: {
         Args: {
