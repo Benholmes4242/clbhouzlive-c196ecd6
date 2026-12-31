@@ -296,3 +296,8 @@
 - [x] D retains shared-round-count sorting and changes heading/documentation to “Most shared rounds first”; no existing test edits.
 
 - [x] Continuation: 6 focused files / 157 tests passed; four authorised existing-test edits preserve counts, eight new tests are named/reconciled. Full suite not rerun (expected 1,276 / 17,128). Signed-in browser checks unavailable on user-managed backend.
+
+## Brief 283 — steady momentum scrolling
+- [x] Exact twelve-file patch committed as 99c3b4220a; SHA-256 confirmed; required diff empty; build OK.
+- [ ] Full suite in four sequential parts; commit each verified result before starting the next.
+- [ ] Final totals and authorised existing-test edits reconciled against 1,276 files / 17,128 tests; expected 1,277 / 17,140.
