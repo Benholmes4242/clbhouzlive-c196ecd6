@@ -284,3 +284,13 @@
 - [x] Exact seven-file patch committed as c0554d716b; checksum confirmed; required diff empty; build OK.
 - [x] Full suite passed: 1,275 files / 17,120 tests / 0 failures / 0 skipped; each part committed before the next.
 - [x] Authorised test changes quoted and totals reconciled: +1 file / 0 tests; exact patch diff empty; typecheck exit 0; no deployment, SQL, migrations or generated-type changes.
+
+
+## Phase 4 close-out — 31 Dec 2026
+- [x] Section E answered first with confirmed public reads plus conservative source inventory; no function/grant changes.
+- [x] Conservative inventory includes every discovered RPC/helper site, with uncertain reachability explicit; it is not blanket grant clearance.
+- [ ] A1/A2 held for Ben’s specific ruling on brief163’s three protected generic-share tests; member SMS/email path already exists, generic Share still present.
+- [x] A3/A4/A5 and F caller/retention/reporting answers recorded in phase4-closeout audit.
+- [ ] B deletion blocked by live imports of useCircleLatestRounds and Discover’s lazy declaration; no listed file deleted.
+- [ ] C held for the messages158 “theirs” assertion ruling; msg_hide/get_thread deployment is Ben’s work and was not checked live.
+- [x] D retains shared-round-count sorting and changes heading/documentation to “Most shared rounds first”; no existing test edits.

@@ -141,7 +141,7 @@
     "lastNTogether_other": "Last {{count}} rounds together"
   },
   "compose": {
-    "playedWith": "Played with",
+    "playedWith": "Played with · Most shared rounds first",
     "roundsTogether": "{{count}} rounds together",
     "chooseSomeone": "Choose someone",
     "oneSelected": "1 selected",

@@ -1,6 +1,6 @@
 /**
  * BRIEF_MESSAGES_ECHO_PALETTE §5 — NEW MESSAGE OPENS ON GOLFERS YOU HAVE
- * ACTUALLY PLAYED WITH, most recent first, with where and when.
+ * ACTUALLY PLAYED WITH, most shared rounds first.
  *
  * IS THE PLAYED-WITH SET REACHABLE FROM THE COMPOSE SHEET? YES, in two hops,
  * and both are already-cached calls:
@@ -18,8 +18,7 @@
  * not appear in this list. Search still finds them. Closing that gap needs a
  * server-side partner RPC, which is a data change and out of this brief.
  *
- * Ordering is by most recent round together, then by count — "most recent
- * first" as the brief asks, not alphabetical.
+ * Ordering is by shared-round count descending, not recency or alphabetical.
  */
 
 import { useMemo } from 'react';

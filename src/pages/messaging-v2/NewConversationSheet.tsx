@@ -624,7 +624,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
           }}
         >
           {debounced.trim().length === 0 ? (
-            /* §5.1 DEFAULT — the played-with set, most recent first. */
+            /* §5.1 DEFAULT — the played-with set, most shared rounds first. */
             playedWith.isLoading ? (
               <RowSkeleton />
             ) : playedWith.members.length === 0 ? (
@@ -634,7 +634,7 @@ const NewConversationSheet: React.FC<NewConversationSheetProps> = ({ open, onClo
             ) : (
               <>
                 <div style={{ ...MT.EYEBROW, letterSpacing: '0.14em', color: MSG.INK, padding: '18px 16px 6px' }}>
-                  {t('compose.playedWith', { defaultValue: 'Played with' })}
+                  {t('compose.playedWith', { defaultValue: 'Played with · Most shared rounds first' })}
                 </div>
                 {playedWith.members.map((m) =>
                   renderRow(
