@@ -279,3 +279,8 @@
 - [x] Exact two-file supplied patch committed as cc47176b11; SHA-256 confirmed; requested commit diff check empty; build OK.
 - [x] Full suite passed: 1,274 files / 17,120 tests / 0 failures / 0 skipped; each part committed before the next started.
 - [x] Final reconciliation saved; exact +1 file / +3 supplied tests; patch diff empty; typecheck exit 0; no existing-test edits, SQL, migrations, generated types or deployment.
+
+## Brief 282 — still feed stamp
+- [x] Exact seven-file patch committed as c0554d716b; checksum confirmed; required diff empty; build OK.
+- [ ] Run and commit each full-suite part before the next; expected 1,275 files / 17,120 tests.
+- [ ] Report authorised test changes and reconcile totals; no deployment, SQL, migrations or generated-type changes.
