@@ -8084,119 +8084,6 @@ export type Database = {
           },
         ]
       }
-      generic_invite_codes: {
-        Row: {
-          code: string
-          created_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          code: string
-          created_at?: string
-          user_id: string
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "generic_invite_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "generic_invite_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "generic_invite_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "generic_invite_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "generic_invite_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      generic_invite_sends: {
-        Row: {
-          created_at: string
-          id: string
-          source: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          source?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          source?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "generic_invite_sends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "generic_invite_sends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "generic_invite_sends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "generic_invite_sends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "generic_invite_sends_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
       geo_region_aliases: {
         Row: {
           canonical: string | null
@@ -8954,102 +8841,6 @@ export type Database = {
           email?: string
         }
         Relationships: []
-      }
-      invite_link_joins: {
-        Row: {
-          code: string
-          inviter_user_id: string
-          joined_at: string
-          joined_user_id: string
-          source: string
-        }
-        ComputedFields: never
-        Insert: {
-          code: string
-          inviter_user_id: string
-          joined_at?: string
-          joined_user_id: string
-          source: string
-        }
-        Update: {
-          code?: string
-          inviter_user_id?: string
-          joined_at?: string
-          joined_user_id?: string
-          source?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_inviter_user_id_fkey"
-            columns: ["inviter_user_id"]
-            isOneToOne: false
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: true
-            referencedRelation: "featured_creators"
-            referencedColumns: ["actor_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: true
-            referencedRelation: "public_golfer_blurbs"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: true
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: true
-            referencedRelation: "user_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "invite_link_joins_joined_user_id_fkey"
-            columns: ["joined_user_id"]
-            isOneToOne: true
-            referencedRelation: "user_top100_progress_view"
-            referencedColumns: ["user_id"]
-          },
-        ]
       }
       invite_requests: {
         Row: {
@@ -21827,120 +21618,6 @@ export type Database = {
           },
         ]
       }
-      whs_invite_completions: {
-        Row: {
-          completed_at: string
-          id: string
-          invite_id: string
-          invitee_passport_id: number
-          invitee_user_id: string
-          inviter_user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          completed_at?: string
-          id?: string
-          invite_id: string
-          invitee_passport_id: number
-          invitee_user_id: string
-          inviter_user_id: string
-        }
-        Update: {
-          completed_at?: string
-          id?: string
-          invite_id?: string
-          invitee_passport_id?: number
-          invitee_user_id?: string
-          inviter_user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "whs_invite_completions_invite_id_fkey"
-            columns: ["invite_id"]
-            isOneToOne: true
-            referencedRelation: "whs_invites"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      whs_invites: {
-        Row: {
-          created_at: string
-          id: string
-          invite_code: string
-          invitee_home_club: string | null
-          invitee_name: string
-          invitee_passport_id: number
-          inviter_connection_id: string
-          inviter_user_id: string
-          redeemed_at: string | null
-          redeemed_by_user_id: string | null
-          sent_at: string
-          share_method: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          invite_code: string
-          invitee_home_club?: string | null
-          invitee_name: string
-          invitee_passport_id: number
-          inviter_connection_id: string
-          inviter_user_id: string
-          redeemed_at?: string | null
-          redeemed_by_user_id?: string | null
-          sent_at?: string
-          share_method?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          invite_code?: string
-          invitee_home_club?: string | null
-          invitee_name?: string
-          invitee_passport_id?: number
-          inviter_connection_id?: string
-          inviter_user_id?: string
-          redeemed_at?: string | null
-          redeemed_by_user_id?: string | null
-          sent_at?: string
-          share_method?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "whs_invites_inviter_connection_id_fkey"
-            columns: ["inviter_connection_id"]
-            isOneToOne: false
-            referencedRelation: "whs_connections"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "whs_invites_inviter_connection_id_fkey"
-            columns: ["inviter_connection_id"]
-            isOneToOne: false
-            referencedRelation: "whs_friend_matches"
-            referencedColumns: ["friend_connection_id"]
-          },
-          {
-            foreignKeyName: "whs_invites_inviter_connection_id_fkey"
-            columns: ["inviter_connection_id"]
-            isOneToOne: false
-            referencedRelation: "whs_friend_window_rankings"
-            referencedColumns: ["friend_connection_id"]
-          },
-          {
-            foreignKeyName: "whs_invites_inviter_connection_id_fkey"
-            columns: ["inviter_connection_id"]
-            isOneToOne: false
-            referencedRelation: "whs_invite_status"
-            referencedColumns: ["redeemer_connection_id"]
-          },
-        ]
-      }
       whs_operator_sync_log: {
         Row: {
           connection_id: string | null
@@ -24944,7 +24621,6 @@ export type Database = {
         }
         Returns: string
       }
-      create_generic_invite: { Args: { p_source?: string }; Returns: Json }
       create_member_invite: {
         Args: { p_channel: string; p_contact: string; p_first_name?: string }
         Returns: Json
@@ -25245,10 +24921,6 @@ export type Database = {
       }
       gate_invite_context: { Args: { p_code: string }; Returns: Json }
       gate_profile_context: { Args: { p_username: string }; Returns: Json }
-      generate_whs_invite_code: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
       geo_region_from_coords: {
         Args: { p_lat: number; p_lon: number; p_sub: string }
         Returns: string
@@ -25482,7 +25154,6 @@ export type Database = {
         Args: { p_days?: number; p_tz?: string }
         Returns: Json
       }
-      get_admin_command_centre: { Args: { p_tz?: string }; Returns: Json }
       get_admin_command_centre_v2: {
         Args: { p_days?: number; p_tz?: string }
         Returns: Json
@@ -31765,10 +31436,6 @@ export type Database = {
       recount_round_post_likes: {
         Args: { p_score_id: string }
         Returns: undefined
-      }
-      redeem_whs_invite: {
-        Args: { p_invite_code: string; p_redeemed_by_user_id: string }
-        Returns: string
       }
       refresh_college_season_stats: {
         Args: { target_season_id?: string }
