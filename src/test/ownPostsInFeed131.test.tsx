@@ -23,7 +23,7 @@ vi.mock('@/components/feed/FeedCard', () => ({
   ),
 }));
 vi.mock('@/components/feed/HomeRail', () => ({ HomeRail: ({ kind }: any) => <div data-testid={`home-rail-${kind}`} /> }));
-vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map() }) }));
+vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map(), isSettled: () => true }) }));
 vi.mock('@/hooks/feed/usePostGolfTags', () => ({ usePostGolfTags: () => ({ withByPost: new Map(), slideTags: new Map() }) }));
 vi.mock('@/context/ActiveActorContext', () => ({ useActiveActor: () => ({ activeActor: { type: 'personal', id: 'u1' } }) }));
 vi.mock('@/components/media-system/utils/feedMapper', async (importOriginal) => ({

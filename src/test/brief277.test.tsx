@@ -237,7 +237,7 @@ describe('Brief 277 source', () => {
     expect(css).not.toMatch(/font-weight: (300|800|900)/);
   });
   it('T16 both feeds mount the stamps; a passport link opens on anyone\'s profile, other honour links stay the owner\'s', () => {
-    for (const f of ['components/feed/CardFeed.tsx', 'components/posts-tab/LightCardFeed.tsx']) expect(read(f)).toContain('<FeedPostStampsProvider posts={posts} viewerId={currentUserId}>');
+    for (const f of ['components/feed/CardFeed.tsx', 'components/posts-tab/LightCardFeed.tsx']) expect(read(f)).toContain('<FeedPostStampsProvider posts={posts} viewerId={currentUserId} stamps={heldStamps}>');
     const page = read('pages/ProfilePageV2.tsx');
     expect(page).toContain('const passportLink = !!honourIntent && isCollectionTop100Honour(honourIntent.kind, honourIntent.scope);');
     expect(page.match(/isSelf \|\| passportLink \? honourIntent : null/g)?.length).toBe(2);

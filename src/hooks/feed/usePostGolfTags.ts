@@ -8,6 +8,7 @@
  * The page's @mention entities (FEED MEDIA CHROME §5) join the same batch.
  */
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { holeMediaKey } from '@/lib/courseMedia/holePhotoData';
@@ -66,7 +67,9 @@ export async function fetchPostGolfTags(posts: readonly FeedPost[]): Promise<Pos
   return { withByPost, withByReview, slideTags, mentionEntities };
 }
 
-export function usePostGolfTags(posts: readonly FeedPost[], scope: string): PostGolfTags {
+/** Brief 283: `settled` rides on the result (undefined counts as settled), true once this page's posts have been read,
+ *  so a later page can wait for it. */
+export function usePostGolfTags(posts: readonly FeedPost[], scope: string): PostGolfTags & { settled?: boolean } {
   const ids = posts.map((p) => p.id);
   const reviewIds = posts.map(p => p.review?.reviewId ?? '').join(',');
   const mentionSig = (() => { const k = pageMentionKeys(posts.map(postTagText)); return [...k.users, ...k.businesses].join(','); })();
@@ -77,5 +80,7 @@ export function usePostGolfTags(posts: readonly FeedPost[], scope: string): Post
     staleTime: 60_000,
     placeholderData: keepPreviousData,
   });
-  return q.data ?? EMPTY;
+  const settled = ids.length === 0 || q.isError || (q.isFetched && !q.isPlaceholderData);
+  const data = q.data ?? EMPTY;
+  return useMemo(() => ({ ...data, settled }), [data, settled]);
 }

@@ -2,7 +2,7 @@
  *  One get_top100_post_stamps call per page of new posts (cap 60), per-post cache entries that survive
  *  pagination, and nothing at all while loading, on an error, signed out or for business posts. */
 import React, { createContext, useContext, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { readPostStamps, type FeedPostStamp } from '@/components/feed/feedPostStampRules';
@@ -22,15 +22,17 @@ export function stampCandidateIds(posts: readonly FeedPost[], top100: ReadonlySe
     .map(p => p.id))).sort();
 }
 
-export function useFeedPostStamps(posts: readonly FeedPost[], viewerId: string | null | undefined): ReadonlyMap<string, FeedPostStamp> {
+/** Brief 283: built from the per-post cache, so a later page's read never empties the map while it runs (every stamp
+ *  line and tile unmounting and remounting across the feed), and `settled` once this id set has been read. */
+export function useFeedPostStampsRead(posts: readonly FeedPost[], viewerId: string | null | undefined, top100: ReadonlySet<string>): { stamps: ReadonlyMap<string, FeedPostStamp>; settled: boolean } {
   const client = useQueryClient();
-  const top100 = useFeedReviewTop100();
   const ids = viewerId ? stampCandidateIds(posts, top100) : [];
   const query = useQuery({
     queryKey: ['feed', 'top100-post-stamps', viewerId ?? null, ids],
     enabled: ids.length > 0,
     staleTime: STALE,
     retry: false,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const missing = ids.filter(id => {
         const state = client.getQueryState(postKey(id));
@@ -46,13 +48,30 @@ export function useFeedPostStamps(posts: readonly FeedPost[], viewerId: string |
       return ids.map(id => client.getQueryData<FeedPostStamp | null>(postKey(id))).filter((s): s is FeedPostStamp => !!s);
     },
   });
-  const rows = !query.isPending && !query.isError ? query.data : undefined;
-  return useMemo(() => new Map((rows ?? []).map(s => [s.post_id, s])), [rows]);
+  const idsKey = ids.join(',');
+  const settled = ids.length === 0 || query.isError || (query.isFetched && !query.isPlaceholderData);
+  const stamps = useMemo(() => {
+    const out = new Map<string, FeedPostStamp>();
+    for (const id of idsKey ? idsKey.split(',') : []) {
+      const s = client.getQueryData<FeedPostStamp | null>(postKey(id));
+      if (s) out.set(id, s);
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-read the per-post cache whenever the batch lands
+  }, [idsKey, query.data, query.dataUpdatedAt, client]);
+  return { stamps, settled };
 }
 
-export function FeedPostStampsProvider({ posts, viewerId, children }: { posts: readonly FeedPost[]; viewerId?: string | null; children: React.ReactNode }) {
-  const stamps = useFeedPostStamps(posts, viewerId);
-  const value = useMemo(() => ({ stamps, viewerId: viewerId ?? null }), [stamps, viewerId]);
+export function useFeedPostStamps(posts: readonly FeedPost[], viewerId: string | null | undefined): ReadonlyMap<string, FeedPostStamp> {
+  return useFeedPostStampsRead(posts, viewerId, useFeedReviewTop100()).stamps;
+}
+
+const NO_POSTS: readonly FeedPost[] = [];
+/** `stamps` lets a host that already read (and holds) the stamps pass them down instead of reading again. */
+export function FeedPostStampsProvider({ posts, viewerId, stamps, children }: { posts: readonly FeedPost[]; viewerId?: string | null; stamps?: ReadonlyMap<string, FeedPostStamp>; children: React.ReactNode }) {
+  const own = useFeedPostStamps(stamps ? NO_POSTS : posts, viewerId);
+  const used = stamps ?? own;
+  const value = useMemo(() => ({ stamps: used, viewerId: viewerId ?? null }), [used, viewerId]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

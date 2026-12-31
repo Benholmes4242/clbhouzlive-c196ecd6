@@ -1,4 +1,4 @@
-import { usePostGolfContext, usePostGolfHoleMeta } from '@/hooks/feed/usePostGolfContext';
+import { usePostGolfContextState, usePostGolfHoleMeta, type PostGolfContext } from '@/hooks/feed/usePostGolfContext';
 /**
  * LightCardFeed — the WINDOW-SCROLLED, virtualized profile feed. Dark, like
  * everything else: "Light" in the name is a fossil of the light era and says
@@ -46,8 +46,13 @@ import { isPerfEnabled as _isPerfEnabledForRotate } from '@/perf/navTiming';
 import { vperfFeedActivateStart, vperfFeedActivateEnd, vperfConsumeEarlyStarted, vperfFeedActivateVideo, vperfSupersede, vperfFeedScrollTick } from '@/perf/vperf';
 import { FeedCard } from '@/components/feed/FeedCard';
 import { reviewEngagementPost } from '@/components/fullscreen-feed/useViewerEngagement';
-import { FeedReviewTop100Provider } from '@/hooks/feed/useTop100CourseIds';
-import { FeedPostStampsProvider } from '@/hooks/feed/useFeedPostStamps';
+import { FeedReviewTop100Provider, useTop100CourseIdsRead } from '@/hooks/feed/useTop100CourseIds';
+import { FeedPostStampsProvider, useFeedPostStampsRead } from '@/hooks/feed/useFeedPostStamps';
+import { usePageRelease } from '@/hooks/feed/firstPaintGate';
+import { LATE_READ_CAP_MS, commentShapeKey, golfShapeKey, peopleShapeKey, stampShapeKey, useCardHold } from '@/components/feed/feedShapeHold';
+import type { FeedPostStamp } from '@/components/feed/feedPostStampRules';
+import type { FeedCommentPreview as FeedCommentPreviewRow } from '@/hooks/feed/useFeedCommentPreview';
+import type { PlayedWithPerson } from '@/components/feed/PostGolfTags';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 
 const PAGE_BG = A.CANVAS;
@@ -164,7 +169,42 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
 }) => {
   /* A round post renders the round card or nothing — see dropUnresolvedRounds.
      Dropped before indices are assigned, so feedIndex stays contiguous. */
-  const { posts, tenPosts } = useVisibleFeedPosts(incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled);
+  const { posts: allPosts, tenPosts } = useVisibleFeedPosts(incomingPosts, postScoreIdMap, postRoundMap, postRoundsSettled);
+  /* Brief 283 — THE LATE READS: comment previews, Played with tags, the attached round row (golf context), the Top 100
+     set and the stamps decide a card's height, so they read the whole loaded list and a later page joins the rendered
+     list only once they have settled for it (capped at LATE_READ_CAP_MS). Until now a profile appended pages at once
+     and every one of these landed after the card had painted, wherever the member was. */
+  const allPostIds = useMemo(() => allPosts.map((p) => p.id), [allPosts]);
+  // BRIEF 20 A: review-targeted items preview the REVIEW's thread, as CardFeed does.
+  const reviewTargetByPost = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of allPosts) { const r = reviewEngagementPost(p); if (r?.engagementTarget) m.set(p.id, r.engagementTarget.id); }
+    return m;
+  }, [allPosts]);
+  const postPreviewIds = useMemo(() => allPostIds.filter((id) => !reviewTargetByPost.has(id)), [allPostIds, reviewTargetByPost]);
+  const reviewPreviewIds = useMemo(() => [...new Set(reviewTargetByPost.values())], [reviewTargetByPost]);
+  const postCommentPreview = useFeedCommentPreview(postPreviewIds, 'posts:cards');
+  const reviewCommentPreview = useFeedCommentPreview(reviewPreviewIds, 'posts:cards:review', 'review');
+  const commentPreview = useMemo(() => {
+    const map = new Map(postCommentPreview.map);
+    for (const [postId, reviewId] of reviewTargetByPost) { const v = reviewCommentPreview.map.get(reviewId); if (v) map.set(postId, v); }
+    return { ...postCommentPreview, map };
+  }, [postCommentPreview, reviewCommentPreview, reviewTargetByPost]);
+  // ONE batch for Played with + per-slide course tags.
+  const golfTags = usePostGolfTags(allPosts, 'posts:cards');
+  const golfContextRead = usePostGolfContextState(allPostIds, useMemo(() => new Set(allPosts.filter(p => p.postType === 'round').map(p => p.id)), [allPosts]));
+  const golfContextMap = golfContextRead.map;
+  const golfHoleMap = usePostGolfHoleMeta(useMemo(() => [...new Set([...(golfContextMap?.values() ?? [])].flatMap(c => c.courseId ? [c.courseId] : []))], [golfContextMap]));
+  const top100Read = useTop100CourseIdsRead(allPosts);
+  const stampsRead = useFeedPostStampsRead(allPosts, currentUserId, top100Read.ids);
+  const lateSettled = postPreviewIds.every((id) => postCommentPreview.isSettled(id))
+    && reviewPreviewIds.every((id) => reviewCommentPreview.isSettled(id))
+    && golfTags.settled !== false && golfContextRead.settled && top100Read.settled && stampsRead.settled;
+  /* Painted once the first page has rendered: from then on a page waits for its reads and a painted card keeps its shape. */
+  const [painted, setPainted] = useState(false);
+  useEffect(() => { if (allPosts.length > 0) setPainted(true); }, [allPosts.length]);
+  const releasedLate = usePageRelease(allPosts.length, lateSettled, painted, LATE_READ_CAP_MS);
+  const posts = useMemo(() => (releasedLate >= allPosts.length ? allPosts : allPosts.slice(0, releasedLate)), [allPosts, releasedLate]);
   /* Brief 99: month label rows live INSIDE the first post item of a month, so
      every Virtuoso index stays a post index for autoplay and the viewer. */
   const monthHeads = useMemo(() => {
@@ -194,26 +234,6 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
    * SAME hook CardFeed calls, keyed on the post ids this feed has loaded. A
    * second hook would be a second copy of the target_type/parent_id rules.
    */
-  const feedPostIds = useMemo(() => posts.map((p) => p.id), [posts]);
-  // BRIEF 20 A: review-targeted items preview the REVIEW's thread, as CardFeed does.
-  const reviewTargetByPost = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const p of posts) { const r = reviewEngagementPost(p); if (r?.engagementTarget) m.set(p.id, r.engagementTarget.id); }
-    return m;
-  }, [posts]);
-  const postPreviewIds = useMemo(() => feedPostIds.filter((id) => !reviewTargetByPost.has(id)), [feedPostIds, reviewTargetByPost]);
-  const reviewPreviewIds = useMemo(() => [...new Set(reviewTargetByPost.values())], [reviewTargetByPost]);
-  const postCommentPreview = useFeedCommentPreview(postPreviewIds, 'posts:cards');
-  const reviewCommentPreview = useFeedCommentPreview(reviewPreviewIds, 'posts:cards:review', 'review');
-  const commentPreview = useMemo(() => {
-    const map = new Map(postCommentPreview.map);
-    for (const [postId, reviewId] of reviewTargetByPost) { const v = reviewCommentPreview.map.get(reviewId); if (v) map.set(postId, v); }
-    return { ...postCommentPreview, map };
-  }, [postCommentPreview, reviewCommentPreview, reviewTargetByPost]);
-  // ONE batch for Played with + per-slide course tags.
-  const golfTags = usePostGolfTags(posts, 'posts:cards');
-  const golfContextMap = usePostGolfContext(feedPostIds, useMemo(() => new Set(posts.filter(p => p.postType === 'round').map(p => p.id)), [posts]));
-  const golfHoleMap = usePostGolfHoleMeta(useMemo(() => [...new Set([...(golfContextMap?.values() ?? [])].flatMap(c => c.courseId ? [c.courseId] : []))], [golfContextMap]));
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [playingIdx, setPlayingIdx] = useState(0);
@@ -228,6 +248,28 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
      is at least PLAY_IN visible; everything stops once none is PLAY_OUT. */
   const [feedInView, setFeedInView] = useState(false);
   const [scrollParent, setScrollParent] = useState<HTMLElement | undefined>(undefined);
+  /* Brief 283 — a painted card keeps the comment preview, Played with people, round row and stamp it painted with until
+     the change can land without moving anything the member sees or is scrolling past (see feedShapeHold). */
+  const postIds = useMemo(() => posts.map((p) => p.id), [posts]);
+  const postById = useMemo(() => new Map(posts.map((p) => [p.id, p])), [posts]);
+  const holdScroller = scrollParent ?? null;
+  const commentHold = useCardHold<FeedCommentPreviewRow | null>({ ids: postIds, want: (id) => commentPreview.map.get(id) ?? null, keyOf: commentShapeKey, scroller: holdScroller, painted });
+  const withHold = useCardHold<readonly PlayedWithPerson[] | null>({
+    ids: postIds,
+    want: (id) => {
+      const p = postById.get(id);
+      return (p ? (p.isReview && p.review?.reviewId ? golfTags.withByReview?.get(p.review.reviewId) : golfTags.withByPost.get(p.id)) : null) ?? null;
+    },
+    keyOf: peopleShapeKey, scroller: holdScroller, painted,
+  });
+  const golfHold = useCardHold<PostGolfContext | null>({ ids: postIds, want: (id) => golfContextMap?.get(id) ?? null, keyOf: golfShapeKey, scroller: holdScroller, painted });
+  const stampHold = useCardHold<FeedPostStamp | null>({ ids: postIds, want: (id) => stampsRead.stamps.get(id) ?? null, keyOf: stampShapeKey, scroller: holdScroller, painted });
+  const heldStamps = useMemo(() => {
+    const m = new Map<string, FeedPostStamp>();
+    for (const id of postIds) { const st = stampHold.get(id); if (st) m.set(id, st); }
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stampHold.version moves whenever a held stamp changes
+  }, [postIds, stampHold.version]);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const SETTLE_MS = 80;
   // IG-style early activation: cheap now that feed-next preload + PREDICT cache
@@ -716,12 +758,12 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
                 roundCourseMeta={roundCourseMeta}
                 layout={layout}
                 commentPreviewEnabled
-                commentPreview={commentPreview.map.get(post.id) ?? null}
-                playedWith={post.isReview && post.review?.reviewId ? golfTags.withByReview?.get(post.review.reviewId) : golfTags.withByPost.get(post.id)}
+                commentPreview={commentHold.get(post.id) ?? null}
+                playedWith={withHold.get(post.id) ?? undefined}
                 mentionEntities={golfTags.mentionEntities}
                 slideTags={golfTags.slideTags}
-                golfContext={golfContextMap?.get(post.id) ? { ...golfContextMap.get(post.id), roundScoreId: null } as import('@/hooks/feed/usePostGolfContext').PostGolfContext : null}
-                golfHoles={golfHoleMap.get(golfContextMap?.get(post.id)?.courseId ?? '')}
+                golfContext={golfHold.get(post.id) ? { ...golfHold.get(post.id), roundScoreId: null } as PostGolfContext : null}
+                golfHoles={golfHoleMap.get(golfHold.get(post.id)?.courseId ?? '')}
                 {...(profileCards ? { profileCard: true, profileOwnerId } : {})}
               />
             )}
@@ -760,9 +802,13 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
       roundMedalMap,
       roundCompetitionMap,
       roundCourseMeta,
-      commentPreview.map,
+      commentHold.get,
+      commentHold.version,
+      withHold.get,
+      withHold.version,
       golfTags,
-      golfContextMap,
+      golfHold.get,
+      golfHold.version,
       golfHoleMap,
       monthHeads,
       profileCards,
@@ -783,8 +829,8 @@ export const LightCardFeed: React.FC<LightCardFeedProps> = ({
   }, [hasNextPage, onNearEnd]);
 
   return (
-    <FeedReviewTop100Provider posts={posts}>
-    <FeedPostStampsProvider posts={posts} viewerId={currentUserId}>
+    <FeedReviewTop100Provider posts={posts} ids={top100Read.ids}>
+    <FeedPostStampsProvider posts={posts} viewerId={currentUserId} stamps={heldStamps}>
     <div style={{ width: '100%', background: PAGE_BG }} data-card-feed="light">
       {scrollParent && (
         <Virtuoso

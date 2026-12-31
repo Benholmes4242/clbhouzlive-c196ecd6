@@ -30,13 +30,14 @@ vi.mock('@/perf/vperf', () => ({
   vperfSupersede: vi.fn(),
   vperfFeedScrollTick: vi.fn(),
 }));
-vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map() }) }));
+vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map(), isSettled: () => true }) }));
 vi.mock('@/hooks/feed/usePostGolfTags', () => ({ usePostGolfTags: () => ({ withByPost: new Map(), slideTags: new Map() }) }));
-vi.mock('@/hooks/feed/usePostGolfContext', () => ({ usePostGolfContext: () => null, usePostGolfHoleMeta: () => new Map() }));
+vi.mock('@/hooks/feed/usePostGolfContext', () => ({ usePostGolfContext: () => null, usePostGolfContextState: () => ({ map: null, settled: true, ids: [] }), usePostGolfHoleMeta: () => new Map() }));
 vi.mock('@/hooks/feed/useTop100CourseIds', () => ({
   FeedReviewTop100Provider: ({ children }: { children: React.ReactNode }) => children,
   useFeedReviewTop100: () => new Set<string>(),
   useTop100CourseIds: () => new Set<string>(),
+  useTop100CourseIdsRead: () => ({ ids: new Set<string>(), settled: true }),
 }));
 vi.mock('@/lib/getScrollParent', () => ({ getPrimaryScrollElement: () => document.body }));
 vi.mock('react-virtuoso', () => ({

@@ -26,7 +26,9 @@ import type { RoundCourseMeta } from './roundPostItem';
 import type { ConsequenceSources } from '@/features/explore-magazine/consequences';
 import { dropUnresolvedRounds } from './dropUnresolvedRounds';
 import { isRoundPost } from '@/lib/posts/isRoundPost';
-import { applyStableDrops, cardShapeKey, holdScrollAnchor, isOutsideViewport, mayReshape, newStableDropState, releaseHeld, type CardEnrichment } from './stableDrops';
+import { applyStableDrops, cardShapeKey, holdScrollAnchor, newStableDropState, releaseHeld, type CardEnrichment } from './stableDrops';
+import { LATE_READ_CAP_MS, canDropCard, canReshapeCard, commentShapeKey, peopleShapeKey, stampShapeKey, useCardHold, watchScroll } from './feedShapeHold';
+import { usePageRelease } from '@/hooks/feed/firstPaintGate';
 import type { TenPostBlock } from '@/components/topTen/topTenModel';
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Virtuoso, type VirtuosoHandle, type StateSnapshot } from 'react-virtuoso';
@@ -49,8 +51,11 @@ import { isPerfEnabled as _isPerfEnabledForRotate } from '@/perf/navTiming';
 import { useFeedCommentPreview } from '@/hooks/feed/useFeedCommentPreview';
 import { usePostGolfTags } from '@/hooks/feed/usePostGolfTags';
 import { FeedCard } from './FeedCard';
-import { FeedReviewTop100Provider } from '@/hooks/feed/useTop100CourseIds';
-import { FeedPostStampsProvider } from '@/hooks/feed/useFeedPostStamps';
+import { FeedReviewTop100Provider, useTop100CourseIdsRead } from '@/hooks/feed/useTop100CourseIds';
+import { FeedPostStampsProvider, useFeedPostStampsRead } from '@/hooks/feed/useFeedPostStamps';
+import type { FeedPostStamp } from './feedPostStampRules';
+import type { FeedCommentPreview as FeedCommentPreviewRow } from '@/hooks/feed/useFeedCommentPreview';
+import type { PlayedWithPerson } from './PostGolfTags';
 import type { PostRound } from '@/hooks/feed/usePostRounds';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import type { RoundMedalCounts } from '@/features/explore-magazine/useBatchRoundMedals';
@@ -364,7 +369,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
      outside the viewport; once applied it is final for this list. */
   const stableDrops = useRef(newStableDropState());
   const [dropTick, setDropTick] = useState(0);
-  const posts = useMemo(() => {
+  const allPosts = useMemo(() => {
     if (!stableLayout) return rulePosts;
     const keep = new Set(rulePosts.map(p => p.id));
     const wantGone = new Set<string>();
@@ -373,6 +378,57 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dropTick re-runs after a held card is released
   }, [stableLayout, rulePosts, incomingPosts, firstPainted, dropTick]);
   const heldDrops = stableLayout ? stableDrops.current.held : null;
+
+  /* Brief 283 — THE LATE READS: comment previews, Played with tags, the Top 100 set and the stamps decide a card's
+     height too, so they read the whole loaded list here and a later page joins the rendered list only once they have
+     settled for it (capped at LATE_READ_CAP_MS), as the Clubhouse already does for the round chain. */
+  // ONE comments_v2 read per loaded page for the inline comment preview.
+  // BRIEF 20 A3: review-targeted cards preview the REVIEW's thread, never 'post'.
+  const reviewTargetByPost = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of allPosts) { const r = reviewEngagementPost(p); if (r?.engagementTarget) m.set(p.id, r.engagementTarget.id); }
+    return m;
+  }, [allPosts]);
+  const feedPostIds = useMemo(() => allPosts.filter((p) => !reviewTargetByPost.has(p.id)).map((p) => p.id), [allPosts, reviewTargetByPost]);
+  const reviewPreviewIds = useMemo(() => [...new Set(reviewTargetByPost.values())], [reviewTargetByPost]);
+  const postCommentPreview = useFeedCommentPreview(feedPostIds, 'clubhouse:cards');
+  const reviewCommentPreview = useFeedCommentPreview(reviewPreviewIds, 'clubhouse:cards:review', 'review');
+  const commentPreview = useMemo(() => {
+    const map = new Map(postCommentPreview.map);
+    for (const [postId, reviewId] of reviewTargetByPost) { const v = reviewCommentPreview.map.get(reviewId); if (v) map.set(postId, v); }
+    return { ...postCommentPreview, map };
+  }, [postCommentPreview, reviewCommentPreview, reviewTargetByPost]);
+  // ONE batch for Played with + per-slide course tags.
+  const golfTags = usePostGolfTags(allPosts, 'clubhouse:cards');
+  const top100Read = useTop100CourseIdsRead(allPosts);
+  const stampsRead = useFeedPostStampsRead(allPosts, currentUserId, top100Read.ids);
+  const lateSettled = feedPostIds.every((id) => postCommentPreview.isSettled(id))
+    && reviewPreviewIds.every((id) => reviewCommentPreview.isSettled(id))
+    && golfTags.settled !== false && top100Read.settled && stampsRead.settled;
+  const releasedLate = usePageRelease(allPosts.length, lateSettled, stableLayout && firstPainted, LATE_READ_CAP_MS);
+  const posts = useMemo(() => (releasedLate >= allPosts.length ? allPosts : allPosts.slice(0, releasedLate)), [allPosts, releasedLate]);
+  /* Brief 283 — a painted card keeps the comment preview, Played with people and stamp it painted with until the
+     change can land without moving anything the member sees or is scrolling past (see feedShapeHold). */
+  const [scrollerEl, setScrollerEl] = useState<HTMLElement | null>(null);
+  const holdPainted = stableLayout && firstPainted;
+  const postIds = useMemo(() => posts.map((p) => p.id), [posts]);
+  const postById = useMemo(() => new Map(posts.map((p) => [p.id, p])), [posts]);
+  const commentHold = useCardHold<FeedCommentPreviewRow | null>({ ids: postIds, want: (id) => commentPreview.map.get(id) ?? null, keyOf: commentShapeKey, scroller: scrollerEl, painted: holdPainted });
+  const withHold = useCardHold<readonly PlayedWithPerson[] | null>({
+    ids: postIds,
+    want: (id) => {
+      const p = postById.get(id);
+      return (p ? (p.isReview && p.review?.reviewId ? golfTags.withByReview?.get(p.review.reviewId) : golfTags.withByPost.get(p.id)) : null) ?? null;
+    },
+    keyOf: peopleShapeKey, scroller: scrollerEl, painted: holdPainted,
+  });
+  const stampHold = useCardHold<FeedPostStamp | null>({ ids: postIds, want: (id) => stampsRead.stamps.get(id) ?? null, keyOf: stampShapeKey, scroller: scrollerEl, painted: holdPainted });
+  const heldStamps = useMemo(() => {
+    const m = new Map<string, FeedPostStamp>();
+    for (const id of postIds) { const st = stampHold.get(id); if (st) m.set(id, st); }
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stampHold.version moves whenever a held stamp changes
+  }, [postIds, stampHold.version]);
   const feedItems = useMemo<ClubhouseFeedItem[] | undefined>(() => {
     if (!incomingFeedItems || posts === incomingPosts) return incomingFeedItems;
     const indexOf = new Map(posts.map((p, i) => [p.id, i]));
@@ -404,20 +460,20 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
   useEffect(() => {
     const scroller = scrollerElRef.current;
     if (!stableLayout || !scroller || heldCount === 0) return;
-    const check = () => {
+    /* Brief 283: below the viewport at once; above it (or unrendered) only once scrolling is idle, so the list never
+       corrects the scroll position under a flick; checked at most once a frame. */
+    const check = (idle: boolean) => {
       const box = scroller.getBoundingClientRect();
       const find = (id: string) => scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(id)}"]`);
       const released = releaseHeld(stableDrops.current, (id) => {
         const el = find(id);
-        return !!el && !isOutsideViewport(el.getBoundingClientRect(), box);
+        return el ? !canDropCard(el.getBoundingClientRect(), box, idle) : !idle;
       });
       if (!released.length) return;
       dropRealign.current = holdScrollAnchor(scroller);
       setDropTick((v) => v + 1);
     };
-    check();
-    scroller.addEventListener('scroll', check, { passive: true });
-    return () => scroller.removeEventListener('scroll', check);
+    return watchScroll(scroller, check);
   }, [stableLayout, heldCount, dropTick]);
   /* Brief 254 §2.4/§2.5 — the feed payload cannot say that a photo or video
      post carries an attached round, or that a video is detailed: only the golf
@@ -452,22 +508,22 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       return !!post && cardShapeKey(post, cur) !== cardShapeKey(post, wantEnrichment(id));
     });
     if (waiting().length === 0) return;
-    const check = () => {
+    /* Brief 283: a card above the viewport (or unrendered) reshapes only once scrolling is idle; checked at most once
+       a frame. */
+    const check = (idle: boolean) => {
       const box = scroller.getBoundingClientRect();
       let applied = false;
       for (const [id] of waiting()) {
         const el = scroller.querySelector<HTMLElement>(`[data-post-id="${CSS.escape(id)}"]`);
         const media = el?.querySelector<HTMLElement>('[data-feed-section="media"]') ?? null;
-        if (el && !mayReshape(el.getBoundingClientRect(), media?.getBoundingClientRect().bottom ?? null, box)) continue;
+        if (el ? !canReshapeCard(el.getBoundingClientRect(), media?.getBoundingClientRect().bottom ?? null, box, idle) : !idle) continue;
         if (!applied) dropRealign.current = holdScrollAnchor(scroller);
         latched.current.set(id, wantEnrichment(id));
         applied = true;
       }
       if (applied) { setLatchTick((v) => v + 1); setDropTick((v) => v + 1); }
     };
-    check();
-    scroller.addEventListener('scroll', check, { passive: true });
-    return () => scroller.removeEventListener('scroll', check);
+    return watchScroll(scroller, check);
   }, [stableLayout, firstPainted, posts, wantEnrichment, latchTick]);
   useLayoutEffect(() => {
     const run = dropRealign.current;
@@ -475,24 +531,6 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
     run?.();
   }, [dropTick]);
 
-  // ONE comments_v2 read per loaded page for the inline comment preview.
-  // BRIEF 20 A3: review-targeted cards preview the REVIEW's thread, never 'post'.
-  const reviewTargetByPost = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const p of posts) { const r = reviewEngagementPost(p); if (r?.engagementTarget) m.set(p.id, r.engagementTarget.id); }
-    return m;
-  }, [posts]);
-  const feedPostIds = useMemo(() => posts.filter((p) => !reviewTargetByPost.has(p.id)).map((p) => p.id), [posts, reviewTargetByPost]);
-  const reviewPreviewIds = useMemo(() => [...new Set(reviewTargetByPost.values())], [reviewTargetByPost]);
-  const postCommentPreview = useFeedCommentPreview(feedPostIds, 'clubhouse:cards');
-  const reviewCommentPreview = useFeedCommentPreview(reviewPreviewIds, 'clubhouse:cards:review', 'review');
-  const commentPreview = useMemo(() => {
-    const map = new Map(postCommentPreview.map);
-    for (const [postId, reviewId] of reviewTargetByPost) { const v = reviewCommentPreview.map.get(reviewId); if (v) map.set(postId, v); }
-    return { ...postCommentPreview, map };
-  }, [postCommentPreview, reviewCommentPreview, reviewTargetByPost]);
-  // ONE batch for Played with + per-slide course tags.
-  const golfTags = usePostGolfTags(posts, 'clubhouse:cards');
 
   /* SECTION E: derived, never spliced. Recomputed whenever the loaded array
      changes, so a later page containing a recent post moves the divider down
@@ -1207,8 +1245,8 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
                 weekPickScoreId={weekPickScoreId}
                 featuredDecisions={featuredDecisions}
                 commentPreviewEnabled
-                commentPreview={commentPreview.map.get(post.id) ?? null}
-                playedWith={post.isReview && post.review?.reviewId ? golfTags.withByReview?.get(post.review.reviewId) : golfTags.withByPost.get(post.id)}
+                commentPreview={commentHold.get(post.id) ?? null}
+                playedWith={withHold.get(post.id) ?? undefined}
                 mentionEntities={golfTags.mentionEntities}
                 slideTags={golfTags.slideTags}
                 homeRoundPlot={homeRoundPlot}
@@ -1273,7 +1311,10 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
       roundCourseMeta,
       homeRails,
       homeRoundPlot,
-      commentPreview.map,
+      commentHold.get,
+      commentHold.version,
+      withHold.get,
+      withHold.version,
       golfTags,
       dividerIndex,
       renderBeforePost,
@@ -1419,8 +1460,8 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
   const spinnerRotation = isRefreshing ? 0 : pull * 3;
 
   return (
-    <FeedReviewTop100Provider posts={posts}>
-    <FeedPostStampsProvider posts={posts} viewerId={currentUserId}>
+    <FeedReviewTop100Provider posts={posts} ids={top100Read.ids}>
+    <FeedPostStampsProvider posts={posts} viewerId={currentUserId} stamps={heldStamps}>
     <div
       ref={containerRef}
       style={{
@@ -1489,6 +1530,7 @@ export const CardFeed = forwardRef<CardFeedHandle, CardFeedProps>(function CardF
           scrollerRef={(el) => {
             const node = (el as HTMLElement) ?? null;
             scrollerElRef.current = node;
+            setScrollerEl(node);
             // Wire this scroller into the floating-nav scroll-direction store
             // so the pill condenses/expands as the feed scrolls. Virtuoso
             // owns its own inner scroll div — window never scrolls on this

@@ -62,7 +62,7 @@ vi.mock('react-virtuoso', () => ({
 vi.mock('@/components/feed/FeedCard', () => ({
   FeedCard: ({ post }: any) => <div data-testid={`feed-card-${post.id}`} />,
 }));
-vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map() }) }));
+vi.mock('@/hooks/feed/useFeedCommentPreview', () => ({ useFeedCommentPreview: () => ({ map: new Map(), isSettled: () => true }) }));
 vi.mock('@/hooks/feed/usePostGolfTags', () => ({ usePostGolfTags: () => ({ withByPost: new Map(), slideTags: new Map() }) }));
 
 import { WhoToFollowRail, resetWhoToFollowRailSessionForTests } from '@/features/find-people/WhoToFollowRail';
