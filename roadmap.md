@@ -302,3 +302,9 @@
 - [x] Ben ruled honoursStageB.test.ts:135:71 the single inherited failure; leave all erasure code/tests untouched.
 - [x] All four suite parts rerun and committed sequentially; only the ruled inherited failure, no others.
 - [x] Verified 1,277 files / 17,140 tests: 17,139 passed, one inherited failure, zero skipped. Exact +1 file / +12 tests; all twelve Brief 283 tests pass; patch diff remains empty.
+
+## Brief 284 — top post no-bounce (31 Dec 2026)
+- [x] Exact four-file patch committed as 18f7f1992a; SHA-256 confirmed; required diff empty.
+- [x] Focused 51/51 across Briefs 284/283/254; platform compilation clean; four-file lint clean.
+- [ ] Full suite: four sequential parts, each committed before the next; expected 1,278 files / 17,145 tests and the one named inherited erasure failure.
+- [ ] Reconcile every part and report; no existing tests or erasure code changed.
