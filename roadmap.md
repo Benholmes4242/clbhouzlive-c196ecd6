@@ -299,5 +299,6 @@
 
 ## Brief 283 — steady momentum scrolling
 - [x] Exact twelve-file patch committed as 99c3b4220a; SHA-256 confirmed; required diff empty; build OK.
-- [ ] STOP: part 1 failed at honoursStageB.test.ts:135:71, expecting WHS invite cleanup retired in Phase 4. Await Ben’s specific ruling; parts 2–4 not started.
+- [x] Ben ruled honoursStageB.test.ts:135:71 the single inherited failure; leave all erasure code/tests untouched.
+- [ ] Rerun and commit all four suite parts sequentially; stop on any other failure.
 - [ ] Final totals and authorised existing-test edits reconciled against 1,276 files / 17,128 tests; expected 1,277 / 17,140.
