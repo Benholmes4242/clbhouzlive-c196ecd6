@@ -18,7 +18,7 @@
 //      from those whs_score_holes, gam_round_stats, round_weather,
 //      gam_evaluation_queue, course_divergence_ledger), whs_friends,
 //      whs_handicap_snapshots, whs_ai_insights, whs_ai_recommendation_history,
-//      whs_invites and whs_sync_queue
+//      and whs_sync_queue
 //   4. rebuildCourseRecords  only now: the boards are rebuilt from the rounds
 //      that remain, through the evaluator's own recompute_course_legends action
 // In any other order the derived rows are orphaned and can no longer be found.
@@ -274,13 +274,10 @@ export async function eraseRoundDerived(db: Db, scope: ErasureScope, report: Era
   return report;
 }
 
-/** STEP 3. One delete; the database cascades the rest (see the header). The
- * invite completions hang off the member, not the connection, so they go here. */
+/** STEP 3. One delete; the database cascades the rest (see the header).
+ * Phase 4: retired invite stores are no longer part of app-side erasure. */
 export async function deleteConnections(db: Db, scope: ErasureScope, report: ErasureReport = {}): Promise<ErasureReport> {
-  const { userId, connectionIds } = scope;
-  await step(report, 'whs_invites', () => deleteEq(db, 'whs_invites', 'inviter_user_id', userId));
-  await step(report, 'whs_invite_completions', () =>
-    counted(db.from('whs_invite_completions').delete({ count: 'exact' }).or(`inviter_user_id.eq.${userId},invitee_user_id.eq.${userId}`)));
+  const { connectionIds } = scope;
   await step(report, 'whs_connections', () => deleteIn(db, 'whs_connections', 'id', connectionIds));
   return report;
 }

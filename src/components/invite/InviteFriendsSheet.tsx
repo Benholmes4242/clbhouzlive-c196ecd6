@@ -6,14 +6,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, ChevronDown, Link2, Loader2, Mail, MessageCircle, X } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, Loader2, Mail, MessageCircle, X } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useGuestActionGate } from '@/features/guest/useGuestActionGate';
 import { useIsGuest } from '@/features/guest/useIsGuest';
 import { analyticsEvents } from '@/utils/analyticsEvents';
-import { shareInvite } from '@/lib/whs/share';
 import { COUNTRIES } from '@/constants/countries';
 import { CountryCodeSheet } from './CountryCodeSheet';
 import { buildInviteContact, validInviteContact, isoFlag, matchDialPrefix, invitePreview, inviteErrorKey, inviteErrorValues, inviteRelative, openInviteMessages, type InviteChannel, type MemberInviteResult, type MemberInvites, type MemberInviteRow } from './memberInviteRules';
@@ -106,7 +105,7 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
   };
   const pickCountry = (iso: string) => { setDialIso(iso); changed(); document.getElementById('mi-contact')?.focus(); };
   const deliver = async (reminder?: MemberInviteRow) => {
-    if (sendLock.current || gate('other') || !user) return;
+    if (sendLock.current || gate('other') || !user || (!reminder && !valid)) return;
     sendLock.current = true; setBusy(true); setResult(null);
     try {
       const targetChannel = reminder?.channel ?? channel;
@@ -127,17 +126,6 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
       void refresh();
     } catch { const r = { ok: false, error: 'send_failed' }; if (reminder) setToast(errorText(r)); else setResult(r); }
     finally { sendLock.current = false; setBusy(false); }
-  };
-  const share = async () => {
-    if (sendLock.current || gate('other') || !user) return;
-    sendLock.current = true;
-    try {
-      const { data, error } = await supabase.rpc('create_generic_invite', { p_source: source });
-      const r = data as unknown as { ok: boolean; share_url: string; share_message?: string };
-      if (error || !r?.ok || !r.share_url) { setToast(say('errors.sendFailed')); return; }
-      const shared = await shareInvite({ share_url: r.share_url, share_message: r.share_message ?? r.share_url, invitee_name: 'a friend' });
-      if (shared) analyticsEvents.track('invite_sent', { source, channel: 'link', is_reminder: false });
-    } catch { setToast(say('errors.sendFailed')); } finally { sendLock.current = false; }
   };
   const Icon = channel === 'sms' ? MessageCircle : Mail;
   const group = (joined: boolean) => {
@@ -164,7 +152,7 @@ export function InviteFriendsSheet({ open, onClose, source }: Props) {
         {valid && !result && <div className="mi-preview"><small>{say(channel === 'sms' ? 'theyGet' : 'emailPreview')}</small><p>{invitePreview(name, inviter)}</p></div>}
         {result && <div className={`mi-info ${failure === 'sendFailed' ? 'failure' : ''}`} role="alert">{failure === 'sendFailed' && <AlertCircle size={16} />}<span>{richError(result)}</span></div>}
         <button type="button" className="mi-send" data-invite-send disabled={busy || !valid || !!(failure && failure !== 'sendFailed')} onClick={() => void deliver()}>{busy && channel === 'email' ? <Loader2 size={18} className="animate-spin" /> : <Icon size={16} />}{busy && channel === 'email' ? say('sending') : failure === 'sendFailed' ? say('tryAgain') : say(channel === 'sms' ? 'openMessages' : 'sendInvite')}</button>
-        {empty && <><div className="mi-share"><Link2 size={16} /><div><b>{say('shareTitle')}</b><small>{say('shareBody')}</small></div><button type="button" className="mi-pill" onClick={() => void share()}>{say('share')}</button></div>
+        {empty && <>
           {loading ? <div data-invite-loading>{Array.from({ length: 4 }, (_, i) => <div className="mi-row mi-skeleton" key={i}><div className="mi-avatar" /><div className="mi-person"><i /><i /></div><i /></div>)}</div> : list.invited + list.joined === 0 ? <p className="mi-empty">{say('empty')}</p> : <>{group(true)}{group(false)}</>}
         </>}
       </div>{toast !== null && <div className="mi-toast" role="status">{toast}</div>}

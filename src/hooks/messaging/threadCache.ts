@@ -3,6 +3,11 @@ import type { ThreadMessage } from '@/types/messaging';
 
 type ThreadInfinite = InfiniteData<ThreadMessage[], string | null>;
 
+/** Phase 4: optimistic hides are actor-local overlays, never shared server-page edits. */
+export function hiddenMessagesKey(conversationId: string | null, actor: { actorType: string; actorId: string } | null) {
+  return ['messaging', 'hidden', conversationId, actor?.actorType ?? null, actor?.actorId ?? null] as const;
+}
+
 function threadKey(conversationId: string) {
   return ['messaging', 'thread', conversationId] as const;
 }

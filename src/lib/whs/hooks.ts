@@ -12,7 +12,6 @@ import {
   
   fetchFriendsActivity,
   fetchFriendCourseBests,
-  fetchSentInvites,
   fetchRoundDetail,
   fetchFriendRoundDetail,
   fetchFriendWindowRankings,
@@ -46,7 +45,6 @@ export const whsKeys = {
   friendsActivity: (userId: string) => ['whs-friends-activity', userId] as const,
   friendCourseBests: (ownerUserId: string) =>
     ['whs-friend-course-bests', ownerUserId] as const,
-  sentInvites: () => ['whs-sent-invites'] as const,
   roundDetail: (scoreId: string) =>
     ['whs-round-detail', scoreId] as const,
   friendFeaturedRound: (userId: string) => ['whs-friend-featured-round', userId] as const,
@@ -191,14 +189,6 @@ export function useFriendCourseBests(ownerUserId: string | undefined) {
     queryFn: () => fetchFriendCourseBests(ownerUserId as string),
     enabled: !!ownerUserId,
     staleTime: 60_000,
-  });
-}
-
-export function useSentInvites() {
-  return useQuery({
-    queryKey: whsKeys.sentInvites(),
-    queryFn: fetchSentInvites,
-    staleTime: 30_000,
   });
 }
 

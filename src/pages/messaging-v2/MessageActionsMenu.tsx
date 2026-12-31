@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Reply, Copy, Pencil, Trash2, Flag, Plus, RotateCw, X, type LucideIcon } from 'lucide-react';
+import { Reply, Copy, Pencil, Trash2, EyeOff, Flag, Plus, RotateCw, X, type LucideIcon } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MSG } from '@/features/messaging-dark/tokens';
 import { QUICK_REACTIONS, EMOJI_GRID, type MenuItem } from './threadRules';
@@ -36,7 +36,7 @@ const GAP = 10;
 const MENU_W = 230;
 
 const ICONS: Record<MenuItem, LucideIcon> = {
-  reply: Reply, copy: Copy, edit: Pencil, delete: Trash2, report: Flag, retry: RotateCw, remove: X,
+  reply: Reply, copy: Copy, edit: Pencil, delete: Trash2, hide: EyeOff, report: Flag, retry: RotateCw, remove: X,
 };
 
 export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, myEmoji, preview, onClose, onReact, onAction, showReactions = true }) => {
@@ -65,6 +65,7 @@ export const MessageActionsMenu: React.FC<Props> = ({ rect, isOutgoing, items, m
     copy: t('menu.copy', { defaultValue: 'Copy' }),
     edit: t('menu.edit', { defaultValue: 'Edit' }),
     delete: armed ? t('menu.tapToDelete', { defaultValue: 'Tap again to delete' }) : t('menu.delete', { defaultValue: 'Delete' }),
+    hide: t('menu.hide', { defaultValue: 'Hide for me' }),
     report: t('menu.report', { defaultValue: 'Report' }),
     retry: t('menu.retry', { defaultValue: 'Retry' }),
     remove: t('menu.remove', { defaultValue: 'Remove' }),

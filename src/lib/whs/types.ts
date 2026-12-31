@@ -101,21 +101,6 @@ export interface SyncWhsResponse {
 
 // ─── Phase 6b additions ────────────────────────────────────────────────
 
-export interface WhsInviteStatus {
-  id: string;
-  inviter_user_id: string;
-  invitee_passport_id: number;
-  invitee_name: string;
-  invitee_home_club: string | null;
-  invite_code: string;
-  share_method: string | null;
-  sent_at: string;
-  redeemed_at: string | null;
-  redeemed_by_user_id: string | null;
-  status: 'pending' | 'redeemed' | 'expired';
-  redeemer_connection_id: string | null;
-}
-
 export interface CreateInviteResponse {
   ok: boolean;
   invite_id?: string;

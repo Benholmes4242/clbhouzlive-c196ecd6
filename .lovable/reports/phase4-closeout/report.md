@@ -1,5 +1,7 @@
 # Phase 4 close-out — 31 December 2026
 
+Historical first-pass report at cd790729b8. Ben authorised the four held tests at 09:22 UTC; Sections A and C continuation and current checks are recorded in continuation.md. The held statuses below describe the earlier pass only.
+
 ## Scope and status
 
 Section E was answered before any app edit. This is a source-only caller audit, not a database grant/dependency inspection. No SQL, migration, database function body, generated type or edge-function edit. No publishing or deployment.

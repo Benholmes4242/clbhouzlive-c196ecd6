@@ -8,7 +8,7 @@ import type { InfiniteData } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/lib/toast';
-import { refusalKeyOf } from './threadCache';
+import { hiddenMessagesKey, refusalKeyOf } from './threadCache';
 import { refusalText } from '@/pages/messaging-v2/threadRules';
 import type { MessagingActor } from './useMessagingActor';
 import type { ThreadMessage, MessageReaction, ActorType } from '@/types/messaging';
@@ -72,5 +72,24 @@ export function useMessageActions(conversationId: string, actor: MessagingActor 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actor, qc, conversationId]);
 
-  return { toggleReaction, editMessage, deleteMessage };
+  // Actor-scoped overlay survives concurrent refetches without removing another actor's rows.
+  const hideMessage = useCallback(async (messageId: string) => {
+    if (!actor) return false;
+    const hiddenKey = hiddenMessagesKey(conversationId, actor);
+    qc.setQueryData<string[]>(hiddenKey, (ids = []) => ids.includes(messageId) ? ids : [...ids, messageId]);
+    try {
+      // Ben owns this RPC and the get_thread filter; generated types may lag deployment.
+      const { error } = await (supabase.rpc as any)('msg_hide', { p_message_id: messageId, p_as_actor_type: actor.actorType, p_as_actor_id: actor.actorId });
+      if (error) throw error;
+      qc.invalidateQueries({ queryKey: key });
+      return true;
+    } catch {
+      qc.setQueryData<string[]>(hiddenKey, (ids = []) => ids.filter((id) => id !== messageId));
+      toast.error("Couldn't hide that message");
+      return false;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actor, qc, conversationId]);
+
+  return { toggleReaction, editMessage, deleteMessage, hideMessage };
 }

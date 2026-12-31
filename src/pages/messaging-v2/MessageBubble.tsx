@@ -63,6 +63,7 @@ interface Props {
   onReply?: (message: ThreadMessage) => void;
   onEdit?: (message: ThreadMessage) => void;
   onDelete?: (message: ThreadMessage) => void;
+  onHide?: (message: ThreadMessage) => void;
   /** Tapping a quote scrolls its original into view when loaded. */
   onQuoteTap?: (messageId: string) => void;
 }
@@ -97,7 +98,7 @@ const PreviewClone: React.FC<{ node: HTMLElement }> = ({ node }) => {
 
 export const MessageBubble: React.FC<Props> = ({
   message, isOutgoing, isFirstOfRun, isLastOfRun, showTicks, onRetry, onRemove, roundShareCard,
-  seenLine, isGroup, selfActor, album, onToggleReaction, onReply, onEdit, onDelete, onQuoteTap,
+  seenLine, isGroup, selfActor, album, onToggleReaction, onReply, onEdit, onDelete, onHide, onQuoteTap,
 }) => {
   const { t } = useTranslation('messaging');
   const navigate = useNavigate();
@@ -155,6 +156,7 @@ export const MessageBubble: React.FC<Props> = ({
     if (item === 'reply') onReply?.(target);
     if (item === 'edit') onEdit?.(target);
     if (item === 'delete') onDelete?.(target);
+    if (item === 'hide' && !isOutgoing) onHide?.(target);
   };
 
   // ── system line ───────────────────────────────────────────────────────

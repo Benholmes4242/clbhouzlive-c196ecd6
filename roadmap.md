@@ -289,8 +289,10 @@
 ## Phase 4 close-out — 31 Dec 2026
 - [x] Section E answered first with confirmed public reads plus conservative source inventory; no function/grant changes.
 - [x] Conservative inventory includes every discovered RPC/helper site, with uncertain reachability explicit; it is not blanket grant clearance.
-- [ ] A1/A2 held for Ben’s specific ruling on brief163’s three protected generic-share tests; member SMS/email path already exists, generic Share still present.
+- [x] A1/A2 authorised: generic Share and WHS invite reads/cleanup removed; three revised tests and existing member-contact sends pass mocked checks.
 - [x] A3/A4/A5 and F caller/retention/reporting answers recorded in phase4-closeout audit.
 - [ ] B deletion blocked by live imports of useCircleLatestRounds and Discover’s lazy declaration; no listed file deleted.
-- [ ] C held for the messages158 “theirs” assertion ruling; msg_hide/get_thread deployment is Ben’s work and was not checked live.
+- [x] C authorised: incoming Hide for me wired with actor-local optimistic filtering; actor isolation, refetch, single tap and error recovery pass mocked checks. msg_hide/get_thread deployment remains Ben’s work, not checked live.
 - [x] D retains shared-round-count sorting and changes heading/documentation to “Most shared rounds first”; no existing test edits.
+
+- [x] Continuation: 6 focused files / 157 tests passed; four authorised existing-test edits preserve counts, eight new tests are named/reconciled. Full suite not rerun (expected 1,276 / 17,128). Signed-in browser checks unavailable on user-managed backend.

@@ -335,7 +335,7 @@ const ThreadV2Page: React.FC = () => {
   const isGroup = (detail?.type ?? conv?.type) === 'group';
   const selfActor = actor ? { actorType: actor.actorType, actorId: actor.actorId } : null;
   const reads = useThreadReads(conversationId || null);
-  const { toggleReaction, editMessage, deleteMessage } = useMessageActions(conversationId, actor, user?.id ?? null);
+  const { toggleReaction, editMessage, deleteMessage, hideMessage } = useMessageActions(conversationId, actor, user?.id ?? null);
   const [mode, setMode] = useState<ComposerMode | null>(null);
   useEffect(() => { setMode(null); }, [conversationId]);
   const selfMember = ((detail?.members ?? []) as ConversationMember[]).find((m) => m.actor_type === actor?.actorType && m.actor_id === actor?.actorId);
@@ -399,6 +399,7 @@ const ThreadV2Page: React.FC = () => {
   }, [actor]);
   const onEdit = useCallback((m: ThreadMessage) => setMode({ kind: 'edit', message: m }), []);
   const onDelete = useCallback((m: ThreadMessage) => { void deleteMessage(m.id); }, [deleteMessage]);
+  const onHide = useCallback((m: ThreadMessage) => { void hideMessage(m.id); }, [hideMessage]);
   const onToggleReaction = useCallback((m: ThreadMessage, emoji: string) => { void toggleReaction(m, emoji); }, [toggleReaction]);
   const groupFaces = otherFaces(
     ((detail?.members ?? conv?.participants ?? []) as Array<{ actor_type: string; actor_id: string; name: string | null; avatar_url: string | null }>),
@@ -717,6 +718,7 @@ const ThreadV2Page: React.FC = () => {
                     onReply={onReply}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    onHide={onHide}
                     onQuoteTap={onQuoteTap}
                   />
                 </React.Fragment>

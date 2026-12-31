@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMessagingActor } from './useMessagingActor';
 import {
+  hiddenMessagesKey,
   dedupeByClientId,
   insertOptimistic as cacheInsertOptimistic,
   resolveOptimistic as cacheResolveOptimistic,
@@ -24,6 +25,13 @@ export function useThread(conversationId: string | null) {
   const queryClient = useQueryClient();
 
   const queryKey = ['messaging', 'thread', conversationId] as const;
+  const { data: hidden = [] } = useQuery<string[]>({
+    queryKey: hiddenMessagesKey(conversationId, actor),
+    queryFn: () => [],
+    initialData: [],
+    enabled: false,
+    staleTime: Infinity,
+  });
 
   const query = useInfiniteQuery<ThreadMessage[], Error>({
     queryKey,
@@ -78,9 +86,9 @@ export function useThread(conversationId: string | null) {
   const messages = useMemo<ThreadMessage[]>(
     () => {
       const ids = new Set(serverMessages.map((m) => m.id));
-      return dedupeByClientId([...serverMessages, ...pending.filter((m) => !ids.has(m.id))]);
+      return dedupeByClientId([...serverMessages, ...pending.filter((m) => !ids.has(m.id))]).filter((m) => !hidden.includes(m.id));
     },
-    [serverMessages, pending],
+    [serverMessages, pending, hidden],
   );
 
   // Realtime channel

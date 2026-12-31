@@ -104,7 +104,7 @@ describe('menuItems', () => {
     expect(menuItems(msg(), true)).toEqual(['reply', 'copy', 'edit', 'delete']);
     expect(menuItems(img('p', '2026-12-11T08:00:00'), true)).toEqual(['reply', 'delete']);
   });
-  it('theirs', () => expect(menuItems(msg({ sender_actor_id: 'x' }), false)).toEqual(['reply', 'copy', 'report']));
+  it('theirs', () => expect(menuItems(msg({ sender_actor_id: 'x' }), false)).toEqual(['reply', 'copy', 'report', 'hide']));
   it('deleted and system have none', () => {
     expect(menuItems(msg({ deleted_at: '2026-12-11T09:00:00' }), true)).toEqual([]);
     expect(menuItems(msg({ type: 'system' }), false)).toEqual([]);

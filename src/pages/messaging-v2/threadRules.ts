@@ -224,7 +224,7 @@ export function seenLine(opts: {
   });
 }
 
-export type MenuItem = 'reply' | 'copy' | 'edit' | 'delete' | 'report' | 'retry' | 'remove';
+export type MenuItem = 'reply' | 'copy' | 'edit' | 'delete' | 'hide' | 'report' | 'retry' | 'remove';
 
 /** Brief 159 §1f — the reason line for a refused send. */
 export function refusalText(key: NonNullable<ThreadMessage['refusal']>, t: T): string {
@@ -264,7 +264,7 @@ export function menuItems(m: ThreadMessage, isOutgoing: boolean): MenuItem[] {
   }
   const items: MenuItem[] = ['reply'];
   if (hasBody) items.push('copy');
-  items.push('report');
+  items.push('report', 'hide');
   return items;
 }
 
