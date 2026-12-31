@@ -21,7 +21,7 @@ import { CourseNameLink } from '@/components/shared/CourseNameLink';
 import React, { useState } from 'react';
 import { useFeedReviewTop100 } from '@/hooks/feed/useTop100CourseIds';
 import { useFeedPostStamp } from '@/hooks/feed/useFeedPostStamps';
-import { FeedStampLine, FeedStampTile, useStampPress } from './FeedPostStamp';
+import { FeedStampLine, FeedStampTile } from './FeedPostStamp';
 import './feedReviewGlass.css';
 import { useTranslation } from 'react-i18next';
 import type { FeedPost } from '@/components/media-system/types/media';
@@ -126,13 +126,12 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
   const top100Ids = useFeedReviewTop100();
   const isTop100 = top100Ids.has(review?.courseId ?? post.courseId ?? '');
   /* Brief 277: the stamp this post earned (first review post of a Top 100 course only), option C — the tile on
-     the photo and the line under the course name; one press-once phase drives both. */
+     the photo and the line under the course name. Both are still (Brief 282). */
   const { stamp, own: ownStamp } = useFeedPostStamp(post);
   const stampTile = !!stamp && !!media;
-  const { phase: stampPhase, observe: observeStamp } = useStampPress(post.id, !!stamp);
   const stampLine = stamp ? (
     <div data-feed-stamp-line-wrap={mediaLeads ? 'media' : 'words'}>
-      <FeedStampLine stamp={stamp} own={ownStamp} authorId={post.userId} displayName={post.displayName} phase={stampPhase} observe={stampTile ? undefined : observeStamp} />
+      <FeedStampLine stamp={stamp} own={ownStamp} authorId={post.userId} displayName={post.displayName} />
     </div>
   ) : null;
   /* FEED MEDIA CHROME §7-8: one row — course name (17px) and region left,
@@ -287,7 +286,7 @@ export const ReviewPostCard: React.FC<ReviewPostCardProps> = ({
           }}
         >
           {mediaLeads ? media : <div style={{ position: 'absolute', inset: 0 }}>{media}</div>}
-          {stamp && stampTile ? <FeedStampTile stamp={stamp} own={ownStamp} authorId={post.userId} phase={stampPhase} observe={observeStamp} video={activeVideo} /> : null}
+          {stamp && stampTile ? <FeedStampTile stamp={stamp} own={ownStamp} authorId={post.userId} video={activeVideo} /> : null}
           {people && onPlayedWithProfile && <PlayedWithMediaOverlay key={post.id} people={people} onOpenProfile={onPlayedWithProfile} resetKey={activeMediaIndex} offset={withBottom} />}
         </div>
       ) : null}

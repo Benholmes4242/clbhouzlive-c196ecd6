@@ -43,7 +43,7 @@ vi.mock('@/features/explore-magazine/FeaturedRoundCard', () => ({ FeaturedRoundC
 import { FeedCard } from '@/components/feed/FeedCard';
 import { FeedReviewTop100Provider } from '@/hooks/feed/useTop100CourseIds';
 import { FeedPostStampsProvider, stampCandidateIds } from '@/hooks/feed/useFeedPostStamps';
-import { STAMP_LIST_LABEL, readPostStamps, resetStampPressedForTests, stampCaption, stampOrdinal, stampPassportHref, stampSub, stampTitle } from '@/components/feed/feedPostStampRules';
+import { STAMP_LIST_LABEL, readPostStamps, stampCaption, stampOrdinal, stampPassportHref, stampSub, stampTitle } from '@/components/feed/feedPostStampRules';
 
 const LOGO = 'https://x.test/course-logos/c1.webp';
 const stampRow = (post_id: string, over: Record<string, unknown> = {}) => ({ post_id, course_id: 'c1', list_slug: 'gb-i', logo_url: LOGO, ordinal: 23, date: '2026-12-04', rare: false, ...over });
@@ -70,12 +70,8 @@ function feed(posts: FeedPost[], viewer: string | null = 'viewer', client = new 
 const pointer = (el: Element, type: 'pointerdown' | 'pointerup') => { act(() => { el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); }); };
 const press = (el: Element) => { pointer(el, 'pointerdown'); pointer(el, 'pointerup'); };
 
-class IO { static all: IO[] = []; cb: IntersectionObserverCallback; els: Element[] = []; constructor(cb: IntersectionObserverCallback) { this.cb = cb; IO.all.push(this); } observe(el: Element) { this.els.push(el); } disconnect() { this.els = []; } unobserve() {} takeRecords() { return []; }
-  static fire() { for (const io of IO.all) if (io.els.length) io.cb(io.els.map(target => ({ target, isIntersecting: true, intersectionRatio: 1 })) as unknown as IntersectionObserverEntry[], io as unknown as IntersectionObserver); } }
-
-const realIO = (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver;
-beforeEach(() => { s.stamps = []; s.rpc = []; s.top100 = ['c1']; s.rpcError = false; loc = ''; resetStampPressedForTests(); IO.all = []; (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = IO; });
-afterEach(() => { cleanup(); (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = realIO; });
+beforeEach(() => { s.stamps = []; s.rpc = []; s.top100 = ['c1']; s.rpcError = false; loc = ''; });
+afterEach(() => { cleanup(); });
 
 describe('Brief 277 rules', () => {
   it('T1 ordinals, list names and the line', () => {
@@ -220,37 +216,22 @@ describe('Brief 277 on the card', () => {
   });
 });
 
-describe('Brief 277 press once', () => {
-  it('T13 waits out of view, presses when it comes into view, and stays still on a remount that session', async () => {
-    s.stamps = [stampRow('p1')];
-    const a = feed([review('p1')]);
-    await waitFor(() => expect(a.container.querySelector('[data-feed-stamp-tile]')).not.toBeNull());
-    const btn = () => a.container.querySelector('[data-feed-stamp-tile] button')!;
-    expect(btn().classList.contains('fs277-wait')).toBe(true);
-    expect(a.container.querySelector('[data-feed-stamp-line] button')!.classList.contains('fs277-wait')).toBe(true);
-    act(() => IO.fire());
-    expect(btn().classList.contains('fs277-go')).toBe(true);
-    expect(a.container.querySelector('[data-feed-stamp-tile] [data-feed-stamp-pin]')).not.toBeNull();
-    expect(a.container.querySelector('[data-feed-stamp-line] button')!.classList.contains('fs277-go')).toBe(true);
-    cleanup();
-    const b = feed([review('p1')]);
-    await waitFor(() => expect(b.container.querySelector('[data-feed-stamp-tile]')).not.toBeNull());
-    expect(b.container.querySelector('[data-feed-stamp-tile] button')!.classList.contains('fs277-still')).toBe(true);
-  });
-  it('T14 without IntersectionObserver the stamp is simply there, still', async () => {
-    (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = undefined;
+describe('Brief 277 still', () => {
+  it('T13 the stamp and its line are simply there, with no entry motion (Brief 282)', async () => {
     s.stamps = [stampRow('p1')];
     const { container } = feed([review('p1')]);
     await waitFor(() => expect(container.querySelector('[data-feed-stamp-tile]')).not.toBeNull());
-    expect(container.querySelector('[data-feed-stamp-tile] button')!.classList.contains('fs277-still')).toBe(true);
+    expect(container.querySelector('[data-feed-stamp-tile] button')!.className).toBe('fs277-tile-btn');
+    expect(container.querySelector('[data-feed-stamp-line] button')!.className).toBe('fs277-line-btn');
+    expect(container.querySelector('[data-stamp-phase], [data-feed-stamp-pin]')).toBeNull();
   });
 });
 
 describe('Brief 277 source', () => {
   const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
-  it('T15 reduced motion shows the stamp still; an open hole card hides the tile; nothing changes size when pressed', () => {
+  it('T15 the stamp never moves (Brief 282); an open hole card hides the tile; nothing changes size when pressed', () => {
     const css = read('components/feed/feedPostStamp.css');
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none/);
+    expect(css).not.toMatch(/animation|@keyframes/);
     expect(css).toContain('[data-review-media]:has([data-feed-hole-open]) .fs277-tile-wrap { visibility: hidden; }');
     expect(css).not.toMatch(/:active/);
     expect(css).not.toMatch(/font-weight: (300|800|900)/);

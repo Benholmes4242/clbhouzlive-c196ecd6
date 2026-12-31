@@ -56,12 +56,6 @@ export function stampPassportHref(slug: string, authorId: string, own: boolean):
   return own ? `/profile?tab=overview&honour=${honour}` : `/profile/${authorId}?tab=overview&honour=${honour}`;
 }
 
-/** Session memory: a stamp swings onto its pin once, the first time its post comes into view. */
-const pressed = new Set<string>();
-export const stampPressed = (postId: string): boolean => pressed.has(postId);
-export const markStampPressed = (postId: string): void => { pressed.add(postId); };
-export const resetStampPressedForTests = (): void => { pressed.clear(); };
-
 export const STAMP_COPY = {
   you: 'You earned a stamp',
   them: (first: string) => `${first} earned a stamp`,
