@@ -23888,6 +23888,16 @@ export type Database = {
           rank: number
         }[]
       }
+      _top100_collected_at: {
+        Args: { p_list_slug: string; p_user_id: string }
+        Returns: {
+          at: string
+          course_id: string
+          d: string
+          how: string
+          rank: number
+        }[]
+      }
       _top100_course_stamps: {
         Args: { p_course_id: string; p_user_id: string }
         Returns: {
