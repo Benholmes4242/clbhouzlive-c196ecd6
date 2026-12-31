@@ -24927,10 +24927,6 @@ export type Database = {
       }
       delete_comment_v2: { Args: { p_id: string }; Returns: Json }
       delete_course_review_v2: { Args: { p_rating_id: string }; Returns: Json }
-      delete_message_for_me: {
-        Args: { p_message_id: string }
-        Returns: undefined
-      }
       detect_shared_rounds: {
         Args: { p_rival_user_id: string; p_user_id: string }
         Returns: Json
@@ -29286,20 +29282,6 @@ export type Database = {
           video_count: number
         }[]
       }
-      get_suggested_dm_users: {
-        Args: { p_limit?: number }
-        Returns: {
-          display_name: string
-          eg_handicap_index: number
-          home_club: string
-          id: string
-          profile_photo_url: string
-          reason: string
-          reason_detail: string
-          tier: number
-          username: string
-        }[]
-      }
       get_suggested_feed: {
         Args: {
           p_boost_country_match?: number
@@ -31076,16 +31058,11 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
-      mark_conversation_messages_read: {
-        Args: { p_conversation_id: string }
-        Returns: undefined
-      }
       mark_course_status_seen: {
         Args: { p_event_id: string }
         Returns: boolean
       }
       mark_honours_seen: { Args: { p_ids: number[] }; Returns: number }
-      mark_message_read: { Args: { p_message_id: string }; Returns: undefined }
       mark_own_feed_posts_seen: {
         Args: { p_post_ids: string[] }
         Returns: number
