@@ -306,5 +306,5 @@
 ## Brief 284 — top post no-bounce (31 Dec 2026)
 - [x] Exact four-file patch committed as 18f7f1992a; SHA-256 confirmed; required diff empty.
 - [x] Focused 51/51 across Briefs 284/283/254; platform compilation clean; four-file lint clean.
-- [ ] Full suite: four sequential parts, each committed before the next; expected 1,278 files / 17,145 tests and the one named inherited erasure failure.
-- [ ] Reconcile every part and report; no existing tests or erasure code changed.
+- [x] Full suite: four sequentially committed parts; 1,278 unique files / 17,145 tests / 17,144 passed / the one inherited erasure failure / zero skipped.
+- [x] Reconciled every part and every file-count delta; final report saved. No existing tests or erasure code changed. Signed-in live scrolling unavailable; Chromium served-module fixture passes.
