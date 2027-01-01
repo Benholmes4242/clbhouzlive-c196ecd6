@@ -36,7 +36,7 @@ export interface GuestActionContext {
   firstName?: string;
   postKind?: 'post' | 'round' | 'review';
   /** Brief 287: a follow names a person or a business (the card words differ). */
-  targetKind?: 'person' | 'business';
+  targetKind?: 'person' | 'business' | 'player';
 }
 
 /** Non-hook form for mutations and other non-React writers. */

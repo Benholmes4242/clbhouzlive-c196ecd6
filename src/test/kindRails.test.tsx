@@ -237,11 +237,9 @@ describe('See all', () => {
 });
 
 describe('guests', () => {
-  it('the hook is disabled and no kind rail renders', async () => {
+  it('(Brief 288) a guest reads the kind rail like a member', async () => {
     h.user = { id: 'guest', is_anonymous: true };
     wrap(<KindRail kind="pro" />);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(kindCalls()).toHaveLength(0);
-    expect(screen.queryByTestId('pros-to-follow-rail')).toBeNull();
+    await waitFor(() => expect(kindCalls().length).toBeGreaterThan(0));
   });
 });

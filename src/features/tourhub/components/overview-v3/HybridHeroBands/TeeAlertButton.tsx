@@ -5,6 +5,7 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useTourTeeAlert } from '../../../hooks/useTourTeeAlert';
 import { OVERVIEW } from '../overviewTokens';
 import { toast } from '@/lib/toast';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 export function TeeAlertControl({ armed, disabled, needsNotifications, onToggle }: {
   armed: boolean; disabled?: boolean; needsNotifications: boolean; onToggle: () => void;
@@ -38,6 +39,7 @@ export function TeeAlertButton({ tournamentId, round }: { tournamentId: string; 
   const needsNotifications = alert.muted || push.state === 'disabled' || push.state === 'unavailable';
   return <TeeAlertControl armed={alert.armed} disabled={alert.disabled || alert.pending}
     needsNotifications={needsNotifications} onToggle={() => {
+      if (gateGuestActionNow('alert')) return; // Brief 288: a guest gets the join card, no write, no error toast
       void alert.toggle().catch(() => toast.error(t('teeAlert.writeFailed')));
     }} />;
 }

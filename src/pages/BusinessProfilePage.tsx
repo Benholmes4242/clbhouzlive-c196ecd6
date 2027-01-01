@@ -96,6 +96,7 @@ import { useBusinessClubMemberCount } from '@/hooks/useBusinessClubMemberCount';
 import { usePostStudioStore } from '@/stores/usePostStudioStore';
 import { mayHaveClubAnalytics } from '@/features/business/clubAnalytics/useClubCourseLink';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 
 
@@ -286,6 +287,8 @@ const BusinessProfilePage: React.FC = () => {
 
   // ----- actions -----
   const handleFollowToggle = () => {
+    // Brief 288: a guest gets the card naming the business, at the tap.
+    if (gateGuestActionNow('follow', { firstName: business?.name ?? undefined, targetKind: 'business' })) return;
     if (!user?.id || !business?.id || !viewerActorId || isOwnBusiness) return;
     toggleFollow.mutate({
       targetActorType: 'business',
@@ -395,7 +398,7 @@ const BusinessProfilePage: React.FC = () => {
     <DropdownMenu>
               <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                {withShare && !membership && <DropdownMenuItem className="biz110-menu-message" onClick={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}><MessageCircle className="h-4 w-4 mr-2" />{t('business.hero.message', { defaultValue: 'Message' })}</DropdownMenuItem>}
+                {withShare && !membership && <DropdownMenuItem className="biz110-menu-message" onClick={() => { if (!user?.id) { navigate('/auth'); return; } if (gateGuestActionNow('message', { firstName: business.name })) return; trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}><MessageCircle className="h-4 w-4 mr-2" />{t('business.hero.message', { defaultValue: 'Message' })}</DropdownMenuItem>}
                 {isOwner ? (
                   <>
                     <DropdownMenuItem onClick={() => navigate(`/business/${business.id}/edit`)}>
@@ -536,7 +539,7 @@ const BusinessProfilePage: React.FC = () => {
           onFollowers={() => navigate(`/business/${business.slug || business.id}/followers`)} onPosts={scrollToBusinessFeed}
           isFollowing={isFollowing} onFollowToggle={() => { if (!user?.id) { navigate('/auth'); return; } handleFollowToggle(); }}
           soonAction={{ label: 'Tee times', onTap: () => toast('Tee-time booking is coming soon.') }}
-          onMessage={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id, 'message', user.id); startConversation({ actorType: 'business', actorId: business.id }); }}
+          onMessage={() => { if (!user?.id) { navigate('/auth'); return; } if (gateGuestActionNow('message', { firstName: business.name })) return; trackBusinessAction(business.id, 'message', user.id); startConversation({ actorType: 'business', actorId: business.id }); }}
           messageDisabled={isStartingDM} about={bioText || null}
           glass={glass} tiles={tiles} clubTeam={clubTeam} onOpenCoaching={scrollToCoachResults}
           courseLine={<ClubHeroStatus businessId={business.id} enabled={isClub} />}
@@ -552,7 +555,7 @@ const BusinessProfilePage: React.FC = () => {
           onFollowers={() => navigate(`/business/${business.slug || business.id}/followers`)} onPosts={scrollToBusinessFeed}
           isFollowing={isFollowing} onFollowToggle={() => { if (!user?.id) { navigate('/auth'); return; } handleFollowToggle(); }}
           secondAction={bizSecond}
-          onMessage={() => { if (!user?.id) { navigate('/auth'); return; } trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}
+          onMessage={() => { if (!user?.id) { navigate('/auth'); return; } if (gateGuestActionNow('message', { firstName: business.name })) return; trackBusinessAction(business.id,'message',user.id); startConversation({ actorType:'business',actorId:business.id }); }}
           messageDisabled={isStartingDM} about={bioText || null}
           coachingResults={isCoachCategory(business.category) && coachResults.isSuccess && !coachResults.isError ? coachResults.data : null}
           onOpenCoaching={scrollToCoachResults}

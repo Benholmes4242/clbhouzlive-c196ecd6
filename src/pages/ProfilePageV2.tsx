@@ -669,7 +669,8 @@ const ProfilePageV2Content: React.FC = () => {
   // ?tab=handicap (or legacy ?tab=stats) there is stripped back to the default
   // tab with replace, and compare opens in place. Never navigates elsewhere.
   useEffect(() => {
-    if (activeSection !== 'handicap' || authLoading || !profile?.id || isSelf || profile.id !== profileUserId) return;
+    // Brief 288: a guest keeps the Handicap tab and its lock card (compare is for members).
+    if (activeSection !== 'handicap' || authLoading || !profile?.id || isSelf || isGuest || profile.id !== profileUserId) return;
     const next = new URLSearchParams(searchParams);
     next.delete('tab');
     setSearchParams(next, { replace: true });
@@ -1381,7 +1382,7 @@ const ProfilePageV2Content: React.FC = () => {
       <div className="pb-22 min-h-[60vh] relative z-10 pointer-events-auto">
         {isPrivateAndLocked ? <PrivateProfileGate
           friendshipStatus={friendshipStatus}
-          onSendRequest={sendRequest}
+          onSendRequest={async () => { if (gateGuestActionNow('friend', { firstName: handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName })) return; await sendRequest(); }}
           onCancelRequest={cancelRequest}
           onAcceptRequest={acceptRequest}
           isUpdating={friendshipUpdating}

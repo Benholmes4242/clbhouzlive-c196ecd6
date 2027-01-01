@@ -52,7 +52,7 @@ import type { FeedPost } from '@/components/media-system/types/media';
 
 const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const text = (parts: { text: string }[]) => parts.map((p) => p.text).join('');
-function wrapper({ children }: { children: React.ReactNode }) {
+function Wrapper({ children }: { children: React.ReactNode }) {
   const [client] = React.useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
   return <QueryClientProvider client={client}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>;
 }
@@ -137,7 +137,7 @@ describe('Brief 287 — the card sits on top of whatever is open', () => {
 describe('Brief 287 — likes ask to sign up at the tap, with nothing moving', () => {
   const post = { id: 'p1', displayName: 'Max Ranson', isLikedByMe: false, likeCount: 1, isReview: true } as unknown as FeedPost;
   it('L1 the feed and viewer like path opens the card naming them; no heart, no count, no write', () => {
-    const { result } = renderHook(() => useClubhouseLikes({ userId: 'guest', activeActor: { id: 'guest', type: 'personal' } }), { wrapper });
+    const { result } = renderHook(() => useClubhouseLikes({ userId: 'guest', activeActor: { id: 'guest', type: 'personal' } }), { wrapper: Wrapper });
     act(() => result.current.handleLike(post));
     expect(h.likeMutate).not.toHaveBeenCalled();
     expect(getGuestCardRequest()).toMatchObject({ kind: 'action', action: 'like', firstName: 'Max', postKind: 'review' });
@@ -169,7 +169,7 @@ describe('Brief 287 — comments: a guest gets the card, never the sheet', () =>
   it('C2 the sheet itself, opened from anywhere, draws nothing for a guest: it closes and asks to sign up', async () => {
     const { CommentsSheetV2 } = await import('@/features/comments-v2/CommentsSheetV2');
     const onClose = vi.fn();
-    const view = render(<CommentsSheetV2 isOpen onClose={onClose} targetType="round" targetId="r1" />, { wrapper });
+    const view = render(<CommentsSheetV2 isOpen onClose={onClose} targetType="round" targetId="r1" />, { wrapper: Wrapper });
     expect(view.container.innerHTML).toBe('');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -180,7 +180,7 @@ describe('Brief 287 — comments: a guest gets the card, never the sheet', () =>
 describe('Brief 287 — follows: the card at the tap, the button and the card stay put', () => {
   it('F1 tapping Follow in Who to follow opens the card naming them; the button stays Follow and the card stays', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(<WhoToFollowRail slot={1} />, { wrapper });
+    render(<WhoToFollowRail slot={1} />, { wrapper: Wrapper });
     const tileOf = (name: string) => screen.getByText(name).closest('.follow-tile') as HTMLElement;
     await waitFor(() => expect(tileOf('Ben Golfer')).toBeTruthy());
     const button = Array.from(tileOf('Ben Golfer').querySelectorAll('button')).find((b) => b.textContent === 'Follow')!;
@@ -217,15 +217,15 @@ describe('Brief 287 — follows: the card at the tap, the button and the card st
 
 describe('Brief 287 — Who to follow shows its pictures to guests', () => {
   it('P1 a guest reads the covers and the latest media', async () => {
-    const covers = renderHook(() => useSuggestionCoversQuery(['ben'], []), { wrapper });
+    const covers = renderHook(() => useSuggestionCoversQuery(['ben'], []), { wrapper: Wrapper });
     await waitFor(() => expect(covers.result.current.settled).toBe(true));
     expect(covers.result.current.covers.get('p:ben')).toBe('https://media.clbhouz.co.uk/ben-cover.jpg');
-    const media = renderHook(() => useFollowTileMedia(['ben'], []), { wrapper });
+    const media = renderHook(() => useFollowTileMedia(['ben'], []), { wrapper: Wrapper });
     await waitFor(() => expect(media.result.current.settled).toBe(true));
     expect(h.rpc).toHaveBeenCalledWith('get_follow_tile_media', { p_user_ids: ['ben'], p_business_ids: [] });
   });
   it('P2 the rail draws the cover behind the card for a guest', async () => {
-    render(<WhoToFollowRail slot={1} />, { wrapper });
+    render(<WhoToFollowRail slot={1} />, { wrapper: Wrapper });
     await waitFor(() => expect(screen.getByText('Ben Golfer').closest('[data-follow-tile-source]')?.getAttribute('data-follow-tile-source')).toBe('cover'));
     expect(screen.getByText('Ben Golfer').closest('.follow-tile')?.querySelector('.follow-tile-image')?.getAttribute('src')).toBe('https://media.clbhouz.co.uk/ben-cover.jpg');
   });

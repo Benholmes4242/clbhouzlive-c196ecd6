@@ -33,6 +33,7 @@ import {
   type SuggestedGolfer,
 } from '@/features/social-suggestions/useSuggestedGolfers';
 import { reasonText } from '@/features/social-suggestions/SuggestedGolferRow';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /**
  * GOLFERS AT {CLUB} (BRIEF_EXPLORE_MAGAZINE PHASE C §4).
@@ -216,6 +217,7 @@ function PersonTile({ golfer, pos, kind }: { golfer: ShelfPerson; pos: number; k
 
   const onFollow = (event: React.MouseEvent) => {
     event.stopPropagation();
+    if (gateGuestActionNow('follow', { firstName: golfer.name?.trim().split(/\s+/)[0] || undefined })) return; // Brief 288
     if (!user?.id || !viewerActorId || toggle.isPending) return;
     analyticsEvents.track('amateur_follow_tapped', { from: kind === 'suggested_golfers' ? 'suggested_golfers' : 'people_shelf', pos });
     toggle.mutate({

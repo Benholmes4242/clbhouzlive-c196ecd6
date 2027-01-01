@@ -20,6 +20,7 @@ import type { CoursePlace } from '@/lib/courseMedia/places';
 const placeMediaKey = (courseId: string, memberId?: string) => ['course-place-media', courseId, memberId] as const;
 import { ShotTagCard } from './ShotTagCard';
 import { PLACE_LABELS } from './ShotTagChoices';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 export function useAddShotFlow({ courseId, memberId, knownHoles, ownHoleTags = [] }: {
   courseId: string; memberId?: string; knownHoles: readonly number[] | null; ownHoleTags?: readonly number[];
@@ -109,5 +110,6 @@ export function useAddShotFlow({ courseId, memberId, knownHoles, ownHoleTags = [
       {error && <p role="alert">{error}</p>}
     </ShotTagCard>}
   </>;
-  return { open: () => { setError(null); input.current?.click(); }, node };
+  // Brief 288: a guest gets the join card instead of the photo picker; nothing uploads.
+  return { open: () => { if (gateGuestActionNow('photo')) return; setError(null); input.current?.click(); }, node };
 }

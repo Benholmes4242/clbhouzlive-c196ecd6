@@ -49,6 +49,7 @@ import { toast } from 'sonner';
 import { CoursePhotoRetagPicker, CourseMediaNoShots, CourseMediaNotLive } from './CourseMediaEmptyStates';
 import { useAddShotFlow } from './CourseMediaAddShot';
 import { linkedGalleryFilter } from '@/lib/courseMedia/courseGallery';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 interface CourseMediaTabNewProps {
   courseId: string;
@@ -140,7 +141,7 @@ const CourseMediaTabNew: React.FC<CourseMediaTabNewProps> = ({ courseId, courseN
     return { id: url, userId: user?.id ?? '', actorType: 'personal', actorId: user?.id ?? '', username: '', displayName: '', avatarUrl: '', isVerified: false, creatorRelation: 'none', caption: '', mediaItems: [{ id: url, type: source?.mediaType ?? 'image', imageUrl: url, streamId: source?.streamId ?? undefined, thumbnailUrl: source?.posterUrl ?? undefined, duration: source?.durationSeconds ?? undefined, width: source?.width ?? 0, height: source?.height ?? 0 }], createdAt: source?.createdAt ?? '', likeCount: 0, commentCount: 0, shareCount: 0, review: null, isReview: false, isLikedByMe: false, isFollowedByMe: false };
   };
   const startTag = (post: FeedPost) => { setAddHole(null); tagging.submit.reset(); setTagPost(post); };
-  const addFirst = (hole: number) => { tagging.submit.reset(); setFastError(null); setAddHole(hole); setTagPost(null); };
+  const addFirst = (hole: number) => { if (gateGuestActionNow('photo', { firstName: courseName ?? undefined })) return; tagging.submit.reset(); setFastError(null); setAddHole(hole); setTagPost(null); }; // Brief 288
   const tagKnown = async (url: string) => {
     if (addHole == null) return;
     setFastPending(true); setFastError(null);

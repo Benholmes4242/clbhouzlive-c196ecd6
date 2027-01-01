@@ -61,6 +61,9 @@ export type GuestAction =
   | 'friend'
   | 'save'
   | 'view_profile'
+  /* Brief 288 */
+  | 'alert'
+  | 'photo'
   | 'other';
 
 export type GuestCardRequest =
@@ -71,7 +74,7 @@ export type GuestCardRequest =
       action: GuestAction;
       firstName?: string;
       /** Brief 223: who a follow is for; absent reads as a person. */
-      targetKind?: 'person' | 'business';
+      targetKind?: 'person' | 'business' | 'player';
       postKind?: 'post' | 'round' | 'review';
     };
 

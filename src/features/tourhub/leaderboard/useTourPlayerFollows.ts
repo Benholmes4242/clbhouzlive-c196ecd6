@@ -40,8 +40,9 @@ export function useTourPlayerFollows(enabled = true) {
   });
   const ids = new Set(userId && !query.isError ? query.data ?? [] : []);
   return { ids, busy: mutation.isPending, error: mutation.error,
-    toggle: (playerId: string) => {
-      if (gate('follow') || !userId || mutation.isPending) return;
+    /* Brief 288: the player's name lets the guest card read "Follow Rory…". */
+    toggle: (playerId: string, playerName?: string) => {
+      if (gate('follow', { firstName: playerName?.trim() || undefined, targetKind: 'player' }) || !userId || mutation.isPending) return;
       mutation.mutate({ playerId, following: ids.has(playerId) });
     } };
 }

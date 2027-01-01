@@ -7,7 +7,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { isGuestUser } from '@/features/guest/useIsGuest';
 import type { FollowKind, KindPerson } from './railRules';
 
 export function usePeopleToFollowByKind(kind: FollowKind, limit = 12, enabled = true) {
@@ -15,7 +14,8 @@ export function usePeopleToFollowByKind(kind: FollowKind, limit = 12, enabled = 
   const viewerId = user?.id ?? null;
   return useQuery({
     queryKey: limit === 12 ? ['people-to-follow', kind, viewerId] : ['people-to-follow', kind, viewerId, limit],
-    enabled: !!viewerId && !isGuestUser(user as never) && enabled,
+    // Brief 288: guests see the Pros and Creators to follow rails too.
+    enabled: !!viewerId && enabled,
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
     queryFn: async () => {

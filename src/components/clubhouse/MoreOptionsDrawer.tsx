@@ -22,6 +22,7 @@ import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
 import { MORE_SHEET_Z } from '@/lib/zLayers';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { SHEET_CANVAS, SHEET_EDGE } from '@/lib/tokens/surfaces';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /**
  * Shared non-owner "more options" sheet used by:
@@ -90,6 +91,12 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
   const canOwnerEdit = isOwnPost && !isEditorial && !!post;
 
   const usernameLabel = post?.username ? `@${post.username}` : (post?.displayName ?? 'this user');
+  /* Brief 288: Report, Not interested and Block ask a guest to sign up; the
+     menu closes and the join card opens in its place. Copy link stays free. */
+  const guestTap = (action: 'report' | 'other', run: () => void) => () => {
+    if (gateGuestActionNow(action, { firstName: post?.displayName?.trim().split(/\s+/)[0] || undefined })) { onOpenChange(false); return; }
+    run();
+  };
 
   // BRIEF 20 D1 — claim-on-open layer (floor MORE_SHEET_Z).
   const moreZ = useClaimedLayer(open, MORE_SHEET_Z);
@@ -192,13 +199,13 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
 
             <div style={{ padding: '4px 0 0' }}>
               {canReport && (
-                <button onClick={onReport} style={rowStyle}>
+                <button onClick={guestTap('report', onReport)} style={rowStyle}>
                   <Flag className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                   <span style={rowLabelStyle}>Report this post</span>
                 </button>
               )}
               {!isOwnPost && (
-                <button onClick={onNotInterested} style={rowStyle}>
+                <button onClick={guestTap('other', onNotInterested)} style={rowStyle}>
                   <EyeOff className="w-5 h-5" style={{ color: 'rgba(248,250,252,0.62)' }} />
                   <span style={rowLabelStyle}>Not interested</span>
                 </button>
@@ -240,7 +247,7 @@ export const MoreOptionsDrawer: React.FC<MoreOptionsDrawerProps> = ({
               )}
               {canBlock && (
                 <button
-                  onClick={() => setConfirmOpen(true)}
+                  onClick={guestTap('other', () => setConfirmOpen(true))}
                   disabled={loading}
                   style={{ ...rowStyle, borderBottom: 'none', opacity: loading ? 0.6 : 1 }}
                 >

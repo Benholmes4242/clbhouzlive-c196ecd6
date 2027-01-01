@@ -109,7 +109,7 @@ const QUICK_BODY = 'It’s free and takes a minute.';
 
 export function guestActionCopy(
   action: GuestAction,
-  ctx: { firstName?: string; postKind?: 'post' | 'round' | 'review'; targetKind?: 'person' | 'business' } = {},
+  ctx: { firstName?: string; postKind?: 'post' | 'round' | 'review'; targetKind?: 'person' | 'business' | 'player' } = {},
 ): GuestCardCopy {
   // Brief 287: with no name the line reads naturally ("Celebrate this post"),
   // never "Celebrate them’s post".
@@ -126,6 +126,16 @@ export function guestActionCopy(
         body: SOCIAL_BODY,
       };
     case 'follow':
+      // Brief 288: a tour player is followed for his scores, not his posts.
+      if (ctx.targetKind === 'player') {
+        return {
+          kicker: JOIN_IN_KICKER,
+          headline: named
+            ? [{ text: 'Follow ' }, { text: named, amber: true }, { text: ' and keep up with every round they play.' }]
+            : [{ text: 'Follow the players you want to keep up with.' }],
+          body: SOCIAL_BODY,
+        };
+      }
       return {
         kicker: JOIN_IN_KICKER,
         headline: named
@@ -166,6 +176,20 @@ export function guestActionCopy(
       return {
         kicker: JOIN_IN_KICKER,
         headline: named ? [{ text: 'See ' }, { text: named, amber: true }, { text: '’s posts, courses, rounds and handicap.' }] : [{ text: 'See every golfer’s posts, courses, rounds and handicap.' }],
+        body: QUICK_BODY,
+      };
+    case 'alert':
+      return {
+        kicker: JOIN_IN_KICKER,
+        headline: [{ text: 'Get told the moment they tee off.' }],
+        body: QUICK_BODY,
+      };
+    case 'photo':
+      return {
+        kicker: JOIN_IN_KICKER,
+        headline: named
+          ? [{ text: 'Add your photos and videos of ' }, { text: named, amber: true }, { text: ' and fill in its hole-by-hole walk.' }]
+          : [{ text: 'Add your photos and videos and fill in each course’s hole-by-hole walk.' }],
         body: QUICK_BODY,
       };
     case 'own_profile':
