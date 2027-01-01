@@ -67,5 +67,6 @@ Each part is recorded and committed before the next starts.
 | Part | Files | Tests | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|---:|
 | 1 | 321 | 4,154 | 4,154 | 0 | 0 |
+| 2 | 321 | 4,242 | 4,242 | 0 | 0 |
 
-Part 1 passes in full, including the previously failing erasure guard. Parts 2–4 pending.
+Parts 1 and 2 pass in full, including the previously failing erasure guard. Parts 3–4 pending.
