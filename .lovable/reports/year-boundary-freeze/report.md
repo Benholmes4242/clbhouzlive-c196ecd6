@@ -44,4 +44,10 @@ Baseline from `.lovable/reports/shared-round-suite/year-boundary.md`: **1,281 fi
 
 Command for each part: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/year-freeze-suite/partN.json`.
 
-Results pending.
+| Part | Files | Tests | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|---:|
+| 1 | 321 | 4,154 | 4,153 | 1 | 0 |
+
+Part 1 has only the previously reported inherited failure:
+`src/test/honoursStageB.test.ts:135:71` — `AssertionError: expected [ 'comments_v2', …(28) ] to deeply equal [ 'comments_v2', …(30) ]`.
+No new failure occurred. Parts 2–4 pending.
