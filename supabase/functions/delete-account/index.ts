@@ -383,12 +383,28 @@ Deno.serve(async (req) => {
       .delete({ count: 'exact' }).eq('user_id', targetId));
 
     // Member invite erasure: account deletion only, not handicap disconnect
-    // or delete-whs-data. Remove both personal references before auth deletion;
-    // unrelated members' invitations remain untouched.
+    // or delete-whs-data. Two directions, deliberately different (Ben, 1 Jan 2027):
+    //  - invitations the member SENT are theirs: deleted outright;
+    //  - an invitation the member JOINED through belongs to its inviter: the row
+    //    stays as the inviter's record, with the leaving member's reference,
+    //    first name and contact removed. joined_at / joined_via are kept so the
+    //    row still reads as joined and is never treated as a pending invite.
     await bounded('member_invites_sent', async () => await admin.from('member_invites')
       .delete({ count: 'exact' }).eq('inviter_user_id', targetId));
-    await bounded('member_invites_joined', async () => await admin.from('member_invites')
-      .delete({ count: 'exact' }).eq('joined_user_id', targetId));
+    await bounded('member_invites_joined_anonymised', async () => {
+      const { data, error } = await admin.from('member_invites')
+        .select('id').eq('joined_user_id', targetId);
+      if (error) return { count: 0, error };
+      let count = 0;
+      for (const row of data ?? []) {
+        const { error: updateError } = await admin.from('member_invites')
+          .update({ joined_user_id: null, invitee_first_name: null, contact_normalised: `erased:${row.id}` })
+          .eq('id', row.id);
+        if (updateError) return { count, error: updateError };
+        count++;
+      }
+      return { count, error: null };
+    });
 
     // follows (both directions). Column semantics: follower_user_id is the acting
     // human; the followed side is (following_actor_type, following_actor_id). To
