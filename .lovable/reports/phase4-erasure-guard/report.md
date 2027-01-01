@@ -62,4 +62,10 @@ Test-file ESLint: exit 0. Platform build: `build OK` at 12:28:23 UTC. Independen
 ## Full suite
 
 Command: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/phase4-erasure-suite/partN.json`.
-Each part is recorded and committed before the next starts. Results pending.
+Each part is recorded and committed before the next starts.
+
+| Part | Files | Tests | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|---:|
+| 1 | 321 | 4,154 | 4,154 | 0 | 0 |
+
+Part 1 passes in full, including the previously failing erasure guard. Parts 2–4 pending.
