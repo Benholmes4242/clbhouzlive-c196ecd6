@@ -49,7 +49,13 @@ Command for each part: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=js
 | 1 | 321 | 4,154 | 4,153 | 1 | 0 |
 | 2 | 321 | 4,242 | 4,242 | 0 | 0 |
 | 3 | 321 | 4,418 | 4,418 | 0 | 0 |
+| 4 | 318 | 4,377 | 4,377 | 0 | 0 |
+| Total | 1,281 | 17,191 | 17,190 | 1 | 0 |
 
 Part 1 has only the previously reported inherited failure:
 `src/test/honoursStageB.test.ts:135:71` — `AssertionError: expected [ 'comments_v2', …(28) ] to deeply equal [ 'comments_v2', …(30) ]`.
-No new failure occurred. Parts 2 and 3 passed in full. Part 4 pending.
+No new failure occurred. Parts 2–4 passed in full. All four parts completed; each result was committed before the next part started.
+
+Reconciliation: **1,281 files / 17,191 tests before and after**. No files or tests added, deleted or renamed; six existing files received timer setup/cleanup only, with every assertion unchanged. Passed tests increased by 16 (17,174 → 17,190), and failures fell by 16 (17 → 1). The sole remaining failure is the inherited erasure guard quoted above; it was not edited. The focused 109 tests all pass, including the two deliberate year-shown cases.
+
+No application code, SQL, schema, migrations, deployment or publication changed in this request. The final check found the ephemeral build log absent; the last recorded platform check after the test edits was `build OK` (also read at 12:10:22 UTC). No browser check was needed for test-only clock setup.

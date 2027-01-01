@@ -323,7 +323,7 @@
 - [x] Full suite in four parts, each recorded before the next: 321/4,154 (1 inherited), 321/4,242 (11), 321/4,418 (2), 318/4,377 (3)
 - [x] Totals 1,281 files / 17,191 tests / 17,174 passed / 17 failed / 0 skipped; report `.lovable/reports/shared-round-suite/year-boundary.md`
 - [x] Ben authorised the other six clock freezes: fixture-matched dates, both deliberate year-shown branches preserved, no assertion edited; focused 6 files / 109 tests pass (`8d623d8862`)
-- [ ] Rerun all four suite parts after the six freezes, committing each result before the next; part 1: 321 files / 4,154 tests / 4,153 passed / only the inherited erasure-guard failure; part 2 running
+- [x] All four suite parts after the six freezes completed, each result committed before the next: 1,281 files / 17,191 tests / 17,190 passed / 1 inherited erasure-guard failure / 0 skipped; counts unchanged, 16 year-boundary failures cleared; report `.lovable/reports/year-boundary-freeze/report.md`
 - [ ] Awaits Ben: the erasure-guard edit is not on this branch — honoursStageB.test.ts still lists the two retired invite stores, so :135:71 keeps failing
 - [ ] Awaits Ben's rulings: name check on an imported round, stroke-index source, nine-hole cards, held-state columns
 - [ ] Awaits Ben: the storage statements, then the sync writer and the connection-keyed readers
