@@ -382,6 +382,14 @@ Deno.serve(async (req) => {
     await bounded('analytics_events', async () => await admin.from('analytics_events')
       .delete({ count: 'exact' }).eq('user_id', targetId));
 
+    // Member invite erasure: account deletion only, not handicap disconnect
+    // or delete-whs-data. Remove both personal references before auth deletion;
+    // unrelated members' invitations remain untouched.
+    await bounded('member_invites_sent', async () => await admin.from('member_invites')
+      .delete({ count: 'exact' }).eq('inviter_user_id', targetId));
+    await bounded('member_invites_joined', async () => await admin.from('member_invites')
+      .delete({ count: 'exact' }).eq('joined_user_id', targetId));
+
     // follows (both directions). Column semantics: follower_user_id is the acting
     // human; the followed side is (following_actor_type, following_actor_id). To
     // erase a personal target we filter follower_user_id=target, and separately

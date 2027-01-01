@@ -324,6 +324,13 @@
 - [x] Totals 1,281 files / 17,191 tests / 17,174 passed / 17 failed / 0 skipped; report `.lovable/reports/shared-round-suite/year-boundary.md`
 - [x] Ben authorised the other six clock freezes: fixture-matched dates, both deliberate year-shown branches preserved, no assertion edited; focused 6 files / 109 tests pass (`8d623d8862`)
 - [x] All four suite parts after the six freezes completed, each result committed before the next: 1,281 files / 17,191 tests / 17,190 passed / 1 inherited erasure-guard failure / 0 skipped; counts unchanged, 16 year-boundary failures cleared; report `.lovable/reports/year-boundary-freeze/report.md`
-- [ ] Awaits Ben: the erasure-guard edit is not on this branch — honoursStageB.test.ts still lists the two retired invite stores, so :135:71 keeps failing
+- [x] Ben authorised the Phase 4 erasure reconciliation: exact expected-only set is the two retired WHS invite stores (31 → 29); guard now passes, with whsErasure.ts untouched
 - [ ] Awaits Ben's rulings: name check on an imported round, stroke-index source, nine-hole cards, held-state columns
 - [ ] Awaits Ben: the storage statements, then the sync writer and the connection-keyed readers
+
+# Phase 4 erasure guard and member invites — 1 Jan 2027
+- [x] Printed exact set difference before editing; whole-file retired references removed, every other handicap entry retained
+- [x] Fixed the separate explicit account-deletion member_invites gap with inviter/joined target-only deletes; account guard updated, handicap-only path unchanged
+- [x] Focused 4 files / 61 tests pass; two new local-row cases, no live requests; build OK, test lint clean, independent review clean
+- [ ] Full suite in four sequentially committed parts; baseline 1,281 / 17,191, expected 1,282 / 17,193, delta exactly accountInviteErasure.test.ts (+2)
+- [ ] Live account-deletion verification waits for Ben; no account deleted or deployment performed

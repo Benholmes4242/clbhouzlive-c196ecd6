@@ -64,6 +64,8 @@ function touched(src: string): string[] {
 }
 
 // What each path touched before Brief 226, minus the dropped tables.
+// Phase 4 (31 Dec 2026) retired the two WHS invite stores. Member invites
+// belong to account deletion only, never to handicap-only erasure.
 const ERASURE_KEPT = [
   'comments_v2', 'course_hole_media', 'featured_rounds_history', 'friend_featured_round',
   'friend_rivalry', 'gam_course_legends', 'gam_course_legends_pre_purge', 'gam_legend_pulse_events',
@@ -72,7 +74,6 @@ const ERASURE_KEPT = [
   'post_media', 'post_shares', 'posts', 'push_notification_queue', 'season_podium_archive',
   'second_place_user_id', 'whs_ai_insights', 'whs_connection_consents', 'whs_connections',
   'whs_friend_handicap_snapshots', 'whs_friend_leaderboard_snapshots', 'whs_friends',
-  'whs_invite_completions', 'whs_invites',
 ];
 const DELETE_ACCOUNT_KEPT = [
   'admin_audit_log', 'ai_caption_usage', 'analytics_events', 'business_accounts',
@@ -80,6 +81,7 @@ const DELETE_ACCOUNT_KEPT = [
   'course_media', 'course_ratings', 'course_review_media', 'course_review_votes', 'course_shortlists',
   'creator_profile_events', 'dismissed_user_id', 'echo_v2_rate_limits', 'event_participants',
   'follows', 'handicap_authority_waitlist', 'hidden_comments', 'leaderboard_highlights',
+  'member_invites',
   'message_hidden', 'notification_preferences', 'notifications', 'post_draft_media', 'post_drafts',
   'post_impressions', 'post_likes', 'post_media', 'post_reports', 'post_shares', 'post_views',
   'posts', 'pro_ai_analyses', 'profile_analytics_events', 'profile_immersive_telemetry',
