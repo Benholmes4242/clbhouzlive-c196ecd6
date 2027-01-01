@@ -300,3 +300,6 @@ verify_jwt = false
 
 [functions.business-invite-pending]
 verify_jwt = false
+
+[functions.import-shared-round]
+verify_jwt = false

@@ -161,7 +161,10 @@ export function readPlayDate(v: unknown): string | null {
   return `${m[3]}-${m[2]}-${m[1]}`;
 }
 
-/** (113 / Slope) x (AdjustedGross - CourseRating - Pcc), to one decimal. */
+/**
+ * (113 / Slope) x (AdjustedGross - CourseRating - Pcc), to one decimal, an
+ * exact half rounded away from zero (Ben, 1 Jan 2027).
+ */
 export function computeDifferential(
   adjustedGross: number | null,
   courseRating: number | null,
@@ -170,7 +173,8 @@ export function computeDifferential(
 ): number | null {
   if (adjustedGross == null || courseRating == null || slope == null || slope <= 0) return null;
   const raw = (113 / slope) * (adjustedGross - courseRating - (pcc ?? 0));
-  return Math.round(raw * 10) / 10;
+  const rounded = Math.round(Math.abs(raw) * 10) / 10;
+  return raw < 0 && rounded !== 0 ? -rounded : rounded;
 }
 
 /** Turns a GetMyScoreDetails answer into a round. Reads only named fields. */
