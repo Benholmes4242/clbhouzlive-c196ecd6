@@ -322,7 +322,8 @@
 - [x] brief245.test.tsx:309 fixed by freezing the clock to a 2026 date in the test; expectation untouched; file passes 38/38 (`b2af925535`)
 - [x] Full suite in four parts, each recorded before the next: 321/4,154 (1 inherited), 321/4,242 (11), 321/4,418 (2), 318/4,377 (3)
 - [x] Totals 1,281 files / 17,191 tests / 17,174 passed / 17 failed / 0 skipped; report `.lovable/reports/shared-round-suite/year-boundary.md`
-- [ ] Awaits Ben's ruling: freeze the clock in the other six year-boundary files (latestReviewsActions145, cb106ClubWhatGolfersSay, profileRailFollowup, proProfileBuildOne, proProfileBuildOneB, proResultsSwitch); no expectation edited
+- [x] Ben authorised the other six clock freezes: fixture-matched dates, both deliberate year-shown branches preserved, no assertion edited; focused 6 files / 109 tests pass (`8d623d8862`)
+- [ ] Rerun all four suite parts after the six freezes, committing each result before the next; part 1: 321 files / 4,154 tests / 4,153 passed / only the inherited erasure-guard failure; part 2 running
 - [ ] Awaits Ben: the erasure-guard edit is not on this branch — honoursStageB.test.ts still lists the two retired invite stores, so :135:71 keeps failing
 - [ ] Awaits Ben's rulings: name check on an imported round, stroke-index source, nine-hole cards, held-state columns
 - [ ] Awaits Ben: the storage statements, then the sync writer and the connection-keyed readers
