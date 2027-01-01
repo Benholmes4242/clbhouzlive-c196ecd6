@@ -128,3 +128,8 @@
 
 /* Brief 273: a teaching pro's Coaching above the tabs; the tab bar keeps its own 16px, this adds the rest of the 30px gap. */
 .pf98-coach-page { padding-bottom:14px; }
+
+/* Brief 286: a guest's locked profile tab — the friends-only card plus Join free and Log in. */
+.pf98-lock .pf98-card-button { margin-top:16px; padding:0 22px; }
+.pf98-lock-login { display:block; margin:12px auto 0; padding:0; border:0; background:none; font:inherit; font-size:13px; font-weight:600; color:rgba(248,250,252,.62); }
+.pf98-lock-login:active { opacity:.7; }

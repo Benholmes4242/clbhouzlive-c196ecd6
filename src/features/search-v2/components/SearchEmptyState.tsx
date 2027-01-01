@@ -22,6 +22,7 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { useFollowState } from '@/hooks/useFollowState';
 import { useToggleFollow } from '@/hooks/useToggleFollow';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 import { isAnyMajor } from '@/features/tourhub/utils/majorScope';
 import CountryFlag from '@/components/ui/country-flag';
 import { useMemo, useState } from 'react';
@@ -408,6 +409,8 @@ function SuggestionRow({
 
   const onFollowTap = (e: React.MouseEvent) => {
     e.stopPropagation();
+    // Brief 286: a guest gets the follow join card, naming the golfer.
+    if (gateGuestActionNow('follow', { firstName: name.trim().split(/\s+/)[0] || undefined })) return;
     if (!user?.id || !viewerActorId) return;
     if (toggle.isPending) return;
     toggle.mutate({

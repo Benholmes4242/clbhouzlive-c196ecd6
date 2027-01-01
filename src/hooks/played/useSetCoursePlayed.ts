@@ -8,6 +8,7 @@ import { analyticsEvents } from '@/utils/analyticsEvents';
 import { shortCoursePart } from '@/lib/courseMedia/memberShotPosts';
 import { playedCoursesKey, usePlayedMemberId } from './usePlayedCourses';
 import { lockedReason, optimisticEntry, type PlayedEntry, type TickSource } from './playedRules';
+import { assertNotGuestWrite, gateGuestActionNow, GuestGatedError } from '@/features/guest/useGuestActionGate';
 
 export interface SetPlayedVars { courseId: string; played: boolean; source: TickSource; courseName?: string; quiet?: boolean }
 
@@ -36,6 +37,7 @@ export function useSetCoursePlayed() {
 
   const mutation = useMutation({
     mutationFn: async ({ courseId, played }: SetPlayedVars) => {
+      assertNotGuestWrite('save'); // Brief 286: a guest gets the join card; nothing is sent.
       const { error } = await supabase.rpc('set_course_played', { p_course_id: courseId, p_played: played });
       if (error) throw error;
     },
@@ -50,6 +52,7 @@ export function useSetCoursePlayed() {
     },
     onError: (_e, _v, ctx) => {
       qc.setQueryData(key, ctx?.previous);
+      if (_e instanceof GuestGatedError) return; // the join card is already up
       toast.error("Couldn't save that. Try again.");
     },
     onSuccess: async (_d, { courseId, played, source }) => {
@@ -64,6 +67,7 @@ export function useSetCoursePlayed() {
   /** The async variant lets the shared pin outlive the write, rollback and all
    * invalidated reads. Errors stay handled by the mutation's rollback/toast. */
   const toggleAndSettle = (entry: PlayedEntry | undefined, courseId: string, courseName: string, source: TickSource, opts?: { quiet?: boolean }): false | Promise<void> => {
+    if (gateGuestActionNow('save')) return false; // Brief 286: a guest gets the join card, no optimistic tick
     const locked = lockedReason(entry);
     if (locked) { toast(locked); return false; }
     const played = !entry || !(entry.via_tick || entry.via_rating || entry.via_round);

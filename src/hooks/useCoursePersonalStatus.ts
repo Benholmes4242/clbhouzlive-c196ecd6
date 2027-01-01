@@ -12,6 +12,7 @@ import { setWantToPlayRequest } from '@/hooks/shortlist/wantToPlayMutation';
 import { useCourseStatsDetail } from '@/hooks/feed/useCourseStatsDetail';
 import { usePlayedCourses } from '@/hooks/played/usePlayedCourses';
 import { isPlayed } from '@/hooks/played/playedRules';
+import { GuestGatedError } from '@/features/guest/useGuestActionGate';
 
 
 export type CourseStatus = 'played' | 'want_to_play' | 'none';
@@ -135,7 +136,8 @@ export function useCoursePersonalStatus(courseId: string | undefined) {
         predicate: q => Array.isArray(q.queryKey) && q.queryKey[0] === 'user-journey-courses' 
       });
     },
-    onError: () => {
+    onError: (error) => {
+      if (error instanceof GuestGatedError) return; // Brief 286: the join card is already up
       toast.error('Failed to update');
     },
   });

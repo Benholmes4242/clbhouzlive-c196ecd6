@@ -27,6 +27,7 @@ import { ProDetailsSheet } from '@/features/pro-verification/ProDetailsSheet';
 import { useMyProStatus, useInvalidateMyProStatus } from '@/features/pro-verification/useMyProStatus';
 import { proKindLabel, proStatusLine } from '@/features/pro-verification/proRules';
 import { toast } from '@/lib/toast';
+import { takeGuestReturn } from '@/features/guest/guestConversion';
 import '@/styles/welcome.css';
 
 /** OB1 owns first-sign-in only. Partial saves reuse useProfileSave; normal
@@ -108,7 +109,9 @@ function WelcomeFlow({ user, profile }: { user: NonNullable<ReturnType<typeof us
       const { data, error } = await supabase.from('user_profiles').update({ has_completed_onboarding: true, updated_at: new Date().toISOString() }).eq('id', user.id).select('id').single();
       if (error || !data) { if (skip) analyticsEvents.track('onboarding_skip_failed', { reason: error?.code === 'PGRST116' || !data ? 'zero_rows' : 'update_error', code: error?.code ?? null, message: error?.message ?? 'update matched no row' }); throw error ?? new Error('Could not complete setup.'); }
       if (skip) analyticsEvents.track('onboarding_skip_succeeded', { user_id: user.id }); else analyticsEvents.track('onboarding_finished', { connected: !!connection.data || connectedNow, course_set: !!progress.course, follows: progress.follows, destination });
-      void qc.invalidateQueries({ queryKey: ['profile', user.id] }); navigate(destination === 'courses' ? '/courses' : destination === 'top100' ? '/courses?tab=top100' : '/', { replace: true });
+      // Brief 286: a guest who joined from a page goes back to it, unless they picked Courses or the Top 100 here.
+      const guestReturn = takeGuestReturn();
+      void qc.invalidateQueries({ queryKey: ['profile', user.id] }); navigate(destination === 'courses' ? '/courses' : destination === 'top100' ? '/courses?tab=top100' : guestReturn ?? '/', { replace: true });
     } catch { setMessage(t('welcome.saveFailed', { defaultValue: 'Could not save. Please try again.' })); } finally { setBusy(false); }
   };
   const toggleCreator = () => { const on = !form.isCreator; setField('isCreator', on); analyticsEvents.track('creator_profile_toggled', { on, surface: 'welcome' }); };

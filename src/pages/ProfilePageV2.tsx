@@ -165,6 +165,9 @@ import { ReportSheet } from '@/components/moderation/ReportSheet';
 import { PhotoActionSheet } from '@/components/profile/edit-v2/PhotoActionSheet';
 import ProfileRoundsTab from '@/components/profile/rounds/ProfileRoundsTab';
 import ProfileHandicapTab, { handicapOwnerFirstName } from '@/components/profile/handicap/ProfileHandicapTab';
+import { useIsGuest } from '@/features/guest/useIsGuest';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
+import { GuestProfileTabLock, guestProfileTabLocked } from '@/features/guest/GuestProfileTabLock';
 import CompareMount from '@/components/profile/handicap/whs/sections/compare/CompareMount';
 import { RoundDetailSheet } from '@/components/profile/handicap/whs/sections/round-detail/RoundDetailSheet';
 import { compareBus } from '@/components/profile/handicap/whs/sections/compare/events';
@@ -278,6 +281,8 @@ const ProfilePageV2Content: React.FC = () => {
   //                  on the owner's personal profile, isOwnAccount=true but isSelfView=false.
   const isOwnAccount = user?.id === profileUserId;
   const isSelf = isOwnAccount; // legacy alias - preserves personal-identity-owned UI below
+  // Brief 286: a guest sees this profile down to Overview; the other tabs hold the join card.
+  const isGuest = useIsGuest();
   const profilePros = useProMembers(getProfileType(profile?.user_type).isPersonal ? [profileUserId] : []);
   const proMember = profileUserId ? profilePros.members.get(profileUserId) : undefined;
   const isTourPro = proMember?.pro_kind === 'tour_pro';
@@ -994,6 +999,8 @@ const ProfilePageV2Content: React.FC = () => {
   };
   
   const handleFriendAction = async () => {
+    // Brief 286: a guest gets the join card; nothing is sent.
+    if (gateGuestActionNow('friend', { firstName: profile ? handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName : displayName })) return;
     switch (friendshipStatus) {
       case 'none':
         await sendRequest();
@@ -1326,7 +1333,7 @@ const ProfilePageV2Content: React.FC = () => {
                     <DropdownMenuSeparator />
                     {viewerActorType !== 'business' && friendshipStatus === 'friends' && <DropdownMenuItem onClick={() => unfriend()} className="text-destructive focus:text-destructive"><UserMinus className="w-4 h-4 mr-2" />Remove friend</DropdownMenuItem>}
                     <DropdownMenuItem onClick={() => setShowReportDialog(true)}><Flag className="w-4 h-4 mr-2" />Report</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setShowBlockDialog(true)} className="text-destructive focus:text-destructive"><Ban className="w-4 h-4 mr-2" />Block</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => { if (!gateGuestActionNow('other')) setShowBlockDialog(true); }} className="text-destructive focus:text-destructive"><Ban className="w-4 h-4 mr-2" />Block</DropdownMenuItem>
                   </>}
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -1385,7 +1392,9 @@ const ProfilePageV2Content: React.FC = () => {
           {proMember?.pro_kind === 'teaching_pro' && profile?.id && <div className="pf98 pf98-coach-page" data-coach-page-section><CoachingSection target={{ coachUserId: profile.id }} name={displayName} gender={(profile as { gender?: string | null }).gender ?? null} viewerId={user?.id ?? undefined} isSelf={isSelf && !!user?.id} /></div>}
           <ProfileTabSwitcher tabs={tabs} active={activeSection} onChange={handleTabChange} tabBarRef={tabBarRef} proTabPending={proTabPending} />
           <div className={cn(activeSection === 'overview' || activeSection === 'activity' || activeSection === 'videos' || activeSection === 'tour' || activeSection === 'ranking' ? 'pt-0 px-0' : activeSection === 'handicap' ? 'pt-4 px-0' : activeSection === 'courses' ? 'pt-0 px-0' : 'pt-4 px-4')}>
-            {getCurrentContent()}
+            {guestProfileTabLocked(isGuest, isSelf, activeSection) && profile
+              ? <GuestProfileTabLock tab={activeSection} firstName={handicapOwnerFirstName(profile.display_name, profile.username) ?? displayName} gender={(profile as { gender?: string | null }).gender ?? null} />
+              : getCurrentContent()}
           </div>
           {showTopTenModal && isSelf && profile?.id && <AddCourseModal
             userId={profile.id}

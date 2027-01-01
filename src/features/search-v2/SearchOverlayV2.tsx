@@ -7,6 +7,7 @@ import { claimOverlayChrome, releaseOverlayChrome } from '@/lib/routeChrome';
 import { S } from './lib/tokens';
 
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
+import { useGuestSearchPresence } from '@/features/guest/useGuestSurfaceGate';
 import { SearchField } from './components/SearchField';
 import { ScopeChips } from './components/ScopeChips';
 import { SearchSectionHeader } from './components/SearchSectionHeader';
@@ -115,6 +116,10 @@ export function SearchOverlayV2({
     lockBodyScroll();
     return () => unlockBodyScroll();
   }, [isOpen]);
+
+  // Brief 286: guests search too; a join card opened from in here (Follow)
+  // is raised above the overlay instead of opening behind it.
+  useGuestSearchPresence(isOpen);
 
   // Search overlay is always a DARK surface: claim dark chrome while open.
   // The claim stack ensures returning from immersive overlays (fullscreen

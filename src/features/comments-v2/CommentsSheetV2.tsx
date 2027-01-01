@@ -11,7 +11,7 @@ import { InlineProMemberName } from '@/features/pro-verification/InlineProMember
  */
 import { replyTargetForComment, replyTargetForReply, type ReplyTarget } from './lib/replyTarget';
 import { useClaimedLayer } from '@/lib/overlayLayers';
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { hideOthers } from 'aria-hidden';
 import { DiscardDraftDialog } from '@/components/ui/DiscardDraftDialog';
@@ -55,6 +55,8 @@ import { DeleteCommentSheetV2 } from './components/DeleteCommentSheetV2';
 import { useMemo } from 'react';
 import { TITLE as TITLE_SCALE, BODY, SECTION_TITLE } from '@/lib/tokens/type';
 import { SHEET_CANVAS } from '@/lib/tokens/surfaces';
+import { useIsGuest } from '@/features/guest/useIsGuest';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 
 /*
@@ -285,13 +287,24 @@ function CommentsSheetV2Inner({
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Handlers
+  // Brief 286: guests read every comment; replying, liking and writing open the join card.
   const onReply = useCallback((c: CommentV2) => {
+    if (gateGuestActionNow('comment')) return;
     setReplyingTo(replyTargetForComment(c));
   }, []);
   const onReplyToReply = useCallback((r: CommentV2) => {
+    if (gateGuestActionNow('comment')) return;
     setReplyingTo(replyTargetForReply(r, user?.id ?? null));
   }, [user?.id]);
-  const onLike = useCallback((id: string) => { toggleLike.mutate(id); }, [toggleLike]);
+  const onLike = useCallback((id: string) => { if (gateGuestActionNow('like')) return; toggleLike.mutate(id); }, [toggleLike]);
+  const isGuestViewer = useIsGuest();
+  const guestComposerGate = useCallback((e: SyntheticEvent) => {
+    if (!isGuestViewer) return;
+    e.preventDefault();
+    e.stopPropagation();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    gateGuestActionNow('comment');
+  }, [isGuestViewer]);
 
   const onMore = useCallback((c: CommentV2) => setActionTarget(c), []);
   const onCopy = useCallback((c: CommentV2) => {
@@ -525,7 +538,8 @@ function CommentsSheetV2Inner({
               )}
             </div>
 
-            {/* Composer */}
+            {/* Composer — Brief 286: for a guest, any tap on it opens the join card instead of the keyboard. */}
+            <div data-guest-composer-gate={isGuestViewer ? '' : undefined} onPointerDownCapture={guestComposerGate} onFocusCapture={isGuestViewer ? guestComposerGate : undefined}>
             <CommentComposer
               replyingTo={replyingTo}
               onClearReply={() => setReplyingTo(null)}
@@ -533,13 +547,14 @@ function CommentsSheetV2Inner({
               isSubmitting={addComment.isPending}
               onDirtyChange={setComposerDirty}
               draftKey={commentsDraftKey}
-              focusToken={composerFocusToken}
+              focusToken={isGuestViewer ? 0 : composerFocusToken}
               editing={editing ? { id: editing.id, initialText: editText } : null}
               onEditTextChange={setEditText}
               onSaveEdit={saveEdit}
               onCancelEdit={cancelEdit}
               isSavingEdit={editComment.isPending}
             />
+            </div>
 
 
             {/* Above this sheet's z-[12003] shell. */}

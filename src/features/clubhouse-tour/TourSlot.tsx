@@ -164,11 +164,11 @@ export function TourSlot({ visit, onComment, settle = false }: { visit: TourSlot
     const data = engagement.data;
     const post: FeedPost | null = postId && data ? { id: postId, userId: data.userId, actorId: data.userId, actorType: 'system', username: 'clbhouz', displayName: TOUR_DISPLAY[selection.tour], avatarUrl: '', isVerified: false, creatorRelation: 'system', caption: event.name, mediaItems: [], createdAt: data.createdAt, likeCount: data.likeCount, commentCount: data.commentCount, shareCount: 0, review: null, isReview: false, isLikedByMe: data.isLikedByMe, isFollowedByMe: false, postType: 'tournament_live' } : null;
     const likes = getActiveLikeState(post);
-    const guest = (action: 'like' | 'comment' | 'share', fn: () => void) => { if (!gateGuestActionNow(action, { postKind: 'post' })) fn(); };
-    const open = (source: CommentOpenSource) => { if (post) guest('comment', () => onComment(post, source)); };
+    const guest = (action: 'like', fn: () => void) => { if (!gateGuestActionNow(action, { postKind: 'post' })) fn(); };
+    const open = (source: CommentOpenSource) => { if (post) onComment(post, source); }; // Brief 286: reading comments is free
     lastView.current = { selection, board, roundState: liveRound, image: images.data?.get(event.id) ?? null,
       lastYear: selection.state === 'preview' ? <SlotLastYearBoard event={event} /> : null,
-      actions: post ? <><FeedPostActions actor={activeActor} onActorChange={setActiveActor} liked={likes.isLiked} likeCount={likes.count} commentCount={post.commentCount} padding="12px 16px 2px" gap={24} onLike={() => guest('like', () => handleLike(post))} onComment={() => open('footer_glyph')} onShare={() => guest('share', () => handleShare(post))} /><LikedByRow postId={post.id} count={likes.count} mine={likes.isLiked} source="post" kind="like" surfaceColor={FEED_CARD_SURFACE} style={{ padding: '6px 16px 0' }} /></> : null,
+      actions: post ? <><FeedPostActions actor={activeActor} onActorChange={setActiveActor} liked={likes.isLiked} likeCount={likes.count} commentCount={post.commentCount} padding="12px 16px 2px" gap={24} onLike={() => guest('like', () => handleLike(post))} onComment={() => open('footer_glyph')} onShare={() => handleShare(post)} /><LikedByRow postId={post.id} count={likes.count} mine={likes.isLiked} source="post" kind="like" surfaceColor={FEED_CARD_SURFACE} style={{ padding: '6px 16px 0' }} /></> : null,
       comment: post ? <FeedAddComment currentUserId={user?.id} actor={activeActor} multipleActors={availableActors.length > 1} onActorChange={setActiveActor} onComment={() => open('add_comment_row')} padding="10px 16px 14px" /> : null,
       onOpen: () => { selectTour(selection.tour, { tournamentId: event.id }); writeStoredTour(selection.tour); analyticsEvents.track('tour_slot_tapped', { state: selection.state, tour: selection.tour, tournament_id: event.id }); navigate('/tourhub'); },
     };

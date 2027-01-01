@@ -1,24 +1,22 @@
 /** PF3B: callers collect exactly-one-video ids at PAGE level. Cards never read.
  * Missing rows are cached as null by post+viewer, so appended pages fetch only
- * missing posts. Errors expose no stale details; guest/signed-out returns empty. */
+ * missing posts. Errors expose no stale details; signed-out returns empty (Brief 286: guests read it). */
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { useIsGuest } from '@/features/guest/useIsGuest';
 import { normalizeVideoDetails, type PostVideoDetails } from '@/features/video-details/videoDetailsModel';
 export const VIDEO_DETAILS_BATCH = 100;
 export function usePostVideoDetails(postIds: readonly string[]): Map<string, PostVideoDetails> {
   return usePostVideoDetailsState(postIds).map;
 }
 /** Brief 254: the same read with its readiness (isFetched, never isLoading); a
- * read that will not run (signed out, guest, no ids) is settled. */
+ * read that will not run (signed out, no ids) is settled. */
 export function usePostVideoDetailsState(postIds: readonly string[]): { map: Map<string, PostVideoDetails>; settled: boolean; ids: string[] } {
   const { user, loading } = useSupabaseSession();
-  const guest = useIsGuest();
   const client = useQueryClient();
   const ids = useMemo(() => [...new Set(postIds.filter(Boolean))].sort(), [postIds]);
-  const allowed = !!user?.id && !guest;
+  const allowed = !!user?.id;
   const query = useQuery({ queryKey: ['post-video-details-page', user?.id, ids.join(',')], enabled: allowed && ids.length > 0, staleTime: 300_000, retry: false,
     queryFn: async () => {
       const map = new Map<string, PostVideoDetails>();

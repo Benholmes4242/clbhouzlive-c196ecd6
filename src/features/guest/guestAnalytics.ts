@@ -6,10 +6,11 @@
 import { analyticsEvents } from '@/utils/analyticsEvents';
 import type { GuestAction, GuestSurfaceKey } from './guestGateStore';
 
-export type GuestGateTrigger = 'scroll' | 'action' | 'join_button' | 'server';
+/** 'scroll' stays for the history of the old scroll limit (removed in Brief 286). */
+export type GuestGateTrigger = 'scroll' | 'action' | 'join_button' | 'server' | 'feed_card';
 
 export const GUEST_GATE_TRIGGER_LABELS: Record<GuestGateTrigger, string> = {
-  scroll: 'Scroll limit', action: 'Account action', join_button: 'Join button', server: 'Server refused guest write',
+  scroll: 'Scroll limit', action: 'Account action', join_button: 'Join button', server: 'Server refused guest write', feed_card: 'Clubhouse feed card',
 };
 export type GuestGateChoice = 'apple' | 'google' | 'email' | 'login' | 'close';
 
@@ -36,8 +37,14 @@ export function trackGuestGateShown(args: {
 export function trackGuestGateChoice(args: {
   surface: GuestSurfaceKey | null;
   choice: GuestGateChoice;
+  /** Brief 286: only the feed reminder card names itself, so its taps can be told apart. */
+  trigger?: GuestGateTrigger;
 }): void {
-  analyticsEvents.track('guest_gate_choice', { surface: args.surface, choice: args.choice });
+  analyticsEvents.track('guest_gate_choice', {
+    surface: args.surface,
+    choice: args.choice,
+    ...(args.trigger ? { trigger: args.trigger } : {}),
+  });
 }
 
 export function trackGuestConverted(args: {

@@ -1,19 +1,16 @@
 /**
  * GUEST GATE STATE — session-scoped, in memory only.
  *
- * Two kinds of state live here:
- *   1. lockedSurfaces — once a surface's free look is used up it stays locked
- *      for the rest of the app session; a cold start resets it (module state).
- *      Each course page has its own key (`course:<id>`).
- *   2. The open card request — a tiny external store so non-React writers
- *      (follow mutation, conversation starter) can open the action card and
- *      the GuestGateHost can render it.
+ * The open card request lives here — a tiny external store so non-React
+ * writers (follow mutation, conversation starter) can open the action card and
+ * the GuestGateHost can render it. Brief 286: there are no scroll locks any
+ * more, so no surface is ever "used up".
  *
  * The current session user is mirrored from onAuthStateChange so non-hook
  * code can answer "is this a guest" without a component.
  *
  * NOTHING here touches storage, and nothing here runs on a timer: the only
- * triggers are scroll depth and taps.
+ * triggers are taps (and the Clubhouse feed reminder card, which is inline).
  */
 import type { User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
@@ -44,22 +41,6 @@ export function surfaceForPath(pathname: string): GuestSurfaceKey | null {
 }
 
 // ---------------------------------------------------------------------------
-// Locked surfaces (session memory)
-// ---------------------------------------------------------------------------
-const lockedSurfaces = new Set<string>();
-
-export function isSurfaceLocked(surface: GuestSurfaceKey): boolean {
-  return lockedSurfaces.has(surface);
-}
-
-/** Returns true when this call newly locked the surface. */
-export function lockSurface(surface: GuestSurfaceKey): boolean {
-  if (lockedSurfaces.has(surface)) return false;
-  lockedSurfaces.add(surface);
-  return true;
-}
-
-// ---------------------------------------------------------------------------
 // Card requests
 // ---------------------------------------------------------------------------
 export type GuestAction =
@@ -76,10 +57,13 @@ export type GuestAction =
   | 'request_course'
   | 'report'
   | 'pick'
+  /* Brief 286 */
+  | 'friend'
+  | 'save'
+  | 'view_profile'
   | 'other';
 
 export type GuestCardRequest =
-  | { kind: 'scroll'; surface: GuestSurfaceKey }
   | { kind: 'join_button'; surface: GuestSurfaceKey }
   | {
       kind: 'action';
@@ -168,6 +152,53 @@ export function useGuestCourseSheetOpen(): boolean {
 export const GUEST_RAISED_Z = { shade: 1402, card: 1403, nav: 1404 } as const;
 
 // ---------------------------------------------------------------------------
+// Open search overlay (Brief 286). A guest can search; Follow inside search
+// opens the join card, which must sit above the overlay (z 10100) or the
+// guest never sees it. Counted like the course sheets.
+// ---------------------------------------------------------------------------
+let openSearchOverlays = 0;
+const searchListeners = new Set<() => void>();
+export function registerGuestSearchOverlay(): () => void {
+  openSearchOverlays += 1;
+  searchListeners.forEach((fn) => fn());
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    openSearchOverlays = Math.max(0, openSearchOverlays - 1);
+    searchListeners.forEach((fn) => fn());
+  };
+}
+function subscribeSearch(fn: () => void) { searchListeners.add(fn); return () => { searchListeners.delete(fn); }; }
+export function useGuestSearchOpen(): boolean {
+  return useSyncExternalStore(subscribeSearch, () => openSearchOverlays > 0, () => false);
+}
+/** The search overlay is z 10100 (its safe-area cap 10099); the card sits above it. */
+export const GUEST_OVER_SEARCH_Z = { shade: 10102, card: 10103 } as const;
+
+// ---------------------------------------------------------------------------
+// Clubhouse feed reminder cards closed this session (Brief 286). Kept in
+// memory by position so a closed card stays gone when the list re-renders or
+// the guest scrolls back up; the next one still comes 15 posts later.
+// ---------------------------------------------------------------------------
+export const GUEST_FEED_CARD_EVERY = 15;
+const closedFeedCards = new Set<number>();
+const feedCardListeners = new Set<() => void>();
+/** A reminder card sits above the post at this ranked index: after every 15th post, guests only. */
+export function guestFeedCardAt(postIndex: number, postCount: number, isGuest: boolean): boolean {
+  return isGuest && postIndex > 0 && postIndex % GUEST_FEED_CARD_EVERY === 0 && postCount > postIndex;
+}
+export function closeGuestFeedCard(postIndex: number): void {
+  if (closedFeedCards.has(postIndex)) return;
+  closedFeedCards.add(postIndex);
+  feedCardListeners.forEach((fn) => fn());
+}
+function subscribeFeedCards(fn: () => void) { feedCardListeners.add(fn); return () => { feedCardListeners.delete(fn); }; }
+export function useGuestFeedCardClosed(postIndex: number): boolean {
+  return useSyncExternalStore(subscribeFeedCards, () => closedFeedCards.has(postIndex), () => false);
+}
+
+// ---------------------------------------------------------------------------
 // Course / tour copy context — published by the pages that already hold the
 // data, so the card never reads anything itself.
 // ---------------------------------------------------------------------------
@@ -194,11 +225,14 @@ export function getGuestTourContext() {
 // Test reset
 // ---------------------------------------------------------------------------
 export function resetGuestGateState(): void {
-  lockedSurfaces.clear();
   cardRequest = null;
   courseContext = null;
   tourContext = null;
   openCourseSheets = 0;
+  openSearchOverlays = 0;
+  closedFeedCards.clear();
   emit();
   sheetListeners.forEach((fn) => fn());
+  searchListeners.forEach((fn) => fn());
+  feedCardListeners.forEach((fn) => fn());
 }

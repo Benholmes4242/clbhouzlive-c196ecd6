@@ -1,4 +1,4 @@
-import { useGuestSheetScrollGate } from '@/features/guest/useGuestSurfaceGate';
+import { useGuestSheetPresence } from '@/features/guest/useGuestSurfaceGate';
 import { SECTION_EYEBROW, SECTION_TITLE, SECTION_TITLE_GAP } from '@/lib/tokens/type';
 import { PopulationCaption } from '@/features/courses/components/holes/analytical/PopulationCaption';
 import React from 'react';
@@ -269,7 +269,7 @@ interface AllHolesSheetProps {
 }
 
 const AllHolesSheet: React.FC<AllHolesSheetProps> = ({ open, onClose, courseId, courseName }) => {
-  const guestSheetRef = useGuestSheetScrollGate(courseId, open);
+  useGuestSheetPresence(open);
   const { t } = useTranslation('courses');
   const { user } = useSupabaseSession();
   const { data: connection } = useWhsConnection(user?.id);
@@ -356,7 +356,7 @@ const AllHolesSheet: React.FC<AllHolesSheetProps> = ({ open, onClose, courseId, 
         ) : null}
       </header>
 
-      <div ref={guestSheetRef} data-guest-sheet-scroll="" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 24 }}>
+      <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 24 }}>
         {!drawable ? (
           <div style={{ padding: '24px 20px', fontFamily: SANS, fontSize: 13, lineHeight: 1.55, color: A.MUTE }}>
             {t('courseDetail.plays.notEnoughRounds', { count: rounds, rounds: formatNumber(rounds) })}

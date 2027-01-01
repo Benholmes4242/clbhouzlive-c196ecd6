@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { assertNotGuestWrite } from '@/features/guest/useGuestActionGate';
 
 /**
  * THE single want-to-play write path (BRIEF_DISCOVER_RELEVANCE B2).
@@ -12,6 +13,7 @@ export async function setWantToPlayRequest(
   courseId: string,
   want: boolean,
 ): Promise<void> {
+  assertNotGuestWrite('save'); // Brief 286: a guest gets the join card; nothing is sent.
   if (want) {
     // Remove any existing shortlist row first (one row per member/course).
     await supabase

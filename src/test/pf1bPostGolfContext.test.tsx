@@ -96,15 +96,17 @@ describe('usePostGolfContext', () => {
     expect(sent).toEqual(['p1', 'p3']);
   });
 
-  it('stays disabled for guests and the signed-out', async () => {
-    sessionState.isGuest = true;
-    const guest = renderHook(() => usePostGolfContext(['p1']), { wrapper });
-    await waitFor(() => expect(guest.result.current).toBeNull());
-    sessionState.isGuest = false;
+  it('Brief 286: runs for a guest (an authenticated anonymous session) and stays disabled for the signed-out', async () => {
     sessionState.user = null;
     const signedOut = renderHook(() => usePostGolfContext(['p1']), { wrapper });
     await waitFor(() => expect(signedOut.result.current).toBeNull());
     expect(rpcMock).not.toHaveBeenCalled();
+    rpcMock.mockResolvedValue({ data: [], error: null });
+    sessionState.user = { id: 'guest-1' };
+    sessionState.isGuest = true;
+    const guest = renderHook(() => usePostGolfContext(['p2']), { wrapper });
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(guest.result.current).not.toBeNull());
   });
 
   it('resolves to an empty map on RPC error instead of throwing', async () => {

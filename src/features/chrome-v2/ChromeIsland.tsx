@@ -593,11 +593,19 @@ export const AvatarCell: React.FC<{
 
 // ---------------------------------------------------------------------------
 // Guest right capsule (GUEST BROWSING §2, signed-off mock frame 1): the
-// member content (search, index, avatar) is replaced by "Log in" and a white
-// "Join free" pill. GI1 opts only condense routes into member glass/folding;
+// member content (index, avatar) is replaced by "Log in" and a white
+// "Join free" pill. Brief 286: the member search glyph leads it, opening the
+// same search overlay, and folds away with Log in when the islands condense. GI1 opts only condense routes into member glass/folding;
 // legacy routes retain their exact markup/styles and both actions stay owned here.
 // ---------------------------------------------------------------------------
-const GuestRightCapsule: React.FC<{ tone: ChromeTone; fold?: boolean; compact?: boolean }> = ({ tone, fold, compact = false }) => {
+const GuestRightCapsule: React.FC<{
+  tone: ChromeTone;
+  fold?: boolean;
+  compact?: boolean;
+  /** Brief 286: absent on routes whose page owns a search field (spec.hideSearch). */
+  onSearch?: () => void;
+  onSearchWarm?: () => void;
+}> = ({ tone, fold, compact = false, onSearch, onSearchWarm }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const scrollCondensed = useIslandsCondensed();
@@ -625,6 +633,54 @@ const GuestRightCapsule: React.FC<{ tone: ChromeTone; fold?: boolean; compact?: 
         } : {}),
       }}
     >
+      {onSearch && (
+        <button
+          type="button"
+          onClick={onSearch}
+          onPointerDown={onSearchWarm}
+          aria-label="Search"
+          data-guest-search=""
+          aria-hidden={folded ? true : undefined}
+          tabIndex={folded ? -1 : undefined}
+          disabled={folded ? true : undefined}
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            height: 46,
+            alignSelf: 'stretch',
+            ...(fold ? {
+              width: 19,
+              flexShrink: 0,
+              maxWidth: condensed ? 0 : 19,
+              opacity: condensed ? 0 : 1,
+              overflow: 'hidden',
+              pointerEvents: condensed ? 'none' : 'auto',
+              transition: REDUCED_MOTION ? 'none' : 'var(--island-fold-transition)',
+            } : {}),
+          }}
+        >
+          {/* The members' magnifier: 19px, stroke 1.9. */}
+          <svg
+            width={19}
+            height={19}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={inkFor(tone)}
+            strokeWidth={1.9}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ display: 'block' }}
+          >
+            <circle cx={11} cy={11} r={7} />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+      )}
       <button
         type="button"
         onClick={() => navigate('/auth')}
@@ -835,10 +891,16 @@ export const ChromeIsland: React.FC<{ hidden?: boolean }> = ({ hidden = false })
         <LeftCapsule spec={spec} override={leftOverride} slot={leftSlot} />
 
 
-        {/* RIGHT capsule — guests get Log in / Join free instead of the
-            member content (search, index, avatar). */}
+        {/* RIGHT capsule — guests get search, Log in and Join free instead
+            of the member content (search, index, avatar). */}
         {isGuest ? (
-          <GuestRightCapsule tone={tone} fold={rightFold} compact={compactRight} />
+          <GuestRightCapsule
+            tone={tone}
+            fold={rightFold}
+            compact={compactRight}
+            onSearch={spec.hideSearch ? undefined : () => setSearchOpen(true)}
+            onSearchWarm={warmSearch}
+          />
         ) : (
         <div
           data-island-right

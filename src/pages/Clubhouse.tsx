@@ -6,7 +6,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useSetChromeLeftSlot } from '@/features/chrome-v2/leftOverride';
 import { PageRoot } from '@/components/layout/PageRoot';
 import { useHeaderVariant } from '@/hooks/useHeaderVisibility';
-import { useGuestClubhouseGate } from '@/features/guest/useGuestSurfaceGate';
+import { useIsGuest } from '@/features/guest/useIsGuest';
+import { guestFeedCardAt } from '@/features/guest/guestGateStore';
+import { GuestFeedJoinCard } from '@/features/guest/GuestFeedJoinCard';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { toast } from '@/lib/toast';
 import { analyticsEvents } from '@/utils/analyticsEvents';
@@ -126,9 +128,10 @@ const ClubhouseContent = () => {
   // Brief 153: initialise before any rail child mounts; retain through re-renders.
   useState(() => { beginRailVisit(); return true; });
   const { isRehydrating } = useRehydrationSafe();
-  // GUEST BROWSING §4: the top of the fourth post locks the Clubhouse for
-  // guests (no-op for members and while the switch is off).
-  useGuestClubhouseGate();
+  // Brief 286: guests get the join card in the feed after every 15th post.
+  const isGuest = useIsGuest();
+  const isGuestRef = useRef(isGuest);
+  isGuestRef.current = isGuest;
 
 
 
@@ -283,12 +286,17 @@ const ClubhouseContent = () => {
     if (displayIndex === 0 && ownPendingRef.current) return <CardSkeleton variant="review" />;
     const postIndex = rankedIndexFor(displayIndex, ownCountRef.current);
     if (postIndex === null) return null;
-    if (tourSlotPlacement(postIndex, postsLenRef.current)) return <TourSlot settle visit={tourSlotVisit} onComment={(post, source) => tourSlotComment.current(post, source)} />;
-    const slot = railSlotForPostIndex(postIndex, postsLenRef.current);
-    if (slot) return <WhoToFollowRail slot={slot} reserve />;
-    // Pros to follow above post 9, Creators to follow above post 21.
-    const kind = kindRailForPostIndex(postIndex, postsLenRef.current);
-    return kind ? <KindRail kind={kind} reserve /> : null;
+    const slotFor = (): React.ReactNode => {
+      if (tourSlotPlacement(postIndex, postsLenRef.current)) return <TourSlot settle visit={tourSlotVisit} onComment={(post, source) => tourSlotComment.current(post, source)} />;
+      const slot = railSlotForPostIndex(postIndex, postsLenRef.current);
+      if (slot) return <WhoToFollowRail slot={slot} reserve />;
+      // Pros to follow above post 9, Creators to follow above post 21.
+      const kind = kindRailForPostIndex(postIndex, postsLenRef.current);
+      return kind ? <KindRail kind={kind} reserve /> : null;
+    };
+    // Brief 286: the guest join card goes first, then whatever rail shares the index.
+    if (!guestFeedCardAt(postIndex, postsLenRef.current, isGuestRef.current)) return slotFor();
+    return <><GuestFeedJoinCard postIndex={postIndex} />{slotFor()}</>;
   }, []);
   // C1 — batched course data for the whole visible page. ONE rpc call for all
   // posts; never one per card. Passed down into CardFeed -> FeedCard.

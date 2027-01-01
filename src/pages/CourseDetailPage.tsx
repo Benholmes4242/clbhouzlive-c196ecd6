@@ -10,8 +10,6 @@ import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
 import { scrollPageToTop } from '@/lib/getScrollParent';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { recordRecentCourseView } from '@/lib/recentCourseViews';
-import { useGuestScrollGate } from '@/features/guest/useGuestSurfaceGate';
-import { courseSurfaceKey } from '@/features/guest/guestGateStore';
 
 const CourseDetailPage = () => {
   const params = useParams();
@@ -21,7 +19,6 @@ const CourseDetailPage = () => {
 
   // GUEST BROWSING §4: each course page is its own free-look surface,
   // locking 1.5 viewport heights down.
-  useGuestScrollGate(courseId ? courseSurfaceKey(courseId) : 'courses');
 
   usePreventOverscroll();
 

@@ -39,8 +39,6 @@ import { isGuestUser } from '@/features/guest/useIsGuest';
 import {
   courseSurfaceKey,
   getGuestCardRequest,
-  isSurfaceLocked,
-  lockSurface,
   openGuestCard,
   resetGuestGateState,
   setGuestCourseContext,
@@ -100,26 +98,15 @@ describe('surface mapping', () => {
 });
 
 describe('route rules', () => {
-  it('allows the free-look surfaces, deep links, auth and legal pages', () => {
-    for (const p of ['/', '/amateur', '/courses', '/courses/abc', '/courses/abc/rounds', '/tourhub', '/tourhub/players', '/post/xyz', '/auth', '/delete-account']) {
+  it('allows every page a guest can read (Brief 286: free to roam)', () => {
+    for (const p of ['/', '/amateur', '/courses', '/courses/abc', '/courses/abc/rounds', '/courses/abc/reviews', '/tourhub', '/tourhub/players', '/post/xyz', '/auth', '/delete-account', '/profile/ben', '/profile/ben/followers', '/business/acme', '/round/r1', '/discover/news', '/explore', '/media', '/watch/courses', '/find-people']) {
       expect(isGuestAllowedPath(p)).toBe(true);
     }
   });
-  it('blocks everything else', () => {
-    for (const p of ['/welcome', '/signup', '/profile/ben', '/settings', '/messages', '/manage/handicap', '/media', '/watch']) {
+  it('blocks only the pages that are an account', () => {
+    for (const p of ['/welcome', '/signup', '/profile', '/settings', '/edit-profile', '/messages', '/manage/handicap', '/handicap', '/post-v2', '/courses/abc/rate', '/business/create', '/business/acme/insights', '/admin', '/followers']) {
       expect(isGuestAllowedPath(p)).toBe(false);
     }
-  });
-});
-
-describe('surface locks', () => {
-  it('lock once and stay locked for the session', () => {
-    expect(isSurfaceLocked('explore')).toBe(false);
-    expect(lockSurface('explore')).toBe(true);
-    expect(lockSurface('explore')).toBe(false);
-    expect(isSurfaceLocked('explore')).toBe(true);
-    resetGuestGateState();
-    expect(isSurfaceLocked('explore')).toBe(false);
   });
 });
 
@@ -243,11 +230,12 @@ describe('the gate host', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('the scroll-triggered card has no close button', () => {
+  it('the Join free card is closable too (Brief 286: no card blocks browsing)', () => {
     render(<Host />);
-    act(() => openGuestCard({ kind: 'scroll', surface: 'clubhouse' }));
+    act(() => openGuestCard({ kind: 'join_button', surface: 'clubhouse' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('the action card is closable and closes on the X', () => {
@@ -264,28 +252,26 @@ describe('the gate host', () => {
     render(<Host />);
     act(() => openGuestCard({ kind: 'join_button', surface: 'clubhouse' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue with email' }));
-    expect(screen.getByTestId('path').textContent).toBe('/auth?guest=1&start=email');
+    expect(screen.getByTestId('path').textContent).toBe('/auth?guest=1&start=email&redirect=%2F');
   });
 
   it('the login row goes to the normal /auth', () => {
     render(<Host />);
     act(() => openGuestCard({ kind: 'join_button', surface: 'clubhouse' }));
     fireEvent.click(screen.getByRole('button', { name: 'Already a member? Log in' }));
-    expect(screen.getByTestId('path').textContent).toBe('/auth');
+    expect(screen.getByTestId('path').textContent).toBe('/auth?redirect=%2F');
   });
 
-  it('returning to a locked surface re-shows the scroll card at the top', () => {
-    lockSurface('explore');
+  it('nothing opens by itself on any page (Brief 286: no scroll locks)', () => {
     render(<Host initial="/amateur" />);
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
 describe('the route guard', () => {
   it('sends a guest on a blocked route back to the Clubhouse with the card open', () => {
     render(
-      <MemoryRouter initialEntries={['/profile/ben']}>
+      <MemoryRouter initialEntries={['/settings']}>
         <GuestRouteGuard />
         <LocationProbe />
       </MemoryRouter>,

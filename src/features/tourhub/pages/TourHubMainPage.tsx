@@ -16,7 +16,6 @@ import { TourGlance } from '@/features/chrome-v2/TourGlance';
 import { useSetChromeLeftSlot } from '@/features/chrome-v2/leftOverride';
 import { scrollPageToTop } from '@/lib/getScrollParent';
 import { safeGoBack } from '@/utils/navigation';
-import { useGuestScrollGate } from '@/features/guest/useGuestSurfaceGate';
 import { setGuestTourContext } from '@/features/guest/guestGateStore';
 import { useRetiredTourRedirect } from '../hooks/useRetiredTourRedirect';
 
@@ -108,7 +107,6 @@ export function TourHubMainPage() {
 
   // GUEST BROWSING §4: the Tour locks for a guest 1.5 viewport heights down;
   // the live event name feeds the guest card's headline.
-  useGuestScrollGate('tour');
   useEffect(() => {
     setGuestTourContext({ liveEventName: liveTournaments?.[0]?.name ?? null });
   }, [liveTournaments]);

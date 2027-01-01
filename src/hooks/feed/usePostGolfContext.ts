@@ -4,10 +4,10 @@
  * page/viewer level and passed down. A card never fetches.
  *
  * The RPC returns only posts that have a hole, tags or an attached round AND
- * that the viewer can see, max 100 ids per call, authenticated only. Guests
- * and the signed-out get NOTHING: the query stays disabled and the map is
- * empty. A failed chunk is skipped, never thrown — a post without context
- * renders exactly as before.
+ * that the viewer can see, max 100 ids per call, authenticated only. Brief 286:
+ * a guest (an anonymous, authenticated session) reads it exactly as a member
+ * who follows nobody does; only the signed-out get nothing. A failed chunk is
+ * skipped, never thrown — a post without context renders exactly as before.
  *
  * Round posts (post_type 'round') are the round already: callers pass their
  * ids in `exclude` and they never reach the RPC.
@@ -16,7 +16,6 @@ import { useMemo } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useSupabaseSession } from '@/hooks/useSupabaseSession';
-import { useIsGuest } from '@/features/guest/useIsGuest';
 import { fetchCourseTeeSets, COURSE_TEE_SETS_STALE, type TeeHole } from '@/features/courses/hooks/useCourseTeeSets';
 
 /** Server cap on get_post_golf_context's p_post_ids. */
@@ -75,13 +74,12 @@ export function usePostGolfContext(
 }
 
 /** Brief 254: the same read with its readiness. `settled` is isFetched, never
- *  isLoading; a read that will not run (signed out, guest, no ids) is settled.
+ *  isLoading; a read that will not run (signed out, no ids) is settled.
  *  `ids` is the exact id list the read covers. */
 export function usePostGolfContextState(
   postIds: readonly string[],
   exclude?: ReadonlySet<string>,
 ): { map: Map<string, PostGolfContext> | null; settled: boolean; ids: string[] } {
-  const isGuest = useIsGuest();
   const { user, loading } = useSupabaseSession();
 
   const ids = useMemo(() => {
@@ -92,7 +90,7 @@ export function usePostGolfContextState(
 
   const { data, isFetched } = useQuery<Map<string, PostGolfContext>>({
     queryKey: ['post-golf-context', ids.join(',')],
-    enabled: !!user && !isGuest && ids.length > 0,
+    enabled: !!user && ids.length > 0,
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const map = new Map<string, PostGolfContext>();
@@ -113,7 +111,7 @@ export function usePostGolfContextState(
     },
   });
 
-  const willRun = !!user && !isGuest && ids.length > 0;
+  const willRun = !!user && ids.length > 0;
   return { map: data ?? null, settled: !loading && (!willRun || isFetched), ids };
 }
 

@@ -3,6 +3,7 @@
 import { useContext } from 'react';
 import { QueryClient, QueryClientContext, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 export interface CardPerson { user_id: string; name: string; avatar_url: string | null; how?: 'played' | 'rated' | 'ticked'; date?: string | null }
 export interface Top100CourseCard {
@@ -104,6 +105,8 @@ export function useTop100Extras(userId: string | null | undefined, slug: string)
 
 /** Stars or unstars a target. Returns whether it is now starred, or null if the write failed. */
 export async function toggleTop100Target(courseId: string): Promise<boolean | null> {
+  // Brief 286: a guest gets the join card; nothing is sent.
+  if (gateGuestActionNow('save')) return null;
   try {
     const { data, error } = await rpc('toggle_top100_wishlist', { p_course_id: courseId });
     return error || typeof data !== 'boolean' ? null : data;

@@ -50,6 +50,7 @@ import { useSupabaseSession } from '@/hooks/useSupabaseSession';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { useToggleFollow } from '@/hooks/useToggleFollow';
 import { supabase } from '@/integrations/supabase/client';
+import { getGuestUser } from '@/features/guest/guestGateStore';
 import { toast } from '@/lib/toast';
 import { getProfilePathById } from '@/lib/profileRoutes';
 import { analyticsEvents } from '@/utils/analyticsEvents';
@@ -378,6 +379,9 @@ function RailBody({
       });
       setHiddenTick((v) => v + 1);
     }, DISMISS_MS);
+    // Brief 286: a guest's hide lasts this session only. suggestion_dismissals
+    // refuses guest writes, and that refusal must not bring the card back.
+    if (getGuestUser()) return;
     void (async () => {
       const { error } = await supabase.from('suggestion_dismissals').insert({
         actor_type: actor.actor_type,

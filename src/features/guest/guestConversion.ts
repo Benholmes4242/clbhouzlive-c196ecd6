@@ -22,3 +22,31 @@ export function clearGuestConversion(): void {
   guestUserId = null;
   guestSurface = null;
 }
+
+/* Brief 286: where a guest was when they chose to join, so they come back to
+   that page — after sign-in, or after onboarding for a new member — instead of
+   the Clubhouse. Session storage, because an Apple/Google hand-off can reload. */
+const GUEST_RETURN_KEY = 'clbhouz_guest_return';
+
+/** Only an in-app page a guest could browse is a place to come back to. */
+export function isGuestReturnTarget(path: string | null | undefined): path is string {
+  if (!path || !path.startsWith('/') || path.startsWith('//')) return false;
+  const bare = path.split(/[?#]/)[0];
+  return !/^\/(auth|welcome|signup|onboarding|create-profile)(\/|$)/.test(bare);
+}
+
+export function rememberGuestReturn(path: string): void {
+  if (!isGuestReturnTarget(path)) return;
+  try { window.sessionStorage.setItem(GUEST_RETURN_KEY, path); } catch { /* no storage: the default landing stands */ }
+}
+
+/** Reads and clears the remembered page (one use). */
+export function takeGuestReturn(): string | null {
+  try {
+    const path = window.sessionStorage.getItem(GUEST_RETURN_KEY);
+    window.sessionStorage.removeItem(GUEST_RETURN_KEY);
+    return isGuestReturnTarget(path) ? path : null;
+  } catch {
+    return null;
+  }
+}

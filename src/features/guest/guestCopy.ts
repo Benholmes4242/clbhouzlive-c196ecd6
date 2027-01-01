@@ -146,6 +146,24 @@ export function guestActionCopy(
         headline: [{ text: 'Message ' }, { text: name, amber: true }, { text: ' directly.' }],
         body: QUICK_BODY,
       };
+    case 'friend':
+      return {
+        kicker: JOIN_IN_KICKER,
+        headline: [{ text: 'Add ' }, { text: name, amber: true }, { text: ' as a friend and see each other’s rounds.' }],
+        body: SOCIAL_BODY,
+      };
+    case 'save':
+      return {
+        kicker: JOIN_IN_KICKER,
+        headline: [{ text: 'Save the courses you want to play and tick off the ones you have.' }],
+        body: QUICK_BODY,
+      };
+    case 'view_profile':
+      return {
+        kicker: JOIN_IN_KICKER,
+        headline: [{ text: 'See ' }, { text: name, amber: true }, { text: '’s posts, courses, rounds and handicap.' }],
+        body: QUICK_BODY,
+      };
     case 'own_profile':
       return {
         kicker: JOIN_IN_KICKER,

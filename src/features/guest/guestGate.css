@@ -225,3 +225,36 @@
   outline: 2px solid rgba(248, 250, 252, 0.6);
   outline-offset: 2px;
 }
+
+/* Brief 286 — the Clubhouse feed reminder card (signed-off mock option A):
+ * the join card's own material, in the feed between two posts. No shade, no
+ * fixed position, no rise; closing folds the slot away over 200ms. */
+.guest-feed-slot {
+  padding: 8px 12px 16px;
+  max-height: 560px;
+  overflow: hidden;
+  opacity: 1;
+  transition: max-height 200ms ease, opacity 200ms ease, padding 200ms ease;
+}
+
+.guest-feed-slot--folding {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-feed-slot {
+    transition: none;
+  }
+}
+
+.guest-feed-card {
+  position: relative;
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 22px 20px 16px;
+  line-height: normal;
+}

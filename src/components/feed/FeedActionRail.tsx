@@ -201,8 +201,8 @@ export const FeedActionRail: React.FC<FeedActionRailProps> = ({
   const creatorFirstName = creator?.displayName?.trim().split(/\s+/)[0] || undefined;
   const gatedOnFollow = () => { if (!gateGuestAction('follow', { firstName: creatorFirstName })) onFollow(); };
   const gatedOnLike = () => { if (!gateGuestAction('like', { firstName: creatorFirstName })) onLike(); };
-  const gatedOnComment = () => { if (!gateGuestAction('comment', { firstName: creatorFirstName })) onComment(); };
-  const gatedOnShare = () => { if (!gateGuestAction('share', { firstName: creatorFirstName })) onShare(); };
+  const gatedOnComment = () => { onComment(); }; // Brief 286: guests read comments; the sheet gates writing
+  const gatedOnShare = () => { onShare(); }; // Brief 286: guests share links too
   const gatedOnMore = () => { if (!gateGuestAction('other', { firstName: creatorFirstName })) onMore(); };
 
   const muteButton = isVideo ? (
