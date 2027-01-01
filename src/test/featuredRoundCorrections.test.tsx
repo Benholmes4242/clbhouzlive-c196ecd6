@@ -109,7 +109,9 @@ describe('gold featured round corrections', () => {
 
   it('HomeRail week pick still labels itself Round of the week', () => {
     const card = mount(<HomeRail kind="featuredRound" viewerId="viewer" pos={0} />);
-    const hero = card.container.querySelector('[data-featured-champ]');
+    // Brief 289: the week pick is the award card, which has no champ header;
+    // its kicker is the label.
+    const hero = card.container.querySelector('[data-featured-award] [data-featured-kicker]');
     expect(hero).not.toBeNull();
     if (!(hero instanceof HTMLElement)) throw new Error('Missing week-pick header');
     expect(within(hero).getByText('Round of the week')).toBeInTheDocument();

@@ -89,7 +89,10 @@ describe('Featured round Option B', () => {
   });
   it('(c) Home rail keeps Round of the week and its own like/comment row', () => {
     const v = mount(<HomeRail kind="featuredRound" viewerId="viewer" pos={0} />);
-    expect(v.container.querySelector('[data-featured-kicker]')?.textContent).toBe('Round of the week · Lowest gross');
+    // Brief 289: the week pick is the award; the feat is its headline, not part of the kicker.
+    expect(v.container.querySelector('[data-featured-award]')).not.toBeNull();
+    expect(v.container.querySelector('[data-featured-kicker]')?.textContent).toBe('Round of the week');
+    expect(v.container.querySelector('[data-featured-feat-name]')?.textContent).toBe('Lowest gross');
     expect(v.container.querySelector('[data-featured-engagement]')).not.toBeNull();
     expect(v.getByRole('button', { name: 'Comments, 1' })).toBeInTheDocument();
     expect(v.container.querySelector('[data-feed-footer]')).toBeNull();

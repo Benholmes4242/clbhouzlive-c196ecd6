@@ -26,7 +26,6 @@ import { useFeaturedRoundNet } from './useFeaturedRound';
 import { feedStrokesReceived } from '@/components/feed/roundTilePlot';
 import { ScorePostBody } from '@/components/feed/ScorePostBody';
 import { FeedFollowPill } from '@/components/feed/FeedFollowPill';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const GOLD = 'var(--featured-round-gold)';
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${MINUS}${Math.abs(n)}` : `${n}`);
@@ -229,28 +228,3 @@ export interface FeaturedRoundEngagement {
   onToggleLike?: () => void;
   onOpenComments: () => void;
 }
-
-/** Loading silhouette: one kicker, name/date identity and shared score body. */
-export const FeaturedRoundSkeleton: React.FC = () => {
-  const bar = (w: number | string, h: number, extra?: React.CSSProperties) => (
-    <Skeleton style={{ width: w, height: h, borderRadius: 6, ...extra }} />
-  );
-  return (
-    <div aria-hidden="true" style={{ borderRadius: rad.lg, overflow: 'hidden', background: A.PANEL, padding: '16px 16px 14px' }}>
-      {bar('70%', 10)}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12 }}>
-        {bar(34, 34, { borderRadius: '34%', flex: '0 0 auto' })}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {bar(140, 15)}
-          <div style={{ marginTop: 6 }}>{bar(110, 12)}</div>
-        </div>
-      </div>
-      <div style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        {bar(72, 46)}
-        {bar(120, 24)}
-      </div>
-      <div style={{ marginTop: 12 }}>{bar('60%', 14)}</div>
-      <div style={{ marginTop: 10 }}>{bar('100%', 80)}</div>
-    </div>
-  );
-};

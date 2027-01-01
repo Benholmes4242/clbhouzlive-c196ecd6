@@ -66,7 +66,7 @@ import { toFeedPosts, type HubRpcRow } from '@/features/watch-v2/utils/toFeedPos
 import { usePostVideoDetails } from '@/hooks/feed/usePostVideoDetails';
 import { singleVideoPostIds } from '@/features/video-details/videoDetailsModel';
 import { useFeaturedRound } from './useFeaturedRound';
-import { FeaturedRoundCard, FeaturedRoundSkeleton } from './FeaturedRoundCard';
+import { RoundOfTheWeekAwardSkeleton } from './RoundOfTheWeekAward';
 import { ConnectedFeaturedRoundCard } from './ConnectedFeaturedRoundCard';
 import { useExploreStream } from './useExploreStream';
 import { dedupeItems, warnDuplicates } from './dedupeStream';
@@ -1402,7 +1402,7 @@ export function ExploreMagazine({ userId, sessionKnown = true }: { userId: strin
       {view === 'watch' ? <WatchFeed key={watchEntry} userId={userId} onDepart={depart} initialFilter={watchEntry} onOpenComments={openPostComments} /> : null}
       {view === 'all' && featured.isLoading ? (
         <div style={{ padding: '0 16px', marginBottom: BLOCK_GAP }}>
-          <FeaturedRoundSkeleton />
+          <RoundOfTheWeekAwardSkeleton />
         </div>
       ) : null}
       {view === 'all' && featured.data ? (

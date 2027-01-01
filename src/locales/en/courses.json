@@ -1566,7 +1566,15 @@
       "jointRecordCell": "Joint record",
       "pointsFeat": "{{count}} points",
       "vsHandicapFeat": "{{signed}} vs handicap",
-      "vsHandicapCell": "Vs hcp"
+      "vsHandicapCell": "Vs hcp",
+      "award": {
+        "holeSub": "{{hole}} · {{course}}",
+        "holeOnly": "{{hole}} hole",
+        "recordSub": "{{gross}} · the lowest on clbhouz at {{course}}",
+        "recordJointSub": "{{gross}} · the joint lowest on clbhouz at {{course}}",
+        "betterThanHcp": "{{count}} better than handicap",
+        "toHcp": "Played to handicap"
+      }
     },
     "verdict": {
       "kicker": "The verdict",
