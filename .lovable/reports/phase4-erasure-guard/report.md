@@ -77,3 +77,22 @@ All four parts pass in full, including the previously failing Phase 4 erasure gu
 Final reconciliation: **1,281 files / 17,191 tests / 17,190 passed / 1 failed / 0 skipped → 1,282 files / 17,193 tests / 17,193 passed / 0 failed / 0 skipped**. The +1 file / +2 tests are exactly accountInviteErasure.test.ts and its two named cases above. The previously failing handicap-erasure assertion now passes; the existing guard retains all eight tests. No test was deleted or renamed, and every changed expected set is described above.
 
 Final build-log read: the ephemeral log was absent; the last verified platform check after application/test edits was `build OK` at 12:28:23 UTC. Later changes were reports and task tracking only. No live account deletion, database query, SQL, migration, deployment or publication occurred. Independent review remains clean; live verification awaits Ben.
+
+
+## Anonymising correction and operational close-out — 1 Jan 2027
+
+The earlier two-delete implementation above was superseded by `ea2132b74f`. Sent invitations are deleted; joined invitations are retained with joined_user_id and invitee_first_name nulled and contact_normalised replaced with erased:<row id>. The scrub runs before profile anonymisation and auth deletion. Ben confirmed the placeholder constraints and block_guest_writes permit these service-role operations.
+
+Before this rerun, the current delete-account directory was compared against ea2132b74f: no difference. The unchanged fixed function was redeployed successfully and its non-destructive ping returned HTTP 200. The shared version string cannot distinguish edb2760a4f from ea2132b74f; deployment of the compared source, not that string, establishes the fixed implementation. No live account deletion was performed.
+
+Full-suite command: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=json --outputFile=/tmp/erasure-rerun/partN.json`.
+
+| Part | Files | Tests | Passed | Failed | Skipped | Recorded commit |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 321 | 4,163 | 4,163 | 0 | 0 | 372e397e29 |
+| 2 | 321 | 4,237 | 4,237 | 0 | 0 | de24ba7741 |
+| 3 | 321 | 4,428 | 4,428 | 0 | 0 | 4fe9c0257e |
+| 4 | 320 | 4,404 | 4,404 | 0 | 0 | af703a5570 |
+| Total | 1,283 | 17,232 | 17,232 | 0 | 0 | |
+
+Each part was committed before the next started. Baseline and after are both 1,283 files / 17,232 tests: no count difference, no test edits in this operational rerun. Ben's throwaway-account verification remains outstanding by his choice; jaykcoaching was not used.

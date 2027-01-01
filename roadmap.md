@@ -330,7 +330,9 @@
 
 # Phase 4 erasure guard and member invites — 1 Jan 2027
 - [x] Printed exact set difference before editing; whole-file retired references removed, every other handicap entry retained
-- [x] Fixed the separate explicit account-deletion member_invites gap with inviter/joined target-only deletes; account guard updated, handicap-only path unchanged
+- [x] Fixed explicit member_invites account erasure: sent rows deleted, joined rows retained and anonymised before profile/auth deletion (ea2132b74f); handicap-only path unchanged
 - [x] Focused 4 files / 61 tests pass; two new local-row cases, no live requests; build OK, test lint clean, independent review clean
 - [x] Full suite in four sequentially committed parts: 1,282 files / 17,193 tests / 17,193 passed / 0 failed / 0 skipped; baseline 1,281 / 17,191, delta exactly accountInviteErasure.test.ts (+2); Phase 4 guard failure cleared
-- [ ] Live account-deletion verification waits for Ben; no account deleted or deployment performed
+- [x] Confirmed delete-account source unchanged from ea2132b74f; redeployed fixed function and checked non-destructive ping (200)
+- [x] Reran all four suite parts, sequentially committed: 1,283 files / 17,232 tests / 17,232 passed / 0 failed / 0 skipped; counts unchanged from Brief 288
+- [ ] Belt-and-braces live account-deletion verification waits for Ben to set up throwaways; no account deleted
