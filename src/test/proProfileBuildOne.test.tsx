@@ -16,8 +16,8 @@ vi.mock('@/features/pro-profile/LinkedProSections',()=>({useLinkedProLive:()=>({
 const makeEvent=(override:Partial<ProEvent>={}):ProEvent=>({id:'event',user_id:'pro',source:'pro',event_name:'Mirabelle',tour_name:'Alps Tour',start_date:'2026-11-05',end_date:'2026-11-08',country:'France',venue:'Metz',finish:null,tee_time:null,tee_hole:null,to_par:null,total_strokes:null,scheduled_rounds:4,owgr_event_id:null,owgr_points:null,owgr_rank_before:null,owgr_rank_after:null,owgr_year:null,owgr_week:null,created_at:'',updated_at:'',rounds:[],...override});
 const props:ProProfileProps={pro:{user_id:'pro',pro_kind:'tour_pro',pro_tour:'Alps Tour',pro_tour_code:'alps',pro_club:null,pro_player_id:null},name:'Mason Essam',owner:false,viewerId:'viewer',followers:3,followersReady:true,onFollowers:vi.fn(),onAvatar:vi.fn(),onEdit:vi.fn(),onShare:vi.fn(),onFollow:vi.fn(),following:false,followBusy:false,onMessage:vi.fn(),messageBusy:false,menu:<span>Menu</span>};
 const mount=(node:React.ReactNode)=>render(<MemoryRouter><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}>{node}</QueryClientProvider></MemoryRouter>);
-beforeEach(()=>{s.events=[];s.rank=null;s.ready=true;s.live=null;});
-afterEach(cleanup);
+beforeEach(()=>{vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-11-16T12:00:00Z'));s.events=[];s.rank=null;s.ready=true;s.live=null;});
+afterEach(()=>{cleanup();vi.useRealTimers();});
 describe('Pro profile build one mounted flows',()=>{
   it('rank replaces index with real figure and season improvement',()=>{s.rank={rank:1436,season_start_rank:1879,prior_rank:1440};mount(<ProProfileBuildOne {...props}/>);expect(screen.getByText('#1,436')).toBeInTheDocument();expect(screen.getByText('▲ 443')).toHaveClass('pro-profile-up');});
   it('worse movement is muted not red',()=>{s.rank={rank:1900,season_start_rank:1879,prior_rank:1440};mount(<ProProfileBuildOne {...props}/>);expect(screen.getByText('▼ 21')).toHaveClass('pro-profile-worse');expect(screen.getByText('▼ 21')).not.toHaveClass('pro-profile-under');});

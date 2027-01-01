@@ -60,11 +60,14 @@ const mount = (over: Partial<React.ComponentProps<typeof ClubWhatGolfersSay>> = 
   );
 
 beforeEach(() => {
+  // The 2026 review and the explicit current-year checks need a 2026 clock.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-27T12:00:00Z'));
   mocks.stats.mockReset(); mocks.latest.mockReset();
   mocks.stats.mockReturnValue({ data: stats(), isLoading: false });
   mocks.latest.mockReturnValue({ data: review(), isLoading: false });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const card = () => screen.getByTestId('loc').parentElement!.querySelector('[data-club-what-say]')! as HTMLElement;
 

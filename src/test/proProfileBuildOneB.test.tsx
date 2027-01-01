@@ -1,5 +1,5 @@
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,7 +19,8 @@ vi.mock('@/features/pro-profile/LinkedProSections',()=>({useLinkedProLive:()=>({
 const event=(o:Partial<ProEvent>={}):ProEvent=>({id:'11624',user_id:'pro',source:'owgr',event_name:'Hulencourt',start_date:'2026-10-15',end_date:'2026-10-17',country:'Belgium',venue:null,tour_name:'Alps Tour',finish:'T31',to_par:null,total_strokes:219,scheduled_rounds:3,owgr_year:2026,owgr_week:42,owgr_points:.01752,owgr_event_id:'11624',owgr_rank_before:1440,owgr_rank_after:1426,tee_time:null,tee_hole:null,created_at:'',updated_at:'',rounds:[71,75,73].map((strokes,i)=>({event_id:'11624',round_no:i+1,strokes,to_par:null,source:'owgr',holes_played:18,posted_at:''})),...o});
 const props:ProProfileProps={pro:{user_id:'pro',pro_kind:'tour_pro',pro_tour:'Alps Tour',pro_tour_code:'alps',pro_club:null,pro_player_id:null},name:'Mason Essam',owner:false,viewerId:'viewer',followers:3,friends:14,followersReady:true,onFollowers:vi.fn(),onFriends:vi.fn(),onAvatar:vi.fn(),onEdit:vi.fn(),onShare:vi.fn(),onFollow:vi.fn(),following:false,followBusy:false,onFriend:vi.fn(),onMessage:vi.fn(),messageBusy:false,menu:<span>Menu</span>};
 function mount(node:React.ReactNode){const cache=new QueryClient({defaultOptions:{queries:{retry:false}}});const view=render(<MemoryRouter><QueryClientProvider client={cache}>{node}</QueryClientProvider></MemoryRouter>);return {...view,cache};}
-afterEach(()=>{cleanup();s.events=[];s.club='Dartford Golf Club';s.rpc.mockClear();});
+beforeEach(()=>{vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-11-01T12:00:00Z'));});
+afterEach(()=>{cleanup();vi.useRealTimers();s.events=[];s.club='Dartford Golf Club';s.rpc.mockClear();});
 describe('Pro profile build 1b rules',()=>{
  it.each(['1','2','3','4','11','12','13','21','22','T2','T31','MC'].map((n,i)=>[n,['1st','2nd','3rd','4th','11th','12th','13th','21st','22nd','T2','T31','MC'][i]]))('finish %s -> %s',(n,label)=>expect(finishLabel(n)).toBe(label));
  it('September is Sep',()=>expect(monthLabel('2026-09-01')).toBe('Sep'));

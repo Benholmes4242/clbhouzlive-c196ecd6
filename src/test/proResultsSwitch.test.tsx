@@ -61,6 +61,9 @@ function mountProfile(over: Partial<ProProfileProps> = {}) {
 }
 
 beforeEach(() => {
+  // These fixtures are the 2026 season; hold the profile's season year there.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-01T12:00:00Z'));
   h.visible = true; h.seasonPlayer = []; h.livePlayer = []; h.statsPlayer = [];
   h.rpc.mockClear();
   h.rpc.mockImplementation((name: string) => {
@@ -70,7 +73,7 @@ beforeEach(() => {
     return Promise.resolve({ data: h.visible, error: null });
   });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('Pro results switch — profile hero and sections', () => {
   it('visitor with the switch off sees no results sections and the feed hooks get an empty player id', async () => {

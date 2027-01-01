@@ -1,6 +1,6 @@
 /** Brief 145 — like and comment on Latest reviews tiles. */
 import React from 'react';
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -16,7 +16,12 @@ vi.mock('@/features/stories/useStoryEngagement', () => ({
 import { ReviewRailSlot, type RailEngagement } from '@/components/courses/ReviewRailSlot';
 import { useLatestReviewEngagement } from '@/components/courses/browse/useLatestReviewEngagement';
 
-afterEach(cleanup);
+beforeEach(() => {
+  // The rail drops the year only for current-year reviews; keep the 2026 fixture there.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-31T12:00:00Z'));
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const FULL = { design: 8, conditions: 8, clubhouse: 8, facilities: 8 };
 const rv = (o: Record<string, unknown> = {}) => ({ reviewId: 'r1', courseId: 'c1', courseName: 'Vale do Lobo', courseImage: null, rating: 8.7, quote: 'Fantastic.', at: '2026-11-10', userId: 'u', reviewerName: 'Benjamin Holmes', reviewerUsername: null, reviewerAvatar: null, mediaUrl: null, mediaType: null, posterUrl: null, media: [], courseCountry: null, courseRegion: null, courseSubCountry: null, breakdown: { design: null, conditions: null, clubhouse: null, facilities: null }, ...o }) as never;
