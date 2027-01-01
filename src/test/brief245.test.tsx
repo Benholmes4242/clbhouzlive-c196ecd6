@@ -91,7 +91,7 @@ beforeEach(() => {
   h.rpc.mockImplementation((name: string) => Promise.resolve({ data: h.answers[name] ?? null, error: null }));
   sessionStorage.clear();
 });
-afterEach(() => { cleanup(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const section = (data: MemberHonours, props: Partial<React.ComponentProps<typeof HonoursSection>> = {}) => {
   h.answers.get_member_honours = data;
@@ -292,6 +292,10 @@ describe('Brief 245 §3 closest next for pros', () => {
 
 describe('Brief 245 §4 the pro sheets', () => {
   it('wins and top 10s list results with the pro page\'s finish tile; a win is the solid white tile', async () => {
+    // The sheet's month label drops the year only for the current year, so the
+    // 2026 fixtures need a 2026 clock: frozen here rather than asserted with a year.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-01T12:00:00Z'));
     const results = vi.fn();
     const close = vi.fn();
     sheet('top10s', { ...row('top10s', 8, 'bronze'), own: false, tier_dates: { bronze: '2025-07-01' }, total_items: 8, total_events: 39, items: [
