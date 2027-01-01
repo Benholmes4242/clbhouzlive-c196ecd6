@@ -227,7 +227,7 @@ export async function importSharedRound(deps: ImportDeps, userId: string, rawUrl
   if (already) return { state: "duplicate", score_id: already };
 
   const details = readScoreDetails(await deps.fetchDetails(scoreDetailsRequest(ref)));
-  if (!details.ok) return { state: details.reason };
+  if ("reason" in details) return { state: details.reason };
   const round = details.round;
 
   const match = matchCourse(round.courseName, await deps.findCourses(round.courseName));
