@@ -68,5 +68,6 @@ Each part is recorded and committed before the next starts.
 |---|---:|---:|---:|---:|---:|
 | 1 | 321 | 4,154 | 4,154 | 0 | 0 |
 | 2 | 321 | 4,242 | 4,242 | 0 | 0 |
+| 3 | 321 | 4,418 | 4,418 | 0 | 0 |
 
-Parts 1 and 2 pass in full, including the previously failing erasure guard. Parts 3–4 pending.
+Parts 1–3 pass in full, including the previously failing erasure guard. Part 4 pending.
