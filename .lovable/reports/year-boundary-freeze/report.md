@@ -48,7 +48,8 @@ Command for each part: `bunx vitest run --shard=N/4 --maxWorkers=2 --reporter=js
 |---|---:|---:|---:|---:|---:|
 | 1 | 321 | 4,154 | 4,153 | 1 | 0 |
 | 2 | 321 | 4,242 | 4,242 | 0 | 0 |
+| 3 | 321 | 4,418 | 4,418 | 0 | 0 |
 
 Part 1 has only the previously reported inherited failure:
 `src/test/honoursStageB.test.ts:135:71` — `AssertionError: expected [ 'comments_v2', …(28) ] to deeply equal [ 'comments_v2', …(30) ]`.
-No new failure occurred. Part 2 passed in full. Parts 3–4 pending.
+No new failure occurred. Parts 2 and 3 passed in full. Part 4 pending.
