@@ -315,3 +315,14 @@
 - [ ] Part A waits on Ben: Median licence/plugin panel and device-captured MyEG payload; no native binary work.
 - [ ] Part B STOP: existing whs_scores writes require connection_id; evaluator resolves member through whs_connections. Need approved connection-independent storage/write contract and actual score-response structure; no invented connection or new migration.
 - [ ] Part C waits on Part A confirmation and completed ingestion; existing credential connection remains untouched.
+
+# Year boundary — Brief 245 clock freeze and the suite behind it (1 Jan 2027)
+
+- [x] Confirmed the formatter's current-year branch: `monthOnly` (honourRules.ts:372-377) drops the year only for the current year
+- [x] brief245.test.tsx:309 fixed by freezing the clock to a 2026 date in the test; expectation untouched; file passes 38/38 (`b2af925535`)
+- [x] Full suite in four parts, each recorded before the next: 321/4,154 (1 inherited), 321/4,242 (11), 321/4,418 (2), 318/4,377 (3)
+- [x] Totals 1,281 files / 17,191 tests / 17,174 passed / 17 failed / 0 skipped; report `.lovable/reports/shared-round-suite/year-boundary.md`
+- [ ] Awaits Ben's ruling: freeze the clock in the other six year-boundary files (latestReviewsActions145, cb106ClubWhatGolfersSay, profileRailFollowup, proProfileBuildOne, proProfileBuildOneB, proResultsSwitch); no expectation edited
+- [ ] Awaits Ben: the erasure-guard edit is not on this branch — honoursStageB.test.ts still lists the two retired invite stores, so :135:71 keeps failing
+- [ ] Awaits Ben's rulings: name check on an imported round, stroke-index source, nine-hole cards, held-state columns
+- [ ] Awaits Ben: the storage statements, then the sync writer and the connection-keyed readers
