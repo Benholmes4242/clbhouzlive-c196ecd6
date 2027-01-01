@@ -368,7 +368,7 @@ describe('6.4 follow state for the account you are acting as', () => {
 
 /* ── 6.5 guest copy ───────────────────────────────────────────────────── */
 describe('6.5 the guest card for a business', () => {
-  const PERSON = { kicker: 'Join to join in', headline: [{ text: 'Follow ' }, { text: 'Thomas', amber: true }, { text: ' and see every round they post.' }], body: 'It\u2019s free. Your likes, comments and follows start the moment you\u2019re in.' };
+  const PERSON = { kicker: 'Sign up to join in', headline: [{ text: 'Follow ' }, { text: 'Thomas', amber: true }, { text: ' and see every round they post.' }], body: 'It\u2019s free. Your likes, comments and follows start the moment you\u2019re in.' };
   it('follow with targetKind business reads "Follow {name} and see everything they post."', () => {
     const copy = guestActionCopy('follow', { firstName: 'Ashford Golf Club', targetKind: 'business' });
     expect(copy.headline).toEqual([{ text: 'Follow ' }, { text: 'Ashford Golf Club', amber: true }, { text: ' and see everything they post.' }]);
@@ -378,7 +378,7 @@ describe('6.5 the guest card for a business', () => {
   it('without it, and with person, the copy is unchanged', () => {
     expect(guestActionCopy('follow', { firstName: 'Thomas' })).toEqual(PERSON);
     expect(guestActionCopy('follow', { firstName: 'Thomas', targetKind: 'person' })).toEqual(PERSON);
-    expect(guestActionCopy('follow').headline.map(part => part.text).join('')).toBe('Follow them and see every round they post.');
+    expect(guestActionCopy('follow').headline.map(part => part.text).join('')).toBe('Follow the golfers you know and see every round they post.');
   });
   it('the guest card host hands targetKind to the copy', () => {
     expect(src('src/features/guest/GuestGateHost.tsx')).toContain('targetKind: active.targetKind');

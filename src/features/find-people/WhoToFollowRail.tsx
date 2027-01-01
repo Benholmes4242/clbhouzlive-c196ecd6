@@ -78,6 +78,7 @@ import { ActiveAvatarDoor } from './ActiveRing';
 import { type RecentActivity } from './activeRingRules';
 import { tilePostedLine } from './followTileRules';
 import { useRecentActivity } from './useRecentActivity';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /** Cards hidden this session — shared by both slots and across feed remounts. */
 const HIDDEN = new Set<string>();
@@ -554,6 +555,9 @@ function RailCardView({
 
   const onFollow = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    /* Brief 287: a guest's tap opens the join card at once, naming them. The
+       button stays "Follow" and the card stays in the rail. */
+    if (gateGuestActionNow('follow', { firstName: isPerson ? name.trim().split(/\s+/)[0] || undefined : name || undefined, targetKind: isPerson ? 'person' : 'business' })) return;
     if (!user?.id) {
       toast.error('Please sign in');
       return;

@@ -57,6 +57,7 @@ import { useRecentActivity } from '@/features/find-people/useRecentActivity';
 import { PageTitle } from '@/features/chrome-v2/PageTitle';
 import { IslandDock } from '@/features/chrome-v2/IslandDock';
 import { useIslandBackName } from '@/features/chrome-v2/useIslandBackName';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 const HAIRLINE = 'rgba(255,255,255,0.06)';
 const CHIP_BORDER = 'rgba(255,255,255,0.14)';
@@ -651,6 +652,7 @@ function FollowPill({
 
   const onClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (gateGuestActionNow('follow', { targetKind: targetActorType === 'business' ? 'business' : 'person' })) return; // Brief 287
     if (!user?.id) {
       toast.error('Please sign in');
       return;
@@ -731,6 +733,7 @@ function FollowAllButton({
       group.businesses.every((b) => followed.has(`b:${b.business_id}`)));
 
   const run = async () => {
+    if (gateGuestActionNow('follow')) return; // Brief 287: Follow all asks a guest to join once
     if (!user?.id || busy || allFollowed) return;
     setBusy(true);
     const viewerActorType = activeActor?.type ?? 'personal';

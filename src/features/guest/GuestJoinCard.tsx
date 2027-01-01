@@ -13,7 +13,7 @@
  * Apple and Google buttons show only where AuthHeroScreen shows them today
  * (inMedian); email always shows. Reduced motion: no rise, no fade.
  */
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Mail, X } from 'lucide-react';
 import { Z } from '@/config/zIndex';
@@ -23,6 +23,7 @@ import { lockBodyScroll, unlockBodyScroll } from '@/lib/bodyScrollLock';
 import { pushForceExpand } from '@/hooks/useScrollDirection';
 import { isMedianApp } from '@/utils/median/isMedianApp';
 import { AppleLogo, GoogleLogo } from '@/pages/auth/components/AuthHeroScreen';
+import { guestCardLayers, topOpenOverlayZ } from './guestStacking';
 import type { GuestCardCopy } from './guestCopy';
 import { GUEST_CARD_CHROME_COPY } from './guestCopy';
 import type { GuestGateChoice } from './guestAnalytics';
@@ -68,8 +69,14 @@ export const GuestJoinCard: React.FC<GuestJoinCardProps> = ({ copy, closable, on
   const raised = useGuestCourseSheetOpen();
   // Brief 286: above the search overlay when it is open (Follow inside search).
   const overSearch = useGuestSearchOpen();
-  const shadeZ = overSearch ? GUEST_OVER_SEARCH_Z.shade : raised ? GUEST_RAISED_Z.shade : Z.bottomNav - 2;
-  const cardZ = overSearch ? GUEST_OVER_SEARCH_Z.card : raised ? GUEST_RAISED_Z.card : Z.bottomNav - 1;
+  // Brief 287: above whatever else is open (fullscreen viewer, sheets), read once on open.
+  const [openTop] = useState(topOpenOverlayZ);
+  const layers = guestCardLayers({
+    shade: overSearch ? GUEST_OVER_SEARCH_Z.shade : raised ? GUEST_RAISED_Z.shade : Z.bottomNav - 2,
+    card: overSearch ? GUEST_OVER_SEARCH_Z.card : raised ? GUEST_RAISED_Z.card : Z.bottomNav - 1,
+  }, openTop);
+  const shadeZ = layers.shade;
+  const cardZ = layers.card;
 
   return createPortal(
     <>

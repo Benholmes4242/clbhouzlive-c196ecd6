@@ -12,7 +12,8 @@ export function useFollowTileMedia(personIds: string[], businessIds: string[]) {
   const people = personIds.slice(0, 100);
   const businesses = businessIds.slice(0, 100);
   const ids = [...people.map(id => `p:${id}`), ...businesses.map(id => `b:${id}`)].sort();
-  const enabled = !!viewerId && user?.is_anonymous !== true && ids.length > 0;
+  // Brief 287: guests read it too, so their Who to follow cards show the picture.
+  const enabled = !!viewerId && ids.length > 0;
   const query = useQuery({
     queryKey: ['follow-tile-media', viewerId, ids], enabled,
     staleTime: 10 * 60_000, refetchOnWindowFocus: false,

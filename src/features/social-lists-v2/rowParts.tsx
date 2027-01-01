@@ -14,6 +14,7 @@ import { useToggleFollow } from '@/hooks/useToggleFollow';
 import { A } from '@/features/courses/components/holes/analytical/tokens';
 import { SF_STACK } from '@/components/manage/ui';
 import { avatarFallbackFill, getInitialsFromName } from '@/lib/avatarFallback';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /* ── type stack ──────────────────────────────────────────────────────
    Colour lives in A (analytical dark ramp) — this surface declares NO
@@ -159,6 +160,7 @@ export function FollowButton({
 
   const onClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (gateGuestActionNow('follow', { firstName: row.actor_type === 'business' ? row.display_name ?? undefined : (row.display_name ?? row.username)?.trim().split(/\s+/)[0] || undefined, targetKind: row.actor_type === 'business' ? 'business' : 'person' })) return; // Brief 287
     if (!viewer?.id) {
       toast.error('Please sign in');
       return;

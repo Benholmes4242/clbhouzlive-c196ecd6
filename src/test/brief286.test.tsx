@@ -155,10 +155,10 @@ describe('Brief 286 — no scroll limits, and reads guests used to skip', () => 
 });
 
 describe('Brief 286 — comments: reading is free, writing asks to join', () => {
-  it('T15 opening comments is never gated; the sheet gates writing, replying and liking', () => {
-    expect(read('components/feed/FeedCard.tsx')).not.toContain("gateGuestActionNow('comment'");
-    expect(read('components/feed/FeedActionRail.tsx')).not.toContain("gateGuestAction('comment'");
-    expect(read('features/clubhouse-tour/TourSlot.tsx')).toContain('if (post) onComment(post, source);');
+  it('T15 (Brief 287) a guest\'s comment tap opens the join card, never the sheet; the sheet keeps its write gates', () => {
+    expect(read('components/feed/FeedCard.tsx')).toContain("if (!gateGuestActionNow('comment', guestCtx)) onCommentProp(p, a, s);");
+    expect(read('components/feed/FeedActionRail.tsx')).toContain("if (!gateGuestAction('comment', { firstName: creatorFirstName })) onComment();");
+    expect(read('features/clubhouse-tour/TourSlot.tsx')).toContain("guest('comment', () => { if (post) onComment(post, source); })");
     const sheet = read('features/comments-v2/CommentsSheetV2.tsx');
     expect(sheet).toContain("onPointerDownCapture={guestComposerGate}");
     expect(sheet).toContain('focusToken={isGuestViewer ? 0 : composerFocusToken}');

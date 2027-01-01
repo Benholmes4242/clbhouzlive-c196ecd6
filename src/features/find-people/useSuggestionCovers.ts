@@ -14,7 +14,8 @@ export function useSuggestionCoversQuery(personIds: string[], businessIds: strin
   const ids = [...people.map(id => `p:${id}`), ...businesses.map(id => `b:${id}`)].sort();
   const query = useQuery({
     queryKey: ['suggestion-covers', viewerId, ids],
-    enabled: !!viewerId && user?.is_anonymous !== true && ids.length > 0,
+    // Brief 287: guests read covers too, so their Who to follow cards show the picture.
+    enabled: !!viewerId && ids.length > 0,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
@@ -31,7 +32,7 @@ export function useSuggestionCoversQuery(personIds: string[], businessIds: strin
       return covers;
     },
   });
-  return { covers: query.data ?? EMPTY, settled: !(!!viewerId && user?.is_anonymous !== true && ids.length > 0) || query.isFetched || query.isError };
+  return { covers: query.data ?? EMPTY, settled: !(!!viewerId && ids.length > 0) || query.isFetched || query.isError };
 }
 
 /** Compatibility reader: existing surfaces retain the map-only contract. */

@@ -37,6 +37,7 @@ import {
   useFindGolfers,
   type FindGolferRow,
 } from './courseled/hooks/useFindGolfers';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 interface Props {
   open: boolean;
@@ -384,6 +385,7 @@ export function FindGolfersSheet({ open, onClose }: Props) {
 
   const handleAddFriend = useCallback(
     async (row: FindGolferRow) => {
+      if (gateGuestActionNow('friend', { firstName: row.display_name?.trim().split(/\s+/)[0] || undefined })) return; // Brief 287
       if (!viewerId) return;
       setStates((s) => ({ ...s, [row.id]: { ...s[row.id], friend: 'requested' } }));
       setSent((n) => n + 1);
@@ -406,6 +408,7 @@ export function FindGolfersSheet({ open, onClose }: Props) {
 
   const handleToggleFollow = useCallback(
     (row: FindGolferRow, isFollowing: boolean) => {
+      if (gateGuestActionNow('follow', { firstName: row.display_name?.trim().split(/\s+/)[0] || undefined })) return; // Brief 287
       if (!viewerId) return;
       setStates((s) => ({ ...s, [row.id]: { ...s[row.id], following: !isFollowing } }));
       toggleFollow.mutate(

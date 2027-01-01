@@ -652,7 +652,29 @@ function SkeletonRows() {
   );
 }
 
-export const CommentsSheetV2 = memo(CommentsSheetV2Inner);
+/**
+ * Brief 287 (Ben, 1 Jan 2027): a guest never sees the comments sheet. However it
+ * was opened (feed card, fullscreen viewer, review, round, story), opening it
+ * shows the comment join card instead, on top of whatever is open, and the
+ * caller's sheet is closed straight away. Nothing of the sheet is drawn.
+ */
+function guestPostKind(targetType: TargetType): 'post' | 'round' | 'review' {
+  return targetType === 'review' ? 'review' : targetType === 'round' ? 'round' : 'post';
+}
+
+function CommentsSheetV2GuestAware(props: Props) {
+  const isGuest = useIsGuest();
+  const { isOpen, onClose, targetType } = props;
+  useEffect(() => {
+    if (!isGuest || !isOpen) return;
+    gateGuestActionNow('comment', { postKind: guestPostKind(targetType) });
+    onClose();
+  }, [isGuest, isOpen, onClose, targetType]);
+  if (isGuest) return null;
+  return <CommentsSheetV2Inner {...props} />;
+}
+
+export const CommentsSheetV2 = memo(CommentsSheetV2GuestAware);
 export default CommentsSheetV2;
 
 /** G.5 genuine empty (132px) and G.2 all-hidden, sharing one shell. */

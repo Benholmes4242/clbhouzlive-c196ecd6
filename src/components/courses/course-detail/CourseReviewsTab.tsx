@@ -90,6 +90,7 @@ import { PullToRefreshContainer } from '@/components/ui/pull-to-refresh';
 import ScrollToTopGlass from '@/components/common/ScrollToTopGlass';
 import { useCourseRatingAggregates } from '@/hooks/useCourseRatingAggregates';
 import type { FeedPost } from '@/components/media-system/types/media';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 import { reviewFeedPost } from '@/lib/reviews/reviewFeedPost';
 
 export type SortOption = ReviewsSortBy;
@@ -360,6 +361,8 @@ const CourseReviewsTab: React.FC<CourseReviewsTabProps> = ({
     && !reactions.isPending?.('review', reviewId);
 
   const toggleReviewLike = (reviewId: string) => {
+    // Brief 287: a guest's tap opens the join card before anything moves.
+    if (gateGuestActionNow('like', { postKind: 'review' })) return null;
     if (!likeLive(reviewId)) return null;
     /* (4) The direction is the hook's own state before the toggle, never the
        card's guess: the count can move by one, in the direction the write goes. */

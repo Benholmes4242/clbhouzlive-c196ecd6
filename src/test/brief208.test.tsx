@@ -32,7 +32,7 @@ vi.mock('@/context/ActiveActorContext', () => ({
 vi.mock('@/hooks/usePostLikes', () => ({ usePostLikes: () => ({ data: h.likes, isLoading: h.likesLoading }) }));
 vi.mock('@/components/likes/LikesSheet', () => ({ LikesSheet: () => null }));
 vi.mock('@/lib/toast', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
-vi.mock('@/features/guest/useGuestActionGate', () => ({ assertNotGuestWrite: () => {}, GuestGatedError: class extends Error {} }));
+vi.mock('@/features/guest/useGuestActionGate', () => ({ assertNotGuestWrite: () => {}, gateGuestActionNow: () => false, GuestGatedError: class extends Error {} }));
 vi.mock('@/utils/analyticsEvents', () => ({ analyticsEvents: { track: vi.fn() } }));
 vi.mock('@/hooks/useProfileData', () => ({ useProfileData: () => ({ profile: null }) }));
 vi.mock('@/lib/whs/useOwnHandicapState', () => ({ useOwnHandicapState: () => ({ connected: false, noHandicap: true, trend: null }) }));

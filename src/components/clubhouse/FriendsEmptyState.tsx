@@ -29,6 +29,7 @@ import { useUserProfile } from '@/hooks/useUserProfile';
 import { useInviteSheet } from '@/hooks/useInviteSheet';
 import { toast } from '@/lib/toast';
 import { MEMBER_PANEL, PAGE_CANVAS } from '@/lib/tokens/surfaces';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 const CHARCOAL = PAGE_CANVAS;
 const CARD = MEMBER_PANEL;
@@ -115,6 +116,7 @@ export const FriendsEmptyState: React.FC<FriendsEmptyStateProps> = ({ userId, on
 
   const handleFollow = useCallback(
     (creator: SuggestedCreator) => {
+      if (gateGuestActionNow('follow', { firstName: creator.displayName?.trim().split(/\s+/)[0] || undefined })) return; // Brief 287
       if (toggle.isPending) return;
       const seed: FollowedSeed = {
         userId: creator.userId,

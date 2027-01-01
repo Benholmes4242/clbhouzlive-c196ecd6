@@ -349,7 +349,10 @@ export const ImmersiveFullscreenChrome = memo(function ImmersiveFullscreenChrome
   // Constant per post: a post with any video reserves the scrubber on every slide.
   const postHasVideo = (activePost.mediaItems ?? []).some(m => m.type === 'video');
   const stackBottom = fullscreenStackBottom(postHasVideo);
-  const handleCommentPill = () => { if (activeActor && onCompose) onCompose(); else onComment(); };
+  // Brief 287: a guest's like or comment tap opens the join card over the viewer; nothing moves.
+  const guestCtx = { firstName: activePost.displayName?.trim().split(/\s+/)[0] || undefined, postKind: (activePost.isReview ? 'review' : 'post') as 'post' | 'review' };
+  const handleCommentPill = () => { if (gateGuestAction('comment', guestCtx)) return; if (activeActor && onCompose) onCompose(); else onComment(); };
+  const handleLikePill = () => { if (gateGuestAction('like', guestCtx)) return; onLike(activePost); };
   const fadeWhileScrubbing: React.CSSProperties = scrubbing
     ? { opacity: 0, transition: 'opacity 150ms', pointerEvents: 'none' }
     : { opacity: 1, transition: 'opacity 150ms' };
@@ -569,7 +572,7 @@ export const ImmersiveFullscreenChrome = memo(function ImmersiveFullscreenChrome
             pointerEvents: 'none', opacity: scrubbing ? 0.35 : 1, transition: 'opacity 150ms',
           }}
         >
-          {hasPostActions && <><Pill pill="like" onClick={() => onLike(activePost)} ariaLabel={likeState.isLiked ? 'Unlike' : 'Like'} count={likeStr} accent={likeState.isLiked}>
+          {hasPostActions && <><Pill pill="like" onClick={handleLikePill} ariaLabel={likeState.isLiked ? 'Unlike' : 'Like'} count={likeStr} accent={likeState.isLiked}>
             <ReactionGlyph reacted={likeState.isLiked} size={20} tone="chrome" />
           </Pill>
           <Pill pill="comment" onClick={handleCommentPill} ariaLabel="Comments" count={commentStr}>

@@ -102,7 +102,8 @@ export function guestSurfaceCopy(surface: GuestSurfaceKey): GuestCardCopy {
 // ---------------------------------------------------------------------------
 // Action card copy
 // ---------------------------------------------------------------------------
-const JOIN_IN_KICKER = 'Join to join in';
+/** Brief 287 (Ben, 1 Jan 2027): "Sign up to join in" replaces "Join to join in". */
+const JOIN_IN_KICKER = 'Sign up to join in';
 const SOCIAL_BODY = 'It’s free. Your likes, comments and follows start the moment you’re in.';
 const QUICK_BODY = 'It’s free and takes a minute.';
 
@@ -110,27 +111,30 @@ export function guestActionCopy(
   action: GuestAction,
   ctx: { firstName?: string; postKind?: 'post' | 'round' | 'review'; targetKind?: 'person' | 'business' } = {},
 ): GuestCardCopy {
-  const name = ctx.firstName?.trim() || 'them';
+  // Brief 287: with no name the line reads naturally ("Celebrate this post"),
+  // never "Celebrate them’s post".
+  const named = ctx.firstName?.trim() || null;
+  const kind = ctx.postKind ?? 'post';
   switch (action) {
     case 'like':
     case 'comment':
       return {
         kicker: JOIN_IN_KICKER,
-        headline: [
-          { text: 'Celebrate ' },
-          { text: name, amber: true },
-          { text: `’s ${ctx.postKind ?? 'post'} and leave a comment.` },
-        ],
+        headline: named
+          ? [{ text: 'Celebrate ' }, { text: named, amber: true }, { text: `’s ${kind} and leave a comment.` }]
+          : [{ text: `Celebrate this ${kind} and leave a comment.` }],
         body: SOCIAL_BODY,
       };
     case 'follow':
       return {
         kicker: JOIN_IN_KICKER,
-        headline: [
-          { text: 'Follow ' },
-          { text: name, amber: true },
-          { text: ctx.targetKind === 'business' ? ' and see everything they post.' : ' and see every round they post.' },
-        ],
+        headline: named
+          ? [
+              { text: 'Follow ' },
+              { text: named, amber: true },
+              { text: ctx.targetKind === 'business' ? ' and see everything they post.' : ' and see every round they post.' },
+            ]
+          : [{ text: ctx.targetKind === 'business' ? 'Follow the clubs and businesses you know and see everything they post.' : 'Follow the golfers you know and see every round they post.' }],
         body: SOCIAL_BODY,
       };
     case 'post':
@@ -143,13 +147,13 @@ export function guestActionCopy(
     case 'message':
       return {
         kicker: JOIN_IN_KICKER,
-        headline: [{ text: 'Message ' }, { text: name, amber: true }, { text: ' directly.' }],
+        headline: named ? [{ text: 'Message ' }, { text: named, amber: true }, { text: ' directly.' }] : [{ text: 'Message golfers directly.' }],
         body: QUICK_BODY,
       };
     case 'friend':
       return {
         kicker: JOIN_IN_KICKER,
-        headline: [{ text: 'Add ' }, { text: name, amber: true }, { text: ' as a friend and see each other’s rounds.' }],
+        headline: named ? [{ text: 'Add ' }, { text: named, amber: true }, { text: ' as a friend and see each other’s rounds.' }] : [{ text: 'Add your friends and see each other’s rounds.' }],
         body: SOCIAL_BODY,
       };
     case 'save':
@@ -161,7 +165,7 @@ export function guestActionCopy(
     case 'view_profile':
       return {
         kicker: JOIN_IN_KICKER,
-        headline: [{ text: 'See ' }, { text: name, amber: true }, { text: '’s posts, courses, rounds and handicap.' }],
+        headline: named ? [{ text: 'See ' }, { text: named, amber: true }, { text: '’s posts, courses, rounds and handicap.' }] : [{ text: 'See every golfer’s posts, courses, rounds and handicap.' }],
         body: QUICK_BODY,
       };
     case 'own_profile':

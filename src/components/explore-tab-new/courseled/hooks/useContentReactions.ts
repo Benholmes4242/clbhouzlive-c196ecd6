@@ -8,6 +8,7 @@ import { patchEngagement, seedViewerInLikers } from '@/lib/engagementCache';
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { useReactionPostIds } from './useReactionPostIds';
 import { reactionKeys } from '@/lib/queryKeys';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /**
  * useContentReactions (BRIEF_DISCOVER_REACTIONS, section 3).
@@ -323,6 +324,8 @@ export function useContentReactions(
          second write path against content_reactions. */
       onSettled?: (outcome: ReactionSettle) => void,
     ) => {
+      // Brief 287: a guest's like on a round, review or story opens the join card; nothing moves.
+      if (id && gateGuestActionNow('like', { postKind: type === 'review' ? 'review' : type === 'round' ? 'round' : 'post' })) return;
       if (!id || !viewerId || unavailable) return;
       /* BRIEF 208 §2: a toggle needs a state to flip. Before this window's
          read has settled, "mine" is unknown and reads as false, so every tap

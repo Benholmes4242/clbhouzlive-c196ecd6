@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import type { FeedPost } from '@/components/media-system/types/media';
 import { useLikeMutation } from '@/components/media-system/hooks/useLikeMutation';
 import { analyticsEvents } from '@/utils/analyticsEvents';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 interface UseClubhouseLikesOptions {
   userId: string | undefined;
@@ -39,6 +40,10 @@ export function useClubhouseLikes({ userId, activeActor }: UseClubhouseLikesOpti
   const handleLike = useCallback((post: FeedPost | null) => {
     const actor = activeActor;
     if (!userId || !post || !actor) return;
+    /* Brief 287: every like that reaches here (feed, fullscreen viewer, tour
+       slot, permalink) asks a guest to join before anything moves: no
+       optimistic heart, no write, no flick back. */
+    if (gateGuestActionNow('like', { firstName: post.displayName?.trim().split(/\s+/)[0] || undefined, postKind: post.isReview ? 'review' : 'post' })) return;
 
     const wasLiked = post.isLikedByMe;
 

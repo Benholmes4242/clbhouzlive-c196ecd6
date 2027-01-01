@@ -123,9 +123,15 @@ describe('media hook request contract', () => {
     await waitFor(()=>expect(result.current.settled).toBe(true)); rerender({ids:['a','b']});
     expect(h.rpc).toHaveBeenCalledTimes(1);
   });
-  for (const state of ['signed-out','anonymous','no-ids']) {
+  it('a guest reads the media too (Brief 287)', async () => {
+    h.user={id:'guest',is_anonymous:true};
+    const {result}=renderHook(()=>useFollowTileMedia(['a'],[]),{wrapper});
+    await waitFor(()=>expect(result.current.settled).toBe(true));
+    expect(h.rpc).toHaveBeenCalledWith('get_follow_tile_media', { p_user_ids: ['a'], p_business_ids: [] });
+  });
+  for (const state of ['signed-out','no-ids']) {
     it(`does not call media for ${state}`, async () => {
-      if(state==='signed-out') h.user=null; if(state==='anonymous') h.user={id:'guest',is_anonymous:true};
+      if(state==='signed-out') h.user=null;
       const {result}=renderHook(()=>useFollowTileMedia(state==='no-ids' ? [] : ['a'],[]),{wrapper});
       expect(result.current.settled).toBe(true); expect(h.rpc).not.toHaveBeenCalled();
     });

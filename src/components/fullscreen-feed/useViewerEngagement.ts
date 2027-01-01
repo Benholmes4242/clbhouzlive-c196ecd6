@@ -18,6 +18,7 @@ import { useContentReactions } from '@/components/explore-tab-new/courseled/hook
 import { engagementKeys } from '@/lib/queryKeys';
 import { shareReview } from '@/lib/reviews/shareReview';
 import { engagementTargetFor } from '@/lib/engagement/engagementTarget';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /** The review id a viewer post's engagement lands on, or null (post target). */
 export const reviewTargetOf = (post: FeedPost | null | undefined) => {
@@ -73,6 +74,8 @@ export function useViewerEngagement(args: {
   const handleViewerLike = useCallback((post: FeedPost) => {
     const rid = targetOf(post);
     if (!rid) { handleLike(post); return; }
+    // Brief 287: a guest's review like opens the join card before the override moves.
+    if (gateGuestActionNow('like', { firstName: post.displayName?.trim().split(/\s+/)[0] || undefined, postKind: 'review' })) return;
     if (!reactions.viewerId || reactions.unavailable) return;
     const current = getViewerLikeState(post);
     setOverrides((prev) => new Map(prev).set(rid, {

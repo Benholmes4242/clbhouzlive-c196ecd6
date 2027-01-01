@@ -383,9 +383,10 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
   tenPostBlock,
   tenPostPending = false,
 }) => {
-  // GUEST §5: every like and follow door on the card passes through here; a
-  // guest gets the action card and the caller's handler never runs. Brief 286:
-  // comments open to read and share opens the share sheet, for guests too.
+  // GUEST §5: every like, comment (footer glyph, preview row and the "Add a
+  // comment…" row) and follow door on the card passes through here; a guest
+  // gets the action card and the caller's handler never runs. Share opens the
+  // share sheet, for guests too (Brief 286).
   // Members (and the switch off) reach the original handlers unchanged.
   const guestCtx = {
     firstName: post.displayName?.trim().split(/\s+/)[0] || undefined,
@@ -395,7 +396,8 @@ const FeedCardImpl: React.FC<FeedCardProps> = ({
     if (!gateGuestActionNow('like', guestCtx)) onLikeProp(p, a);
   };
   const onComment: FeedCardProps['onComment'] = (p, a, s) => {
-    onCommentProp(p, a, s); // Brief 286: guests open comments to read them; writing asks them to join
+    // Brief 287: a guest gets the comment join card; the sheet never opens.
+    if (!gateGuestActionNow('comment', guestCtx)) onCommentProp(p, a, s);
   };
   const onShare: FeedCardProps['onShare'] = (p) => {
     onShareProp(p); // Brief 286: guests share links too (the phone's own share sheet)

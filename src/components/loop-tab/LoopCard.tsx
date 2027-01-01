@@ -38,6 +38,7 @@ import { useLikeMutation } from '@/components/media-system/hooks/useLikeMutation
 import { useActiveActor } from '@/context/ActiveActorContext';
 import { MentionText } from '@/components/mentions/MentionText';
 import { formatCountUpperPadded as formatCompact } from '@/i18n/format';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 /* Like glyph comes from reactionGlyph('like') — the one place that decides it. */
 
@@ -137,6 +138,7 @@ export const LoopCard = React.memo(function LoopCard({
 
   const toggleLike = useCallback(() => {
     if (!userId) return;
+    if (gateGuestActionNow('like', { firstName: post.displayName?.trim().split(/\s+/)[0] || undefined })) return; // Brief 287
     navigator?.vibrate?.(10);
     likeMutation.mutate({
       postId: post.id,
@@ -145,7 +147,7 @@ export const LoopCard = React.memo(function LoopCard({
       actorType: activeActor?.type === 'business' ? 'business' : 'personal',
       isLiked: post.isLikedByMe, // current state BEFORE toggle
     });
-  }, [userId, post.id, post.isLikedByMe, activeActor, likeMutation]);
+  }, [userId, post.id, post.displayName, post.isLikedByMe, activeActor, likeMutation]);
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/post/${post.id}`;

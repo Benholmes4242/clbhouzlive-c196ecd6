@@ -25,6 +25,7 @@ import { useExplorePeopleRow, type ExplorePerson } from './useExplorePeopleRow';
 import { ShelfHeading } from './CourseVideosShelf';
 import { PEOPLE_CARDS_MAX, personLines, showsPeopleSeeAll, type PersonDetail, type PersonWhy } from './watchTopRules';
 import './explore-top.css';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 let viewedThisSession = false;
 export function resetCreatorsRowSessionForTests() { viewedThisSession = false; }
@@ -148,6 +149,7 @@ function CreatorFollowPill({ creator }: { creator: ExplorePerson }) {
 
   const onClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (gateGuestActionNow('follow', { firstName: creator.display_name?.trim().split(/\s+/)[0] || undefined })) return; // Brief 287
     if (!user?.id) {
       toast.error(t('findPeople.signIn', { defaultValue: 'Please sign in' }));
       return;

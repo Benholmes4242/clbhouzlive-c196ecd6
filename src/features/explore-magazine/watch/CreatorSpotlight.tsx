@@ -31,6 +31,7 @@ import { useCreatorVideos, useWatchSpotlights } from './useWatchBottom';
 import { spotlightLine, spotlightPath, type SpotlightRow } from './watchBottom';
 import { openVideoList } from './openVideoList';
 import { useProMembers } from '@/features/pro-verification/useProMembers';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 const viewedVisits = new Set<string>();
 const followedVisits = new Map<string, boolean>();
@@ -115,6 +116,7 @@ function SpotlightCard({ row, activity, visitKey, position, onDepart }: { row: S
 
   const onFollow = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (gateGuestActionNow('follow', { firstName: business ? row.display_name ?? undefined : row.display_name?.trim().split(/\s+/)[0] || undefined, targetKind: business ? 'business' : 'person' })) return; // Brief 287
     if (!user?.id || pending) return;
     const prev = following;
     setFollowing(!prev);

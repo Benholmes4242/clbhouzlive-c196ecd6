@@ -19,6 +19,7 @@ import { shortAge } from './watchMiddle';
 import { cardLatest, cardLikes, videoCountLabel, type CoachWithVideos } from './forYouRules';
 import { BusinessTick } from './forYouBusiness';
 import './watch-for-you.css';
+import { gateGuestActionNow } from '@/features/guest/useGuestActionGate';
 
 export const FY_BADGE = { placement: 'top-right', top: 6, right: 6 } as const;
 
@@ -86,6 +87,7 @@ export function FollowPill({ userId, actorType = 'personal' }: { userId: string;
   if (!user?.id || user.id === userId) return null;
   const onClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (gateGuestActionNow('follow', { targetKind: actorType === 'business' ? 'business' : 'person' })) return; // Brief 287
     if (pending) return;
     const prev = following;
     setLocal(!prev); setPending(true);
