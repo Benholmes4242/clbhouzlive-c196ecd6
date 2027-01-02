@@ -484,10 +484,11 @@ describe('Brief 252 follow-up: four rulings and one line from the mock', () => {
     const css = read('src/features/explore-magazine/watch/lately-tile.css');
     expect(css).not.toMatch(/3B82F6/i);
     const double = rule(css, '.lately-key i[data-key="double"]'); const triple = rule(css, '.lately-key i[data-key="triple"]');
-    expect(double).toMatch(/border: [\d.]+px double #2F63A8;/);
-    expect(triple).toContain('background: #1E4577;'); expect(triple).toContain('border: 1.4px solid #2F63A8;');
+    // Brief 290: the scorecard colours are now the bright --score-mark-* set, named by variable.
+    expect(double).toContain('border: 1.4px solid var(--score-mark-double);'); expect(double).toContain('background: var(--score-mark-double-fill);');
+    expect(triple).toContain('background: var(--score-mark-triple-fill);'); expect(triple).toContain('border: 1.4px solid var(--score-mark-double);');
     const nineDouble = rule(css, '.lately-nine i[data-mark="double"]'); const nineTriple = rule(css, '.lately-nine i[data-mark="triple"]');
-    expect(nineDouble).toContain('#2F63A8'); expect(nineTriple).toContain('background: #1E4577;'); expect(nineTriple).toContain('solid #2F63A8;');
+    expect(nineDouble).toContain('var(--score-mark-double)'); expect(nineTriple).toContain('background: var(--score-mark-triple-fill);'); expect(nineTriple).toContain('solid var(--score-mark-double);');
   });
   it('5. the attached round card reads "SUN 20 DEC" for an older round; today and yesterday stay words; roundDay is unchanged', () => {
     const now = new Date(2026, 11, 24, 12);

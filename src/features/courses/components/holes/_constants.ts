@@ -25,10 +25,16 @@ export const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI
 // -----------------------------------------------------------------------------
 
 export const SC_FILL_GOLD      = '#FFD200'; // eagle-or-better chip + rings
-export const SC_FILL_BIRDIE_DK = '#C8372B'; // dark-surface birdie chip only
+// Brief 290 — THE BRIGHT MARKS (signed off 2 Jan 2027). The Round of the week
+// award's marks are now every dark score mark's: a brighter birdie red, and
+// double / triple-or-worse as one bright blue edge over a soft blue ground that
+// deepens with the damage (22% then 45%). The same values are declared once in
+// CSS as --score-mark-* (src/index.css) for the stylesheet-drawn marks.
+export const SC_FILL_BIRDIE_DK = '#E5484D'; // dark-surface birdie ring / chip
 export const SC_FILL_BOGEY_DK  = 'rgba(248,250,252,0.55)'; // outline only
-export const SC_FILL_DOUBLE_DK = '#2F63A8'; // dark-surface double chip only
-export const SC_FILL_TRIPLE_DK = '#1E4577'; // dark-surface triple+ chip only
+export const SC_FILL_DOUBLE_DK = '#3B82F6'; // dark-surface double and triple+ EDGE
+export const SC_FILL_DOUBLE_GROUND_DK = 'rgba(59,130,246,0.22)'; // double ground
+export const SC_FILL_TRIPLE_DK = 'rgba(59,130,246,0.45)'; // triple+ ground (with the double edge)
 // Canonical under-par red lives in tourhub/_shared/tokens (TOPAR_UNDER_LIGHT).
 // SC_FILL_BIRDIE is a re-export alias so #D2222D is declared exactly once.
 export { TOPAR_UNDER_LIGHT as SC_FILL_BIRDIE } from '@/features/tourhub/_shared/tokens';

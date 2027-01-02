@@ -9,7 +9,8 @@ describe('round strip actual strokes', () => {
     const { container } = render(<RoundCardHoleStrip holes={[
       { hole_no: 1, par: 4, actual_gross: 6, adjusted_gross: 5, played: true },
     ]} />);
-    const mark = container.querySelector('[data-score-fill="doub"]')?.parentElement;
+    // Brief 290: a dark double is drawn as one bright box, so its layer is the outline, not a fill.
+    const mark = container.querySelector('[data-score-outline="doub"]')?.parentElement;
     expect(mark?.textContent).toBe('6');
   });
 });

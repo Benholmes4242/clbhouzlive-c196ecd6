@@ -157,11 +157,14 @@
   --featured-award-edge-top: rgba(251,188,46,.55);
   --featured-award-edge-bottom: rgba(251,188,46,.22);
   --featured-award-rule: linear-gradient(90deg, rgba(251,188,46,0), rgba(251,188,46,.45), rgba(251,188,46,0));
-  --featured-award-birdie: #E5484D;
-  --featured-award-bogey: rgba(248,250,252,.55);
-  --featured-award-double: #3B82F6;
-  --featured-award-double-fill: rgba(59,130,246,.22);
-  --featured-award-triple-fill: rgba(59,130,246,.45);
+  /* Brief 290 — the bright score marks, app-wide. Mirrors SC_FILL_*_DK in
+     features/courses/components/holes/_constants.ts; change both together. */
+  --score-mark-birdie: #E5484D;
+  --score-mark-bogey: rgba(248,250,252,.55);
+  --score-mark-double: #3B82F6;
+  --score-mark-double-fill: rgba(59,130,246,.22);
+  --score-mark-triple-fill: rgba(59,130,246,.45);
+  --score-mark-eagle: #FFD200;
   --keyboard-done-glass: rgba(22,22,26,0.6);
   --keyboard-done-edge: rgba(255,255,255,0.18);
   --keyboard-done-ink: #F8FAFC;

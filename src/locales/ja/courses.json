@@ -2249,6 +2249,7 @@
     "playedOff": "プレー時HC {{index}}",
     "key": {
       "under": "アンダーパー",
+      "eagle": "イーグル",
       "bogey": "ボギー",
       "double": "ダブル",
       "triple": "トリプル以上"

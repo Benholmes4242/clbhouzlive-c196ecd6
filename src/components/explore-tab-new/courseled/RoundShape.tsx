@@ -4,6 +4,7 @@ import {
   SC_FILL_BIRDIE_DK,
   SC_FILL_BOGEY_DK,
   SC_FILL_DOUBLE_DK,
+  SC_FILL_DOUBLE_GROUND_DK,
   SC_FILL_GOLD,
   SC_FILL_TRIPLE_DK,
 } from '@/features/courses/components/holes/_constants';
@@ -680,8 +681,9 @@ function markerFor(strokes: number | null, par: number | null): Marker | null {
 }
 
 /** THE DARK SCORE GRAMMAR AT 17PX. Under par is circular; over par is square.
- *  Eagle-or-better is gold, birdie red, bogey outlined blue, double solid blue,
- *  and triple+ deep blue with one ring. The outer 1px border is the ring and
+ *  Eagle-or-better is gold, birdie red, bogey outlined, double a bright blue
+ *  edge over a 22% blue ground, and triple+ the same edge over a 45% ground
+ *  (Brief 290). The outer 1px border is the ring and
  *  the inset 1px `well` shadow is its surface-aware gap; nothing paints outside
  *  CELL x CELL.
  *
@@ -736,10 +738,12 @@ function markerStyle(m: Marker | null, well: string): CSSProperties {
       return { ...base, ...filled, background: UNDER_FILL, color: A.INK };
     case 'bogey':
       return { ...base, border: `1px solid ${SC_FILL_BOGEY_DK}` };
+    /* Brief 290 — the bright marks: double and triple+ are one bright blue
+       edge over a soft blue ground (22% / 45%), no ring. */
     case 'double':
-      return { ...base, background: SC_FILL_DOUBLE_DK, color: A.INK };
+      return { ...base, border: `1px solid ${SC_FILL_DOUBLE_DK}`, background: SC_FILL_DOUBLE_GROUND_DK, color: A.INK };
     case 'triple':
-      return magnitude(SC_FILL_TRIPLE_DK, SC_FILL_TRIPLE_DK, A.INK);
+      return { ...base, border: `1px solid ${SC_FILL_DOUBLE_DK}`, background: SC_FILL_TRIPLE_DK, color: A.INK };
     default:
       /* PAR IS BARE INK — no ring, no box, no tint, MARKED OR NOT. The baseline
          recedes. */

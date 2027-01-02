@@ -2252,6 +2252,7 @@
     "playedOff": "플레이 당시 {{index}}",
     "key": {
       "under": "언더파",
+      "eagle": "이글",
       "bogey": "보기",
       "double": "더블",
       "triple": "트리플 이상"

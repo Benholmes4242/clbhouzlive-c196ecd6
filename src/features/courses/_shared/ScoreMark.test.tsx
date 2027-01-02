@@ -18,8 +18,9 @@ describe('ScoreMark dark scorecard convention', () => {
   it.each([
     { name: 'eagle', strokes: 3, par: 5, fill: '#FFD200', radius: '50%', rings: 1 },
     { name: 'albatross', strokes: 2, par: 5, fill: '#FFD200', radius: '50%', rings: 2 },
-    { name: 'double', strokes: 6, par: 4, fill: '#2F63A8', radius: '0%', rings: 0 },
-    { name: 'triple', strokes: 7, par: 4, fill: '#1E4577', radius: '0%', rings: 1 },
+    // Brief 290 — the bright marks: one bright blue box over a 22% / 45% ground, no ring; corners size / 8.
+    { name: 'double', strokes: 6, par: 4, fill: 'rgba(59,130,246,0.22)', radius: '5px', rings: 0 },
+    { name: 'triple', strokes: 7, par: 4, fill: 'rgba(59,130,246,0.45)', radius: '5px', rings: 0 },
   ])('renders $name', ({ strokes, par, fill, radius, rings }) => {
     const { container } = render(<ScoreMark strokes={strokes} par={par} surface="dark" />);
     const hidden = layers(container);

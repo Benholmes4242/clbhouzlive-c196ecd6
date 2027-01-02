@@ -409,6 +409,8 @@ export const TileNine: React.FC<{ rows: ScorecardHoleRow[]; label: string }> = (
 
 const TILE_KEY_ITEMS = [
   { key: 'under', strokes: 3 },
+  /* Brief 290: eagle-or-better named in the key, as in the signed-off mock. */
+  { key: 'eagle', strokes: 2 },
   { key: 'bogey', strokes: 5 },
   { key: 'double', strokes: 6 },
   { key: 'triple', strokes: 7 },

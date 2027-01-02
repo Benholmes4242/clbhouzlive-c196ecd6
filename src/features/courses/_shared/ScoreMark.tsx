@@ -7,6 +7,7 @@ import {
   SC_FILL_BIRDIE_DK,
   SC_FILL_BOGEY_DK,
   SC_FILL_DOUBLE_DK,
+  SC_FILL_DOUBLE_GROUND_DK,
   SC_FILL_TRIPLE_DK,
   SC_PAR,
   SC_PAR_DARK,
@@ -18,8 +19,9 @@ import {
  * THE DARK GRAMMAR IS THE GRAMMAR (ratified 4 Sep 2026, BRIEF_ROUND_SCORECARD_
  * REBUILD §A). Per outcome: unplayed a faint mid-dot; par a bare numeral;
  * birdie a red OUTLINE circle; eagle a FILLED gold disc with one ring; albatross or
- * ace a FILLED gold disc with two rings; bogey an OUTLINED ink square; double a
- * FILLED blue square; triple+ a FILLED deep-blue square with one ring. S1 gives
+ * ace a FILLED gold disc with two rings; bogey an OUTLINED ink square; double ONE
+ * bright blue box with a 22% blue fill; triple+ the same box with a 45% fill
+ * (Brief 290, the Round of the week award's bright marks). S1 gives
  * the translucent scorecard an opt-in double-stroke eagle/double-bogey mark so
  * its gap stays transparent. Birdie is outlined app-wide on every dark surface.
  *
@@ -148,15 +150,21 @@ export const ScoreMark: React.FC<ScoreMarkProps> = ({
     /* S1.6 is opt-in because ScoreMark is shared by non-scorecard surfaces.
        Eagle and double bogey on glass use two real concentric strokes; the gap
        is transparency rather than a canvas-coloured layer. */
-    const transparentDouble = glassDoubleRings && (variant === 'eagle' || variant === 'doub');
+    /* Brief 290 — THE BRIGHT MARKS (signed off 2 Jan 2027, from the Round of the
+       week award). Double and triple-or-worse are ONE bright blue box with a
+       soft fill (22% / 45%) on every dark surface, glass or not; the double-
+       ruled double and the ringed deep-blue triple are retired. Only the glass
+       eagle keeps its two transparent strokes. */
+    const boxedOver = variant === 'doub' || variant === 'triple';
+    const transparentDouble = glassDoubleRings && variant === 'eagle';
     const ringCount = transparentDouble
       ? 2
       : variant === 'alba'
         ? 2
-        : variant === 'eagle' || variant === 'triple'
+        : variant === 'eagle'
           ? 1
           : 0;
-    const shape = over ? '0%' : '50%';
+    const shape = over ? `${Math.max(2, Math.round(size / 8))}px` : '50%';
     const darkFill =
       variant === 'birdie'
         ? SC_FILL_BIRDIE_DK
@@ -176,7 +184,7 @@ export const ScoreMark: React.FC<ScoreMarkProps> = ({
         : variant === 'par'
           ? parInk
           : transparentDouble
-            ? darkTone
+            ? INK /* Brief 290: the glass eagle's numeral is white inside its gold rings, as in the mock. */
             : variant === 'eagle' || variant === 'alba'
             ? INK_ON_LIGHT
             : INK);
@@ -211,20 +219,21 @@ export const ScoreMark: React.FC<ScoreMarkProps> = ({
             }}
           />
         ))}
-        {(variant === 'bogey' || birdieOutline) && (
+        {(variant === 'bogey' || birdieOutline || boxedOver) && (
           <span
             aria-hidden="true"
             data-score-outline={variant}
             style={{
               position: 'absolute',
               inset: 0,
-              borderRadius: birdieOutline ? '50%' : 0,
-              border: `${birdieOutline ? 1.6 : STROKE}px solid ${birdieOutline ? SC_FILL_BIRDIE_DK : SC_FILL_BOGEY_DK}`,
+              borderRadius: shape,
+              border: `${birdieOutline ? 1.6 : STROKE}px solid ${birdieOutline ? SC_FILL_BIRDIE_DK : boxedOver ? SC_FILL_DOUBLE_DK : SC_FILL_BOGEY_DK}`,
+              background: variant === 'doub' ? SC_FILL_DOUBLE_GROUND_DK : variant === 'triple' ? SC_FILL_TRIPLE_DK : undefined,
               pointerEvents: 'none',
             }}
           />
         )}
-        {hasMark && variant !== 'bogey' && !birdieOutline && !transparentDouble && (
+        {hasMark && variant !== 'bogey' && !birdieOutline && !boxedOver && !transparentDouble && (
           <span
             aria-hidden="true"
             data-score-fill={variant}

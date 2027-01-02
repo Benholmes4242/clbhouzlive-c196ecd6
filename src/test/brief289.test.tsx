@@ -99,7 +99,8 @@ describe('Brief 289 — the card', () => {
     const v = card();
     const root = v.container.querySelector('[data-featured-award]') as HTMLElement;
     expect(root).not.toBeNull();
-    expect(root.querySelector('[data-featured-laurel]')).not.toBeNull();
+    // Brief 290 took the laurel off: the kicker leads.
+    expect(root.querySelector('[data-featured-laurel]')).toBeNull();
     expect(root.querySelector('[data-featured-kicker]')?.textContent).toBe('Round of the week');
     expect(root.querySelector('[data-featured-feat-name]')?.textContent).toBe('45 points');
     expect(root.querySelector('[data-featured-feat-sub]')?.textContent).toBe('Littlestone Golf Course (Warren)');
@@ -123,12 +124,13 @@ describe('Brief 289 — the card', () => {
   });
   it('the marks use the award colours, declared once in index.css', () => {
     const css = readFileSync('src/index.css', 'utf8');
-    expect(css).toContain('--featured-award-birdie: #E5484D;');
-    expect(css).toContain('--featured-award-double: #3B82F6;');
+    // Brief 290: the award's marks became the app-wide --score-mark-* set.
+    expect(css).toContain('--score-mark-birdie: #E5484D;');
+    expect(css).toContain('--score-mark-double: #3B82F6;');
     // jsdom drops a border shorthand holding var(); read the owned rule instead.
     const src = readFileSync('src/features/explore-magazine/RoundOfTheWeekAward.tsx', 'utf8');
-    expect(src).toContain("case 'birdie': return { ...box, border: '1.5px solid var(--featured-award-birdie)', borderRadius: '50%' };");
-    expect(src).toContain("background: 'var(--featured-award-double-fill)'");
+    expect(src).toContain("case 'birdie': return { ...box, border: '1.5px solid var(--score-mark-birdie)', borderRadius: '50%' };");
+    expect(src).toContain("background: 'var(--score-mark-double-fill)'");
   });
   it('no net row: no NET figure, nine totals fall back to gross and say so', () => {
     net.row = { netScore: null, courseHandicap: null };

@@ -2,7 +2,7 @@
  * ROUND OF THE WEEK — "THE AWARD" (Brief 289, signed off 1 Jan 2027, mock A).
  *
  * The week's pick no longer reads as an ordinary score post. One centred card
- * on a warm gold glow: a laurel, the kicker, then WHY IT WON as the headline
+ * on a warm gold glow: the kicker leads (Brief 290 took the laurel off), then WHY IT WON as the headline
  * ("45 points", "Hole in one", "Lowest gross", "9 better than handicap"), the
  * golfer under it like a winner, net / gross / handicap centred with no
  * dividers, and the 18 holes on two rows of nine in the award's bright marks
@@ -44,28 +44,16 @@ const GOLD = 'var(--featured-round-gold)';
 const SURFACE = 'var(--featured-award-surface)';
 const FIGS: React.CSSProperties = { fontVariantNumeric: 'tabular-nums lining-nums', fontFeatureSettings: '"kern" 1, "liga" 1' };
 
-/** The laurel over the kicker, drawn as in the signed-off mock. */
-function Laurel() {
-  return (
-    <svg data-featured-laurel aria-hidden width={46} height={26} viewBox="0 0 46 26" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" style={{ display: 'block', margin: '0 auto 10px', color: GOLD }}>
-      <path d="M18 23C9 21 4 14 5 5" />
-      <path d="M6 9c-3 0-4-2-4-4 2 0 4 1 4 4zM7 14c-3 1-5-1-5-3 2-1 4 0 5 3zM10 18c-2 2-5 1-6-1 2-1 5-1 6 1z" />
-      <path d="M28 23c9-2 14-9 13-18" />
-      <path d="M40 9c3 0 4-2 4-4-2 0-4 1-4 4zM39 14c3 1 5-1 5-3-2-1-4 0-5 3zM36 18c2 2 5 1 6-1-2-1-5-1-6 1z" />
-      <circle cx={23} cy={21} r={2.2} fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
 /** One hole: the gross figure inside the award's bright scorecard mark. */
 function markStyle(grade: HoleMarkGrade): React.CSSProperties {
   const box: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', width: 24, height: 24, boxSizing: 'border-box' };
   switch (grade) {
-    case 'birdie': return { ...box, border: '1.5px solid var(--featured-award-birdie)', borderRadius: '50%' };
-    case 'eagle': return { ...box, border: '1.5px solid var(--featured-award-birdie)', borderRadius: '50%', boxShadow: `0 0 0 2.5px ${SURFACE}, 0 0 0 4px var(--featured-award-birdie)` };
-    case 'bogey': return { ...box, border: '1.5px solid var(--featured-award-bogey)', borderRadius: 3 };
-    case 'double': return { ...box, border: '1.5px solid var(--featured-award-double)', borderRadius: 3, background: 'var(--featured-award-double-fill)' };
-    case 'triple': return { ...box, border: '1.5px solid var(--featured-award-double)', borderRadius: 3, background: 'var(--featured-award-triple-fill)' };
+    case 'birdie': return { ...box, border: '1.5px solid var(--score-mark-birdie)', borderRadius: '50%' };
+    /* Brief 290: eagle-or-better is gold here as everywhere else — a gold ring inside a gold ring. */
+    case 'eagle': return { ...box, width: 20, height: 20, border: '1.5px solid var(--score-mark-eagle)', borderRadius: '50%', boxShadow: `0 0 0 2px ${SURFACE}, 0 0 0 3.5px var(--score-mark-eagle)` };
+    case 'bogey': return { ...box, border: '1.5px solid var(--score-mark-bogey)', borderRadius: 3 };
+    case 'double': return { ...box, border: '1.5px solid var(--score-mark-double)', borderRadius: 3, background: 'var(--score-mark-double-fill)' };
+    case 'triple': return { ...box, border: '1.5px solid var(--score-mark-double)', borderRadius: 3, background: 'var(--score-mark-triple-fill)' };
     default: return box;
   }
 }
@@ -223,7 +211,6 @@ export const RoundOfTheWeekAward: React.FC<React.ComponentProps<typeof FeaturedR
   return (
     <button type="button" onClick={onOpen} style={{ all: 'unset', display: 'block', width: '100%', boxSizing: 'border-box', cursor: 'pointer' }}>
       <div data-featured-card="true" data-featured-award="true" style={frame(square)}>
-        <Laurel />
         <div data-featured-kicker style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: GOLD }}>
           {pillLabel ?? k('label')}
         </div>
@@ -301,14 +288,13 @@ export const RoundOfTheWeekAward: React.FC<React.ComponentProps<typeof FeaturedR
 };
 
 /** Loading silhouette in the award's own shape, so the card landing does not
- *  jump: laurel, kicker, headline, line, avatar, name, rule, figures, holes. */
+ *  jump: kicker, headline, line, avatar, name, rule, figures, holes. */
 export const RoundOfTheWeekAwardSkeleton: React.FC<{ square?: boolean }> = ({ square = false }) => {
   const bar = (w: number | string, h: number, extra?: React.CSSProperties) => (
     <Skeleton style={{ width: w, height: h, borderRadius: 6, margin: '0 auto', ...extra }} />
   );
   return (
     <div aria-hidden="true" data-featured-award-skeleton style={frame(square)}>
-      {bar(46, 26, { marginBottom: 10 })}
       {bar(150, 11)}
       {bar('62%', 51, { marginTop: 16 })}
       {bar('48%', 18, { marginTop: 9 })}

@@ -20,7 +20,7 @@ import type { TeeHole } from '@/features/courses/hooks/useCourseTeeSets';
 import type { HoleShape } from '@/components/explore-tab-new/courseled/hooks/useRoundHoleShapes';
 import { mediaHoleNo, type PostGolfContext } from '@/hooks/feed/usePostGolfContext';
 import { CHIP_GLASS } from '@/lib/tokens/glass';
-import { SC_FILL_BIRDIE_DK, SC_FILL_BOGEY_DK, SC_FILL_DOUBLE_DK, SC_FILL_GOLD, SC_FILL_TRIPLE_DK } from '@/features/courses/components/holes/_constants';
+import { SC_FILL_BIRDIE_DK, SC_FILL_BOGEY_DK, SC_FILL_DOUBLE_DK, SC_FILL_DOUBLE_GROUND_DK, SC_FILL_GOLD, SC_FILL_TRIPLE_DK } from '@/features/courses/components/holes/_constants';
 import { holeFacts, holeFactsTitle, type HoleFacts } from '@/lib/courseMedia/holeFacts';
 import { useCourseHoleFacts } from '@/hooks/feed/useCourseHoleFacts';
 import './feed-media-chrome.css';
@@ -30,16 +30,17 @@ const MUTE = 'rgba(248,250,252,0.62)';
 const DIM = 'rgba(248,250,252,0.42)';
 
 /** Brief 279: the strip speaks the scorecard's dark grammar (ScoreMark, surface dark), one bar per hole —
- *  eagle or better gold, birdie red, par the quiet baseline, bogey an outline, double blue, triple or worse
- *  deep blue; an unplayed hole is fainter than par. */
+ *  eagle or better gold, birdie red, par the quiet baseline, bogey an outline, double a bright blue edge over
+ *  a soft blue ground, triple or worse the same edge over a deeper ground (Brief 290); an unplayed hole is fainter than par. */
 export function barStyle(delta: number | null): React.CSSProperties {
   if (delta == null) return { background: 'rgba(255,255,255,0.08)' };
   if (delta <= -2) return { background: SC_FILL_GOLD };
   if (delta === -1) return { background: SC_FILL_BIRDIE_DK };
   if (delta === 0) return { background: 'rgba(255,255,255,0.22)' };
   if (delta === 1) return { background: 'transparent', boxShadow: `inset 0 0 0 1px ${SC_FILL_BOGEY_DK}` };
-  if (delta === 2) return { background: SC_FILL_DOUBLE_DK };
-  return { background: SC_FILL_TRIPLE_DK };
+  /* Brief 290 — the bright marks: a bright blue edge over a 22% / 45% blue ground. */
+  if (delta === 2) return { background: SC_FILL_DOUBLE_GROUND_DK, boxShadow: `inset 0 0 0 1px ${SC_FILL_DOUBLE_DK}` };
+  return { background: SC_FILL_TRIPLE_DK, boxShadow: `inset 0 0 0 1px ${SC_FILL_DOUBLE_DK}` };
 }
 
 /** "{NTH}" plus whatever hole data exists: "· PAR 3 · 166 YDS". */

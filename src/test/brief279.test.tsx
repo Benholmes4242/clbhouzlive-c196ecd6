@@ -11,7 +11,7 @@ import { NationCompleteSheet } from '@/features/top100-collection/CollectionExtr
 import type { CollectionCourse } from '@/features/top100-collection/collectionRules';
 import { FeedRoundRow, barStyle } from '@/components/feed/PostGolfContext';
 import { PLAYED_WITH_PANEL_MAX, PLAYED_WITH_VIEWER_MAX, PlayedWithPanel, PlayedWithViewerChip, type PlayedWithPerson } from '@/components/feed/PostGolfTags';
-import { SC_FILL_BIRDIE_DK, SC_FILL_BOGEY_DK, SC_FILL_DOUBLE_DK, SC_FILL_GOLD, SC_FILL_TRIPLE_DK } from '@/features/courses/components/holes/_constants';
+import { SC_FILL_BIRDIE_DK, SC_FILL_BOGEY_DK, SC_FILL_DOUBLE_DK, SC_FILL_DOUBLE_GROUND_DK, SC_FILL_GOLD, SC_FILL_TRIPLE_DK } from '@/features/courses/components/holes/_constants';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -79,9 +79,10 @@ describe('Brief 279 the round strip speaks the scorecard', () => {
     expect(barStyle(-1)).toEqual({ background: SC_FILL_BIRDIE_DK });
     expect(barStyle(0)).toEqual({ background: 'rgba(255,255,255,0.22)' });
     expect(barStyle(1)).toEqual({ background: 'transparent', boxShadow: `inset 0 0 0 1px ${SC_FILL_BOGEY_DK}` });
-    expect(barStyle(2)).toEqual({ background: SC_FILL_DOUBLE_DK });
-    expect(barStyle(3)).toEqual({ background: SC_FILL_TRIPLE_DK });
-    expect(barStyle(5)).toEqual({ background: SC_FILL_TRIPLE_DK });
+    // Brief 290 — the bright marks: a bright blue edge over a 22% / 45% ground.
+    expect(barStyle(2)).toEqual({ background: SC_FILL_DOUBLE_GROUND_DK, boxShadow: `inset 0 0 0 1px ${SC_FILL_DOUBLE_DK}` });
+    expect(barStyle(3)).toEqual({ background: SC_FILL_TRIPLE_DK, boxShadow: `inset 0 0 0 1px ${SC_FILL_DOUBLE_DK}` });
+    expect(barStyle(5)).toEqual({ background: SC_FILL_TRIPLE_DK, boxShadow: `inset 0 0 0 1px ${SC_FILL_DOUBLE_DK}` });
     expect(barStyle(null)).toEqual({ background: 'rgba(255,255,255,0.08)' });
   });
 
@@ -96,7 +97,7 @@ describe('Brief 279 the round strip speaks the scorecard', () => {
     expect(bars[2].style.background).toBe(norm('rgba(255,255,255,0.22)'));
     expect(bars[3].style.background).toBe('transparent');
     expect(bars[3].style.boxShadow).toContain('inset');
-    expect(bars[4].style.background).toBe(norm(SC_FILL_DOUBLE_DK));
+    expect(bars[4].style.background).toBe(norm(SC_FILL_DOUBLE_GROUND_DK));
     expect(bars[5].style.background).toBe(norm(SC_FILL_TRIPLE_DK));
     expect(bars[6].style.background).toBe(norm('rgba(255,255,255,0.08)'));
   });

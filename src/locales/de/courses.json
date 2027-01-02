@@ -2294,6 +2294,7 @@
     "playedOff": "Gespielt mit {{index}}",
     "key": {
       "under": "Unter Par",
+      "eagle": "Eagle",
       "bogey": "Bogey",
       "double": "Doppel-Bogey",
       "triple": "Triple oder schlechter"
