@@ -325,7 +325,7 @@
 - [x] Ben authorised the other six clock freezes: fixture-matched dates, both deliberate year-shown branches preserved, no assertion edited; focused 6 files / 109 tests pass (`8d623d8862`)
 - [x] All four suite parts after the six freezes completed, each result committed before the next: 1,281 files / 17,191 tests / 17,190 passed / 1 inherited erasure-guard failure / 0 skipped; counts unchanged, 16 year-boundary failures cleared; report `.lovable/reports/year-boundary-freeze/report.md`
 - [x] Ben authorised the Phase 4 erasure reconciliation: exact expected-only set is the two retired WHS invite stores (31 → 29); guard now passes, with whsErasure.ts untouched
-- [ ] Awaits Ben's rulings: name check on an imported round, stroke-index source, nine-hole cards, held-state columns
+- [x] Phase 5 settles identity (no name check), matched-course allocation, explicit pending_course_match and retained raw course/marker; native receiver remains held
 - [ ] Awaits Ben: the storage statements, then the sync writer and the connection-keyed readers
 
 # Phase 4 erasure guard and member invites — 1 Jan 2027
@@ -336,3 +336,10 @@
 - [x] Confirmed delete-account source unchanged from ea2132b74f; redeployed fixed function and checked non-destructive ping (200)
 - [x] Reran all four suite parts, sequentially committed: 1,283 files / 17,232 tests / 17,232 passed / 0 failed / 0 skipped; counts unchanged from Brief 288
 - [ ] Belt-and-braces live account-deletion verification waits for Ben to set up throwaways; no account deleted
+
+## Phase 5 — share-link ingestion (2 Jan 2027)
+- [x] Compare the existing disabled endpoint/write with the new brief; identify connection-keyed sync/evaluator and missing mapping-time payload retention
+- [ ] Step 1 waits on Ben: vet the proposed SQL and return current column/constraint/trigger/policy and null/duplicate checks; no live SQL run here
+- [ ] After storage confirmation: explicit course hold, retained parsed holes, mapping completion, owner-scoped sync conflict handling and connection-independent readers
+- [ ] Verify immediate posting and other-member quiet-hour notifications through the existing mechanisms; endpoint/session/state/race tests and four sequential suite parts
+- [ ] Native receiver intentionally held until endpoint/write verified and Median configuration ready
